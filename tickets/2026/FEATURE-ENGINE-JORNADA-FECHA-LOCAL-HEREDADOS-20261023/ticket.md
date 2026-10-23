@@ -315,6 +315,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":290,\"borradas\":22,\"total\":312,\"tope\":600,\"pasaElTope\":false,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-10-23",
+    "at": "2026-10-23T23:41:42.805Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿Cómo llega time-zone a la configuración del harness si el integrador no deja pasar .valmen/config.yaml desde una rama?\",\"eleccion\":\"Se saca de la rama y el orquestador la commitea en main aparte\",\"alternativas\":[\"Integrar a mano con git\",\"Dejar el harness en UTC\"],\"criterio\":\"El integrador protege la configuración; el cambio es de configuración del propio harness (modo directo) y reversible\",\"fuente\":\"packages/engine journey worktree integrate: «.valmen/config.yaml es un archivo que una jornada no commitea»\",\"reversion\":\"Quitar la clave time-zone de .valmen/config.yaml\"}"
   }
 ]
 ```

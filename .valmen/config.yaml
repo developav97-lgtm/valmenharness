@@ -33,6 +33,9 @@ test-timeout: 420
 delivery-budget: 600
 # Días que se conservan los respaldos de .valmen/backups/sync antes de que valmen cleanup los proponga para quitar (30 si falta).
 backup-retention-days: 30
+# Zona horaria (IANA) con la que se nombra la jornada del día, `JOR-<AAAAMMDD>` (R-LIM-002):
+# una corrida de las 21:55 en Colombia cae en la jornada de ese día. Sin la clave, UTC.
+time-zone: America/Bogota
 
 # Tope por skill del catálogo (D7): `sync` avisa sin bloquear y tests/skills-catalogo-tope.test.ts lo exige.
 skill-budget: 6500
