@@ -1,0 +1,119 @@
+feature: corrida-autonoma
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "Las piezas del motor y de las compuertas, cada una verificable sola. Analysis y qa-mechanical sin REVIEW espurio, evento de cierre de jornada, nombre en fecha local con los heredados, cierre sin puntos en verified, reporte final armado por el motor y tope de tamaño al descomponer."
+    tickets:
+      - id: BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023
+        title: Analysis y qa-mechanical sin REVIEW estructural ni por falla de entorno
+        depends_on: []
+      - id: FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023
+        title: Evento explícito de jornada cerrada que se suma al registro sin reescribirlo
+        depends_on: []
+      - id: FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023
+        title: Jornada nombrada por fecha local y plan del día con los tickets heredados
+        depends_on: []
+      - id: BUGFIX-ENGINE-CIERRE-SIN-VERIFIED-NI-DIFERIDOS-20261023
+        title: "Cierre sin puntos en verified, sin diferidos huérfanos ni punto sintético"
+        depends_on: []
+      - id: FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023
+        title: Reporte final de la corrida armado por el motor con decisiones y REVIEW
+        depends_on: []
+      - id: FEATURE-ENGINE-TOPE-TAMANO-DESCOMPOSICION-20261023
+        title: Descomposición que estima el tamaño de cada ticket y rechaza los que pasan el tope
+        depends_on: []
+  - id: S2
+    goal: "La jornada vigente y el siguiente paso de la jornada. La API, la vista Corrida y los agentes muestran solo la corrida en curso, y el motor pide el E2E, el cierre de la feature y el reporte."
+    tickets:
+      - id: BUGFIX-SERVER-VISTA-CORRIDA-JORNADA-VIGENTE-20261023
+        title: "API de jornadas, vista Corrida y agentes limitados a la jornada vigente"
+        depends_on:
+          - FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023
+      - id: FEATURE-ENGINE-SIGUIENTE-PASO-E2E-CIERRE-FEATURE-20261023
+        title: "Siguiente paso de la jornada exige E2E, cierre de feature y reporte"
+        depends_on:
+          - FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023
+          - BUGFIX-ENGINE-CIERRE-SIN-VERIFIED-NI-DIFERIDOS-20261023
+          - FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023
+  - id: S3
+    goal: "La skill corrida-orquestada con el recorrido completo por defecto. Delegación registrada, decisiones sin preguntar, preguntas en lote, E2E, cierre, parte y limpieza, ids de AP y ADR, y reporte entregado sin preguntar por el commit."
+    tickets:
+      - id: IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
+        title: "Skill corrida-orquestada con recorrido completo, cierre y reporte por defecto"
+        depends_on:
+          - FEATURE-ENGINE-SIGUIENTE-PASO-E2E-CIERRE-FEATURE-20261023
+          - FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023
+          - FEATURE-ENGINE-TOPE-TAMANO-DESCOMPOSICION-20261023
+          - FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023
+coverage:
+  - requirement: R-COR-001
+    covered_by:
+      - IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
+  - requirement: R-COR-002
+    covered_by:
+      - IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
+  - requirement: R-COR-003
+    covered_by:
+      - IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
+  - requirement: R-COR-004
+    covered_by:
+      - FEATURE-ENGINE-SIGUIENTE-PASO-E2E-CIERRE-FEATURE-20261023
+      - IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
+  - requirement: R-COR-005
+    covered_by:
+      - FEATURE-ENGINE-SIGUIENTE-PASO-E2E-CIERRE-FEATURE-20261023
+      - IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
+  - requirement: R-COR-006
+    covered_by:
+      - IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
+  - requirement: R-COR-007
+    covered_by:
+      - FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023
+  - requirement: R-COR-008
+    covered_by:
+      - IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
+  - requirement: R-VIS-001
+    covered_by:
+      - BUGFIX-SERVER-VISTA-CORRIDA-JORNADA-VIGENTE-20261023
+  - requirement: R-VIS-002
+    covered_by:
+      - BUGFIX-SERVER-VISTA-CORRIDA-JORNADA-VIGENTE-20261023
+  - requirement: R-VIS-003
+    covered_by:
+      - BUGFIX-SERVER-VISTA-CORRIDA-JORNADA-VIGENTE-20261023
+  - requirement: R-CMP-001
+    covered_by:
+      - BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023
+  - requirement: R-CMP-002
+    covered_by:
+      - BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023
+  - requirement: R-CIE-001
+    covered_by:
+      - BUGFIX-ENGINE-CIERRE-SIN-VERIFIED-NI-DIFERIDOS-20261023
+  - requirement: R-CIE-002
+    covered_by:
+      - BUGFIX-ENGINE-CIERRE-SIN-VERIFIED-NI-DIFERIDOS-20261023
+  - requirement: R-CIE-003
+    covered_by:
+      - BUGFIX-ENGINE-CIERRE-SIN-VERIFIED-NI-DIFERIDOS-20261023
+  - requirement: R-LIM-001
+    covered_by:
+      - FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023
+  - requirement: R-LIM-002
+    covered_by:
+      - FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023
+  - requirement: R-LIM-003
+    covered_by:
+      - FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023
+  - requirement: R-LIM-004
+    covered_by:
+      - IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
+  - requirement: R-DIM-001
+    covered_by:
+      - FEATURE-ENGINE-TOPE-TAMANO-DESCOMPOSICION-20261023
+  - requirement: R-DIM-002
+    covered_by:
+      - IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
+gaps: []
