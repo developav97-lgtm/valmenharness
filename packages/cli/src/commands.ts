@@ -121,6 +121,7 @@ import {
   readJourneys,
   rutasPropiasDeLaJornada,
   jornadaDelDia,
+  zonaDelProyecto,
   jornadaVigente,
   registrarPasada,
   liberarParada,
@@ -3155,7 +3156,10 @@ export async function journeyAdvanceCommand(
       typeof flags["journey"] === "string"
         ? flags["journey"]
         : (jornadaVigente(project, (opciones.ahora ?? (() => new Date()))()) ??
-          jornadaDelDia((opciones.ahora ?? (() => new Date()))()));
+          jornadaDelDia(
+            (opciones.ahora ?? (() => new Date()))(),
+            zonaDelProyecto(project.root),
+          ));
     let avance: Awaited<ReturnType<typeof avanzarJornada>>;
     try {
       avance = await avanzarJornada({
@@ -3881,7 +3885,8 @@ export async function reviewAgentCommand(
         ejecutor: "sesion-interactiva",
         modelo: productor,
         esfuerzo: "",
-        origenDelModelo: "declarado por la sesión que produjo el artefacto (review-agent --producer)",
+        origenDelModelo:
+          "declarado por la sesión que produjo el artefacto (review-agent --producer)",
         duracionMs: 0,
         resultado: "declarado",
       });
