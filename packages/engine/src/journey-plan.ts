@@ -13,8 +13,12 @@
 import { EXIT_INVARIANT, EXIT_SCHEMA, fail, parseTicket } from "@valmen/core";
 
 import { ordenDelGrafo } from "./delegation.js";
-import { autonomousConfig, findTicket } from "./discovery.js";
-import { jornadaVigente, ticketsPendientesDeJornada } from "./journey-advance.js";
+import { autonomousConfig, findTicket, zonaDelProyecto } from "./discovery.js";
+import {
+  jornadaDelDia,
+  jornadaVigente,
+  ticketsPendientesDeJornada,
+} from "./journey-advance.js";
 import { readJourneyAuthorization } from "./journey-authorization.js";
 import {
   type JourneyTicketInput,
@@ -55,12 +59,24 @@ export interface JornadaArmada {
   readonly executor: string;
   readonly plan: string;
   readonly aviso: EntregaDeAviso | null;
-  /** Los tickets pendientes que la jornada nueva heredó de la anterior; `null` si no heredó. */
+  /**
+   * Los tickets pendientes que la jornada nueva heredó de la anterior y entraron al día; `null` si
+   * no heredó.
+   */
   readonly heredados: {
     readonly desde: string;
     readonly tickets: readonly string[];
   } | null;
 }
+
+/** Los heredados como los escribe el plan: `detalle` da el título y el estado de cada uno. */
+export type HeredadosDelPlan = NonNullable<JornadaArmada["heredados"]> & {
+  readonly detalle?: readonly {
+    readonly ticketId: string;
+    readonly title: string;
+    readonly estado: string;
+  }[];
+};
 
 /** El mensaje cuando la política no autoriza a ningún ejecutor: dice qué declarar. */
 const SIN_AUTORIZACION =
@@ -68,17 +84,13 @@ const SIN_AUTORIZACION =
   "`execution.dispatch-executors` y `autonomous.executor` (con `autonomous.enabled: true`) en " +
   ".valmen/config.yaml; armar una jornada no concede permisos.";
 
-function fechaCompacta(fecha: Date): string {
-  return fecha.toISOString().slice(0, 10).replaceAll("-", "");
-}
-
 /** El texto del plan del día. */
 export function renderPlanDelDia(
   journeyId: string,
   tickets: JornadaArmada["tickets"],
   executor: string,
   revisada: boolean,
-  heredados: JornadaArmada["heredados"] = null,
+  heredados: HeredadosDelPlan | null = null,
 ): string {
   const lineas = tickets.map((ticket, indice) => {
     const deps =
@@ -90,7 +102,10 @@ export function renderPlanDelDia(
     `ejecutor ${executor}.\n${lineas.join("\n")}` +
     (heredados === null
       ? ""
-      : `\nHeredados de ${heredados.desde}: ${heredados.tickets.join(", ")}`)
+      : `\nHeredados de ${heredados.desde}: ${heredados.tickets.join(", ")}` +
+        (heredados.detalle ?? [])
+          .map((h) => `\n- ${h.ticketId} — ${h.title} (${h.estado})`)
+          .join(""))
   );
 }
 
@@ -149,9 +164,9 @@ export function armarJornada(request: ArmarJornadaRequest): JornadaArmada {
   // La jornada de un día nuevo hereda los pendientes de la vigente anterior, antes que los pedidos;
   // revisar la del día no hereda nada. El tope aplica a la lista combinada.
   const ahora = request.ahora?.() ?? new Date();
-  const journeyId = `JOR-${fechaCompacta(ahora)}`;
+  const journeyId = jornadaDelDia(ahora, zonaDelProyecto(project.root));
   const revisada = readJourneys(project).some((jornada) => jornada.journeyId === journeyId);
-  let heredados: JornadaArmada["heredados"] = null;
+  let heredados: HeredadosDelPlan | null = null;
   if (!revisada) {
     const anteriorId = jornadaVigente(project, ahora);
     const anterior = readJourneys(project).find(
@@ -160,28 +175,49 @@ export function armarJornada(request: ArmarJornadaRequest): JornadaArmada {
     if (anterior !== undefined) {
       const pendientes = new Set(ticketsPendientesDeJornada(project, anterior));
       const pedidosIds = new Set(elegidos.map((ticket) => ticket.id));
-      const previos: typeof elegidos = [];
+      const previos: (typeof elegidos)[number][] = [];
+      const estados = new Map<string, string>();
       for (const entrada of [...anterior.tickets].sort((a, b) => a.order - b.order)) {
         if (!pendientes.has(entrada.ticketId) || pedidosIds.has(entrada.ticketId)) continue;
         const ubicado = findTicket(project.paths, entrada.ticketId);
         if (ubicado === undefined) continue;
+        const campos = parseTicket(ubicado.text).fields;
         previos.push({
           id: entrada.ticketId,
-          title: parseTicket(ubicado.text).fields.title,
+          title: campos.title,
           dependsOn: entrada.dependsOn,
         });
+        estados.set(entrada.ticketId, campos.workflow_status);
       }
       if (previos.length > 0) {
         elegidos.unshift(...previos);
         heredados = {
           desde: anterior.journeyId,
           tickets: previos.map((ticket) => ticket.id),
+          detalle: previos.map((ticket) => ({
+            ticketId: ticket.id,
+            title: ticket.title,
+            estado: estados.get(ticket.id) ?? "",
+          })),
         };
       }
     }
   }
   const delDia =
     request.maximo === undefined ? elegidos : elegidos.slice(0, request.maximo);
+  // El plan dice solo lo que la jornada contiene: un heredado que el tope dejó fuera no se anuncia.
+  if (heredados !== null && delDia.length < elegidos.length) {
+    const entran = new Set(delDia.map((ticket) => ticket.id));
+    const tickets = heredados.tickets.filter((id) => entran.has(id));
+    heredados =
+      tickets.length === 0
+        ? null
+        : {
+            desde: heredados.desde,
+            tickets,
+            detalle: (heredados.detalle ?? []).filter((h) => entran.has(h.ticketId)),
+          };
+  }
   if (delDia.length === 0) {
     fail("No hay tickets pendientes para armar la jornada.", EXIT_INVARIANT);
   }
@@ -219,5 +255,15 @@ export function armarJornada(request: ArmarJornadaRequest): JornadaArmada {
   // El aviso va **después** de escribir: si el canal falla, la jornada ya existe y el
   // resultado lo dice; deshacerla por un aviso perdido sería castigar el trabajo hecho.
   const aviso = request.notificar === undefined ? null : request.notificar(plan);
-  return { journeyId, revisada, tickets, omitidos, executor, plan, aviso, heredados };
+  return {
+    journeyId,
+    revisada,
+    tickets,
+    omitidos,
+    executor,
+    plan,
+    aviso,
+    heredados:
+      heredados === null ? null : { desde: heredados.desde, tickets: heredados.tickets },
+  };
 }

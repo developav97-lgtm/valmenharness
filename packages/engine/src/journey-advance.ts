@@ -10,7 +10,7 @@ import { parseTicket } from "@valmen/core";
 
 import { appendApproval } from "./approval.js";
 import { type AutonomousStopReceipt } from "./autonomous-stops.js";
-import { findTicket } from "./discovery.js";
+import { findTicket, zonaDelProyecto } from "./discovery.js";
 import { type EjecutorDePreparacion, despacharPreparacion } from "./journey-preparation.js";
 import { type EntregaDeAviso } from "./journey-plan.js";
 import { type Journey, readJourneys } from "./journeys.js";
@@ -80,9 +80,21 @@ function avisarParada(
   }
 }
 
-/** El identificador de la jornada de un día. */
-export function jornadaDelDia(fecha: Date): string {
-  return `JOR-${fecha.toISOString().slice(0, 10).replaceAll("-", "")}`;
+/**
+ * El identificador de la jornada del día de `fecha` en `zona` (IANA; UTC si no se da).
+ *
+ * Es la única fórmula del nombre: la usan el armado, la vigencia y el avance, para que la jornada
+ * que se arma a las 21:55 en Colombia sea la misma que después se busca como «la del día».
+ */
+export function jornadaDelDia(fecha: Date, zona = "UTC"): string {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: zona,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(fecha);
+  const parte = (tipo: string): string => partes.find((p) => p.type === tipo)?.value ?? "";
+  return `JOR-${parte("year")}${parte("month")}${parte("day")}`;
 }
 
 /**
@@ -110,7 +122,7 @@ export function ticketsPendientesDeJornada(
  */
 export function jornadaVigente(project: AuthorizedProject, ahora: Date): string | null {
   const jornadas = readJourneys(project);
-  const delDia = jornadaDelDia(ahora);
+  const delDia = jornadaDelDia(ahora, zonaDelProyecto(project.root));
   if (jornadas.some((jornada) => jornada.journeyId === delDia)) return delDia;
   const vigente = [...jornadas]
     .reverse()
@@ -128,7 +140,9 @@ export async function avanzarJornada(
   const ahora = request.ahora?.() ?? new Date();
   // Un `journeyId` explícito se respeta tal cual, sin búsqueda.
   const journeyId =
-    request.journeyId ?? jornadaVigente(request.project, ahora) ?? jornadaDelDia(ahora);
+    request.journeyId ??
+    jornadaVigente(request.project, ahora) ??
+    jornadaDelDia(ahora, zonaDelProyecto(request.project.root));
 
   if (!readJourneys(request.project).some((jornada) => jornada.journeyId === journeyId)) {
     const ultima = readJourneys(request.project).at(-1);

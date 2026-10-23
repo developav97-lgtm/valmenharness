@@ -287,6 +287,35 @@ export function verifyDevConfig(root: string): VerifyDevConfig | null {
   return readVerifyDevConfig(documento as ConfigMap);
 }
 
+/**
+ * La zona horaria del proyecto (`time-zone` de `.valmen/config.yaml`, IANA) con la que se nombra
+ * la jornada del día (R-LIM-002). Sin la clave, o sin config, es `"UTC"`: el nombre de siempre.
+ * Una zona que `Intl` no reconoce falla al leerla, en vez de nombrar en UTC sin decirlo.
+ */
+export function zonaDelProyecto(root: string): string {
+  let texto: string;
+  try {
+    texto = readFileSync(join(root, ".valmen", "config.yaml"), "utf8");
+  } catch {
+    return "UTC";
+  }
+  const documento = parseYamlSubset(texto, { fileName: ".valmen/config.yaml" });
+  if (typeof documento !== "object" || Array.isArray(documento)) return "UTC";
+  const bruto = (documento as YamlMap)["time-zone"];
+  if (bruto === undefined || bruto === null || String(bruto).trim() === "") return "UTC";
+  const zona = String(bruto).trim();
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zona }).format(0);
+  } catch {
+    fail(
+      `config.yaml: "time-zone" no es una zona horaria IANA reconocida («${zona}»); ` +
+        "use, por ejemplo, America/Bogota, o quite la clave para nombrar la jornada en UTC.",
+      EXIT_SCHEMA,
+    );
+  }
+  return zona;
+}
+
 /** Política declarada para ejecutores autónomos, apagada si falta la sección. */
 export function autonomousConfig(root: string): AutonomousConfig {
   let texto: string;
