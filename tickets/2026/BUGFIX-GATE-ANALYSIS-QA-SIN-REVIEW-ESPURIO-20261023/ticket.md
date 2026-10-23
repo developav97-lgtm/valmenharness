@@ -4,7 +4,7 @@ id: BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023
 title: Analysis y qa-mechanical sin REVIEW estructural ni por falla de entorno
 type: BUGFIX
 module: GATE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -262,6 +262,33 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"Juan Andrade\",\"source\":\"cli\",\"quote\":\"Ajustar y aprobar (Recomendado)\",\"planHash\":\"sha256:2c6ad1cc47c817f7ffb75fd2eb9595ec844044dd609d505936881cf2bc9bd0f1\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-10-23",
+    "at": "2026-10-23T23:57:52.049Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan Andrade (recibo GR-20261023-BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023-plan-3, canal cli, decidida 2026-10-23T23:57:52.043Z): Ajustar y aprobar (Recomendado)"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-10-23",
+    "at": "2026-10-23T23:57:52.456Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan Andrade (fuente cli), plan sha256:2c6ad1cc47c817f7ffb75fd2eb9595ec844044dd609d505936881cf2bc9bd0f1."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-10-23",
+    "at": "2026-10-23T23:57:52.456Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
