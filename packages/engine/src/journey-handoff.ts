@@ -4,7 +4,8 @@
  * Junta hechos que ya existen por separado —la jornada, el estado de cada ticket, su contrato de
  * `## Pruebas` y el ciclo de QA cerrado por política— en un solo documento. Armarlo es de solo
  * lectura: no mueve ni cierra ningún ticket. Guardarlo anexa una línea a
- * `.valmen/journeys/handoffs.jsonl` (append-only) y nada más.
+ * `.valmen/journeys/handoffs.jsonl` (append-only) y nada más; el cierre de la jornada
+ * (`journey-closed`, en `events.jsonl`) lo anexa el comando con `cerrarJornada`.
  */
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";

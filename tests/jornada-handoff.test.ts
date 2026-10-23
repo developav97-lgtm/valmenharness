@@ -464,13 +464,11 @@ describe("guardar el parte", () => {
     expect(lineasGuardadas()).toEqual([]);
   });
 
-  it("C16: los ticket.md y events.jsonl quedan byte a byte iguales", () => {
+  it("C16: los ticket.md quedan byte a byte iguales y events.jsonl solo gana un journey-closed", () => {
     armarCorrida();
+    const eventosPath = join(entorno.root, ".valmen", "journeys", "events.jsonl");
     const leer = () => ({
-      eventos: readFileSync(
-        join(entorno.root, ".valmen", "journeys", "events.jsonl"),
-        "utf8",
-      ),
+      eventos: readFileSync(eventosPath, "utf8"),
       tickets: Object.fromEntries(
         Object.entries(fotoDelArbol(join(entorno.root, "tickets"))).filter(([k]) =>
           k.endsWith("ticket.md"),
@@ -480,7 +478,19 @@ describe("guardar el parte", () => {
     const antes = leer();
     correr({ id: JORNADA });
     correr({ id: JORNADA, to: "telegram:1" }, { runner: canal().runner });
-    expect(leer()).toEqual(antes);
+    const despues = leer();
+    expect(despues.tickets).toEqual(antes.tickets);
+    // R-LIM-001: el pedido cambia a propósito events.jsonl; las líneas previas no se tocan.
+    expect(despues.eventos.startsWith(antes.eventos)).toBe(true);
+    const nuevas = despues.eventos
+      .slice(antes.eventos.length)
+      .split("\n")
+      .filter((l) => l !== "");
+    expect(nuevas).toHaveLength(1);
+    expect(JSON.parse(nuevas[0] ?? "{}")).toMatchObject({
+      kind: "journey-closed",
+      journeyId: JORNADA,
+    });
   });
 });
 

@@ -2,12 +2,14 @@
  * `valmen journey handoff --id <jornada> [--project <id>] [--to <destino>] [--saved]`.
  *
  * El parte final de la corrida: qué probar y cómo en cada ticket de la jornada. No mueve ni cierra
- * ningún ticket. Guarda el parte en `.valmen/journeys/handoffs.jsonl` y solo con `--to` lo envía
- * por el canal de avisos; `--saved` imprime el último guardado sin recalcular ni escribir.
+ * ningún ticket. Guarda el parte en `.valmen/journeys/handoffs.jsonl`, cierra la jornada anexando
+ * un `journey-closed` a `.valmen/journeys/events.jsonl` y solo con `--to` lo envía por el canal de
+ * avisos; `--saved` imprime el último guardado sin recalcular ni escribir.
  */
 import {
   type CommandRunner,
   armarParteDeJornada,
+  cerrarJornada,
   guardarParteDeJornada,
   leerPartesDeJornada,
   renderJourneyHandoffNotification,
@@ -95,12 +97,20 @@ export function journeyHandoffCommand(
 
     const parte = armarParteDeJornada({ project, journeyId: id, ahora });
     const guardado = guardarParteDeJornada({ project, parte });
+    const cierre = cerrarJornada(
+      project,
+      { journeyId: id, occurredAt: ahora().toISOString() },
+      { receivedAt: ahora().toISOString() },
+    );
     const lineas = [
       renderJourneyHandoffNotification(parte, SIN_TOPE).body,
       "",
       guardado.guardado
         ? "Parte guardado en .valmen/journeys/handoffs.jsonl."
         : "El parte no cambió desde el último guardado: no se añadió otra línea.",
+      cierre.appended
+        ? `Jornada ${id} cerrada: journey-closed anexado a .valmen/journeys/events.jsonl.`
+        : `La jornada ${id} ya estaba cerrada: no se añadió otro journey-closed.`,
     ];
     if (to !== undefined) {
       const envio = avisarParteDeJornada({
