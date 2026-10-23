@@ -283,7 +283,7 @@ Comandos:
   journey handoff --id <jornada> [--project <id>] [--to <destino>] [--saved]
                             El parte final de la corrida: qué probar y cómo en cada ticket
                             que espera tus pruebas, los cerrados por política y los sin
-                            entregar. Lo guarda; con --to lo envía una vez. No cierra nada.
+                            entregar. Lo guarda y cierra la jornada (journey-closed); con --to lo envía una vez.
   journey notify-plans --project <id> --journey <id> [--to <destino>]
                             Emite un código de aprobación por plan listo y uno de lote, y los envía.
   journey approve-eligible --journey <id> [--project <id>]

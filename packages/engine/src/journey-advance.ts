@@ -105,13 +105,17 @@ export function ticketsPendientesDeJornada(
 }
 
 /**
- * La jornada que el avance debe usar: la del día si existe; si no, la más reciente (por orden de
- * creación) que todavía tenga tickets sin cerrar; si no hay ninguna, `null`.
+ * La jornada que el avance debe usar: la del día si existe; si no, la creada más recientemente si
+ * está cerrada; si no, la más reciente (por orden de creación) que todavía tenga tickets sin
+ * cerrar; si no hay ninguna, `null`.
  */
 export function jornadaVigente(project: AuthorizedProject, ahora: Date): string | null {
   const jornadas = readJourneys(project);
   const delDia = jornadaDelDia(ahora);
   if (jornadas.some((jornada) => jornada.journeyId === delDia)) return delDia;
+  // Una jornada cerrada no deja de ser la vigente hasta que haya otra (R-LIM-001).
+  const ultimaCreada = jornadas.at(-1);
+  if (ultimaCreada?.closedAt !== undefined) return ultimaCreada.journeyId;
   const vigente = [...jornadas]
     .reverse()
     .find((jornada) => ticketsPendientesDeJornada(project, jornada).length > 0);
