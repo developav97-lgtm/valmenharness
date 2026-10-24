@@ -32,3 +32,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"BUGFIX-ENGINE-CIERRE-SIN-VERIFIED-NI-DIFERIDOS-20261023","stage":"plan","usedAt":"2026-10-24T00:06:10.923Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023","stage":"plan","usedAt":"2026-10-23T23:59:30.059Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"BUGFIX-SERVER-VISTA-CORRIDA-JORNADA-VIGENTE-20261023","stage":"plan","usedAt":"2026-10-24T00:28:10.225Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023","stage":"plan","usedAt":"2026-10-24T00:53:43.938Z"}
