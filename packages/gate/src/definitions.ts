@@ -222,6 +222,14 @@ export const ANALYSIS_GATE: GateDefinition = {
       "riesgos_cubren_impactos",
     ],
   },
+  // R-CMP-001: con el chequeo de código `archivos_existen` en `pass`, la puntuación en banda de
+  // `nombra_archivos_reales` sola no produce REVIEW. El motor le entrega al modelo las citas ya
+  // comprobadas y la pregunta («¿contienen el comportamiento?») la deja en banda en la mitad
+  // de los REVIEW medidos aunque todo lo demás apruebe. Solo resuelve la banda: un bloqueo se
+  // conserva.
+  respaldoMecanico: [
+    { propositionId: "nombra_archivos_reales", checkId: "archivos_existen" },
+  ],
   mechanicalChecks: [
     {
       id: "solicitud_preservada",

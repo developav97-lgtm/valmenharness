@@ -4,7 +4,7 @@ id: BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023
 title: Analysis y qa-mechanical sin REVIEW estructural ni por falla de entorno
 type: BUGFIX
 module: GATE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -98,45 +98,45 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1. Con el vector del recibo `GR-20261022-AGENT-SINCRONIZADOR-ACTUALIZACION-CAMBIO-20261021-analysis-1` (`nombra_archivos_reales=0.33`, el resto sobre `approveAt`) más `archivos_existen` en `pass`, `decide` devuelve `approve`.
+- [x] C1. Con el vector del recibo `GR-20261022-AGENT-SINCRONIZADOR-ACTUALIZACION-CAMBIO-20261021-analysis-1` (`nombra_archivos_reales=0.33`, el resto sobre `approveAt`) más `archivos_existen` en `pass`, `decide` devuelve `approve`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C2. Con el mismo vector, `archivos_existen` en `warn` deja a `decide` en `review`.
+- [x] C2. Con el mismo vector, `archivos_existen` en `warn` deja a `decide` en `review`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C3. Con el mismo vector, `archivos_existen` en `skip` deja a `decide` en `review`.
+- [x] C3. Con el mismo vector, `archivos_existen` en `skip` deja a `decide` en `review`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C4. Con `archivos_existen` en `pass`, otra proposición en banda además de `nombra_archivos_reales` deja a `decide` en `review`.
+- [x] C4. Con `archivos_existen` en `pass`, otra proposición en banda además de `nombra_archivos_reales` deja a `decide` en `review`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C5. Con `archivos_existen` en `pass`, `nombra_archivos_reales=0.05` deja a `decide` en `block`.
+- [x] C5. Con `archivos_existen` en `pass`, `nombra_archivos_reales=0.05` deja a `decide` en `block`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C6. El motivo del `approve` de C1 nombra a `archivos_existen` como respaldo de `nombra_archivos_reales`.
+- [x] C6. El motivo del `approve` de C1 nombra a `archivos_existen` como respaldo de `nombra_archivos_reales`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C7. `runGate` de `analysis` con un evaluador guionado que deja `nombra_archivos_reales=0.46` como única en banda, sobre un ticket cuyas citas existen, escribe un recibo `approve`.
+- [x] C7. `runGate` de `analysis` con un evaluador guionado que deja `nombra_archivos_reales=0.46` como única en banda, sobre un ticket cuyas citas existen, escribe un recibo `approve`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C8. `runGate` de `plan` con citas existentes, con una proposición en banda, sigue escribiendo un recibo `review`.
+- [x] C8. `runGate` de `plan` con citas existentes, con una proposición en banda, sigue escribiendo un recibo `review`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C9. `qa-mechanical` con todos los criterios `verify: manual` escribe un recibo «no aplica»: `noAplica` con el motivo, `escalatedTo` nulo.
+- [x] C9. `qa-mechanical` con todos los criterios `verify: manual` escribe un recibo «no aplica»: `noAplica` con el motivo, `escalatedTo` nulo.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C10. Con todos los criterios `verify: manual`, `runGate` de `qa-mechanical` devuelve código de salida 0 con «NO APLICA» en la salida.
+- [x] C10. Con todos los criterios `verify: manual`, `runGate` de `qa-mechanical` devuelve código de salida 0 con «NO APLICA» en la salida.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C11. Un único criterio `verify: dev` deja un recibo «no aplica».
+- [x] C11. Un único criterio `verify: dev` deja un recibo «no aplica».
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C12. Un criterio cuyo comando no existe sigue dejando un recibo `review` con `escalatedTo` en `human`.
+- [x] C12. Un criterio cuyo comando no existe sigue dejando un recibo `review` con `escalatedTo` en `human`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C13. Un criterio que agota el tiempo sigue dejando un recibo `review`.
+- [x] C13. Un criterio que agota el tiempo sigue dejando un recibo `review`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C14. Una preparación del ambiente que falla sigue dejando un recibo `review`.
+- [x] C14. Una preparación del ambiente que falla sigue dejando un recibo `review`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C15. Un criterio manual junto a otro con comando que pasa deja un recibo `approve` sin campo `noAplica`.
+- [x] C15. Un criterio manual junto a otro con comando que pasa deja un recibo `approve` sin campo `noAplica`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C16. Con todos los criterios con comando en verde, el recibo es `approve` sin campo `noAplica`.
+- [x] C16. Con todos los criterios con comando en verde, el recibo es `approve` sin campo `noAplica`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C17. `estadoPublicoDelTicket` no cuenta como compuerta pendiente un recibo «no aplica» de `qa-mechanical`.
+- [x] C17. `estadoPublicoDelTicket` no cuenta como compuerta pendiente un recibo «no aplica» de `qa-mechanical`.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C18. `markFromReceipt` sobre el recibo «no aplica» de C9 no marca ningún criterio.
+- [x] C18. `markFromReceipt` sobre el recibo «no aplica» de C9 no marca ningún criterio.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C19. Las pruebas existentes ajustadas a propósito pasan con la aserción de «no aplica».
+- [x] C19. Las pruebas existentes ajustadas a propósito pasan con la aserción de «no aplica».
       <!-- test: npx vitest run tests/gate-mecanico.test.ts tests/gate-verify-dev.test.ts -->
-- [ ] C20. Las pruebas de regresión de la decisión, del evaluador por comando, de la preparación del ambiente, del análisis por tipo, de las citas, del marcado de criterios pasan sin cambios.
+- [x] C20. Las pruebas de regresión de la decisión, del evaluador por comando, de la preparación del ambiente, del análisis por tipo, de las citas, del marcado de criterios pasan sin cambios.
       <!-- test: npx vitest run tests/gate-decide.test.ts tests/comando-fallo-entorno.test.ts tests/preparacion-ambiente.test.ts tests/diagnostico-por-tipo.test.ts tests/statehash-archivos-citados.test.ts tests/cierre-criterios.test.ts tests/gate-impacto-nulo.test.ts -->
 
 ## Puntos
@@ -147,11 +147,26 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Modo: flujo completo (el ticket cambia una compuerta del propio harness). Se siguió el plan aprobado paso por paso; pruebas primero, vistas en rojo (10 de 16 fallaban por la regla nueva; las de regresión C12 a C16 pasaban antes y después).
+
+- `packages/gate/src/decide.ts`: `GateDefinition.respaldoMecanico`, el tipo `RespaldoMecanico`, la función pura `respaldadasPorChequeos(definición, chequeos)` y el parámetro opcional `respaldadas` de `decide`. Una proposición en banda respaldada sale de `inBand`, de `notApproving` y de la banda firmada, después del veto del `block` (que no cambia, D-003). `GateDecision.noAplica`.
+- `packages/gate/src/definitions.ts`: `ANALYSIS_GATE` declara `nombra_archivos_reales` respaldada por `archivos_existen`; `PLAN_GATE` no.
+- `packages/gate/src/receipt.ts`: `GateReceipt.noAplica` opcional y aditivo (sin subir `receiptVersion`); `buildReceipt` lo copia.
+- `packages/engine/src/gate.ts`: `runGate` pasa los respaldos comprobados a `decide` y deja una nota en el recibo cuando la banda se resolvió por el chequeo; la rama `soloManual` decide `approve` del motor sin proposiciones y con `noAplica`; el informe dice «RESULTADO: NO APLICA». La preparación fallida y la falla del entorno tras la evaluación no cambian (D-004).
+- Desvío menor del plan, declarado: `decide` recibe `respaldadas` como lista de `{ propositionId, checkId }` y no de ids sueltos, para que el motivo del `approve` pueda nombrar el chequeo (C6) sin que `decide` conozca la definición; `respaldadasPorChequeos` arma esa lista y la usan `runGate` y las pruebas de C1 a C6.
+- Pruebas: `tests/gate-sin-review-espurio.test.ts` (nuevo, C1 a C18). Cambiadas a propósito, como declara el plan: `tests/gate-mecanico.test.ts` («si todos los criterios son manuales…») y `tests/gate-verify-dev.test.ts` (sus dos casos de criterio manual o `verify: dev`) pasan de REVIEW a NO APLICA. Ninguna otra prueba existente se tocó.
+- Verificado en el cambio: `npm run build` limpio; `eslint` y `prettier --check` limpios en los archivos tocados; `tsc --noEmit` solo reporta errores que ya traían `tests/*-vista*.test.ts` y `tests/ajustes-proveedores.test.ts`, ajenos al ticket.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del worktree (o del repositorio tras integrar). Requisitos de ambiente: Node 24 y `npm ci` hecho; ningún servicio externo, ninguna clave.
+
+1. `npx vitest run tests/gate-sin-review-espurio.test.ts` — esperado: 16 pruebas en verde (C1 a C18).
+2. `npx vitest run tests/gate-mecanico.test.ts tests/gate-verify-dev.test.ts` — esperado: 24 en verde con la aserción «NO APLICA» (C19).
+3. `npx vitest run tests/gate-decide.test.ts tests/comando-fallo-entorno.test.ts tests/preparacion-ambiente.test.ts tests/diagnostico-por-tipo.test.ts tests/statehash-archivos-citados.test.ts tests/cierre-criterios.test.ts tests/gate-impacto-nulo.test.ts` — esperado: 99 en verde, sin cambios en esos archivos (C20).
+4. Regresión ampliada corrida por el agente: `npx vitest run tests/autonomous-*.test.ts tests/code-review*.test.ts tests/entrega-tope.test.ts tests/estado-publico*.test.ts tests/gate-*.test.ts tests/qa-*.test.ts tests/receipt*.test.ts tests/recibo-motivos.test.ts tests/transitions.test.ts tests/umbrales-por-evaluador.test.ts` — 41 archivos, 611 pruebas en verde.
+
+Validación manual: ninguna necesaria. Para verla en un registro real, `node packages/cli/dist/main.js gate qa-mechanical --id <ticket con todos los criterios verify: manual>` debe imprimir «RESULTADO: NO APLICA» y salir con 0; los 4 REVIEW viejos de SaiOpenCloud no se reescriben (append-only).
 
 ## QA
 
@@ -180,7 +195,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-10-24",
+    "session_reference": null,
+    "model": "claude-sonnet-5-5",
+    "reasoning_effort": "high",
+    "notes": "Fase de implementación en un subagente sonnet de la corrida orquestada: la sesión no expone tokens ni costo, así que no se declaran números. El gasto completo queda en la sesión del orquestador.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación de la corrida orquestada; la sesión no expone sus totales",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -289,6 +320,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-10-23",
+    "at": "2026-10-23T23:58:16.749Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:04:02.065Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:04:09.479Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

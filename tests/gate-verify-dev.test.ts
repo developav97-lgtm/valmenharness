@@ -75,7 +75,7 @@ describe("la configuración del ambiente", () => {
 });
 
 describe("qa-mechanical", () => {
-  it("rechaza dev sin ambiente y conserva la revisión de un criterio manual", async () => {
+  it("rechaza dev sin ambiente y deja «no aplica» un criterio manual", async () => {
     writeFixtureTicket(lab, {
       id: TICKET,
       type: "FEATURE",
@@ -99,7 +99,7 @@ describe("qa-mechanical", () => {
       criterios: "- [ ] La pantalla conserva el contraste.\n      <!-- verify: manual -->",
     });
     const manual = await runGate(paths(), { gateId: "qa-mechanical", ticketId: TICKET });
-    expect(manual.stdout).toContain("REVIEW");
+    expect(manual.stdout).toContain("NO APLICA");
     expect(manual.stderr).toBe("");
   });
 
@@ -114,7 +114,7 @@ describe("qa-mechanical", () => {
     });
 
     const result = await runGate(paths(), { gateId: "qa-mechanical", ticketId: TICKET });
-    expect(result.stdout).toContain("REVIEW");
+    expect(result.stdout).toContain("NO APLICA");
     expect(result.stderr).toBe("");
   });
 });
