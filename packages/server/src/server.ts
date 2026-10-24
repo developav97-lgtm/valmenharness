@@ -144,7 +144,7 @@ import { listFeatureRows, readFeatureDetail, summarizeFeatures } from "./feature
 import { guardarFotoEnTicket, leerLineaDeTiempo } from "./timeline.js";
 import { readExecutionPanel, readExecutionVisibleMessages } from "./execution-panel.js";
 import { readSourceFreshness } from "./source-freshness.js";
-import { esSesionValida, leerAgentesDeCorrida } from "./agentes.js";
+import { esSesionValida, jornadaVigenteDelProyecto, leerAgentesDeCorrida } from "./agentes.js";
 import { leerInicio } from "./inicio.js";
 import { anotarResultadoDelResponsable, decisionesPorRatificar } from "@valmen/engine";
 import {
@@ -1102,7 +1102,14 @@ export async function handleApi(
   if (method === "GET" && path === "/api/journeys") {
     try {
       const project = proyectoAutorizadoParaEjecucion(context);
-      return { status: 200, body: readJourneyRoadmap(project) };
+      // La vigente: la del avance o, si todas terminaron, la última (R-VIS-001). `?todas=1`
+      // devuelve el histórico; en los dos casos la respuesta declara cuál es la vigente.
+      const vigente = jornadaVigenteDelProyecto(project, new Date());
+      const roadmap =
+        valorDeQuery(query, "todas") !== undefined || vigente === null
+          ? readJourneyRoadmap(project)
+          : readJourneyRoadmap(project, { journeyId: vigente });
+      return { status: 200, body: { ...roadmap, vigente } };
     } catch (caught) {
       return { status: 400, body: { error: toFailure(caught).message } };
     }

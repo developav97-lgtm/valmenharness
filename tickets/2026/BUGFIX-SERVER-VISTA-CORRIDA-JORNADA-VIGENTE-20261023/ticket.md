@@ -4,7 +4,7 @@ id: BUGFIX-SERVER-VISTA-CORRIDA-JORNADA-VIGENTE-20261023
 title: API de jornadas, vista Corrida y agentes limitados a la jornada vigente
 type: BUGFIX
 module: SERVER
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -116,43 +116,43 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: Con nueve jornadas registradas, cuya última tiene 7 tickets, `GET /api/journeys` devuelve una sola jornada, con esos 7 tickets.
+- [x] C1: Con nueve jornadas registradas, cuya última tiene 7 tickets, `GET /api/journeys` devuelve una sola jornada, con esos 7 tickets.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C2: Con el mismo registro, `GET /api/journeys?todas=1` devuelve las nueve jornadas.
+- [x] C2: Con el mismo registro, `GET /api/journeys?todas=1` devuelve las nueve jornadas.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C3: La respuesta de `GET /api/journeys` declara en `vigente` el id de la jornada vigente.
+- [x] C3: La respuesta de `GET /api/journeys` declara en `vigente` el id de la jornada vigente.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C4: `readJourneyRoadmap` con `journeyId` devuelve solo esa jornada.
+- [x] C4: `readJourneyRoadmap` con `journeyId` devuelve solo esa jornada.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C5: `readJourneyRoadmap` sin `journeyId` devuelve todas las jornadas, como hoy.
+- [x] C5: `readJourneyRoadmap` sin `journeyId` devuelve todas las jornadas, como hoy.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts tests/journey-roadmap.test.ts -->
-- [ ] C6: Con ocho jornadas anteriores de tickets cerrados y una vigente de 7, el panel «Entregados» de la vista Corrida lista solo tickets de la vigente.
+- [x] C6: Con ocho jornadas anteriores de tickets cerrados y una vigente de 7, el panel «Entregados» de la vista Corrida lista solo tickets de la vigente.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C7: Con ese mismo registro, la tarjeta «cerrados» de la vista Corrida cuenta solo los tickets de la vigente.
+- [x] C7: Con ese mismo registro, la tarjeta «cerrados» de la vista Corrida cuenta solo los tickets de la vigente.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C8: Con una jornada vigente posterior a los 42 subagentes de una sesión tocada hoy, `GET /api/corrida/agentes` no devuelve ninguno de los 42.
+- [x] C8: Con una jornada vigente posterior a los 42 subagentes de una sesión tocada hoy, `GET /api/corrida/agentes` no devuelve ninguno de los 42.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C9: Un subagente cuyo ticket pertenece a la jornada vigente aparece aunque haya arrancado antes de su alta.
+- [x] C9: Un subagente cuyo ticket pertenece a la jornada vigente aparece aunque haya arrancado antes de su alta.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C10: Un subagente cuyo ticket no está en la jornada vigente aparece si arrancó después de su alta.
+- [x] C10: Un subagente cuyo ticket no está en la jornada vigente aparece si arrancó después de su alta.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C11: Un subagente arrancado después de la primera revisión de la jornada vigente, pero antes de la última, aparece.
+- [x] C11: Un subagente arrancado después de la primera revisión de la jornada vigente, pero antes de la última, aparece.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C12: Sin jornadas registradas, `leerAgentesDeCorrida` devuelve todos los subagentes de la sesión.
+- [x] C12: Sin jornadas registradas, `leerAgentesDeCorrida` devuelve todos los subagentes de la sesión.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C13: La fila de la sesión principal se mantiene cuando se filtran todos sus subagentes.
+- [x] C13: La fila de la sesión principal se mantiene cuando se filtran todos sus subagentes.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C14: Las pruebas existentes del inventario de compatibilidad siguen en verde sin editarlas.
+- [x] C14: Las pruebas existentes del inventario de compatibilidad siguen en verde sin editarlas.
       <!-- test: npx vitest run tests/journeys-api.test.ts tests/incremental-events-api.test.ts tests/journey-roadmap.test.ts tests/jornada-cerrada.test.ts tests/execution-cli.test.ts tests/execution-mcp.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/api-rutas.test.ts tests/vista-corrida.test.ts tests/jornadas-progreso-pantalla.test.ts tests/reconexion-mc.test.ts tests/vista-agentes-marco.test.ts tests/vista-marco-responsivo.test.ts tests/estado-publico-web.test.ts tests/actividad-agentes.test.ts tests/agentes-obsoletos.test.ts tests/portafolio.test.ts tests/exports-sin-uso.test.ts -->
-- [ ] C15: El monorepo compila con el cambio.
+- [x] C15: El monorepo compila con el cambio.
       <!-- test: npx tsc --build tsconfig.build.json -->
 - [ ] C16: Con el registro real de SaiOpenCloud, el panel «Entregados» de la vista Corrida en el navegador lista solo tickets de JOR-20261023.
       <!-- verify: manual -->
 - [ ] C17: Con el registro real de SaiOpenCloud, la tabla de agentes de la vista Corrida en el navegador no lista subagentes de la sesión `ebc5f448-aa8b-4b4e-a3f8-eb87ca29484a`.
       <!-- verify: manual -->
-- [ ] C18: Con dos jornadas registradas, `valmen execution journeys --json` devuelve las dos.
+- [x] C18: Con dos jornadas registradas, `valmen execution journeys --json` devuelve las dos.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts tests/execution-cli.test.ts -->
-- [ ] C19: Con dos jornadas registradas, la herramienta MCP `ver_jornadas` devuelve las dos.
+- [x] C19: Con dos jornadas registradas, la herramienta MCP `ver_jornadas` devuelve las dos.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts tests/execution-mcp.test.ts -->
 
 ## Puntos
@@ -163,11 +163,39 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Modo: harness completo, según el plan aprobado (D1–D6). Sin desvíos del plan.
+
+Cambios:
+- `packages/engine/src/journey-roadmap.ts`: `readJourneyRoadmap` acepta `journeyId` opcional; con él, `journeys` lleva solo esa jornada; sin él, todas (la CLI `valmen execution journeys` y el MCP `ver_jornadas` no cambian).
+- `packages/engine/src/journeys.ts`: `altaDeJornada(project, journeyId)`, el `occurredAt` de la primera revisión de la jornada (D3); aditiva, el tipo `Journey` no cambia.
+- `packages/server/src/agentes.ts`: `jornadaVigenteDelProyecto` (D1: `jornadaVigente(...) ?? última jornada ?? null`), `Lectura.primerEventoEn` y el filtro `esDeLaVigente` en `leerAgentesDeCorrida` (D4); sin `project`, sin jornadas o con historial ilegible no se filtra (D5); la fila de la sesión principal no se filtra (D6). El portafolio hereda el filtro sin cambios.
+- `packages/server/src/server.ts`: `GET /api/journeys` devuelve solo la vigente y declara `vigente`; con `?todas=1` devuelve el histórico, también con `vigente` (D2).
+- `packages/server/web/index.html` (`vistaCorrida`): `filas` sale de la jornada cuyo `journeyId` es `jornadas.vigente`, o de todas si la respuesta no trae `vigente` (D2). La llamada sigue siendo exactamente `api("GET", "/api/journeys")`.
+- `tests/vista-corrida-jornada-vigente.test.ts` (nuevo): una prueba por regla (R-VIS-001 con `handleApi` y `readJourneyRoadmap`; R-VIS-002 con `ejecutarInterfaz`; R-VIS-003 con `leerAgentesDeCorrida` y `handleApi`) y las regresiones de la CLI y del MCP. Se vio en rojo antes de implementar (9 de 12 fallaban por la razón esperada: la API devolvía las nueve jornadas, sin `vigente`, y el lector listaba los subagentes viejos; pasaban los casos «sin jornadas» y «entre la primera y la última revisión», que ya se cumplían) y en verde después.
+- Ninguna prueba existente se editó ni se puso en rojo.
+
+Tamaño real: unas 94 líneas de producción y 380 de pruebas (contra unas 80 y 290 previstas), bajo `delivery-budget: 600`.
+
+Qué mirar en el navegador (lo hace el orquestador tras integrar; C16 y C17 quedan sin marcar):
+1. Recompilar (`npm run build`) y levantar `valmen serve` sobre SaiOpenCloud; abrir `#/corrida` (o `#/agentes`).
+2. C16: el panel «Entregados» lista solo tickets de JOR-20261023 (7 filas en total en la vista, no 125) y la tarjeta «cerrados» cuenta solo los cerrados de esa jornada.
+3. C17: la tabla «Agentes vivos» no lista subagentes de la sesión `ebc5f448-aa8b-4b4e-a3f8-eb87ca29484a` de las jornadas del 21 y el 22; la fila de la sesión principal sigue ahí.
+4. `GET /api/journeys` devuelve una jornada y `vigente: "JOR-20261023"`; `GET /api/journeys?todas=1` devuelve las nueve.
+5. El detalle plegado «Detalle de la jornada» muestra solo la vigente (D2).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: `.claude/worktrees/ticket-vista-corrida-jornada-vigente` (la raíz del repositorio, con `npm run build` hecho). Requisitos de ambiente: Node 24; nada más, todo corre sobre registros y `home` temporales.
+
+| Comando | Resultado esperado |
+|---|---|
+| `npx vitest run tests/vista-corrida-jornada-vigente.test.ts` | 12 pruebas en verde: API (C1–C3), motor (C4, C5), vista (C6, C7), agentes (C8–C13), CLI y MCP (C18, C19) |
+| `npx vitest run tests/journeys-api.test.ts tests/incremental-events-api.test.ts tests/journey-roadmap.test.ts tests/jornada-cerrada.test.ts tests/execution-cli.test.ts tests/execution-mcp.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/api-rutas.test.ts tests/vista-corrida.test.ts tests/jornadas-progreso-pantalla.test.ts tests/reconexion-mc.test.ts tests/vista-agentes-marco.test.ts tests/vista-marco-responsivo.test.ts tests/estado-publico-web.test.ts tests/actividad-agentes.test.ts tests/agentes-obsoletos.test.ts tests/portafolio.test.ts tests/exports-sin-uso.test.ts` | Regresión (C14): 20 archivos y 315 pruebas en verde, sin editar ninguna |
+| `npx tsc --build tsconfig.build.json` | Compila sin errores (C15) |
+
+Resultado de esta sesión: los tres comandos en verde; `eslint` limpio sobre los archivos tocados; `valmen secrets` sin hallazgos. La suite completa no se corrió (la corre el orquestador al integrar).
+
+Validación manual (C16, C17): los pasos de «Qué mirar en el navegador» de la sección Implementación, con el servidor levantado sobre el registro real de SaiOpenCloud.
 
 ## QA
 
@@ -196,7 +224,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-10-24",
+    "session_reference": null,
+    "model": "claude-sonnet-5-5",
+    "reasoning_effort": "high",
+    "notes": "Fase implementation del ticket, subagente sonnet; sin números disponibles.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación lanzado por el orquestador; la sesión no expone sus números, el gasto completo queda en la sesión del orquestador",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -269,6 +313,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:28:39.893Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:31:54.876Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:33:27.028Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

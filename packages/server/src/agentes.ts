@@ -32,8 +32,11 @@ import { basename, join } from "node:path";
 
 import {
   choosePaths,
+  altaDeJornada,
   createExecutionContract,
+  jornadaVigente,
   nombresDeWorktree,
+  readJourneys,
   readExecutionActivity,
   readTicket,
   type AuthorizedProject,
@@ -111,6 +114,8 @@ interface Lectura {
   ultimaHerramienta: string | null;
   ultimaHerramientaEn: number | null;
   ultimoEventoEn: number | null;
+  /** Hora (ms) del primer evento con marca de tiempo: cuándo arrancó el agente. */
+  primerEventoEn: number | null;
   cerro: boolean;
   pendiente: boolean;
   /** Hora absoluta (ms) de la pregunta elegida, o null. */
@@ -166,6 +171,7 @@ function leerTranscript(contenido: string): Lectura {
     ultimaHerramienta: null,
     ultimaHerramientaEn: null,
     ultimoEventoEn: null,
+    primerEventoEn: null,
     cerro: false,
     pendiente: false,
     preguntaDesde: null,
@@ -195,6 +201,9 @@ function leerTranscript(contenido: string): Lectura {
     const marca =
       typeof evento["timestamp"] === "string" ? Date.parse(evento["timestamp"]) : NaN;
     const tieneMarca = Number.isFinite(marca);
+    if (tieneMarca && (lectura.primerEventoEn === null || marca < lectura.primerEventoEn)) {
+      lectura.primerEventoEn = marca;
+    }
     if (tieneMarca && (lectura.ultimoEventoEn === null || marca > lectura.ultimoEventoEn)) {
       lectura.ultimoEventoEn = marca;
     }
@@ -513,6 +522,38 @@ export interface OpcionesDeLectura {
   readonly conTexto?: boolean;
 }
 
+/**
+ * La jornada vigente que muestran la API y los agentes: la del avance (`jornadaVigente`) o, si
+ * todas terminaron, la última registrada (spec s2). `null` si no hay ninguna.
+ */
+export function jornadaVigenteDelProyecto(
+  project: AuthorizedProject,
+  ahora: Date,
+): string | null {
+  return jornadaVigente(project, ahora) ?? readJourneys(project).at(-1)?.journeyId ?? null;
+}
+
+/** La vigente y su alta, o `null` si no se puede decidir (sin proyecto, sin jornadas o historial ilegible). */
+function jornadaVigenteConAlta(
+  project: AuthorizedProject | undefined,
+  ahora: number,
+): { readonly journeyId: string; readonly tickets: ReadonlySet<string>; readonly alta: number | null } | null {
+  if (project === undefined) return null;
+  try {
+    const journeyId = jornadaVigenteDelProyecto(project, new Date(ahora));
+    if (journeyId === null) return null;
+    const jornada = readJourneys(project).find((j) => j.journeyId === journeyId);
+    const alta = Date.parse(altaDeJornada(project, journeyId) ?? "");
+    return {
+      journeyId,
+      tickets: new Set((jornada?.tickets ?? []).map((t) => t.ticketId)),
+      alta: Number.isFinite(alta) ? alta : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Último estado de actividad registrado por ticket (por cursor), o vacío sin proyecto. */
 function actividadPorTicket(project: AuthorizedProject | undefined): Map<string, string> {
   const resultado = new Map<string, { cursor: number; estado: string }>();
@@ -570,6 +611,22 @@ function preguntaDe(
   };
 }
 
+/**
+ * Si el subagente es de la jornada vigente: su ticket está en ella, o arrancó en o después de su
+ * alta. Sin hora de arranque solo cuenta el ticket.
+ */
+function esDeLaVigente(
+  lectura: Lectura,
+  vigente: { readonly tickets: ReadonlySet<string>; readonly alta: number | null },
+): boolean {
+  if (lectura.ticket !== null && vigente.tickets.has(lectura.ticket)) return true;
+  return (
+    vigente.alta !== null &&
+    lectura.primerEventoEn !== null &&
+    lectura.primerEventoEn >= vigente.alta
+  );
+}
+
 /** Una fila por la sesión principal y otra por cada subagente; vacío si no hay subagentes. */
 export function leerAgentesDeCorrida(
   root: string,
@@ -582,6 +639,7 @@ export function leerAgentesDeCorrida(
 
   const conTexto = opciones.conTexto === true;
   const actividad = actividadPorTicket(opciones.project);
+  const vigente = jornadaVigenteConAlta(opciones.project, ahora);
   const filas: AgenteDeCorrida[] = [];
 
   const principal = leerConCache(ruta);
@@ -612,6 +670,8 @@ export function leerAgentesDeCorrida(
   for (const archivo of archivosDeSubagentes(ruta)) {
     const lectura = leerConCache(archivo);
     if (lectura === null) continue;
+    // R-VIS-003: un subagente de una corrida anterior no se muestra aunque la sesión se reutilice.
+    if (vigente !== null && !esDeLaVigente(lectura, vigente)) continue;
 
     const fin = fines.get(basename(archivo, ".jsonl").replace(/^agent-/, ""));
     const estado: EstadoDeAgente =

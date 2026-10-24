@@ -10945,7 +10945,9 @@
         const lista = Array.isArray(agentesRespuesta) ? agentesRespuesta : agentesRespuesta?.agentes;
         const agentes = Array.isArray(lista) ? lista : [];
         const tickets = Array.isArray(registro?.tickets) ? registro.tickets : [];
-        const filas = (jornadas?.journeys ?? []).flatMap((j) => j.tickets ?? []);
+        // Solo la jornada vigente (R-VIS-002); un servidor anterior no declara `vigente` y se pintan todas.
+        const jornadasVigentes = (jornadas?.journeys ?? []).filter((j) => jornadas?.vigente === undefined || j.journeyId === jornadas.vigente);
+        const filas = jornadasVigentes.flatMap((j) => j.tickets ?? []);
         const vivos = agentesVivos(agentes);
         // La vista ya leyó a los agentes: la cuenta del menú sale de aquí y no de
         // una segunda petición (`marcarPendientes` no la pide con Agentes abierta).

@@ -70,7 +70,11 @@ export interface JourneyRoadmap {
 /** Reúne hechos persistidos; no concede permisos ni cambia el estado de trabajo. */
 export function readJourneyRoadmap(
   project: AuthorizedProject,
-  options: { readonly at?: string | undefined } = {},
+  options: {
+    readonly at?: string | undefined;
+    /** Solo esta jornada; sin ella, todas (la CLI y el MCP siguen devolviendo el histórico). */
+    readonly journeyId?: string | undefined;
+  } = {},
 ): JourneyRoadmap {
   const at = options.at ?? new Date().toISOString();
   const authorization = readJourneyAuthorization(project);
@@ -86,7 +90,12 @@ export function readJourneyRoadmap(
       dispatchExecutors: authorization.dispatchExecutors,
     }),
     journeys: Object.freeze(
-      readJourneys(project).map((journey) =>
+      readJourneys(project)
+        .filter(
+          (journey) =>
+            options.journeyId === undefined || journey.journeyId === options.journeyId,
+        )
+        .map((journey) =>
         Object.freeze({
           journeyId: journey.journeyId,
           revisionId: journey.revisionId,

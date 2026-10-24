@@ -241,6 +241,17 @@ export function readJourneys(project: AuthorizedProject): readonly Journey[] {
 }
 
 /**
+ * Cuándo se dio de alta una jornada: el `occurredAt` de su **primera** revisión, o `null` si no
+ * existe. `readJourneys` proyecta la última foto, que una re-revisión del día adelanta.
+ */
+export function altaDeJornada(project: AuthorizedProject, journeyId: string): string | null {
+  for (const line of readJourneyLines(project)) {
+    if (isRevision(line) && line.journeyId === journeyId) return line.occurredAt;
+  }
+  return null;
+}
+
+/**
  * La jornada creada más recientemente, con su última foto, leída solo desde la raíz del registro.
  *
  * Es para el vigilante de avisos, que conoce las rutas y no el proyecto autorizado: no valida el
