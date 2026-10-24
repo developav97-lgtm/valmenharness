@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-TOPE-TAMANO-DESCOMPOSICION-20261023
 title: Descomposición que estima el tamaño de cada ticket y rechaza los que pasan el tope
 type: FEATURE
 module: ENGINE
-workflow_status: intake
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -45,52 +45,88 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: la descomposición de una feature (`valmen feature decompose`, el botón de la vista y la herramienta MCP `descomponer_feature`, que convergen en `decomposeFeature` de `packages/engine/src/decompose.ts`) y el `tickets.yaml` que produce. Solo R-DIM-001; R-DIM-002 (ids de AP y ADR) lo cubre IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023 (`.valmen/features/corrida-autonoma/tickets.yaml:116-118`).
+- Usuario o rol afectado: el PO que descompone una feature y el orquestador de la corrida, que hoy descubren durante el análisis de cada ticket que hay que partirlo.
+- Comportamiento actual: el arquitecto devuelve por ticket solo `id`, `title` y `depends_on`; ninguna compuerta conoce el tamaño de un ticket hasta su plan, donde `valmen precheck plan` compara «Tamaño previsto» con `delivery-budget` y los criterios con el tope de 20. En SaiOpenCloud eso dio 12 particiones a mitad de corrida (`.valmen/features/corrida-autonoma/assets/revision-corridas-saiopencloud-20261019-23.md:74-76` y `:214-215`).
+- Comportamiento esperado: el grafo que propone el arquitecto lleva, por ticket, una estimación de líneas y de criterios; la validación de la descomposición rechaza un ticket estimado sobre 20 criterios o sobre unas 900 líneas, nombrándolo, y entonces no se escribe el `tickets.yaml`, la feature no pasa a `decomposed` y no hay nada que materializar (escenario «Ticket estimado en 24 criterios», `.valmen/features/corrida-autonoma/spec/s6-descomposicion/spec.md:6-15`).
 
 ## Diagnóstico
 
 - Causa comprobada (con `ruta:línea`):
+  - La propuesta no tiene dónde llevar una estimación: `DecompositionProposal` declara por ticket `id`, `title` y `depends_on` (`packages/engine/src/decompose.ts:45-59`) y el esquema estructurado que reciben los proveedores exige exactamente esos tres con `additionalProperties: false` (`packages/engine/src/decompose.ts:466-481`), así que un modelo que quisiera estimar no puede devolverlo.
+  - El contrato del grafo tampoco: `FeatureTicket` tiene `id`, `title` y `dependsOn` (`packages/core/src/feature.ts:192-200`); `proposalToYaml` copia solo esos campos (`packages/engine/src/decompose.ts:251-257`); `leerTicket` lee solo esos y descarta cualquier otra clave sin aviso (`packages/core/src/tickets-yaml.ts:170-195`), y `renderTicketsYaml` escribe solo esos (`packages/core/src/tickets-yaml.ts:420-438`).
+  - La validación que decide si se escribe el grafo no mira el tamaño: tras `parseTicketsYaml` (`packages/engine/src/decompose.ts:333`) corre `assertDecomposable` (`:337`), que comprueba ciclos y cobertura y nada más (`packages/core/src/feature.ts:376-394`); si pasa, se escribe (`packages/engine/src/decompose.ts:339-343`) y los tres llamadores pasan la feature a `decomposed` (`packages/cli/src/features.ts:411`, `packages/server/src/server.ts:969`).
+  - El tope existe solo como instrucción en texto: la skill del proyecto pide 300 a 700 líneas, que pasar de unas 900 se parta y como máximo 20 criterios (`.valmen/skills/descomposicion/SKILL.md:14-16`), y llega al arquitecto por `projectRulesFor` (`packages/engine/src/decompose.ts:166-175`); ni el prompt (`packages/engine/src/decompose.ts:381-420`) ni el sistema (`:423-452`) le piden una estimación, y el código no comprueba que la cumpla.
+  - El tope de tamaño se mide recién en el plan de cada ticket: `excede_el_tope_sin_decision` (`packages/engine/src/revision-previa.ts:409-417`, contra `delivery-budget`, `packages/engine/src/tamano-entrega.ts:56-72`) y `mas_criterios_que_el_tope` con `TOPE_DE_CRITERIOS = 20` (`packages/engine/src/revision-previa.ts:57`). Es la «medición al analizar» que la revisión pide adelantar a la descomposición.
+  - La materialización tampoco lo frena: `readDecomposition` valida solo los huecos de cobertura (`packages/engine/src/materialize.ts:221-279`).
+  - Memoria: AP-011 (`.valmen/memory/aprendizajes.md:92`) es el mismo flujo —la skill de descomposición no llegaba al arquitecto y partía de más—; se arregló que la skill llegue, pero no hay compuerta que compruebe lo que pide. Ningún otro aprendizaje trata el tope al descomponer.
 - Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+  - El tope de líneas de la descomposición: la spec y la skill dicen «unas 900» y `delivery-budget` vale 600 (`.valmen/config.yaml:33`), que mide la entrega real y solo avisa (`packages/engine/src/tamano-entrega.ts:1-4`). Se decide en el plan si es una constante de 900 o una clave nueva con 900 por defecto; `.valmen/config.yaml` no se modifica en este ticket.
+  - Un ticket de la propuesta sin estimación: la spec dice «DEBE estimar», así que lo conservador es que el esquema la exija y la validación rechace un ticket sin ella. Eso pone en rojo a propósito las pruebas que descomponen con `PROPUESTA` sin estimaciones (`tests/feature-decompose.test.ts:78-107`, usada en `:378`, `:506` y `:604`); el plan debe declararlo o elegir otra vía.
+  - Un `tickets.yaml` escrito a mano o ya materializado sin estimaciones (el de corrida-autonoma, `.valmen/features/corrida-autonoma/tickets.yaml:1-30`) tiene que seguir leyéndose, anexándose y materializándose; la hipótesis es que la estimación es opcional al leer y obligatoria solo para la propuesta del arquitecto. Falta decidir en el plan si `readDecomposition` también rechaza un grafo con una estimación sobre el tope.
+- Consumidores afectados: `packages/cli/src/features.ts:365-411` (`feature decompose`), `packages/server/src/server.ts:919-971` (botón de la vista), `packages/mcp/src/tools.ts:2948-2961` (`descomponer_feature`, vía el CLI), `renderDecomposition` (`packages/engine/src/decompose.ts:355-378`, el resumen impreso), `attachTicketToFeature` y `detach` que reescriben el grafo con `renderTicketsYaml` (`packages/engine/src/features.ts:544` y `:622`) y deben conservar las estimaciones, la vista de la feature (`packages/server/src/features.ts:348-377`) y `readDecomposition` (`packages/engine/src/materialize.ts:221`).
+- Archivos y flujo investigados: `decomposeFeature` lee la feature y la spec (`packages/engine/src/decompose.ts:305-316`) → `callModel` con `SISTEMA_DESCOMPOSICION`, `decompositionPrompt` y `ESQUEMA_DESCOMPOSICION` (`packages/cli/src/features.ts:387-395`) → `exigirPropuesta` (`packages/engine/src/decompose.ts:275-290`) → `proposalToYaml` → `parseTicketsYaml` → `assertDecomposable` → escritura → `advanceFeature(decomposed)`. Pruebas existentes: `tests/feature-decompose.test.ts` (parser, ida y vuelta byte a byte en `:262`, regla genérica en `:484`), `tests/materializar-feature.test.ts` y `tests/anexar-a-feature.test.ts`.
+- Riesgos y compatibilidad: la ida y vuelta byte a byte (`tests/feature-decompose.test.ts:262-265`) obliga a que un ticket sin estimación se escriba igual que hoy; los proveedores con salida estructurada estricta exigen que toda propiedad nueva esté en `required`; el lector YAML devuelve textos, así que la estimación se lee como número desde un texto y un valor no numérico debe fallar con mensaje de esquema; agregar la estimación no debe cambiar la cobertura ni el orden. Sin datos ni clientes desplegados que migrar: es el motor del harness.
+- Impactos de sync, migración, Docker o despliegue: ninguno; cambia el motor del harness (`@valmen/core` y `@valmen/engine`) y su prompt, sin sincronización, migraciones, contenedores ni despliegue.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: política por defecto del PO; se evalúa con `valmen gate plan --evaluator cascade` y, en APPROVE, se aprueba con `valmen approve-by-authorization`. El ticket no cambia ninguna compuerta de ticket (analysis, plan, qa-mechanical, code-review): cambia la validación de la descomposición de una feature.
+- Alcance y exclusiones: R-DIM-001 solo. Entra la estimación por ticket (`estimated_lines`, `estimated_criteria`) en la propuesta del arquitecto, en el contrato de `tickets.yaml` y en la validación de `decomposeFeature` y de `materializeFeature`. Decisiones del agente: D-001 (tope de 900 líneas como constante, separado de `delivery-budget`), D-002 (la propuesta sin estimación se rechaza) y D-003 (`materializeFeature` también rechaza). Quedan fuera R-DIM-002, `.valmen/config.yaml`, `readDecomposition` (la usan `packages/engine/src/delegation.ts:113` y `packages/engine/src/feature-verify.ts:59`, que no cambian), la vista de la feature (`packages/server/src/features.ts:348-377`, no muestra las estimaciones), `renderDecomposition` y el tope de criterios del precheck de plan. Trazabilidad: C1 a C16 cubren R-DIM-001; C17 a C19 son regresión.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/tope-tamano-descomposicion.test.ts` con una tabla de casos sobre `decomposeFeature` (24 criterios, 950 líneas, borde 20/900, sin `estimated_lines`, sin `estimated_criteria`, dos tickets sobre el tope), la ida y vuelta de `parseTicketsYaml`/`renderTicketsYaml` con estimaciones, un `estimated_criteria: muchos`, `ESQUEMA_DESCOMPOSICION`, `SISTEMA_DESCOMPOSICION`, `materializeFeature` sobre un `tickets.yaml` escrito a mano (24 criterios; sin estimaciones) y `attachTicketToFeature` sobre un grafo con estimaciones; verlas fallar con `npx vitest run tests/tope-tamano-descomposicion.test.ts`. (C1–C16)
+  2. `packages/core/src/feature.ts`: `FeatureTicket` (forma de mapa) y `NormalizedTicket` ganan `estimatedLines?: number` y `estimatedCriteria?: number`; `decompositionTickets` (`packages/core/src/feature.ts:223`) los copia cuando están. (C7, C13)
+  3. `packages/core/src/tickets-yaml.ts`: `leerTicket` lee `estimated_lines` y `estimated_criteria` como entero no negativo desde el texto y falla con `malo` (`EXIT_SCHEMA`) ante otro valor; `renderTicketsYaml` los escribe después de `depends_on` solo cuando están, así que un grafo sin estimaciones se escribe byte a byte igual que hoy. (C7, C8, C9, C16)
+  4. Nuevo `packages/engine/src/tope-descomposicion.ts`: `TOPE_DE_LINEAS_AL_DESCOMPONER = 900` (D-001) y `ticketsSobreElTope(tickets, { exigirEstimacion })`, que usa `TOPE_DE_CRITERIOS` de `packages/engine/src/revision-previa.ts:57` y devuelve, por ticket, el motivo («estimado en 24 criterios, más que el tope de 20», «estimado en 950 líneas…», «sin estimación de líneas»); `assertDentroDelTope(tickets, opciones, contexto)` falla con `EXIT_INVARIANT` listando todos los tickets y pidiendo partirlos. Se exporta desde `packages/engine/src/index.ts`. (C1, C3, C4, C5, C6, C13)
+  5. `packages/engine/src/decompose.ts`: `DecompositionProposal` y `ESQUEMA_DESCOMPOSICION` agregan `estimated_lines` y `estimated_criteria` (tipo `integer`, en `required`); `proposalToYaml` los copia; `decomposeFeature`, después de `assertDecomposable` (`packages/engine/src/decompose.ts:337`) y antes de escribir, llama a `assertDentroDelTope` con `exigirEstimacion: true` (D-002); `SISTEMA_DESCOMPOSICION` agrega la regla de estimar cada ticket y partir el que pase de 20 criterios o de 900 líneas, sin tocar la regla 4 (`tests/feature-decompose.test.ts:484`). (C1, C2, C3, C4, C5, C6, C7, C10, C11, C12)
+  6. `packages/engine/src/materialize.ts`, `materializeFeature`: tras `readDecomposition` (`packages/engine/src/materialize.ts:576`) y antes de crear el primero, `assertDentroDelTope` con `exigirEstimacion: false` (D-003): un ticket sin estimación pasa. (C13, C14, C15)
+  7. Ajustar a propósito las fixtures `PROPUESTA` de `tests/feature-decompose.test.ts:78-107` y `tests/features-view.test.ts:474-492` (ver «Pruebas existentes que cambian») y correr `npx vitest run tests/feature-decompose.test.ts tests/features-view.test.ts` (C18); correr sin cambios `npx vitest run tests/materializar-feature.test.ts tests/anexar-a-feature.test.ts tests/feature-verify.test.ts tests/delegation.test.ts tests/plantilla-y-materializacion.test.ts` (C17) y `npx tsc --build tsconfig.build.json` (C19). (C17, C18, C19)
+- Pruebas existentes que cambian a propósito: solo las fixtures `PROPUESTA` de `tests/feature-decompose.test.ts:78-107` y `tests/features-view.test.ts:474-492`, que ganan `estimated_lines` y `estimated_criteria` en cada ticket; ninguna aserción cambia. Motivo: D-002, la propuesta sin estimación pasa a rechazarse, como pide R-DIM-001.
+- Impactos declarados: ninguno; el ticket no declara sincronización, migración ni contenedores.
+- Tamaño previsto: unas 400 líneas (130 de producción, 270 de pruebas nuevas o ajustadas), 19 criterios.
+- Si excede el tope: no excede el tope (600 de `delivery-budget`).
+- Rollback (obligatorio): revertir el commit del ticket con `git revert <hash>`; un `tickets.yaml` escrito con estimaciones se sigue leyendo después del revert porque `leerTicket` ignora las claves que no conoce (`packages/core/src/tickets-yaml.ts:186-194`), y los grafos sin estimaciones no cambian en ningún sentido.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-DIM-001: La descomposición DEBE estimar el tamaño de cada ticket y rechazar los que pasan el tope
+- [ ] C1. Con un ticket estimado en 24 criterios, `decomposeFeature` rechaza la propuesta con un mensaje que nombra ese ticket.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C2. Tras el rechazo de C1 no existe `tickets.yaml` en la carpeta de la feature.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C3. Con un ticket estimado en 950 líneas, `decomposeFeature` rechaza la propuesta con un mensaje que nombra ese ticket.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C4. Un ticket estimado en 20 criterios con 900 líneas se acepta.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C5. Un ticket de la propuesta al que le falta una de las dos estimaciones se rechaza con un mensaje que nombra ese ticket.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C6. Con dos tickets sobre el tope, el mensaje del rechazo nombra a los dos.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C7. El `tickets.yaml` que escribe `decomposeFeature` lleva las dos estimaciones de cada ticket.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C8. Un `tickets.yaml` con estimaciones pasa por `parseTicketsYaml` y `renderTicketsYaml` sin cambiar un byte.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C9. Un `estimated_criteria` que no es un entero falla con el código de salida de esquema.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C10. `ESQUEMA_DESCOMPOSICION` declara las dos estimaciones como propiedades obligatorias del ticket.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C11. `SISTEMA_DESCOMPOSICION` nombra el tope de 20 criterios por ticket.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C12. `SISTEMA_DESCOMPOSICION` nombra el tope de 900 líneas por ticket.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C13. `materializeFeature` sobre un `tickets.yaml` escrito a mano con un ticket estimado en 24 criterios falla con un mensaje que nombra ese ticket.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C14. Tras el fallo de C13 el registro no tiene ninguno de los tickets del grafo.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C15. Un `tickets.yaml` sin estimaciones se sigue materializando.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C16. Anexar un ticket a un grafo con estimaciones conserva las estimaciones de los tickets que ya estaban.
+      <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
+- [ ] C17. Las pruebas existentes de materialización, anexado, verificación de la feature, delegación pasan sin cambios.
+      <!-- test: npx vitest run tests/materializar-feature.test.ts tests/anexar-a-feature.test.ts tests/feature-verify.test.ts tests/delegation.test.ts tests/plantilla-y-materializacion.test.ts -->
+- [ ] C18. Las pruebas de descomposición con las fixtures ajustadas a propósito pasan.
+      <!-- test: npx vitest run tests/feature-decompose.test.ts tests/features-view.test.ts -->
+- [ ] C19. El monorepo compila sin errores de tipos.
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -152,6 +188,78 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:08:15.951Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:11:17.665Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Qué tope de líneas aplica la descomposición?\",\"eleccion\":\"Constante de 900 líneas en el motor (TOPE_DE_LINEAS_AL_DESCOMPONER), separada de delivery-budget\",\"alternativas\":[\"usar delivery-budget (600)\",\"clave nueva en config.yaml con 900 por defecto\"],\"criterio\":\"La spec pide unas 900 líneas y la skill del proyecto dice lo mismo; delivery-budget mide la entrega real y solo avisa; no se toca .valmen/config.yaml\",\"fuente\":\".valmen/features/corrida-autonoma/spec/s6-descomposicion/spec.md:8-10, .valmen/skills/descomposicion/SKILL.md:14, packages/engine/src/tamano-entrega.ts:1-4\",\"reversion\":\"Cambiar la constante o revertir el commit del ticket\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:11:18.124Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Se acepta un ticket de la propuesta del arquitecto sin estimación?\",\"eleccion\":\"No: el esquema exige las dos estimaciones y decomposeFeature rechaza el ticket que no las trae; las fixtures PROPUESTA de dos archivos de prueba ganan las estimaciones a propósito\",\"alternativas\":[\"estimación opcional: solo se rechaza la que pasa el tope\"],\"criterio\":\"La spec dice DEBE estimar; lo conservador es no aceptar un grafo sin la medida que la compuerta necesita\",\"fuente\":\".valmen/features/corrida-autonoma/spec/s6-descomposicion/spec.md:6-10, tests/feature-decompose.test.ts:78-107, tests/features-view.test.ts:474-492\",\"reversion\":\"Volver a la estimación opcional quitando la exigencia en decomposeFeature y en ESQUEMA_DESCOMPOSICION\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:11:18.526Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Un tickets.yaml escrito a mano con una estimación sobre el tope se materializa?\",\"eleccion\":\"No: materializeFeature rechaza el ticket estimado sobre el tope antes de escribir; un grafo sin estimaciones se sigue materializando\",\"alternativas\":[\"comprobar solo en decomposeFeature\",\"comprobar en readDecomposition, que también usan delegation y feature verify\"],\"criterio\":\"El escenario pide que no se materialice; comprobarlo en materializeFeature cierra la vía manual sin cambiar delegación ni verify, y conserva los grafos ya escritos\",\"fuente\":\".valmen/features/corrida-autonoma/spec/s6-descomposicion/spec.md:12-15, packages/engine/src/materialize.ts:566-576, packages/engine/src/delegation.ts:113\",\"reversion\":\"Quitar la comprobación de materializeFeature\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:12:06.860Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:18:37.043Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"quote\":\"El plan cubre las seis proposiciones con pasos concretos y pruebas asignadas. La compuerta corre antes de escribir en `decomposeFeature` y antes de crear el primer ticket en `materializeFeature`. Las estimaciones se conservan en el modelo, el parseo y el render. Los grafos sin estimaciones no cambian, y las fixtures se ajustan sin tocar ninguna aserción.\",\"planHash\":\"sha256:a6b90efb5a208ed56d91530a033170f5e8d0acf97dda764b9324f8b0b8cd359a\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a\",\"reviewerModel\":\"claude-sonnet-5-5\",\"stage\":\"plan\",\"receiptId\":\"GR-20261024-FEATURE-ENGINE-TOPE-TAMANO-DESCOMPOSICION-20261023-plan-1\",\"receiptStateHash\":\"sha256:b952e599f110d2bae11ad77fe4fc6e095e8bd785f50c6f80fdf754a7c80bb254\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:18:44.061Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO) (fuente revisor, hash sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a), plan sha256:a6b90efb5a208ed56d91530a033170f5e8d0acf97dda764b9324f8b0b8cd359a."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:18:44.061Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
