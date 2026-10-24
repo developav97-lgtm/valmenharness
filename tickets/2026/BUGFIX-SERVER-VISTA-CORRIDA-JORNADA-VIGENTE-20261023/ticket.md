@@ -146,9 +146,9 @@ Ninguno.
       <!-- test: npx vitest run tests/journeys-api.test.ts tests/incremental-events-api.test.ts tests/journey-roadmap.test.ts tests/jornada-cerrada.test.ts tests/execution-cli.test.ts tests/execution-mcp.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/api-rutas.test.ts tests/vista-corrida.test.ts tests/jornadas-progreso-pantalla.test.ts tests/reconexion-mc.test.ts tests/vista-agentes-marco.test.ts tests/vista-marco-responsivo.test.ts tests/estado-publico-web.test.ts tests/actividad-agentes.test.ts tests/agentes-obsoletos.test.ts tests/portafolio.test.ts tests/exports-sin-uso.test.ts -->
 - [x] C15: El monorepo compila con el cambio.
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C16: Con el registro real de SaiOpenCloud, el panel «Entregados» de la vista Corrida en el navegador lista solo tickets de JOR-20261023.
+- [x] C16: Con el registro real de SaiOpenCloud, el panel «Entregados» de la vista Corrida en el navegador lista solo tickets de JOR-20261023.
       <!-- verify: manual -->
-- [ ] C17: Con el registro real de SaiOpenCloud, la tabla de agentes de la vista Corrida en el navegador no lista subagentes de la sesión `ebc5f448-aa8b-4b4e-a3f8-eb87ca29484a`.
+- [x] C17: Con el registro real de SaiOpenCloud, la tabla de agentes de la vista Corrida en el navegador no lista subagentes de la sesión `ebc5f448-aa8b-4b4e-a3f8-eb87ca29484a`.
       <!-- verify: manual -->
 - [x] C18: Con dos jornadas registradas, `valmen execution journeys --json` devuelve las dos.
       <!-- test: npx vitest run tests/vista-corrida-jornada-vigente.test.ts tests/execution-cli.test.ts -->
@@ -206,7 +206,16 @@ Validación manual (C16, C17): los pasos de «Qué mirar en el navegador» de la
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-10-24",
+    "kind": "x-e2e",
+    "description": "Navegador (Claude Browser) sobre valmen serve --root SaiOpenCloud en :4181, main 1424615, 2026-10-23: #/corrida con SaiOpenCloud muestra Entregados 7 y Cerrados 7, todos de JOR-20261023 (llaves-de-acceso), antes 125 filas (C16); la tabla de agentes solo trae la fila de la sesión principal, ningún subagente de ebc5f448 (C17); GET /api/journeys devuelve 1 jornada con vigente JOR-20261023 y ?todas=1 devuelve 9.",
+    "reference": null,
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -349,6 +358,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":474,\"borradas\":5,\"total\":479,\"tope\":600,\"pasaElTope\":false,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:35:33.810Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
