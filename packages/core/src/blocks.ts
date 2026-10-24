@@ -287,11 +287,24 @@ export function validateEvidence(
 
   for (const entry of entries) {
     const id = entryId(entry, "EVIDENCE");
+    // `affected_files` es opcional: la lleva la evidencia de un cierre sin puntos, que es donde
+    // quedan los archivos de la entrega cuando ningún punto los declara (R-CIE-003).
     requireExactKeys(
       entry,
       ["id", "date", "kind", "description", "reference", "point_id"],
       id,
+      ["affected_files"],
     );
+    if ("affected_files" in entry) {
+      const archivos = entry["affected_files"];
+      if (
+        !Array.isArray(archivos) ||
+        archivos.length === 0 ||
+        archivos.some((a) => typeof a !== "string" || a.trim() === "")
+      ) {
+        fail(`${id}.affected_files debe ser una lista no vacía de rutas.`);
+      }
+    }
 
     validateIsoDate(entry["date"], `${id}.date`);
 

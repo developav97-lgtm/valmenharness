@@ -48,7 +48,12 @@ import {
 import { hashState } from "@valmen/gate";
 
 import { motivoDeArbolNoVigente } from "./arbol-probado.js";
-import { unmarkedCriteria, unmarkedMessage } from "./criteria-marks.js";
+import {
+  deferredMessage,
+  deferredWithoutFollowUp,
+  unmarkedCriteria,
+  unmarkedMessage,
+} from "./criteria-marks.js";
 import { type RegistryPaths, codeReviewExigida, findTicket } from "./discovery.js";
 import { decisionesPorRatificar, mensajeDeRatificacionPendiente } from "./agent-decisions.js";
 import { motivoDeAprobacionPorAutorizacionInvalida } from "./approval-eligibility.js";
@@ -587,11 +592,31 @@ function applyTicket(
     if (qaStatus === "approved" && !hasApprovedQaCycle(document.blocks.QA ?? [])) {
       fail("closed requiere un ciclo QA aprobado y confirmado.", EXIT_INVARIANT);
     }
+    // Un punto en `verified` es un hallazgo que nadie cerró (R-CIE-001): `qa_approved` lo deja
+    // pasar a propósito, pero el ticket no se cierra con él abierto.
+    const verificados = (document.blocks.Puntos ?? [])
+      .filter((punto) => punto.status === "verified")
+      .map((punto) => String(punto.id));
+    if (verificados.length > 0) {
+      fail(
+        `closed requiere que ningún punto siga en verified: ${verificados.join(", ")}. ` +
+          "Ciérralo antes con `valmen transition --entity point --point-id <ID> --to closed`.",
+        EXIT_INVARIANT,
+      );
+    }
     // Cada criterio, marcado o declarado «no aplica» con su motivo (R-CTRL-004): un cierre
     // con criterios sin marcar afirma a la vez que el ticket está aprobado y que hay
     // criterios que nadie miró.
     const sinMarcar = unmarkedCriteria(document.text);
     if (sinMarcar.length > 0) fail(unmarkedMessage(sinMarcar), EXIT_INVARIANT);
+    // Un «no aplica» que difiere el trabajo cita el ticket que lo retoma, y ese ticket existe
+    // (R-CIE-002): si no, el criterio queda aplazado sin que nadie lo vaya a retomar.
+    const diferidos = deferredWithoutFollowUp(
+      document.text,
+      request.ticketId,
+      (id) => findTicket(request.paths, id) !== undefined,
+    );
+    if (diferidos.length > 0) fail(deferredMessage(diferidos), EXIT_INVARIANT);
     const cierreCoherente = (document.blocks.Cierre ?? []).some(
       (entrada) => entrada.qa_status === qaStatus,
     );

@@ -29,3 +29,5 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023","stage":"plan","usedAt":"2026-10-23T23:39:54.744Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023","stage":"plan","usedAt":"2026-10-23T23:35:58.648Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-TOPE-TAMANO-DESCOMPOSICION-20261023","stage":"plan","usedAt":"2026-10-24T00:18:37.043Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"BUGFIX-ENGINE-CIERRE-SIN-VERIFIED-NI-DIFERIDOS-20261023","stage":"plan","usedAt":"2026-10-24T00:06:10.923Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023","stage":"plan","usedAt":"2026-10-23T23:59:30.059Z"}

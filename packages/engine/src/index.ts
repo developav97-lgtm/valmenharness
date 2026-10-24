@@ -50,6 +50,7 @@ export * from "./journey-roadmap.js";
 export * from "./journey-wave.js";
 export * from "./journey-brief.js";
 export * from "./journey-handoff.js";
+export * from "./journey-report.js";
 export * from "./execution-activity.js";
 export * from "./execution-sessions.js";
 export * from "./execution-models.js";
