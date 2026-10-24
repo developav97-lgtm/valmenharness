@@ -347,7 +347,9 @@ describe("valmen close", () => {
     expect(estadoDe()).toBe("closed");
     const ticket = leerTicket();
     expect(ticket.match(/Resultado del PO:/g)).toHaveLength(1);
-    expect(ticket.match(/"id": "POINT-001"/g)).toHaveLength(1);
+    // Sin puntos no se inventa uno (R-CIE-003): el bloque queda vacío y la evidencia no se duplica.
+    expect(ticket).toMatch(/## Puntos\n\n```json\n\[\]\n```/);
+    expect(ticket.match(/"id": "EVIDENCE-\d+"/g)).toHaveLength(1);
   });
   it("guarda el consumo real de las sesiones del ticket antes de cerrar, como close-attempt", () => {
     const home = mkdtempSync(join(tmpdir(), "valmen-home-"));
@@ -383,7 +385,7 @@ describe("valmen close", () => {
   });
 
   it("crea la evidencia con referencia de árbol aunque el ticket ya traiga otra evidencia sin ella", () => {
-    // El punto de QA hace falta para anotar evidencia: se arma el estado previo a mano.
+    // La primera corrida deja la evidencia con árbol y se detiene antes del ciclo de QA.
     const primera = closeCommand(PATHS(), CIERRE, {
       head: () => {
         throw new Error("git no responde");

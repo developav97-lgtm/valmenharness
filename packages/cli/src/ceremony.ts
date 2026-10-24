@@ -26,7 +26,6 @@ import {
   type RegistryPaths,
   addAiUsage,
   addEvidence,
-  addPoint,
   addRetest,
   aprobacionDePlanVigente,
   closeAttempt,
@@ -236,8 +235,9 @@ export type ResultadoDeCierre =
     };
 
 /**
- * La cadena de QA y cierre con las palabras del PO: resultado en `## Pruebas`, `in_qa`, punto con
- * archivos, evidencia, ciclo de QA con el HEAD, retest, `qa_approved`, consumo y `closed`.
+ * La cadena de QA y cierre con las palabras del PO: resultado en `## Pruebas`, `in_qa`, evidencia
+ * con los archivos, ciclo de QA con el HEAD, retest del punto si lo hay, `qa_approved`, consumo y
+ * `closed`. Un ticket sin puntos se cierra sin ellos: no se inventa uno (R-CIE-003).
  *
  * Retoma por estado: cada bloque se anexa solo si falta, así una repetición no duplica nada.
  */
@@ -274,26 +274,8 @@ export function cerrarConQaDelPo(
       if (v.exitCode !== 0) return parar(v.stderr, v);
       transition({ paths, ticketId, entity: "ticket", to: "in_qa" });
     }
-    if (actual().blocks.Puntos.length === 0) {
-      paso = "punto de QA";
-      if (o.files.length === 0) {
-        const r = error("close requiere --files para anotar el punto de QA.", EXIT_SCHEMA);
-        return parar(r.stderr, r);
-      }
-      addPoint({
-        paths,
-        ticketId,
-        title: `Verificación delegada de ${ticketId}`,
-        severity: "normal",
-        actual: "La implementación está entregada y falta verificar sus criterios.",
-        expected:
-          "Los criterios del ticket se cumplen y sus pruebas dan el resultado esperado.",
-        affectedFiles: o.files,
-      });
-      for (const to of ["analyzed", "in_progress", "awaiting_retest"]) {
-        transition({ paths, ticketId, entity: "point", pointId: "POINT-001", to });
-      }
-    }
+    // Sin puntos no se inventa uno (R-CIE-003): los archivos de la entrega viajan en la evidencia.
+    const conPunto = actual().blocks.Puntos.some((p) => p.id === "POINT-001");
     // El ciclo de QA con `commit:` exige una evidencia con referencia de árbol: una evidencia
     // previa sin ella (p. ej. una prueba anotada a mano) no la sustituye.
     const conArbol = (actual().blocks.Evidencia as readonly { reference?: unknown }[]).some(
@@ -301,11 +283,15 @@ export function cerrarConQaDelPo(
     );
     if (!conArbol) {
       paso = "evidencia";
+      if (!conPunto && o.files.length === 0) {
+        const r = error("close requiere --files con los archivos de la entrega.", EXIT_SCHEMA);
+        return parar(r.stderr, r);
+      }
       addEvidence({
         paths,
         ticketId,
         kind: "automated-test",
-        pointId: "POINT-001",
+        ...(conPunto ? { pointId: "POINT-001" } : { affectedFiles: o.files }),
         reference: "worktree",
         description: o.tests.split("\n")[0] as string,
       });
@@ -321,7 +307,7 @@ export function cerrarConQaDelPo(
     }
     if (actual().fields.workflow_status === "in_qa") {
       paso = "retest del punto";
-      if (actual().blocks.Retests.length === 0) {
+      if (conPunto && actual().blocks.Retests.length === 0) {
         addRetest({
           paths,
           ticketId,
@@ -332,8 +318,9 @@ export function cerrarConQaDelPo(
       }
       paso = "cierre del punto";
       if (
+        conPunto &&
         String(actual().blocks.Puntos.find((p) => p.id === "POINT-001")?.status) !==
-        "closed"
+          "closed"
       ) {
         transition({
           paths,
@@ -544,7 +531,7 @@ export function closeCommand(
       .filter((f) => f !== "");
     if (documento.blocks.Puntos.length === 0 && files.length === 0) {
       return error(
-        "close requiere --files con los archivos del punto de QA: no se infieren.",
+        "close requiere --files con los archivos de la entrega: no se infieren.",
         EXIT_SCHEMA,
       );
     }

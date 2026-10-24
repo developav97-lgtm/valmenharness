@@ -116,6 +116,17 @@ export function declaredFunctionalFiles(
       declarados.add(validateFunctionalFile(crudo, ticketPath, root));
     }
   }
+  // La evidencia de un cierre sin puntos también declara los archivos de la entrega (R-CIE-003).
+  for (const evidencia of document.blocks.Evidencia ?? []) {
+    const archivos = evidencia.affected_files;
+    if (archivos === undefined) continue;
+    if (!Array.isArray(archivos)) {
+      fail("affected_files solo admite rutas relativas.", EXIT_REFERENCE);
+    }
+    for (const crudo of archivos) {
+      declarados.add(validateFunctionalFile(crudo, ticketPath, root));
+    }
+  }
 
   return [...declarados].sort();
 }

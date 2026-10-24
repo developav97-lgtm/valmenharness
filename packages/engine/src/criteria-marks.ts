@@ -12,7 +12,7 @@
  * 3. **Un criterio manual no lo marca el agente.** Solo con las palabras literales de quien
  *    lo probó, que quedan en el evento.
  */
-import { MutationLock, fail, parseTicket } from "@valmen/core";
+import { ID_RE, MutationLock, fail, parseTicket } from "@valmen/core";
 import { type GateReceipt, extractCriteriaSpecs } from "@valmen/gate";
 
 import { type RegistryPaths, findTicket } from "./discovery.js";
@@ -90,6 +90,73 @@ export function unmarkedMessage(unmarked: readonly CriterionBox[]): string {
     (resto > 0 ? ` y ${resto} más` : "") +
     ". Los criterios con `test:` se marcan al preparar el cierre desde el recibo de " +
     "`qa-mechanical`; uno `verify: manual` lo marca quien lo probó, con sus palabras."
+  );
+}
+
+/**
+ * El vocabulario con que un motivo «no aplica» difiere el trabajo a otra entrega (R-CIE-002).
+ *
+ * Se aplica solo al motivo, no al enunciado del criterio: «la tarea de la siguiente release hereda
+ * el secreto» es lo que el criterio pide, no un aplazamiento. Las formas de diferir no incluyen
+ * «diferente».
+ */
+export const DEFERRAL_RE =
+  /pr[oó]xim[oa]s?\s+(?:release|entrega|versi[oó]n|sprint)|siguientes?\s+(?:release|entrega|versi[oó]n|sprint)|otr[oa]s?\s+(?:ticket|entrega|release)|quedan?\s+(?:para|pendiente|como\s+pendiente)|dif(?:er(?:id|ir)|ier|ir)|posterior|m[aá]s\s+adelante|se\s+retoma/iu;
+
+/** Un id de ticket en cualquier punto de un texto, con la forma de `ID_RE`. */
+const ID_EN_TEXTO_RE = new RegExp(`\\b${ID_RE.source.slice(1, -1)}\\b`, "g");
+
+/** El motivo de un «no aplica», o `null` si el criterio no lo declara. */
+export function motivoNoAplica(box: CriterionBox): string | null {
+  const m = /no aplica\s*[:—-]\s*(.*)$/i.exec(box.full);
+  return m === null ? null : (m[1] as string).trim();
+}
+
+/** Un criterio diferido sin ticket de seguimiento: la palabra que lo delató y los ids que citó. */
+export interface DeferredCriterion {
+  readonly box: CriterionBox;
+  readonly palabra: string;
+  readonly citados: readonly string[];
+}
+
+/**
+ * Los criterios cuyo «no aplica» difiere el trabajo y no citan un ticket de seguimiento que
+ * exista en el registro (`existe`), distinto del propio ticket.
+ */
+export function deferredWithoutFollowUp(
+  ticketText: string,
+  ownId: string,
+  existe: (id: string) => boolean,
+): DeferredCriterion[] {
+  const diferidos: DeferredCriterion[] = [];
+  for (const box of criterionBoxes(ticketText)) {
+    const motivo = motivoNoAplica(box);
+    if (motivo === null) continue;
+    const palabra = DEFERRAL_RE.exec(motivo);
+    if (palabra === null) continue;
+    const citados = [...new Set(motivo.match(ID_EN_TEXTO_RE) ?? [])].filter(
+      (id) => id !== ownId,
+    );
+    if (citados.some((id) => existe(id))) continue;
+    diferidos.push({ box, palabra: palabra[0], citados });
+  }
+  return diferidos;
+}
+
+/** El mensaje con el que el cierre rechaza un criterio diferido sin ticket de seguimiento. */
+export function deferredMessage(diferidos: readonly DeferredCriterion[]): string {
+  const primero = diferidos[0];
+  if (primero === undefined) return "";
+  const resto = diferidos.length - 1;
+  const citado =
+    primero.citados.length > 0
+      ? ` cita ${primero.citados.join(", ")}, que no está en el registro,`
+      : " no cita ningún ticket";
+  return (
+    `closed requiere el ticket de seguimiento de cada criterio diferido. ` +
+    `«${primero.box.text.slice(0, 100)}» difiere el trabajo («${primero.palabra}») y${citado}` +
+    (resto > 0 ? `; y ${resto} más` : "") +
+    ". Crea el ticket que lo retoma y cítalo en el motivo: «no aplica: … sigue en <TICKET-ID>»."
   );
 }
 
