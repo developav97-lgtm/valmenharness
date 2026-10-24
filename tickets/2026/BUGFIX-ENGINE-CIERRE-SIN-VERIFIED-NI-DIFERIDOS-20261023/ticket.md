@@ -4,8 +4,8 @@ id: BUGFIX-ENGINE-CIERRE-SIN-VERIFIED-NI-DIFERIDOS-20261023
 title: Cierre sin puntos en verified, sin diferidos huérfanos ni punto sintético
 type: BUGFIX
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -164,10 +164,33 @@ Ninguno.
 - Comando 3: `npm run build && node packages/cli/dist/main.js validate --all` — resultado esperado: «Tickets válidos: 253» o más, salida 0 (corrida del agente: 253 válidos).
 - Validación manual (opcional): sobre un ticket de prueba en `qa_approved` con un punto en `verified`, `node packages/cli/dist/main.js transition --id <ID> --entity ticket --to closed` sale con 3 y el mensaje nombra el punto; con un criterio «- [x] … — no aplica: queda para la próxima release», el mismo comando sale con 3 y pide el ticket de seguimiento.
 
+- Resultado del PO: Ratificar y cerrar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-10-24",
+    "build_reference": "commit:58011e85138dfdf4ea05949fdb850d68902b37b3",
+    "environment": "local, main 58011e85, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-10-24",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar y cerrar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -180,6 +203,33 @@ Ninguno.
     "kind": "x-e2e",
     "description": "E2E de la feature corrida-autonoma sobre una copia del repositorio con el CLI de main: siguiente paso pide E2E, reporte con 6 secciones, jornada en fecha local con UTC ya en 24-oct, parte que anexa journey-closed una sola vez, /api/journeys con la vigente y ?todas=1; salida en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
     "reference": "commit:17c5fd77628907f4b542729c593375bdf032d0b6",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-10-24",
+    "kind": "automated-test",
+    "description": "npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
+    "reference": "worktree:sha256:ccc220522d7c2ddc006cd6beb69dcede163585d83455ed6908021cc02ed24c43",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/ceremony.ts",
+      "packages/core/src/blocks.ts",
+      "packages/engine/src/append.ts",
+      "packages/engine/src/criteria-marks.ts",
+      "packages/engine/src/references.ts",
+      "packages/engine/src/transition.ts",
+      "tests/approve-close-shortcut.test.ts",
+      "tests/cierre-criterios.test.ts",
+      "tests/cierre-honesto.test.ts"
+    ]
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-10-24",
+    "kind": "test",
+    "description": "Corrección del falso diferido hallado al cerrar: npx vitest run tests/cierre-honesto.test.ts tests/cierre-criterios.test.ts tests/approve-close-shortcut.test.ts tests/delegation.test.ts → 61 de 61 en verde; la prueba nueva «POINT-001» se vio en rojo antes del arreglo",
+    "reference": "commit:5ceda34779022071c6651ad8a90a518be9a40a6d",
     "point_id": null
   }
 ]
@@ -194,7 +244,19 @@ Ninguno.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-10-24",
+    "technical_summary": "La transición a closed rechaza puntos en verified y criterios diferidos sin ticket de seguimiento existente; el cierre delegado ya no crea el punto sintético.",
+    "functional_summary": "Un ticket no se cierra con un punto sin cerrar ni con un criterio aplazado sin quién lo retome.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Más estricto al cerrar: tickets nuevos con puntos en verified deben cerrarlos antes."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -215,6 +277,36 @@ Ninguno.
     "source": "manual:subagente de Claude Code (opus) lanzado por el orquestador para este ticket; el subagente no expone sus números de sesión",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-10-24",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 14 tickets (BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023 ×20, BUGFIX-SERVER-VISTA-CORRIDA-JORNADA-VIGENTE-20261023 ×16, FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023 ×16, FEATURE-ENGINE-SIGUIENTE-PASO-E2E-CIERRE-FEATURE-20261023 ×15, FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023 ×14), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 1198957 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Revisión ejecuciones saiopencloud semana\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-10-24",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a880aec51bfaebc42",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 29 intervención(es) sobre el registro, 0 con fallo. 29 de 106 mensajes tocaron el registro. Subagente de la sesión 4ded9408-c2af-4689-b69a-d5d649c8b21b; su gasto no está en la madre. Duró 31 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. Caché leída 16362181 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 205935,
+    "output_tokens": 75930,
+    "total_tokens": 281865,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a880aec51bfaebc42",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -352,6 +444,123 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:12:58.266Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-007\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:46.254Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:46.602Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:46.969Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:47.219Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:47.440Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:47.667Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:15:12.749Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿Cómo se corrige el falso diferido que detuvo el cierre de este ticket, si qa_approved solo admite pasar a closed y no se puede anotar un punto?\",\"eleccion\":\"Corregir motivoNoAplica para ignorar lo citado entre «», con prueba en rojo primero, en un commit aparte, y cerrar con el motor corregido\",\"alternativas\":[\"Reabrir el ticket tras cerrarlo a la fuerza\",\"Reescribir los criterios del ticket para que no citen el ejemplo\"],\"criterio\":\"El defecto es del código, no de los criterios; reescribir el registro para esquivar la regla escondería el defecto\",\"fuente\":\"packages/engine/src/criteria-marks.ts:110 y packages/core/src/transitions.ts:65 (qa_approved solo va a closed)\",\"reversion\":\"git revert 5ceda34779022071c6651ad8a90a518be9a40a6d\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:15:13.244Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:15:44.107Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:15:50.722Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:15:55.973Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:15:56.668Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
   }
 ]
 ```

@@ -1,1 +1,10 @@
 {"kind":"grant","id":"DEL-20261023-001","at":"2026-10-23T23:27:24.883Z","actor":"Juan Andrade","quote":"Ejecuta el feature corrida-autonoma en corrida orquestada","scope":{"feature":"corrida-autonoma","tickets":[]}}
+{"kind":"close","ticketId":"FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023","detail":"QA aprobado y ticket cerrado","at":"2026-10-24T01:13:16.252Z"}
+{"kind":"close","ticketId":"BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023","detail":"QA aprobado y ticket cerrado","at":"2026-10-24T01:13:43.732Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023","detail":"QA aprobado y ticket cerrado","at":"2026-10-24T01:13:46.022Z"}
+{"kind":"stop","ticketId":"BUGFIX-ENGINE-CIERRE-SIN-VERIFIED-NI-DIFERIDOS-20261023","detail":"closed requiere el ticket de seguimiento de cada criterio diferido. «C2 (R-CIE-002): La transición a `closed` con un criterio «no aplica: queda para la próxima release» » difiere el trabajo («queda para») y no cita ningún ticket; y 3 más. Crea el ticket que lo retoma y cítalo en el motivo: «no aplica: … sigue en <TICKET-ID>».","at":"2026-10-24T01:13:47.858Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023","detail":"QA aprobado y ticket cerrado","at":"2026-10-24T01:13:49.723Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-TOPE-TAMANO-DESCOMPOSICION-20261023","detail":"QA aprobado y ticket cerrado","at":"2026-10-24T01:13:51.502Z"}
+{"kind":"close","ticketId":"BUGFIX-SERVER-VISTA-CORRIDA-JORNADA-VIGENTE-20261023","detail":"QA aprobado y ticket cerrado","at":"2026-10-24T01:13:53.316Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-SIGUIENTE-PASO-E2E-CIERRE-FEATURE-20261023","detail":"QA aprobado y ticket cerrado","at":"2026-10-24T01:13:55.194Z"}
+{"kind":"close","ticketId":"IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023","detail":"QA aprobado y ticket cerrado","at":"2026-10-24T01:13:56.953Z"}

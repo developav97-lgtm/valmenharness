@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-SIGUIENTE-PASO-E2E-CIERRE-FEATURE-20261023
 title: Siguiente paso de la jornada exige E2E, cierre de feature y reporte
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -155,10 +155,33 @@ Se siguió el plan aprobado sin salirse de él. Prueba primero: `tests/jornada-s
 - Resultado de la sesión: 111 pruebas en verde en los seis archivos, `tsc` sin errores, `eslint` sin hallazgos en los archivos nuevos, 19 archivos de prueba que mencionan USAGE o `journey next` (401 pruebas) en verde.
 - Limitación: el paso no corre el E2E ni escribe su evidencia (D-001): solo lo pide.
 
+- Resultado del PO: Ratificar y cerrar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-10-24",
+    "build_reference": "commit:58011e85138dfdf4ea05949fdb850d68902b37b3",
+    "environment": "local, main 58011e85, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-10-24",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar y cerrar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -172,6 +195,21 @@ Se siguió el plan aprobado sin salirse de él. Prueba primero: `tests/jornada-s
     "description": "E2E de la feature corrida-autonoma sobre una copia del repositorio con el CLI de main: siguiente paso pide E2E, reporte con 6 secciones, jornada en fecha local con UTC ya en 24-oct, parte que anexa journey-closed una sola vez, /api/journeys con la vigente y ?todas=1; salida en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
     "reference": "commit:17c5fd77628907f4b542729c593375bdf032d0b6",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-10-24",
+    "kind": "automated-test",
+    "description": "npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
+    "reference": "worktree:sha256:64111e51414343ed9b37e19e1444e3928688589d15f9cd454890a927698a0ea0",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/commands.ts",
+      "packages/cli/src/main.ts",
+      "packages/engine/src/index.ts",
+      "packages/engine/src/journey-next-step.ts",
+      "tests/jornada-siguiente-paso.test.ts"
+    ]
   }
 ]
 ```
@@ -185,7 +223,19 @@ Se siguió el plan aprobado sin salirse de él. Prueba primero: `tests/jornada-s
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-10-24",
+    "technical_summary": "journey next --wave agrega «Siguiente paso de la jornada»: E2E de la feature pendiente, cierre de la feature y reporte con parte.",
+    "functional_summary": "El motor le dice al orquestador cuándo correr el E2E, cerrar la feature y entregar el reporte.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Aditivo y de solo lectura en la salida de journey next."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -361,6 +411,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:01.099Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:53.516Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:53.882Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:54.204Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:54.405Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:54.597Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:54.786Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:55.005Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

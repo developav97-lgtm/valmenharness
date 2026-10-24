@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023
 title: Jornada nombrada por fecha local y plan del día con los tickets heredados
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -145,10 +145,33 @@ Corrido por el agente en el worktree el 2026-10-23: los cuatro en verde; además
 
 Validación manual (opcional): en un proyecto con `time-zone: America/Bogota`, después de las 19:00 hora de Colombia, `valmen journey plan --project <id> --tickets <ID>` debe imprimir `Plan del día JOR-<fecha de hoy en Colombia>`; si la jornada anterior tenía tickets sin cerrar, debajo de `Heredados de JOR-…` aparece una línea por ticket con su estado entre paréntesis.
 
+- Resultado del PO: Ratificar y cerrar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-10-24",
+    "build_reference": "commit:58011e85138dfdf4ea05949fdb850d68902b37b3",
+    "environment": "local, main 58011e85, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-10-24",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar y cerrar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -162,6 +185,21 @@ Validación manual (opcional): en un proyecto con `time-zone: America/Bogota`, d
     "description": "E2E de la feature corrida-autonoma sobre una copia del repositorio con el CLI de main: siguiente paso pide E2E, reporte con 6 secciones, jornada en fecha local con UTC ya en 24-oct, parte que anexa journey-closed una sola vez, /api/journeys con la vigente y ?todas=1; salida en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
     "reference": "commit:17c5fd77628907f4b542729c593375bdf032d0b6",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-10-24",
+    "kind": "automated-test",
+    "description": "npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
+    "reference": "worktree:sha256:6ca8eaec9a317f54da6271098ce585e25c76f9a2c61b06388a0dbcbc68f8f3c3",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/commands.ts",
+      "packages/engine/src/discovery.ts",
+      "packages/engine/src/journey-advance.ts",
+      "packages/engine/src/journey-plan.ts",
+      "tests/jornada-fecha-local-heredados.test.ts"
+    ]
   }
 ]
 ```
@@ -175,7 +213,19 @@ Validación manual (opcional): en un proyecto con `time-zone: America/Bogota`, d
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-10-24",
+    "technical_summary": "La jornada se nombra con la zona time-zone del proyecto (America/Bogota en el harness) y el plan del día lista los heredados con su estado.",
+    "functional_summary": "Una corrida de noche en Colombia cae en la jornada de ese día y el plan dice qué tickets vienen de la jornada anterior.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: clave opcional; sin ella se nombra en UTC como antes."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -342,6 +392,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:00.159Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-007\",\"D-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:14.677Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:14.963Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:15.287Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:15.484Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:15.684Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:15.878Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:16.068Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

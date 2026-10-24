@@ -4,8 +4,8 @@ id: IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
 title: Skill corrida-orquestada con recorrido completo, cierre y reporte por defecto
 type: IMPROVEMENT
 module: ADAPTER
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -163,10 +163,33 @@ Directorio de ejecución: la raíz del worktree (o del repositorio tras integrar
 - Validación manual: ninguna. `node packages/cli/dist/main.js sync --check` solo avisa de archivos proyectados ausentes en el worktree (ya ocurría sin el cambio) y no avisa de presupuesto.
 - La suite completa la corre el orquestador al integrar.
 
+- Resultado del PO: Ratificar y cerrar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-10-24",
+    "build_reference": "commit:58011e85138dfdf4ea05949fdb850d68902b37b3",
+    "environment": "local, main 58011e85, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-10-24",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar y cerrar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -180,6 +203,23 @@ Directorio de ejecución: la raíz del worktree (o del repositorio tras integrar
     "description": "E2E de la feature corrida-autonoma sobre una copia del repositorio con el CLI de main: siguiente paso pide E2E, reporte con 6 secciones, jornada en fecha local con UTC ya en 24-oct, parte que anexa journey-closed una sola vez, /api/journeys con la vigente y ?todas=1; salida en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
     "reference": "commit:17c5fd77628907f4b542729c593375bdf032d0b6",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-10-24",
+    "kind": "automated-test",
+    "description": "npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
+    "reference": "worktree:sha256:6ebab607f90880d91bc05975ee215005c12070c66829bdd36e3f61c1d1b39e27",
+    "point_id": null,
+    "affected_files": [
+      ".valmen/skills/corrida-orquestada/SKILL.md",
+      ".valmen/skills/corrida-orquestada/referencias/cierre.md",
+      ".valmen/skills/corrida-orquestada/referencias/decisiones-e-ids.md",
+      "skills/corrida-orquestada/SKILL.md",
+      "skills/corrida-orquestada/referencias/cierre.md",
+      "skills/corrida-orquestada/referencias/decisiones-e-ids.md",
+      "tests/skill-corrida-orquestada.test.ts"
+    ]
   }
 ]
 ```
@@ -193,7 +233,19 @@ Directorio de ejecución: la raíz del worktree (o del repositorio tras integrar
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-10-24",
+    "technical_summary": "Skill corrida-orquestada 1.5.0: delegación al empezar, decisiones validables sin preguntar, preguntas en lote, E2E, cierre de feature, reporte y limpieza (referencias/cierre.md y decisiones-e-ids.md).",
+    "functional_summary": "Una corrida orquestada hace por defecto el recorrido completo y al final entrega el reporte con las decisiones.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Proyectar a SaiOpenCloud con valmen sync."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -369,6 +421,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:02.072Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"EVENT-009\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:55.398Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:55.696Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:56.007Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:56.218Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:56.394Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:56.589Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:56.779Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

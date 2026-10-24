@@ -4,8 +4,8 @@ id: BUGFIX-SERVER-VISTA-CORRIDA-JORNADA-VIGENTE-20261023
 title: API de jornadas, vista Corrida y agentes limitados a la jornada vigente
 type: BUGFIX
 module: SERVER
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -197,10 +197,33 @@ Resultado de esta sesión: los tres comandos en verde; `eslint` limpio sobre los
 
 Validación manual (C16, C17): los pasos de «Qué mirar en el navegador» de la sección Implementación, con el servidor levantado sobre el registro real de SaiOpenCloud.
 
+- Resultado del PO: Ratificar y cerrar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-10-24",
+    "build_reference": "commit:58011e85138dfdf4ea05949fdb850d68902b37b3",
+    "environment": "local, main 58011e85, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-10-24",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar y cerrar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -222,6 +245,22 @@ Validación manual (C16, C17): los pasos de «Qué mirar en el navegador» de la
     "description": "E2E de la feature corrida-autonoma sobre una copia del repositorio con el CLI de main: siguiente paso pide E2E, reporte con 6 secciones, jornada en fecha local con UTC ya en 24-oct, parte que anexa journey-closed una sola vez, /api/journeys con la vigente y ?todas=1; salida en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
     "reference": "commit:17c5fd77628907f4b542729c593375bdf032d0b6",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-10-24",
+    "kind": "automated-test",
+    "description": "npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
+    "reference": "worktree:sha256:2b60ecb9e8ef82b92371bdb0d2bd93b0cbc817d5b61b551654326f44c85720fa",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/journey-roadmap.ts",
+      "packages/engine/src/journeys.ts",
+      "packages/server/src/agentes.ts",
+      "packages/server/src/server.ts",
+      "packages/server/web/index.html",
+      "tests/vista-corrida-jornada-vigente.test.ts"
+    ]
   }
 ]
 ```
@@ -235,7 +274,19 @@ Validación manual (C16, C17): los pasos de «Qué mirar en el navegador» de la
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-10-24",
+    "technical_summary": "/api/journeys devuelve la jornada vigente (histórico con ?todas=1); la vista Corrida cuenta solo la vigente y los agentes se filtran a la jornada vigente.",
+    "functional_summary": "La vista Corrida ya no muestra los tickets ni los agentes de corridas anteriores.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Cambia el valor por defecto de /api/journeys; la CLI y el MCP siguen devolviendo el histórico."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -384,6 +435,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:12:59.119Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-005\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:51.721Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:52.006Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:52.304Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:52.497Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:52.715Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:52.927Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:53.117Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

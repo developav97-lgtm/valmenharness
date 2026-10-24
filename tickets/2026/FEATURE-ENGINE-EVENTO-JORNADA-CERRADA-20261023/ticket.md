@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023
 title: Evento explícito de jornada cerrada que se suma al registro sin reescribirlo
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -169,10 +169,33 @@ Directorio: raíz del worktree del ticket (`/Users/juanandrade/Desktop/ValmenHar
 - Validación manual: en un registro de prueba, `valmen journey handoff --id <JOR-…>` y comprobar que la última línea de `.valmen/journeys/events.jsonl` es un `journey-closed`; repetirlo no añade otra. No se corrió la suite completa: la corre el orquestador al integrar.
 - Limitación: dos ramas que anexan a `events.jsonl` a la vez repiten cursores (límite previo, sin cambio).
 
+- Resultado del PO: Ratificar y cerrar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-10-24",
+    "build_reference": "commit:58011e85138dfdf4ea05949fdb850d68902b37b3",
+    "environment": "local, main 58011e85, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-10-24",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar y cerrar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -186,6 +209,26 @@ Directorio: raíz del worktree del ticket (`/Users/juanandrade/Desktop/ValmenHar
     "description": "E2E de la feature corrida-autonoma sobre una copia del repositorio con el CLI de main: siguiente paso pide E2E, reporte con 6 secciones, jornada en fecha local con UTC ya en 24-oct, parte que anexa journey-closed una sola vez, /api/journeys con la vigente y ?todas=1; salida en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
     "reference": "commit:17c5fd77628907f4b542729c593375bdf032d0b6",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-10-24",
+    "kind": "automated-test",
+    "description": "npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
+    "reference": "worktree:sha256:9c6c1731cca38acb1965687e9c92b51ea026b32ce72185fd0433c13654770577",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/journey-handoff.ts",
+      "packages/cli/src/main.ts",
+      "packages/engine/src/journey-advance.ts",
+      "packages/engine/src/journeys.ts",
+      "tests/jornada-cerrada.test.ts",
+      "tests/journey-roadmap.test.ts",
+      "tests/journey-wave.test.ts",
+      "tests/journeys-api.test.ts",
+      "tests/journeys.test.ts",
+      "tests/vigilante-jornada.test.ts"
+    ]
   }
 ]
 ```
@@ -199,7 +242,19 @@ Directorio: raíz del worktree del ticket (`/Users/juanandrade/Desktop/ValmenHar
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-10-24",
+    "technical_summary": "journey handoff anexa journey-closed a events.jsonl una sola vez; readJourneys y jornadaVigente lo respetan; una revisión posterior reabre la jornada.",
+    "functional_summary": "Generar el parte cierra la jornada de forma explícita y la cerrada sigue siendo la vigente hasta que haya otra.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Clase de evento nueva: un motor anterior la rechaza, hay que recompilar y reiniciar valmen serve."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -366,6 +421,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:12:59.564Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"EVENT-008\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:44.007Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:44.443Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:44.891Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:45.142Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:45.386Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:45.595Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:45.806Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

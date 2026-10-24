@@ -2,7 +2,7 @@
 schema_version: 2
 id: corrida-autonoma
 title: Corrida orquestada autónoma de punta a punta, con E2E, cierre y reporte de decisiones
-state: decomposed
+state: complete
 created: 2026-10-23
 updated: 2026-10-23
 ---

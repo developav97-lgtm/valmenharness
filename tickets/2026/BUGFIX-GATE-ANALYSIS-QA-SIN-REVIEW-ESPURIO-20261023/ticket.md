@@ -4,8 +4,8 @@ id: BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023
 title: Analysis y qa-mechanical sin REVIEW estructural ni por falla de entorno
 type: BUGFIX
 module: GATE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -168,10 +168,33 @@ Directorio de ejecución: la raíz del worktree (o del repositorio tras integrar
 
 Validación manual: ninguna necesaria. Para verla en un registro real, `node packages/cli/dist/main.js gate qa-mechanical --id <ticket con todos los criterios verify: manual>` debe imprimir «RESULTADO: NO APLICA» y salir con 0; los 4 REVIEW viejos de SaiOpenCloud no se reescriben (append-only).
 
+- Resultado del PO: Ratificar y cerrar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-10-24",
+    "build_reference": "commit:58011e85138dfdf4ea05949fdb850d68902b37b3",
+    "environment": "local, main 58011e85, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-10-24",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar y cerrar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -185,6 +208,29 @@ Validación manual: ninguna necesaria. Para verla en un registro real, `node pac
     "description": "E2E de la feature corrida-autonoma sobre una copia del repositorio con el CLI de main: siguiente paso pide E2E, reporte con 6 secciones, jornada en fecha local con UTC ya en 24-oct, parte que anexa journey-closed una sola vez, /api/journeys con la vigente y ?todas=1; salida en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
     "reference": "commit:17c5fd77628907f4b542729c593375bdf032d0b6",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-10-24",
+    "kind": "automated-test",
+    "description": "npx vitest run completa con --max-old-space-size=8192: 302 archivos, 5646 pruebas en verde; E2E de la feature en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
+    "reference": "worktree:sha256:0f08445e1af0814b964d569b5de378f70b21ba9404c5619153c190c80a0f56b8",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/code-review.ts",
+      "packages/engine/src/gate.ts",
+      "packages/engine/src/revision-previa.ts",
+      "packages/gate-command/src/command.ts",
+      "packages/gate/src/decide.ts",
+      "packages/gate/src/definitions.ts",
+      "packages/gate/src/receipt.ts",
+      "tests/ajustes-proveedores.test.ts",
+      "tests/comando-fallo-entorno.test.ts",
+      "tests/gate-mecanico.test.ts",
+      "tests/gate-sin-review-espurio.test.ts",
+      "tests/gate-verify-dev.test.ts",
+      "tests/preparacion-ambiente.test.ts"
+    ]
   }
 ]
 ```
@@ -198,7 +244,19 @@ Validación manual: ninguna necesaria. Para verla en un registro real, `node pac
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-10-24",
+    "technical_summary": "analysis toma el resultado de archivos_existen como respaldo de nombra_archivos_reales; qa-mechanical con todos los criterios manuales decide NO APLICA sin escalar; la falla del entorno sigue en REVIEW.",
+    "functional_summary": "Un análisis con archivos que existen ya no queda en REVIEW solo por esa proposición, y un ticket sin criterios por comando no espera una firma.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Cambia la decisión de dos compuertas; los recibos viejos se siguen leyendo (campo noAplica opcional)."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -374,6 +432,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:12:58.730Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:41.514Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:41.974Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:42.468Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:42.738Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:42.988Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:43.224Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:13:43.441Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
