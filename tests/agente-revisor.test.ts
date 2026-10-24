@@ -704,9 +704,47 @@ describe("reviewWithModel envía solo lo que corresponde", () => {
     for (const id of IDS_EN_DUDA) expect(enviado).toContain(id);
     // `causa_especifica` aprobó con 0,97: no está en duda y no viaja.
     expect(enviado).not.toContain("causa_especifica");
-    // El artefacto de un plan es el Plan y los Criterios, no el diagnóstico.
+    // El artefacto de un plan es el Diagnóstico, el Plan y los Criterios.
     expect(enviado).toContain("Rollback: revertir el cambio de una línea");
-    expect(enviado).not.toContain("Archivos y flujo investigados");
+    expect(enviado).toContain("Archivos y flujo investigados");
+  });
+
+  it("el artefacto de un plan lleva el Diagnóstico con el que se compara el plan", () => {
+    // `corresponde_a_la_investigacion` compara el plan con el diagnóstico: sin él, el
+    // revisor rechazó dos planes el 2026-10-24 por «no incluye ningún diagnóstico»
+    // (GR-20261024-FEATURE-ENGINE-SIGUIENTE-PASO-E2E-CIERRE-FEATURE-20261023-plan-1).
+    conRecibos(recibo());
+    productor("analysis", "claude-opus-5-5");
+
+    const preparacion = prepararRevision({ paths: PATHS(), ticketId: ID, etapa: "plan" });
+    expect(preparacion.ok).toBe(true);
+    if (preparacion.ok) {
+      expect(preparacion.artefacto).toContain("## Diagnóstico");
+      expect(preparacion.artefacto).toContain("Archivos y flujo investigados");
+      expect(preparacion.artefacto).toContain("## Plan");
+      expect(preparacion.artefacto).toContain("## Criterios de aceptación");
+      // Y no la descripción funcional, que es del análisis.
+      expect(preparacion.artefacto).not.toContain("## Descripción funcional");
+    }
+  });
+
+  it("una credencial en el Diagnóstico tampoco viaja con el artefacto del plan", () => {
+    productor("analysis", "claude-opus-5-5");
+    const ruta = join(lab, "tickets", "2026", ID, "ticket.md");
+    const clave = ["sk", "ant", "api03", "B".repeat(40)].join("-");
+    const texto = readFileSync(ruta, "utf8").replace(
+      "- Causa raíz o hipótesis:",
+      `- Clave vista en el log: ${clave}\n- Causa raíz o hipótesis:`,
+    );
+    writeFileSync(ruta, texto, "utf8");
+    conRecibos(recibo());
+
+    const preparacion = prepararRevision({ paths: PATHS(), ticketId: ID, etapa: "plan" });
+    expect(preparacion.ok).toBe(false);
+    if (!preparacion.ok) {
+      expect(preparacion.motivo).toMatch(/expone una credencial/);
+      expect(preparacion.motivo).not.toContain("BBBBBBBB");
+    }
   });
 
   it("C6: el artefacto de un análisis es la Descripción funcional y el Diagnóstico", async () => {

@@ -74,10 +74,14 @@ export type { EtapaRevisable } from "@valmen/gate-llm-judge";
 /** Las etapas cuyo `review` puede revisar un modelo. */
 export const ETAPAS_REVISABLES: readonly EtapaRevisable[] = ["analysis", "plan"];
 
-/** Las secciones del ticket que forman el artefacto de cada etapa. */
+/**
+ * Las secciones del ticket que forman el artefacto de cada etapa. El del plan lleva el
+ * Diagnóstico porque `corresponde_a_la_investigacion` compara el plan con él; sin esa
+ * sección el revisor no tiene contra qué comparar y rechaza un plan correcto.
+ */
 const SECCIONES_DEL_ARTEFACTO: Readonly<Record<EtapaRevisable, readonly string[]>> = {
   analysis: ["Descripción funcional", "Diagnóstico"],
-  plan: ["Plan", "Criterios de aceptación"],
+  plan: ["Diagnóstico", "Plan", "Criterios de aceptación"],
 };
 
 /** Un modelo que produjo el análisis o el plan, tal como lo registró la jornada. */
