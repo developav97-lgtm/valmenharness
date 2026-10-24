@@ -30,6 +30,7 @@ import {
   EXIT_INVARIANT,
   assertDecomposable,
   atomicWrite,
+  decompositionTickets,
   fail,
   parseTicketsYaml,
   renderTicketsYaml,
@@ -37,6 +38,7 @@ import {
 
 import { type FeatureRow, readFeature } from "./features.js";
 import { readRequirements } from "./spec.js";
+import { assertDentroDelTope } from "./tope-descomposicion.js";
 
 /** El estado del que se puede descomponer. */
 const ESTADOS_DESCOMPONIBLES = ["specified", "planned"];
@@ -50,6 +52,10 @@ export interface DecompositionProposal {
       readonly id: string;
       readonly title: string;
       readonly depends_on?: readonly string[];
+      /** Las líneas que el arquitecto estima para el ticket (R-DIM-001). */
+      readonly estimated_lines?: number;
+      /** Los criterios de aceptación que el arquitecto estima para el ticket. */
+      readonly estimated_criteria?: number;
     }[];
   }[];
   readonly coverage: readonly {
@@ -254,6 +260,12 @@ export function proposalToYaml(
             ? {}
             : { title: ticket.title }),
           dependsOn: [...(ticket.depends_on ?? [])],
+          ...(ticket.estimated_lines === undefined
+            ? {}
+            : { estimatedLines: ticket.estimated_lines }),
+          ...(ticket.estimated_criteria === undefined
+            ? {}
+            : { estimatedCriteria: ticket.estimated_criteria }),
         })),
       })),
       coverage: proposal.coverage.map((entrada) => ({
@@ -335,6 +347,14 @@ export async function decomposeFeature(
     fail(`El grafo dice pertenecer a "${document.feature}" y no a "${slug}".`);
   }
   assertDecomposable(requisitos, document.decomposition);
+  // El tope de tamaño: un ticket estimado sobre 20 criterios o 900 líneas, o sin
+  // estimar, no entra. Se comprueba antes de escribir, así que un rechazo no deja
+  // `tickets.yaml` y la feature no pasa a `decomposed`.
+  assertDentroDelTope(
+    decompositionTickets(document.decomposition),
+    { exigirEstimacion: true },
+    "**no se escribió el tickets.yaml**",
+  );
 
   const ruta = join(root, ".valmen", "features", slug, "tickets.yaml");
   if (escribir) {
@@ -447,6 +467,11 @@ export const SISTEMA_DESCOMPOSICION = [
   "   cómo se agrupa el trabajo, qué archivos viven juntos y qué no se mezcla en",
   "   un mismo ticket. Partir el trabajo ignorándolas produce un grafo que se",
   "   rechaza al implementarlo, no al escribirlo.",
+  "7. Estima el tamaño de cada ticket: `estimated_lines` (líneas de producción y de",
+  "   pruebas) y `estimated_criteria` (criterios de aceptación). Un ticket no puede",
+  "   pasar de 20 criterios ni de 900 líneas: si tu estimación lo pasa, pártelo en",
+  "   tickets que se verifiquen solos antes de responder. Un grafo con un ticket sobre",
+  "   el tope, o sin estimar, se rechaza.",
   "",
   "Responde solo con el grafo, en la forma que se te pide.",
 ].join("\n");
@@ -474,8 +499,22 @@ export const ESQUEMA_DESCOMPOSICION = {
                   type: "array",
                   items: { type: "string" },
                 },
+                estimated_lines: {
+                  type: "integer",
+                  description: "Líneas estimadas del ticket, como máximo 900.",
+                },
+                estimated_criteria: {
+                  type: "integer",
+                  description: "Criterios de aceptación estimados, como máximo 20.",
+                },
               },
-              required: ["id", "title", "depends_on"],
+              required: [
+                "id",
+                "title",
+                "depends_on",
+                "estimated_lines",
+                "estimated_criteria",
+              ],
               additionalProperties: false,
             },
           },

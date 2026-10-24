@@ -30,6 +30,7 @@ export * from "./journey-dirty-tree.js";
 export * from "./http-criterion.js";
 export * from "./integration-commit.js";
 export * from "./tamano-entrega.js";
+export * from "./tope-descomposicion.js";
 export * from "./integration-rules.js";
 export * from "./rama-base.js";
 export * from "./worktree-git.js";
