@@ -12,6 +12,8 @@
 const REGISTROS_FIJOS: readonly string[] = [
   ".valmen/executions/events.jsonl",
   ".valmen/autonomous-stops.jsonl",
+  // Los usos del cupo de aprobación: dos tickets en paralelo gastan cupo a la vez.
+  ".valmen/approval/uses.jsonl",
 ];
 const REGISTROS_POR_CARPETA: readonly RegExp[] = [
   /^\.valmen\/receipts\/[^/]+\.jsonl$/,

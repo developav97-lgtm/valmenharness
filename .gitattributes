@@ -1,0 +1,8 @@
+# Registros append-only SIN cursor: los dos lados de un merge anexan líneas al final,
+# y el driver `union` las conserva todas sin conflicto. Cubre el merge que no pasa por
+# el integrador (traer `main` a la rama de un ticket); el integrador une además estos
+# y los que llevan cursor con `unirRegistro` (packages/engine/src/worktree-registros.ts).
+# Un registro con `cursor` (p. ej. .valmen/journeys/events.jsonl) NO va aquí: unirlo por
+# líneas repetiría cursores.
+.valmen/approval/uses.jsonl merge=union
+.valmen/journeys/fases.jsonl merge=union

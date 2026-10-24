@@ -173,6 +173,12 @@ describe("esRegistroUnible", () => {
     }
   });
 
+  it("acepta el registro de usos del cupo de aprobación, que también es append-only", () => {
+    // Chocó en cada merge de la corrida del 2026-10-23: dos tickets gastan cupo a la vez.
+    expect(esRegistroUnible(".valmen/approval/uses.jsonl")).toBe(true);
+    expect(esRegistroUnible(".valmen/approval/authorizations.jsonl")).toBe(false);
+  });
+
   it("rechaza ticket.md, el código y cualquier ruta fuera de la lista (C8)", () => {
     for (const ruta of [
       "tickets/2026/FEATURE-X-Y-20261008/ticket.md",
