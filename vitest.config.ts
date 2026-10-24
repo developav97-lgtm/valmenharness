@@ -58,17 +58,25 @@ const sourceInsteadOfBuild = {
  *
  * Con el alias puesto, `instanceof` funciona entre paquetes, que es lo que
  * rompía el día que el validador y el test cargaban dos copias de `TicketError`.
+ *
+ * Solo cuenta como paquete un directorio con `src/index.ts`, y se filtra **antes** de
+ * `realpathSync`: un `packages/.DS_Store` de Finder hacía que pidiera
+ * `.DS_Store/src/index.ts` y la suite no arrancaba (ENOTDIR).
  */
-function aliasDePaquetes(): { find: string; replacement: string }[] {
-  const base = join(process.cwd(), "packages");
+export function aliasDePaquetes(
+  base: string = join(process.cwd(), "packages"),
+): { find: string; replacement: string }[] {
   if (!existsSync(base)) return [];
-  return readdirSync(base)
+  return readdirSync(base, { withFileTypes: true })
+    .filter((entrada) => entrada.isDirectory())
+    .map((entrada) => entrada.name)
     .sort()
-    .map((nombre) => ({
+    .map((nombre) => ({ nombre, indice: join(base, nombre, "src", "index.ts") }))
+    .filter(({ indice }) => existsSync(indice))
+    .map(({ nombre, indice }) => ({
       find: `@valmen/${nombre}`,
-      replacement: realpathSync(join(base, nombre, "src", "index.ts")),
-    }))
-    .filter((alias) => existsSync(alias.replacement));
+      replacement: realpathSync(indice),
+    }));
 }
 
 export default defineConfig({
