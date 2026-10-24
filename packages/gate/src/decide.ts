@@ -277,6 +277,16 @@ export interface GateDefinition {
   readonly isolatedBlockReview?: IsolatedBlockReviewRule;
   readonly mechanicalChecks: readonly MechanicalCheck[];
   /**
+   * Proposiciones de modelo cuya banda de revisión resuelve un chequeo de código.
+   *
+   * Si el chequeo `checkId` da `pass`, una puntuación **en banda** de `propositionId` no
+   * produce revisión por sí sola (R-CMP-001): el código ya comprobó lo que se puede comprobar
+   * y el modelo, con el dato delante, solo opina sobre otra pregunta. Solo resuelve la banda:
+   * un `block` o una proposición bajo `blockAt` conserva su veto, y cualquier otra
+   * proposición en banda sigue exigiendo revisión.
+   */
+  readonly respaldoMecanico?: readonly RespaldoMecanico[];
+  /**
    * Comandos que responden proposiciones de forma determinista.
    *
    * Las proposiciones que aparecen aquí se resuelven ejecutando un comando y
@@ -285,6 +295,25 @@ export interface GateDefinition {
    * mixto gaste una sola llamada con las proposiciones que sí necesitan juicio.
    */
   readonly commandChecks?: readonly CommandCheckSpec[];
+}
+
+/** Una proposición de modelo y el chequeo de código que respalda su banda de revisión. */
+export interface RespaldoMecanico {
+  readonly propositionId: string;
+  readonly checkId: string;
+}
+
+/**
+ * Los respaldos de una compuerta que el código comprobó: los de `respaldoMecanico` cuyo chequeo
+ * dio `pass`. Es pura, y la usan `runGate` y las pruebas de la decisión.
+ */
+export function respaldadasPorChequeos(
+  definition: Pick<GateDefinition, "respaldoMecanico">,
+  checks: readonly MechanicalCheck[],
+): readonly RespaldoMecanico[] {
+  return (definition.respaldoMecanico ?? []).filter((respaldo) =>
+    checks.some((check) => check.id === respaldo.checkId && check.result === "pass"),
+  );
 }
 
 /** Un comando que responde una proposición sin preguntarle a ningún modelo. */
@@ -391,6 +420,13 @@ export interface GateDecision {
    * Ausente si no se aplicó ninguna banda o no hubo nada que tolerar.
    */
   readonly toleratedInBand?: readonly string[];
+  /**
+   * El motivo por el que el gate no tenía nada que evaluar («no aplica»), si lo decidió así.
+   *
+   * Es un `approve` del motor sin proposiciones: no marca ningún criterio y no escala a nadie.
+   * Se distingue de una aprobación por vacuidad porque lleva su motivo y el informe lo dice.
+   */
+  readonly noAplica?: string;
 }
 
 /**
@@ -493,6 +529,7 @@ export function decide(
   policy: GatePolicy = DEFAULT_POLICY,
   isolatedBlockReview?: IsolatedBlockReviewRule,
   reviewBand?: ReviewBand,
+  respaldadas: readonly RespaldoMecanico[] = [],
 ): GateDecision {
   validatePolicy(policy);
 
@@ -546,11 +583,31 @@ export function decide(
     };
   }
 
-  const inBand = evaluated.filter((item) => decides(item) && item.inBand);
+  // Una proposición en banda que un chequeo de código ya respaldó no exige revisión (R-CMP-001).
+  // Se separa **después** del veto del `block`, así que no levanta ningún bloqueo.
+  const respaldo = (item: EvaluatedProposition): RespaldoMecanico | undefined =>
+    item.inBand ? respaldadas.find((r) => r.propositionId === item.id) : undefined;
+  const respaldadasEnBanda = evaluated.filter((item) => decides(item) && respaldo(item));
+  const inBand = evaluated.filter(
+    (item) => decides(item) && item.inBand && respaldo(item) === undefined,
+  );
+  const motivoRespaldo = respaldadasEnBanda
+    .map(
+      (item) =>
+        `${item.label} en banda, respaldada por el chequeo de código ` +
+        `${respaldo(item)?.checkId}=pass`,
+    )
+    .join("; ");
   let tolerated: readonly string[] = [];
   let motivoBanda = "";
   if (inBand.length > 0) {
-    const tolerada = reviewBand === undefined ? null : aplicarBanda(evaluated, reviewBand);
+    const tolerada =
+      reviewBand === undefined
+        ? null
+        : aplicarBanda(
+            evaluated.filter((item) => respaldo(item) === undefined),
+            reviewBand,
+          );
     if (tolerada === null) {
       return {
         outcome: "review",
@@ -570,7 +627,8 @@ export function decide(
       decides(item) &&
       item.effect !== null &&
       !isApprove(item.effect) &&
-      !tolerated.includes(item.id),
+      !tolerated.includes(item.id) &&
+      respaldo(item) === undefined,
   );
   if (notApproving.length > 0) {
     return {
@@ -587,6 +645,9 @@ export function decide(
     outcome: "approve",
     reason:
       (tolerated.length > 0 ? motivoBanda : "todas las proposiciones claras") +
+      (motivoRespaldo === ""
+        ? ""
+        : `${tolerated.length > 0 ? "; " : ": "}${motivoRespaldo}`) +
       procedencia(evaluated),
     actor: "model",
     propositions: evaluated,

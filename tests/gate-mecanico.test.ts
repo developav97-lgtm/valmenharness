@@ -148,10 +148,11 @@ describe("corre lo que los criterios declaran", () => {
     expect(resultado.stdout).toContain("APPROVE");
   });
 
-  it("si todos los criterios son manuales, el veredicto es revisión y no aprobación", async () => {
+  it("si todos los criterios son manuales, el veredicto es «no aplica» y no una aprobación por vacuidad", async () => {
     // El defecto que este proyecto ya pagó una vez: un gate sin proposiciones que
-    // aprueba. Acá no hay nada que correr, así que el veredicto es el que dice la
-    // verdad —lo verifican las personas— y no una aprobación por vacuidad.
+    // aprueba. Acá no hay nada que correr, así que el recibo dice la verdad —«no aplica»,
+    // lo verifican las personas— con su motivo y sin firma pendiente (R-CMP-002): un REVIEW
+    // que nadie firma quedaba pendiente para siempre.
     comandos(["node"]);
     ticket(
       "- [ ] La pantalla muestra el saldo actualizado.\n      <!-- verify: manual -->",
@@ -159,9 +160,11 @@ describe("corre lo que los criterios declaran", () => {
 
     const resultado = await correr();
 
-    expect(resultado.exitCode).toBe(3);
-    expect(resultado.stdout).toContain("REVIEW");
-    expect(readReceipts(PATHS(), TICKET)[0]?.outcome).toBe("review");
+    expect(resultado.exitCode).toBe(0);
+    expect(resultado.stdout).toContain("RESULTADO: NO APLICA");
+    const recibo = readReceipts(PATHS(), TICKET)[0];
+    expect(recibo?.noAplica).toContain("se verifican a mano");
+    expect(recibo?.escalatedTo).toBeNull();
   });
 });
 

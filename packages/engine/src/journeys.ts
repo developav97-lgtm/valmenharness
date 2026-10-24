@@ -34,6 +34,8 @@ export const JOURNEY_START_CONDITIONS = [
 
 export type JourneyStartCondition = (typeof JOURNEY_START_CONDITIONS)[number];
 export type JourneyRevisionKind = "journey.created" | "journey.revised";
+/** Clase del cierre explícito de una jornada (literal de la spec; las revisiones usan punto). */
+export const JOURNEY_CLOSED_KIND = "journey-closed";
 
 /** Inicio declarado para un ticket; `actualAt` solo existe si un emisor lo aporta. */
 export interface JourneyTicketStart {
@@ -77,8 +79,33 @@ export interface JourneyRevision extends Readonly<JourneyRevisionInput> {
   readonly cursor: number;
 }
 
-/** Última foto de una jornada, conservando el cursor de la revisión que la produjo. */
-export type Journey = Readonly<Omit<JourneyRevision, "kind">>;
+/** Línea que cierra una jornada: no lleva tickets ni `revisionId`, solo el hecho del cierre. */
+export interface JourneyClosure {
+  readonly kind: typeof JOURNEY_CLOSED_KIND;
+  readonly journeyId: string;
+  readonly occurredAt: string;
+  readonly projectId: string;
+  readonly receivedAt: string;
+  readonly cursor: number;
+}
+
+type JourneyLine = JourneyRevision | JourneyClosure;
+
+/**
+ * Última foto de una jornada, conservando el cursor de la revisión que la produjo.
+ *
+ * `closedAt` solo existe si el último hecho de la jornada es su cierre: una revisión posterior
+ * la reabre.
+ */
+export type Journey = Readonly<Omit<JourneyRevision, "kind">> & {
+  readonly closedAt?: string | undefined;
+};
+
+export interface CerrarJornadaResult {
+  readonly closure: JourneyClosure;
+  /** `false` si la jornada ya estaba cerrada y no hubo una revisión posterior. */
+  readonly appended: boolean;
+}
 
 export interface AppendJourneyRevisionResult {
   readonly revision: JourneyRevision;
@@ -109,12 +136,55 @@ export function reviseJourney(
   return appendJourneyRevision(project, input, "journey.revised", options);
 }
 
-/** Lee y valida todo el historial, sin hacer inferencias de despacho o ejecución. */
+/** Lee y valida las revisiones del historial, sin hacer inferencias de despacho o ejecución. */
 export function readJourneyRevisions(
   project: AuthorizedProject,
   journeyId?: string,
 ): readonly JourneyRevision[] {
   if (journeyId !== undefined) assertPortableId(journeyId, "journeyId");
+  const revisions = readJourneyLines(project).filter(isRevision);
+  return journeyId === undefined
+    ? revisions
+    : revisions.filter((revision) => revision.journeyId === journeyId);
+}
+
+/** Cierra una jornada anexando un `journey-closed`; repetirlo sin una revisión intermedia no anexa. */
+export function cerrarJornada(
+  project: AuthorizedProject,
+  input: { readonly journeyId: string; readonly occurredAt: string },
+  options: { readonly receivedAt?: string | undefined } = {},
+): CerrarJornadaResult {
+  assertPortableId(input.journeyId, "journeyId");
+  assertIsoInstant(input.occurredAt, "occurredAt");
+  const receivedAt = options.receivedAt ?? new Date().toISOString();
+  assertIsoInstant(receivedAt, "receivedAt");
+
+  return MutationLock.run(project.root, () => {
+    const lines = readJourneyLines(project);
+    const last = lines.filter((line) => line.journeyId === input.journeyId).at(-1);
+    if (last === undefined) {
+      throw new Error(`La jornada "${input.journeyId}" no existe para cerrar.`);
+    }
+    if (!isRevision(last)) return { closure: last, appended: false };
+    const closure: JourneyClosure = Object.freeze({
+      kind: JOURNEY_CLOSED_KIND,
+      journeyId: input.journeyId,
+      occurredAt: input.occurredAt,
+      projectId: project.projectId,
+      receivedAt,
+      cursor: lines.length + 1,
+    });
+    appendJsonLine(project, closure);
+    return { closure, appended: true };
+  });
+}
+
+function isRevision(line: JourneyLine): line is JourneyRevision {
+  return line.kind !== JOURNEY_CLOSED_KIND;
+}
+
+/** Todas las líneas del historial (revisiones y cierres), validadas y con cursores consecutivos. */
+function readJourneyLines(project: AuthorizedProject): readonly JourneyLine[] {
   const path = journeyRevisionsPath(project);
   ensureSecurePath(project.root, path, { allowMissing: true });
   let text: string;
@@ -124,38 +194,46 @@ export function readJourneyRevisions(
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
   }
-  const revisions = text
+  const lines = text
     .split("\n")
     .filter((line) => line.trim() !== "")
-    .map((line, index) => parseStoredRevision(project, line, index + 1));
-  for (const [index, revision] of revisions.entries()) {
-    if (revision.cursor !== index + 1) {
+    .map((line, index) => parseStoredLine(project, line, index + 1));
+  for (const [index, line] of lines.entries()) {
+    if (line.cursor !== index + 1) {
       throw new Error(
         "El historial de jornadas tiene cursores no consecutivos o fuera de orden.",
       );
     }
   }
-  assertRevisionSequence(revisions);
-  return journeyId === undefined
-    ? revisions
-    : revisions.filter((revision) => revision.journeyId === journeyId);
+  assertRevisionSequence(lines);
+  return lines;
 }
 
 /** Proyecta la última foto de cada jornada en el orden en que fue creada. */
 export function readJourneys(project: AuthorizedProject): readonly Journey[] {
   const current = new Map<string, Journey>();
-  for (const revision of readJourneyRevisions(project)) {
+  for (const line of readJourneyLines(project)) {
+    if (!isRevision(line)) {
+      const journey = current.get(line.journeyId);
+      if (journey !== undefined) {
+        current.set(
+          line.journeyId,
+          Object.freeze({ ...journey, closedAt: line.occurredAt }),
+        );
+      }
+      continue;
+    }
     current.set(
-      revision.journeyId,
+      line.journeyId,
       Object.freeze({
-        revisionId: revision.revisionId,
-        journeyId: revision.journeyId,
-        occurredAt: revision.occurredAt,
-        tickets: revision.tickets,
-        windows: revision.windows,
-        projectId: revision.projectId,
-        receivedAt: revision.receivedAt,
-        cursor: revision.cursor,
+        revisionId: line.revisionId,
+        journeyId: line.journeyId,
+        occurredAt: line.occurredAt,
+        tickets: line.tickets,
+        windows: line.windows,
+        projectId: line.projectId,
+        receivedAt: line.receivedAt,
+        cursor: line.cursor,
       }),
     );
   }
@@ -207,7 +285,8 @@ function appendJourneyRevision(
   assertIsoInstant(receivedAt, "receivedAt");
 
   return MutationLock.run(project.root, () => {
-    const history = readJourneyRevisions(project);
+    const lines = readJourneyLines(project);
+    const history = lines.filter(isRevision);
     const knownRevision = history.find(
       (revision) => revision.revisionId === input.revisionId,
     );
@@ -236,14 +315,17 @@ function appendJourneyRevision(
       kind,
       projectId: project.projectId,
       receivedAt,
-      cursor: history.length + 1,
+      cursor: lines.length + 1,
     });
     appendJsonLine(project, revision);
     return { revision, appended: true };
   });
 }
 
-function appendJsonLine(project: AuthorizedProject, revision: JourneyRevision): void {
+function appendJsonLine(
+  project: AuthorizedProject,
+  line: JourneyRevision | JourneyClosure,
+): void {
   const path = journeyRevisionsPath(project);
   ensureSecurePath(project.root, path, { allowMissing: true });
   mkdirSync(dirname(path), { recursive: true });
@@ -253,18 +335,18 @@ function appendJsonLine(project: AuthorizedProject, revision: JourneyRevision): 
     0o644,
   );
   try {
-    writeSync(descriptor, `${JSON.stringify(revision)}\n`);
+    writeSync(descriptor, `${JSON.stringify(line)}\n`);
     fsyncSync(descriptor);
   } finally {
     closeSync(descriptor);
   }
 }
 
-function parseStoredRevision(
+function parseStoredLine(
   project: AuthorizedProject,
   line: string,
   lineNumber: number,
-): JourneyRevision {
+): JourneyLine {
   let value: unknown;
   try {
     value = JSON.parse(line);
@@ -280,6 +362,7 @@ function parseStoredRevision(
   }
   const record = value as Record<string, unknown>;
   const kind = stringField(record, "kind", lineNumber);
+  if (kind === JOURNEY_CLOSED_KIND) return parseStoredClosure(project, record, lineNumber);
   if (kind !== "journey.created" && kind !== "journey.revised") {
     throw new Error(`La línea ${lineNumber} declara una clase de revisión inválida.`);
   }
@@ -308,6 +391,35 @@ function parseStoredRevision(
     windows: freezeWindows(input.windows ?? []),
     kind,
     projectId: storedProjectId,
+    receivedAt,
+    cursor,
+  });
+}
+
+function parseStoredClosure(
+  project: AuthorizedProject,
+  record: Record<string, unknown>,
+  lineNumber: number,
+): JourneyClosure {
+  const projectId = stringField(record, "projectId", lineNumber);
+  if (projectId !== project.projectId) {
+    throw new Error("El historial de jornadas no pertenece al proyecto autorizado.");
+  }
+  const journeyId = stringField(record, "journeyId", lineNumber);
+  assertPortableId(journeyId, "journeyId");
+  const occurredAt = stringField(record, "occurredAt", lineNumber);
+  assertIsoInstant(occurredAt, "occurredAt");
+  const receivedAt = stringField(record, "receivedAt", lineNumber);
+  assertIsoInstant(receivedAt, "receivedAt");
+  const cursor = numberField(record, "cursor", lineNumber);
+  if (!Number.isSafeInteger(cursor) || cursor < 1) {
+    throw new Error(`El cursor de la línea ${lineNumber} debe ser un entero positivo.`);
+  }
+  return Object.freeze({
+    kind: JOURNEY_CLOSED_KIND,
+    journeyId,
+    occurredAt,
+    projectId,
     receivedAt,
     cursor,
   });
@@ -353,11 +465,17 @@ function assertWindows(windows: readonly JourneyWindowInput[]): void {
   }
 }
 
-/** Un JSONL alterado manualmente no puede fingir una revisión sin su creación. */
-function assertRevisionSequence(revisions: readonly JourneyRevision[]): void {
+/** Un JSONL alterado manualmente no puede fingir una revisión ni un cierre sin su creación. */
+function assertRevisionSequence(lines: readonly JourneyLine[]): void {
   const journeys = new Set<string>();
   const revisionIds = new Set<string>();
-  for (const revision of revisions) {
+  for (const revision of lines) {
+    if (!isRevision(revision)) {
+      if (!journeys.has(revision.journeyId)) {
+        throw new Error("El historial de jornadas cierra una jornada que no existe.");
+      }
+      continue;
+    }
     if (revisionIds.has(revision.revisionId)) {
       throw new Error("El historial de jornadas repite un revisionId.");
     }
