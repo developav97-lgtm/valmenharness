@@ -4,7 +4,7 @@ id: IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023
 title: Skill corrida-orquestada con recorrido completo, cierre y reporte por defecto
 type: IMPROVEMENT
 module: ADAPTER
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -94,45 +94,45 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Criterios de aceptación
 
-- [ ] C1: (R-COR-001) el cuerpo de la skill manda como paso 1, antes de la primera ola, `valmen delegation grant --feature <slug>` con la frase literal del PO.
+- [x] C1: (R-COR-001) el cuerpo de la skill manda como paso 1, antes de la primera ola, `valmen delegation grant --feature <slug>` con la frase literal del PO.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C2: (R-COR-001) la skill manda citar el `DEL-…` de la delegación en el `--source` de cada `valmen agent-decision` de la corrida.
+- [x] C2: (R-COR-001) la skill manda citar el `DEL-…` de la delegación en el `--source` de cada `valmen agent-decision` de la corrida.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C3: (R-COR-002) la skill manda decidir un REVIEW con `valmen review-agent` `--record`, sin AskUserQuestion.
+- [x] C3: (R-COR-002) la skill manda decidir un REVIEW con `valmen review-agent` `--record`, sin AskUserQuestion.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C4: (R-COR-002) la skill manda registrar con `valmen agent-decision`, sin preguntar, la partición de un ticket por el tope.
+- [x] C4: (R-COR-002) la skill manda registrar con `valmen agent-decision`, sin preguntar, la partición de un ticket por el tope.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C5: (R-COR-002) la skill ya no dice «Lo demás, en lote al PO».
+- [x] C5: (R-COR-002) la skill ya no dice «Lo demás, en lote al PO».
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C6: (R-COR-003) la skill junta lo que es de una persona en una sola AskUserQuestion al empezar, más otra al final.
+- [x] C6: (R-COR-003) la skill junta lo que es de una persona en una sola AskUserQuestion al empezar, más otra al final.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C7: (R-COR-003) la skill manda seguir, mientras esa pregunta espera, con los tickets que no dependen de ella.
+- [x] C7: (R-COR-003) la skill manda seguir, mientras esa pregunta espera, con los tickets que no dependen de ella.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C8: (R-COR-004) la skill manda anexar el E2E de la feature con `valmen add-evidence --id <ID> --kind x-e2e` antes de cerrar sus tickets.
+- [x] C8: (R-COR-004) la skill manda anexar el E2E de la feature con `valmen add-evidence --id <ID> --kind x-e2e` antes de cerrar sus tickets.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C9: (R-COR-004) la skill dice que, sin ambiente de pruebas declarado, el E2E queda para la persona.
+- [x] C9: (R-COR-004) la skill dice que, sin ambiente de pruebas declarado, el E2E queda para la persona.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C10: (R-COR-005) la skill manda `valmen feature advance <slug> --to complete` tras `valmen feature verify <slug>`.
+- [x] C10: (R-COR-005) la skill manda `valmen feature advance <slug> --to complete` tras `valmen feature verify <slug>`.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C11: (R-COR-006) la skill prohíbe terminar un turno con las preguntas «¿hago el commit?», «¿integro la rama?».
+- [x] C11: (R-COR-006) la skill prohíbe terminar un turno con las preguntas «¿hago el commit?», «¿integro la rama?».
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C12: (R-COR-008) el paso «Cerrar» manda entregar tal cual la salida de `valmen journey report --id <JORNADA>`.
+- [x] C12: (R-COR-008) el paso «Cerrar» manda entregar tal cual la salida de `valmen journey report --id <JORNADA>`.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C13: (R-COR-008) tras el reporte, la skill manda una sola pregunta de ratificación con `valmen ratify`.
+- [x] C13: (R-COR-008) tras el reporte, la skill manda una sola pregunta de ratificación con `valmen ratify`.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C14: (R-LIM-004) el paso «Cerrar» manda `valmen journey handoff --id <JORNADA>` aunque nada quede en espera.
+- [x] C14: (R-LIM-004) el paso «Cerrar» manda `valmen journey handoff --id <JORNADA>` aunque nada quede en espera.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C15: (R-LIM-004) el paso «Cerrar» manda `valmen cleanup` en vista previa, con el `--confirm` para la persona.
+- [x] C15: (R-LIM-004) el paso «Cerrar» manda `valmen cleanup` en vista previa, con el `--confirm` para la persona.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C16: (R-DIM-002) la skill dice que el orquestador, no el subagente, asigna los ids `AP-…`, `ADR-…` de la corrida.
+- [x] C16: (R-DIM-002) la skill dice que el orquestador, no el subagente, asigna los ids `AP-…`, `ADR-…` de la corrida.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C17: la skill declara la versión 1.5.0.
+- [x] C17: la skill declara la versión 1.5.0.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C18: `SKILL.md` de la skill queda bajo el presupuesto de 6500 B, con sus referencias citadas desde el cuerpo.
+- [x] C18: `SKILL.md` de la skill queda bajo el presupuesto de 6500 B, con sus referencias citadas desde el cuerpo.
       <!-- test: npx vitest run tests/skills-catalogo-tope.test.ts -->
-- [ ] C19: la copia de `.valmen/skills/corrida-orquestada/SKILL.md` es idéntica a la del catálogo.
+- [x] C19: la copia de `.valmen/skills/corrida-orquestada/SKILL.md` es idéntica a la del catálogo.
       <!-- test: npx vitest run tests/contexto-orquestador.test.ts -->
-- [ ] C20: cada cita `valmen …` de la skill, referencias incluidas, existe con sus flags en la tabla del CLI.
+- [x] C20: cada cita `valmen …` de la skill, referencias incluidas, existe con sus flags en la tabla del CLI.
       <!-- test: npx vitest run tests/cli-mensajes-coherencia.test.ts -->
 
 ## Puntos
@@ -143,11 +143,25 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Implementación
 
-Pendiente.
+Hecho siguiendo el plan aprobado, sin salirse de él.
+
+- Prueba primero: `tests/skill-corrida-orquestada.test.ts` ganó la constante `RECORRIDO` (SKILL.md más cada `referencias/*.md`) y el `describe("el recorrido completo por defecto")` con una prueba por criterio C1–C16; la prueba existente «C1: declara nombre, versión y origen» pasó de `1.4.0` a `1.5.0` a propósito (C17, lo declara el plan). Se vieron en rojo las 17 antes de tocar la skill.
+- `skills/corrida-orquestada/SKILL.md` 1.5.0: sección «Empezar» (delegation grant con la frase literal, `DEL-…` en el `--source` de cada `agent-decision`, una AskUserQuestion al empezar y otra al final), «Aprobar» sin «Lo demás, en lote al PO» (REVIEW con `review-agent --record`, partir por el tope, renovar y probar con `agent-decision`), commit e integración sin preguntar, ids `AP-…`/`ADR-…` del orquestador, E2E antes de cerrar tickets y «Cerrar» que remite a `referencias/cierre.md`. Pesa 6324 B (tope 6500 B; la proyección con la marca queda bajo el tope, sin el aviso de `sync`).
+- Nuevas: `skills/corrida-orquestada/referencias/cierre.md` (E2E con `x-e2e`, `feature verify`/`advance --to complete`, `journey report` tal cual, ratificación, `journey handoff` siempre, `cleanup` en vista previa) y `referencias/decisiones-e-ids.md` (decisiones sin preguntar, lo de una persona en lote, modelo por fase, ids de AP y ADR). Las dos reciben lo que salió del cuerpo para caber en el presupuesto.
+- Copia idéntica en `.valmen/skills/corrida-orquestada/` con `cp`, verificada con `cmp` de los tres archivos.
+- Fuera del plan, nada: motor, CLI, `.valmen/config.yaml`, `corrida-delegada` y `AGENTS.md` no se tocaron. Una prueba existente de `cli-mensajes-coherencia.test.ts` (C16) exige la cita `valmen approval-eligibility` en el cuerpo: se conservó en la forma desnuda sin editar la prueba.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del worktree (o del repositorio tras integrar). Requisitos: Node 24 y `npm install` hecho; sin servicios ni datos.
+
+- `npx vitest run tests/skill-corrida-orquestada.test.ts` — esperado: 36 pruebas en verde (C1–C17).
+- `npx vitest run tests/skills-catalogo-tope.test.ts tests/contexto-orquestador.test.ts tests/cli-mensajes-coherencia.test.ts` — esperado: en verde (C18–C20).
+- Regresión: `npx vitest run tests/plantillas-compactas.test.ts tests/next-step.test.ts tests/retiro-disparador.test.ts` — esperado: en verde.
+- Resultado de la corrida de las siete: 7 archivos, 337 pruebas en verde.
+- Compuerta `node packages/cli/dist/main.js gate qa-mechanical --id IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023 --evaluator command`: APPROVE.
+- Validación manual: ninguna. `node packages/cli/dist/main.js sync --check` solo avisa de archivos proyectados ausentes en el worktree (ya ocurría sin el cambio) y no avisa de presupuesto.
+- La suite completa la corre el orquestador al integrar.
 
 ## QA
 
@@ -176,7 +190,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-10-24",
+    "session_reference": null,
+    "model": "claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual: subagente de implementación (claude-sonnet-5-5) lanzado por el orquestador; la sesión no expone sus tokens",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -285,6 +315,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:54:03.956Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:58:22.645Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:59:22.915Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

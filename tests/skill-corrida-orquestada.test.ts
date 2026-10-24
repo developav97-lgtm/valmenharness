@@ -11,7 +11,7 @@
  * Que los comandos que la skill cita existen lo comprueba
  * `tests/cli-mensajes-coherencia.test.ts`, contra la tabla de comandos del CLI.
  */
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -30,6 +30,18 @@ const PENDIENTES: Readonly<Record<string, string>> = {};
 const texto = readFileSync(CATALOGO, "utf8");
 const plano = (t: string): string => t.replace(/\s+/g, " ");
 
+/** El cuerpo de la skill y cada `referencias/*.md`: el recorrido completo que obedece el orquestador. */
+const REFERENCIAS = join(REPO, "skills", ID, "referencias");
+const RECORRIDO = [
+  texto,
+  ...(existsSync(REFERENCIAS)
+    ? readdirSync(REFERENCIAS)
+        .filter((n) => n.endsWith(".md"))
+        .sort()
+        .map((n) => readFileSync(join(REFERENCIAS, n), "utf8"))
+    : []),
+].join("\n");
+
 let lab: string;
 beforeEach(() => {
   lab = mkdtempSync(join(tmpdir(), "valmen-corrida-orquestada-"));
@@ -42,7 +54,7 @@ afterEach(() => {
 describe("la skill en el catálogo", () => {
   it("C1: declara nombre, versión y origen", () => {
     expect(texto).toMatch(/^name:\s*corrida-orquestada$/m);
-    expect(texto).toMatch(/^version:\s*1\.4\.0$/m);
+    expect(texto).toMatch(/^version:\s*1\.5\.0$/m);
     expect(texto).toMatch(/^origen:\s*valmen$/m);
   });
 
@@ -172,5 +184,84 @@ describe("la instalación (C17)", () => {
 
     const copia = join(lab, ".valmen", "skills", ID, "SKILL.md");
     expect(readFileSync(copia, "utf8")).toBe(texto);
+  });
+});
+
+describe("el recorrido completo por defecto", () => {
+  const r = plano(RECORRIDO).replace(/\*\*/g, "");
+
+  it("C1: el paso 1 registra la delegación con la frase literal del PO, antes de la primera ola", () => {
+    const cuerpo = plano(texto).replace(/\*\*/g, "");
+    expect(cuerpo).toContain("`valmen delegation grant --feature <slug>");
+    expect(cuerpo).toMatch(/--quote "<frase literal del PO>"/);
+    expect(cuerpo.indexOf("valmen delegation grant")).toBeLessThan(
+      cuerpo.indexOf("## Pedir la ola"),
+    );
+  });
+
+  it("C2: cada `agent-decision` de la corrida cita el DEL-… en --source", () => {
+    expect(r).toMatch(/`valmen agent-decision`[^.]*`--source`[^.]*`DEL-…`/);
+  });
+
+  it("C3: un REVIEW se decide con `review-agent --record`, sin AskUserQuestion", () => {
+    expect(r).toMatch(/REVIEW[^.]*`valmen review-agent[^`]*--record`[^.]*sin AskUserQuestion/);
+  });
+
+  it("C4: partir un ticket por el tope se registra con `agent-decision`, sin preguntar", () => {
+    expect(r).toMatch(/partir un ticket por el tope[^.]*`valmen agent-decision`[^.]*sin preguntar/i);
+  });
+
+  it("C5: ya no manda «Lo demás, en lote al PO»", () => {
+    expect(r).not.toMatch(/Lo demás, en lote al PO/i);
+  });
+
+  it("C6: lo de una persona va en una sola AskUserQuestion al empezar y otra al final", () => {
+    expect(r).toMatch(/una sola AskUserQuestion al empezar y otra al final/);
+  });
+
+  it("C7: mientras esa pregunta espera siguen los tickets que no dependen de ella", () => {
+    expect(r).toMatch(/siguen los tickets que no dependen de ella/);
+  });
+
+  it("C8: el E2E de la feature se anexa con `add-evidence --kind x-e2e` antes de cerrar sus tickets", () => {
+    expect(r).toContain("`valmen add-evidence --id <ID> --kind x-e2e");
+    expect(r).toMatch(/antes de cerrar sus tickets/);
+  });
+
+  it("C9: sin ambiente de pruebas declarado, el E2E queda para la persona", () => {
+    expect(r).toMatch(/sin ambiente de pruebas declarado, el E2E queda para la persona/i);
+  });
+
+  it("C10: `feature advance <slug> --to complete` tras `feature verify <slug>`", () => {
+    const i = r.indexOf("`valmen feature verify <slug>`");
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(r.indexOf("`valmen feature advance <slug> --to complete`")).toBeGreaterThan(i);
+  });
+
+  it("C11: ningún turno termina en «¿hago el commit?» ni en «¿integro la rama?»", () => {
+    expect(r).toMatch(/ningún turno termina en «¿hago el commit\?» ni en «¿integro la rama\?»/);
+  });
+
+  it("C12: «Cerrar» entrega tal cual la salida de `journey report --id <JORNADA>`", () => {
+    expect(r).toMatch(/`valmen journey report --id <JORNADA>`[^.]*tal cual/);
+  });
+
+  it("C13: tras el reporte, una sola pregunta de ratificación con `valmen ratify`", () => {
+    expect(r).toMatch(/una sola pregunta de ratificación/);
+    expect(r).toContain("`valmen ratify --id <ID>");
+  });
+
+  it("C14: «Cerrar» corre `journey handoff --id <JORNADA>` aunque nada quede en espera", () => {
+    expect(r).toMatch(/`valmen journey handoff --id <JORNADA>`[^.]*aunque nada quede en espera/);
+  });
+
+  it("C15: «Cerrar» corre `valmen cleanup` en vista previa; el --confirm es de la persona", () => {
+    expect(r).toMatch(/`valmen cleanup`[^.]*vista previa/);
+    expect(r).toMatch(/`--confirm`[^.]*persona/);
+  });
+
+  it("C16: el orquestador, no el subagente, asigna los ids AP y ADR de la corrida", () => {
+    expect(r).toMatch(/orquestador, no el subagente, asigna los ids `AP-…` y `ADR-…`/);
+    expect(r).toMatch(/no escribe `aprendizajes\.md` ni `decisions\.md`/);
   });
 });
