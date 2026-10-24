@@ -323,6 +323,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:06:35.109Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-005\",\"pregunta\":\"¿El reporte lista también los REVIEW que el revisor rechazó y una corrida posterior reemplazó?\",\"eleccion\":\"No: lista solo los REVIEW resueltos en approve, como define el plan\",\"alternativas\":[\"Listar también los rechazos reemplazados\"],\"criterio\":\"El reporte describe lo que quedó vigente; un rechazo reemplazado ya no decide nada y el plan aprobado define resuelto como approve\",\"fuente\":\"tickets/2026/FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023/ticket.md (## Plan, definición de resuelto)\",\"reversion\":\"Cambiar el filtro de resolucion en packages/engine/src/journey-report.ts para incluir reject\"}"
   }
 ]
 ```
