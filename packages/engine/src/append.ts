@@ -222,6 +222,8 @@ export interface AddEvidenceRequest {
   readonly description: string;
   readonly reference?: string | undefined;
   readonly pointId?: string | undefined;
+  /** Los archivos de la entrega, cuando ningún punto los declara (R-CIE-003). */
+  readonly affectedFiles?: readonly string[] | undefined;
   readonly now?: (() => Date) | undefined;
 }
 
@@ -248,22 +250,41 @@ export function addEvidence(request: AddEvidenceRequest): string {
       }
     }
 
-    const reference = resolveReference(
+    const archivos =
+      request.affectedFiles === undefined
+        ? undefined
+        : request.affectedFiles.map((crudo) =>
+            validateFunctionalFile(crudo, contexto.ticketPath, contexto.paths.root),
+          );
+    if (archivos !== undefined && archivos.length === 0) {
+      fail("affected_files de la evidencia no puede ir vacío.", EXIT_REFERENCE);
+    }
+    const entrada = {
+      id: evidenceId,
+      date: contexto.date,
+      kind,
+      description,
+      reference: null as string | null,
+      point_id: request.pointId ?? null,
+      ...(archivos === undefined ? {} : { affected_files: archivos }),
+    };
+    // La referencia `worktree` se calcula con los archivos que esta misma evidencia declara.
+    const documentoConArchivos =
+      archivos === undefined
+        ? contexto.document
+        : {
+            ...contexto.document,
+            blocks: { ...contexto.document.blocks, Evidencia: [...evidencia, entrada] },
+          };
+    entrada.reference = resolveReference(
       request.reference,
-      contexto.document,
+      documentoConArchivos,
       contexto.ticketPath,
       contexto.paths.root,
       "La referencia",
     );
 
-    evidencia.push({
-      id: evidenceId,
-      date: contexto.date,
-      kind,
-      description,
-      reference,
-      point_id: request.pointId ?? null,
-    });
+    evidencia.push(entrada);
 
     let texto = replaceBlock(contexto.document.text, "Evidencia", evidencia);
 

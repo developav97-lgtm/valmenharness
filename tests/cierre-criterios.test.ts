@@ -86,7 +86,7 @@ describe("cerrar con criterios", () => {
     preparar((c) =>
       c.replace(
         "- [x] Una proposición requerida",
-        "- [ ] (no aplica: el alcance pasó a otro ticket) Una proposición requerida",
+        "- [ ] (no aplica: la proposición se retiró del gate) Una proposición requerida",
       ),
     );
     expect(() => cerrar()).not.toThrow();
