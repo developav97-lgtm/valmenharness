@@ -482,6 +482,8 @@ describe("POST /api/features/:slug/decompose", () => {
             id: "FEATURE-INVENTARIO-MODELO-20260921",
             title: "Modelo",
             depends_on: [],
+            estimated_lines: 400,
+            estimated_criteria: 10,
           },
         ],
       },

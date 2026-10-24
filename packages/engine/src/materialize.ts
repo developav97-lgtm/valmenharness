@@ -52,6 +52,7 @@ import {
   listFeatureAssets,
 } from "./feature-assets.js";
 import { featuresDir } from "./features.js";
+import { assertDentroDelTope } from "./tope-descomposicion.js";
 import { type LocatedRequirement, readSpecs } from "./spec.js";
 
 /** Un ticket del grafo, con lo que hace falta para escribirlo. */
@@ -574,6 +575,13 @@ export function materializeFeature(
   } = {},
 ): Materialization {
   const { tickets, coverage, requirements, entries } = readDecomposition(paths, slug);
+  // El tope de tamaño se repite acá porque el grafo puede estar escrito a mano. Un
+  // grafo sin estimaciones pasa: solo se rechaza lo que sí dice estar sobre el tope.
+  assertDentroDelTope(
+    tickets,
+    { exigirEstimacion: false },
+    "**no se creó ningún ticket**",
+  );
   const alcance: Alcance = {
     entries,
     titles: new Map(tickets.map((t) => [t.id, t.title])),

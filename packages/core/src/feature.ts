@@ -196,6 +196,10 @@ export type FeatureTicket =
       readonly title?: string;
       /** Los tickets que tienen que estar cerrados antes de empezar este. */
       readonly dependsOn?: readonly string[];
+      /** Las líneas que la descomposición estimó para el ticket (R-DIM-001). */
+      readonly estimatedLines?: number;
+      /** Los criterios de aceptación que la descomposición estimó para el ticket. */
+      readonly estimatedCriteria?: number;
     };
 
 /** Un ticket hijo, ya normalizado. */
@@ -205,6 +209,10 @@ export interface NormalizedTicket {
   readonly dependsOn: readonly string[];
   /** El sprint al que pertenece. */
   readonly sprint: string;
+  /** Las líneas estimadas al descomponer, cuando el grafo las trae. */
+  readonly estimatedLines?: number;
+  /** Los criterios estimados al descomponer, cuando el grafo los trae. */
+  readonly estimatedCriteria?: number;
 }
 
 /** Lo que el `tickets.yaml` declara. */
@@ -232,6 +240,12 @@ export function decompositionTickets(
             title: ticket.title ?? "",
             dependsOn: [...(ticket.dependsOn ?? [])],
             sprint: sprint.id,
+            ...(ticket.estimatedLines === undefined
+              ? {}
+              : { estimatedLines: ticket.estimatedLines }),
+            ...(ticket.estimatedCriteria === undefined
+              ? {}
+              : { estimatedCriteria: ticket.estimatedCriteria }),
           },
     ),
   );

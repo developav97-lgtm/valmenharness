@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-TOPE-TAMANO-DESCOMPOSICION-20261023
 title: Descomposición que estima el tamaño de cada ticket y rechaza los que pasan el tope
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -89,43 +89,43 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1. Con un ticket estimado en 24 criterios, `decomposeFeature` rechaza la propuesta con un mensaje que nombra ese ticket.
+- [x] C1. Con un ticket estimado en 24 criterios, `decomposeFeature` rechaza la propuesta con un mensaje que nombra ese ticket.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C2. Tras el rechazo de C1 no existe `tickets.yaml` en la carpeta de la feature.
+- [x] C2. Tras el rechazo de C1 no existe `tickets.yaml` en la carpeta de la feature.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C3. Con un ticket estimado en 950 líneas, `decomposeFeature` rechaza la propuesta con un mensaje que nombra ese ticket.
+- [x] C3. Con un ticket estimado en 950 líneas, `decomposeFeature` rechaza la propuesta con un mensaje que nombra ese ticket.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C4. Un ticket estimado en 20 criterios con 900 líneas se acepta.
+- [x] C4. Un ticket estimado en 20 criterios con 900 líneas se acepta.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C5. Un ticket de la propuesta al que le falta una de las dos estimaciones se rechaza con un mensaje que nombra ese ticket.
+- [x] C5. Un ticket de la propuesta al que le falta una de las dos estimaciones se rechaza con un mensaje que nombra ese ticket.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C6. Con dos tickets sobre el tope, el mensaje del rechazo nombra a los dos.
+- [x] C6. Con dos tickets sobre el tope, el mensaje del rechazo nombra a los dos.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C7. El `tickets.yaml` que escribe `decomposeFeature` lleva las dos estimaciones de cada ticket.
+- [x] C7. El `tickets.yaml` que escribe `decomposeFeature` lleva las dos estimaciones de cada ticket.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C8. Un `tickets.yaml` con estimaciones pasa por `parseTicketsYaml` y `renderTicketsYaml` sin cambiar un byte.
+- [x] C8. Un `tickets.yaml` con estimaciones pasa por `parseTicketsYaml` y `renderTicketsYaml` sin cambiar un byte.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C9. Un `estimated_criteria` que no es un entero falla con el código de salida de esquema.
+- [x] C9. Un `estimated_criteria` que no es un entero falla con el código de salida de esquema.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C10. `ESQUEMA_DESCOMPOSICION` declara las dos estimaciones como propiedades obligatorias del ticket.
+- [x] C10. `ESQUEMA_DESCOMPOSICION` declara las dos estimaciones como propiedades obligatorias del ticket.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C11. `SISTEMA_DESCOMPOSICION` nombra el tope de 20 criterios por ticket.
+- [x] C11. `SISTEMA_DESCOMPOSICION` nombra el tope de 20 criterios por ticket.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C12. `SISTEMA_DESCOMPOSICION` nombra el tope de 900 líneas por ticket.
+- [x] C12. `SISTEMA_DESCOMPOSICION` nombra el tope de 900 líneas por ticket.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C13. `materializeFeature` sobre un `tickets.yaml` escrito a mano con un ticket estimado en 24 criterios falla con un mensaje que nombra ese ticket.
+- [x] C13. `materializeFeature` sobre un `tickets.yaml` escrito a mano con un ticket estimado en 24 criterios falla con un mensaje que nombra ese ticket.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C14. Tras el fallo de C13 el registro no tiene ninguno de los tickets del grafo.
+- [x] C14. Tras el fallo de C13 el registro no tiene ninguno de los tickets del grafo.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C15. Un `tickets.yaml` sin estimaciones se sigue materializando.
+- [x] C15. Un `tickets.yaml` sin estimaciones se sigue materializando.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C16. Anexar un ticket a un grafo con estimaciones conserva las estimaciones de los tickets que ya estaban.
+- [x] C16. Anexar un ticket a un grafo con estimaciones conserva las estimaciones de los tickets que ya estaban.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C17. Las pruebas existentes de materialización, anexado, verificación de la feature, delegación pasan sin cambios.
+- [x] C17. Las pruebas existentes de materialización, anexado, verificación de la feature, delegación pasan sin cambios.
       <!-- test: npx vitest run tests/materializar-feature.test.ts tests/anexar-a-feature.test.ts tests/feature-verify.test.ts tests/delegation.test.ts tests/plantilla-y-materializacion.test.ts -->
-- [ ] C18. Las pruebas de descomposición con las fixtures ajustadas a propósito pasan.
+- [x] C18. Las pruebas de descomposición con las fixtures ajustadas a propósito pasan.
       <!-- test: npx vitest run tests/feature-decompose.test.ts tests/features-view.test.ts -->
-- [ ] C19. El monorepo compila sin errores de tipos.
+- [x] C19. El monorepo compila sin errores de tipos.
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -136,11 +136,27 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado, en el orden de sus pasos.
+
+- Pruebas primero: `tests/tope-tamano-descomposicion.test.ts` (14 pruebas: tabla de seis casos sobre `decomposeFeature`, escritura con estimaciones, ida y vuelta, `estimated_criteria: muchos`, esquema, sistema, `materializeFeature` con y sin estimaciones, `attachTicketToFeature`). Vistas en rojo antes de implementar: 12 fallaban y 2 pasaban (el borde 20/900 y el grafo sin estimaciones, que ya se aceptaban).
+- `packages/core/src/feature.ts` y `packages/core/src/tickets-yaml.ts`: `estimatedLines` y `estimatedCriteria` opcionales en `FeatureTicket` y `NormalizedTicket`; `leerTicket` los lee como entero no negativo (`EXIT_SCHEMA` ante otro valor) y `renderTicketsYaml` los escribe después de `depends_on` solo cuando están.
+- `packages/engine/src/tope-descomposicion.ts` (nuevo): `TOPE_DE_LINEAS_AL_DESCOMPONER = 900` (D-001), `ticketsSobreElTope` y `assertDentroDelTope` (`EXIT_INVARIANT`, lista todos los tickets); exportado desde `packages/engine/src/index.ts`.
+- `packages/engine/src/decompose.ts`: la propuesta y `ESQUEMA_DESCOMPOSICION` llevan las dos estimaciones (obligatorias), `proposalToYaml` las copia, `decomposeFeature` rechaza con `exigirEstimacion: true` (D-002) antes de escribir, y `SISTEMA_DESCOMPOSICION` suma la regla 7 sin tocar la 4.
+- `packages/engine/src/materialize.ts`: `materializeFeature` rechaza con `exigirEstimacion: false` (D-003) antes de crear el primero.
+- Pruebas existentes cambiadas a propósito (D-002): solo las fixtures `PROPUESTA` de `tests/feature-decompose.test.ts` y `tests/features-view.test.ts` ganan `estimated_lines` y `estimated_criteria`; ninguna aserción cambió.
+- Fuera de alcance, sin tocar: `.valmen/config.yaml`, `readDecomposition`, la vista de la feature, `renderDecomposition`, R-DIM-002.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del worktree/repositorio (`ValmenHarness`). Requisitos de ambiente: Node 24 y `npm install` hecho; sin red ni servicios.
+
+- `npx vitest run tests/tope-tamano-descomposicion.test.ts` → 14 pruebas en verde (C1–C16).
+- `npx vitest run tests/feature-decompose.test.ts tests/features-view.test.ts` → en verde con las fixtures ajustadas (C18).
+- `npx vitest run tests/materializar-feature.test.ts tests/anexar-a-feature.test.ts tests/feature-verify.test.ts tests/delegation.test.ts tests/plantilla-y-materializacion.test.ts` → en verde sin cambios (C17).
+- `npx tsc --build tsconfig.build.json` → sin salida y código 0 (C19).
+- También en verde, por si el cambio los rompía: `tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/plantillas-compactas.test.ts tests/routing.test.ts tests/skills-catalogo-tope.test.ts`.
+- Validación manual: ninguna; el cambio no tiene interfaz. Si se quiere ver a mano, `valmen feature decompose <slug>` con un proveedor real debe devolver, por ticket, las dos estimaciones en el `tickets.yaml`.
+- Limitación: el cumplimiento real del arquitecto (que estime bien) depende del modelo; las pruebas usan un `callModel` simulado, que es el límite externo.
 
 ## QA
 
@@ -169,7 +185,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-10-24",
+    "session_reference": null,
+    "model": "claude-sonnet-5-5",
+    "reasoning_effort": "high",
+    "notes": "Sin números: el subagente no ve tokens ni costo; el gasto completo queda en la sesión del orquestador. Solo implementación de este ticket.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente implementación (sonnet) de una corrida orquestada; la sesión no expone sus números de consumo",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -260,6 +292,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:19:04.839Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:22:39.481Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:22:42.205Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

@@ -185,13 +185,35 @@ function leerTicket(valor: YamlValue, donde: string): FeatureTicket {
   }
   const title = valor["title"];
   const dependsOn = valor["depends_on"];
+  const estimatedLines = leerEstimacion(valor["estimated_lines"], `${donde}.estimated_lines`);
+  const estimatedCriteria = leerEstimacion(
+    valor["estimated_criteria"],
+    `${donde}.estimated_criteria`,
+  );
   return {
     id,
     ...(typeof title === "string" && title.trim() !== "" ? { title } : {}),
     ...(dependsOn === undefined
       ? {}
       : { dependsOn: comoTextos(dependsOn, `${donde}.depends_on`) }),
+    ...(estimatedLines === undefined ? {} : { estimatedLines }),
+    ...(estimatedCriteria === undefined ? {} : { estimatedCriteria }),
   };
+}
+
+/**
+ * Lee una estimación de tamaño: un entero no negativo, o nada.
+ *
+ * El lector YAML devuelve textos, así que el número se reconoce desde el texto. Un
+ * valor que no es un entero falla con el código de esquema: una estimación ilegible
+ * ignorada en silencio dejaría pasar el ticket por la compuerta del tope.
+ */
+function leerEstimacion(valor: YamlValue | undefined, donde: string): number | undefined {
+  if (valor === undefined) return undefined;
+  if (typeof valor !== "string" || !/^\d+$/.test(valor.trim())) {
+    malo(`${donde} debe ser un entero no negativo.`);
+  }
+  return Number(valor.trim());
 }
 
 /**
@@ -434,6 +456,12 @@ export function renderTicketsYaml(documento: TicketsDocument): string {
         for (const dependencia of dependencias) {
           lineas.push(`          - ${dependencia}`);
         }
+      }
+      if (ticket.estimatedLines !== undefined) {
+        lineas.push(`        estimated_lines: ${ticket.estimatedLines}`);
+      }
+      if (ticket.estimatedCriteria !== undefined) {
+        lineas.push(`        estimated_criteria: ${ticket.estimatedCriteria}`);
       }
     }
   }
