@@ -135,7 +135,7 @@ describe("R-CIE-002: ningún criterio diferido sin ticket de seguimiento", () =>
     }
   });
 
-  it("POINT-001: un criterio que cita entre «» un ejemplo de diferido no es un diferido y cierra", () => {
+  it("Hallazgo del cierre (D-004): un criterio que cita entre «» un ejemplo de diferido no es un diferido y cierra", () => {
     preparar((t) =>
       t.replace(
         CRITERIO,
