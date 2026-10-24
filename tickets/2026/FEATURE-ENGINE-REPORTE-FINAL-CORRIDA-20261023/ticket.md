@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023
 title: Reporte final de la corrida armado por el motor con decisiones y REVIEW
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -77,45 +77,45 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: (R-COR-007) `journey report --id <JOR>` sobre una jornada existente imprime las seis secciones del reporte en el orden de la spec.
+- [x] C1: (R-COR-007) `journey report --id <JOR>` sobre una jornada existente imprime las seis secciones del reporte en el orden de la spec.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C2: «Qué quedó implementado» lista cada ticket de la jornada, en el orden de la jornada, con los requisitos que le asigna el `coverage` de su feature.
+- [x] C2: «Qué quedó implementado» lista cada ticket de la jornada, en el orden de la jornada, con los requisitos que le asigna el `coverage` de su feature.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C3: un ticket de la jornada que no viene de ninguna feature muestra «sin dato» como requisitos.
+- [x] C3: un ticket de la jornada que no viene de ninguna feature muestra «sin dato» como requisitos.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C4: «Cómo funciona» muestra el `functional_summary` del último cierre del ticket.
+- [x] C4: «Cómo funciona» muestra el `functional_summary` del último cierre del ticket.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C5: un ticket sin cierre muestra en «Cómo funciona» el texto de su `## Implementación`.
+- [x] C5: un ticket sin cierre muestra en «Cómo funciona» el texto de su `## Implementación`.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C6: un ticket sin cierre con `## Implementación` en «Pendiente.» muestra «sin dato» en «Cómo funciona».
+- [x] C6: un ticket sin cierre con `## Implementación` en «Pendiente.» muestra «sin dato» en «Cómo funciona».
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C7: «Cómo revisarlo» muestra los comandos del contrato `## Pruebas` del ticket.
+- [x] C7: «Cómo revisarlo» muestra los comandos del contrato `## Pruebas` del ticket.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C8: «Cómo revisarlo» muestra la referencia de la evidencia `x-e2e` del ticket.
+- [x] C8: «Cómo revisarlo» muestra la referencia de la evidencia `x-e2e` del ticket.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C9: un ticket sin evidencia `x-e2e` muestra «sin dato» como evidencia E2E en «Cómo revisarlo».
+- [x] C9: un ticket sin evidencia `x-e2e` muestra «sin dato» como evidencia E2E en «Cómo revisarlo».
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C10: con 29 `agent-decision` repartidas entre los tickets de la jornada, «Decisiones del agente» tiene una línea por cada una con la forma «<ticket> D-nnn: <pregunta> → <elección> (<criterio>)».
+- [x] C10: con 29 `agent-decision` repartidas entre los tickets de la jornada, «Decisiones del agente» tiene una línea por cada una con la forma «<ticket> D-nnn: <pregunta> → <elección> (<criterio>)».
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C11: con 11 REVIEW resueltos por una persona o por el revisor, «REVIEW resueltos» tiene una entrada por cada uno con la forma «<ticket> <compuerta>: <proposiciones bajas> — <quién>: <motivo>».
+- [x] C11: con 11 REVIEW resueltos por una persona o por el revisor, «REVIEW resueltos» tiene una entrada por cada uno con la forma «<ticket> <compuerta>: <proposiciones bajas> — <quién>: <motivo>».
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C12: un REVIEW sin resolver no aparece en «REVIEW resueltos».
+- [x] C12: un REVIEW sin resolver no aparece en «REVIEW resueltos».
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C13: un REVIEW sin resolver aparece en «Pendiente de la persona» con su compuerta.
+- [x] C13: un REVIEW sin resolver aparece en «Pendiente de la persona» con su compuerta.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C14: «Pendiente de la persona» lista lo que `decisionesPorRatificar` devuelve para cada ticket de la jornada.
+- [x] C14: «Pendiente de la persona» lista lo que `decisionesPorRatificar` devuelve para cada ticket de la jornada.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C15: «Pendiente de la persona» lista las paradas activas de los tickets de la jornada con su motivo.
+- [x] C15: «Pendiente de la persona» lista las paradas activas de los tickets de la jornada con su motivo.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C16: un contrato `## Pruebas` con un secreto no aparece en el reporte, que nombra el tipo de hallazgo sin el valor.
+- [x] C16: un contrato `## Pruebas` con un secreto no aparece en el reporte, que nombra el tipo de hallazgo sin el valor.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C17: `journey report` con un `--id` que no empieza por `JOR-` sale con código 2.
+- [x] C17: `journey report` con un `--id` que no empieza por `JOR-` sale con código 2.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C18: `journey report` sobre una jornada que no existe sale con código 3.
+- [x] C18: `journey report` sobre una jornada que no existe sale con código 3.
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C19: `journey` con un subcomando desconocido nombra `report` en el mensaje «journey admite».
+- [x] C19: `journey` con un subcomando desconocido nombra `report` en el mensaje «journey admite».
       <!-- test: npx vitest run tests/journey-ola-cli.test.ts -->
-- [ ] C20: las pruebas existentes de `tests/jornada-handoff.test.ts`, `tests/jornada-cerrada.test.ts`, `tests/cli-tabla-comandos.test.ts` pasan sin editarse.
+- [x] C20: las pruebas existentes de `tests/jornada-handoff.test.ts`, `tests/jornada-cerrada.test.ts`, `tests/cli-tabla-comandos.test.ts` pasan sin editarse.
       <!-- test: npx vitest run tests/jornada-handoff.test.ts tests/jornada-cerrada.test.ts tests/cli-tabla-comandos.test.ts -->
 
 ## Puntos
@@ -126,11 +126,32 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Se siguió el plan aprobado, paso por paso, con la prueba primero.
+
+- `tests/jornada-reporte.test.ts` (nuevo, 16 pruebas): se escribió antes que el código y se observó en rojo (el módulo `journey-report` no existía).
+- `packages/engine/src/journey-handoff.ts`: `leerContrato` pasa a exportarse, sin cambiar su comportamiento.
+- `packages/engine/src/journey-report.ts` (nuevo): `armarReporteDeJornada`, `renderReporteDeJornada`, `SIN_DATO` y `KIND_E2E`. Lee la jornada, los tickets, los eventos `agent-decision`, los recibos vigentes y las paradas activas; es de solo lectura. Todo texto libre del registro pasa por `scanSecrets` y un secreto se reemplaza por su tipo. Un `readReceipts` que lanza por una línea ilegible deja al ticket en «sin dato» en sus REVIEW.
+- `packages/cli/src/journey-report.ts` (nuevo): `journeyReportCommand`, con la validación de `--id` de `journey handoff` y `withAccessMode("ask", …)`.
+- `packages/cli/src/main.ts`, `packages/cli/src/command-table.ts`: rama `report` del dispatcher, línea de ayuda y entrada de la tabla de banderas.
+- `tests/journey-ola-cli.test.ts:212`: la única prueba existente que se edita, a propósito (paso 5 del plan, C19): se añadió `report` a la lista del mensaje «journey admite».
+- `packages/engine/src/index.ts`: exporta el módulo nuevo.
+
+Desviación del plan, registrada como D-004: la `reference` de una evidencia solo admite `commit:<sha40>` o `worktree:sha256:<hash>` (`packages/core/src/validators.ts:199`), no una ruta como suponía D-001; el reporte muestra por eso la `description` de la evidencia `x-e2e` (donde va la ruta o el recorrido) y su `reference` entre paréntesis.
+
+Hallazgo para la persona: sobre el registro real, `journey report --id JOR-20261014` lista las 88 decisiones y 6 REVIEW resueltos, no los 10 que contaba el análisis. Los 10 recibos vigentes en `review` son 6 aprobados (5 por el revisor y 1 por una persona), 3 con la decisión del revisor en `reject` y 1 sin decisión; esos 4 los reemplazó una corrida posterior de la misma compuerta. El plan define «resuelto» como `approve` y se respetó; si se quiere listar también el rechazo del revisor, es un cambio chico en `resolucion`.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree del ticket (`/Users/juanandrade/Desktop/ValmenHarness/.claude/worktrees/ticket-reporte-final-corrida`), con `node_modules` instalado.
+
+- `npx vitest run tests/jornada-reporte.test.ts tests/jornada-handoff.test.ts tests/jornada-cerrada.test.ts tests/cli-tabla-comandos.test.ts tests/journey-ola-cli.test.ts`: 5 archivos y 115 pruebas pasan (16 son las nuevas).
+- `npx tsc --build tsconfig.build.json`: sin salida.
+- Verificación funcional: `node packages/cli/dist/main.js journey report --id JOR-20261014` sobre el registro del worktree imprime las seis secciones, con las 88 decisiones y 6 REVIEW resueltos (ver Implementación); `--id XX` sale con 2 y `--id JOR-1` con 3.
+- Validación manual: leer el reporte de `JOR-20261014` y comprobar que cada ticket trae sus requisitos y que lo que falta dice «sin dato».
+- No se corrió la suite completa (`npx vitest run`): la corre el orquestador al integrar.
+- `npx tsc --noEmit -p tsconfig.json` falla en pruebas ajenas (`tests/ajustes-proveedores.test.ts`, `tests/portafolio-vista.test.ts`), sin errores en los archivos de este ticket.
+
+Requisitos de ambiente: Node 24 y dependencias instaladas; el CLI compilado con `npx tsc --build tsconfig.build.json`.
 
 ## QA
 
@@ -159,7 +180,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-10-24",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Fase implementation en un subagente sonnet lanzado por el orquestador; la sesión no expone números de tokens ni costo, y su gasto queda dentro de la sesión del orquestador.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación sin agregado de la sesión",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -250,6 +287,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-10-23",
+    "at": "2026-10-23T23:59:51.917Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:04:41.451Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"Qué muestra el reporte como evidencia E2E si la reference del contrato de evidencia solo admite commit:<sha40> o worktree:sha256:<hash>\",\"eleccion\":\"La descripción de la evidencia x-e2e (donde va la ruta o el recorrido) seguida de su reference entre paréntesis\",\"alternativas\":[\"solo la reference\",\"la ruta como reference (el validador la rechaza)\",\"un campo nuevo en la evidencia\"],\"criterio\":\"El validador rechaza una ruta en reference (EVIDENCE-001.reference debe ser commit: o worktree:); la ruta del recorrido cabe en description, que es texto libre. Corrige la suposición de D-001 de que la reference era la ruta\",\"fuente\":\"packages/core/src/validators.ts:199\",\"reversion\":\"Mostrar solo la reference en renderReporteDeJornada; el reporte es de solo lectura y no deja datos\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:04:46.540Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:06:17.262Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

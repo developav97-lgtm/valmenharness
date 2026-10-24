@@ -118,7 +118,7 @@ const ES_MANUAL = /^(?:validaci[oó]n manual|manual)\b/i;
 // «No se corrió la suite completa (`npx vitest run`)» nombra un comando que NO hay que correr.
 const ES_NEGACION = /^no\s/i;
 
-function leerContrato(
+export function leerContrato(
   seccion: string,
 ): Pick<EntradaDePruebas, "directorio" | "probar" | "manuales"> {
   let directorio: string | null = null;
