@@ -106,9 +106,13 @@ export const DEFERRAL_RE =
 /** Un id de ticket en cualquier punto de un texto, con la forma de `ID_RE`. */
 const ID_EN_TEXTO_RE = new RegExp(`\\b${ID_RE.source.slice(1, -1)}\\b`, "g");
 
-/** El motivo de un «no aplica», o `null` si el criterio no lo declara. */
+/**
+ * El motivo de un «no aplica», o `null` si el criterio no lo declara. Lo citado entre «» es un
+ * ejemplo del enunciado, no una declaración: «no aplica: queda para…» dentro de un criterio que
+ * describe la regla no difiere nada.
+ */
 export function motivoNoAplica(box: CriterionBox): string | null {
-  const m = /no aplica\s*[:—-]\s*(.*)$/i.exec(box.full);
+  const m = /no aplica\s*[:—-]\s*(.*)$/i.exec(box.full.replace(/«[^»]*»/g, " "));
   return m === null ? null : (m[1] as string).trim();
 }
 

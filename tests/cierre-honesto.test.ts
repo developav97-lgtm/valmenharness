@@ -134,6 +134,17 @@ describe("R-CIE-002: ningún criterio diferido sin ticket de seguimiento", () =>
       expect(leer(ID)).toMatch(/^workflow_status: qa_approved$/m);
     }
   });
+
+  it("POINT-001: un criterio que cita entre «» un ejemplo de diferido no es un diferido y cierra", () => {
+    preparar((t) =>
+      t.replace(
+        CRITERIO,
+        `${CRITERIO}: con un criterio «no aplica: queda para la próxima release» sin id el cierre falla`,
+      ),
+    );
+    expect(() => cerrar()).not.toThrow();
+    expect(leer(ID)).toMatch(/^workflow_status: closed$/m);
+  });
 });
 
 describe("R-CIE-003: el cierre delegado no crea un punto sintético", () => {
