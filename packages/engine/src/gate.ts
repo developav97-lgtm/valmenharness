@@ -41,6 +41,7 @@ import {
   criterionPropositionId,
   criterioDeclarado,
   decide,
+  respaldadasPorChequeos,
   extractCriteriaSpecs,
   gateById,
   gateFor,
@@ -846,15 +847,21 @@ export async function runGate(
       usage: null,
       latencyMs: 0,
     };
+    // «No aplica» (R-CMP-002): no hay nada que correr, y un `review` sin nadie que lo firme
+    // quedaba pendiente para siempre. Es un `approve` del motor **sin proposiciones** y con su
+    // motivo, que el informe dice como NO APLICA: no marca criterios y no se confunde con una
+    // aprobación por vacuidad. Una falla del entorno de abajo sigue en `review` (D-004).
+    const motivoNoAplica =
+      `los ${criteria.length} criterio(s) se verifican a mano: ` +
+      "los prueba el responsable en el estado siguiente";
     decision = {
-      outcome: "review",
-      reason:
-        `los ${criteria.length} criterio(s) se verifican a mano: ` +
-        "los prueba el responsable en el estado siguiente",
+      outcome: "approve",
+      reason: `no aplica: ${motivoNoAplica}`,
       actor: "engine",
       propositions: [],
       blocking: [],
       inBand: [],
+      noAplica: motivoNoAplica,
     };
   } else {
     // El evaluador se elige por capacidades: si todas las proposiciones tienen un
@@ -918,6 +925,8 @@ export async function runGate(
       );
       if (firmada.nota !== null) notasDeBanda.push(firmada.nota);
       bandaDeEstaCorrida = firmada.band;
+      // Los chequeos de código que respaldan la banda de una proposición (R-CMP-001).
+      const respaldadas = respaldadasPorChequeos(definition, checks);
       decision = decide(
         umbrales.propositions,
         evaluation.answers,
@@ -930,6 +939,7 @@ export async function runGate(
               maxInBand: firmada.band.maxInBand,
               critical: criticas(umbrales.propositions, gate.isolatedBlockReview),
             },
+        respaldadas,
       );
     } catch (caught) {
       const failure = toFailure(caught);
@@ -1012,6 +1022,16 @@ export async function runGate(
     ...avisoDeForma(decision, criteria, gate.policy as GatePolicy),
     ...notasDeCodigo,
     ...notasDeBanda,
+    // Una banda resuelta por un chequeo de código no es «el modelo aprobó»: el recibo lo dice.
+    ...respaldadasPorChequeos(definition, checks)
+      .filter((respaldo) =>
+        decision.propositions.some((p) => p.id === respaldo.propositionId && p.inBand),
+      )
+      .map(
+        (respaldo) =>
+          `${respaldo.propositionId}: su banda de revisión se resolvió por el chequeo de ` +
+          `código ${respaldo.checkId}=pass, no por el modelo.`,
+      ),
     ...fallasDeEntorno.map(
       (resultado) =>
         `${resultado.propositionId}: falla del entorno — ${resultado.environmentFailure}. ` +
@@ -1250,8 +1270,13 @@ export async function runGate(
     `  Media ponderada:  ${mean.toFixed(3)}  (informativa: la decisión no la usa)`,
   );
 
-  lines.push("", `  RESULTADO: ${decision.outcome.toUpperCase()}`);
-  lines.push(`  Motivo:    ${decision.reason}`);
+  lines.push(
+    "",
+    decision.noAplica === undefined
+      ? `  RESULTADO: ${decision.outcome.toUpperCase()}`
+      : "  RESULTADO: NO APLICA",
+  );
+  lines.push(`  Motivo:    ${decision.noAplica ?? decision.reason}`);
 
   if (decision.outcome === "review") {
     lines.push(

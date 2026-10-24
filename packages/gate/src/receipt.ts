@@ -183,6 +183,12 @@ export interface GateReceipt {
   /** La decisión humana, si hubo. Se anexa después, sin tocar el resto. */
   readonly humanDecision: HumanDecision | null;
   /**
+   * El motivo por el que el gate no tenía nada que evaluar, si el recibo es un «no aplica»
+   * (R-CMP-002). Opcional y aditivo: un recibo sin este campo se evaluó, y los lectores que no
+   * lo conocen lo ignoran. El `outcome` es `approve` con actor `engine` y no hay escalada.
+   */
+  readonly noAplica?: string;
+  /**
    * Lo que la lectura mecánica del artefacto agrega a la decisión.
    *
    * No es una proposición y no puede cambiar el veredicto: es la causa probable de
@@ -494,6 +500,7 @@ export function buildReceipt(input: ReceiptInput): GateReceipt {
     latencyMs: input.latencyMs ?? null,
     escalatedTo: escalates ? "human" : null,
     humanDecision: null,
+    ...(input.decision.noAplica === undefined ? {} : { noAplica: input.decision.noAplica }),
     ...(input.notes === undefined || input.notes.length === 0
       ? {}
       : { notes: input.notes }),
