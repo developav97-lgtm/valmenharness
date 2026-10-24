@@ -1,0 +1,50 @@
+== E2E corrida-autonoma · 2026-10-23 20:10:21 -0500 · UTC 2026-10-24 01:10:21 · main 17c5fd77 · copia /private/tmp/claude-501/-Users-juanandrade--claude-spares-spare-wMAxMf/4ded9408-c2af-4689-b69a-d5d649c8b21b/scratchpad/e2e/clone
+
+== 1. Siguiente paso de la jornada (R-COR-004, R-COR-005)
+Siguiente paso de la jornada:
+1. Corre el E2E de la feature corrida-autonoma y anéxalo antes de cerrar los tickets abiertos (BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023, FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023, FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023, BUGFIX-ENGINE-CIERRE-SIN-VERIFIED-NI-DIFERIDOS-20261023, FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023, FEATURE-ENGINE-TOPE-TAMANO-DESCOMPOSICION-20261023, FEATURE-ENGINE-SIGUIENTE-PASO-E2E-CIERRE-FEATURE-20261023, IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023) con `valmen add-evidence --id <ID> --kind x-e2e --description <ruta o pasos> --reference <commit:…>`.
+
+== 2. Reporte final (R-COR-007): secciones
+1. Qué quedó implementado
+2. Cómo funciona
+3. Cómo revisarlo
+4. Decisiones del agente (30)
+5. REVIEW resueltos (7)
+6. Pendiente de la persona
+
+== 4. Parte y cierre de la jornada (R-LIM-001)
+
+Parte guardado en .valmen/journeys/handoffs.jsonl.
+Jornada JOR-20261023 cerrada: journey-closed anexado a .valmen/journeys/events.jsonl.
+última línea de events.jsonl:
+{"kind":"journey-closed","journeyId":"JOR-20261023","occurredAt":"2026-10-24T01:10:22.786Z","projectId":"valmen-harness","receivedAt":"2026-10-24T01:10:22.786Z"
+journey-closed antes/después del segundo parte: 1/1
+
+== 5. API de la vista sobre la jornada cerrada (R-VIS-001)
+vigente JOR-20261023 jornadas 1 tickets [9]
+todas 7
+
+== 6. Reporte: pendiente de la persona
+6. Pendiente de la persona
+- por ratificar: BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023 D-001: ¿Cómo se representa «no aplica» en el recibo de qa-mechanical? → outcome approve con actor engine, sin escalada, y un campo opcional noAplica con el motivo; la salida del CLI dice NO APLICA (menor superficie: un outcome nuevo toca todos los lectores de recibos; review sin escalada lo siguen contando turno.ts y veredictoDeCompuerta como pendiente; approve con actor engine tiene precedente en la revisión del diff sin revisores; fuente: packages/engine/src/code-review.ts:531, packages/server/src/turno.ts:137, packages/engine/src/receipts.ts:139)
+- por ratificar: BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023 D-002: ¿Una corrida mixta, con criterios que pasan y otros con falla del entorno, es «no aplica»? → sí, si ningún criterio falló de verdad: el recibo lista los criterios sin probar y markFromReceipt no los marca (la spec dice «cuyo único fallo es del entorno»; el criterio sin probar queda sin marcar y lo prueba el responsable en awaiting_user_tests; fuente: .valmen/features/corrida-autonoma/spec/s3-compuertas/spec.md:26, packages/engine/src/append.ts:1137)
+- por ratificar: BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023 D-003: ¿Qué pasa con nombra_archivos_reales bajo blockAt cuando archivos_existen da pass? → nada cambia: el respaldo del chequeo solo resuelve la banda, el block y la regla de bloqueo aislado siguen como hoy (opción conservadora: la spec solo pide que la banda sola no produzca REVIEW; fuente: .valmen/features/corrida-autonoma/spec/s3-compuertas/spec.md:8, packages/gate/src/decide.ts:523)
+- por ratificar: BUGFIX-GATE-ANALYSIS-QA-SIN-REVIEW-ESPURIO-20261023 D-004: ¿Qué casos de qa-mechanical quedan como «no aplica»? → solo la rama soloManual (todos los criterios manuales, sin proposiciones); preparación fallida, comando inexistente y tiempo agotado siguen en REVIEW como hoy; reemplaza D-002 y acota D-001 a esa rama (decisión del PO: en una falla del entorno nada se probó, así que la revisión es legítima; fuente: respuesta del PO por AskUserQuestion, vía el orquestador: «Ajustar y aprobar (Recomendado)»)
+- por ratificar: FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023 D-001: ¿Cómo se llama la clase del evento de cierre en events.jsonl? → journey-closed, literal de la spec (La spec y el ticket dependiente de la vista nombran journey-closed; seguir el texto de la spec evita traducir el nombre entre tickets; fuente: .valmen/features/corrida-autonoma/spec/s5-limpieza/spec.md:8; packages/engine/src/journeys.ts:36)
+- por ratificar: FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023 D-002: ¿Generar el parte cierra la jornada siempre o solo con todos sus tickets cerrados? → Siempre que se genera el parte (no con --saved) (La spec dice que generar el parte añade el evento, sin condición; exigir más sería inventar un requisito; fuente: .valmen/features/corrida-autonoma/spec/s5-limpieza/spec.md:8)
+- por ratificar: FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023 D-003: ¿Qué pasa con una revisión de una jornada ya cerrada? → La revisión la reabre; un parte posterior la vuelve a cerrar (journey plan del mismo día revisa la jornada del día; rechazarlo rompería un flujo vigente. Es la opción conservadora y reversible; fuente: packages/engine/src/journey-plan.ts:152-153)
+- por ratificar: FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023 D-004: ¿Cómo respeta jornadaVigente el cierre? → La del día si existe; si no, la jornada más reciente si está cerrada; si no, la regla de hoy (La spec pide que la cerrada no deje de ser la vigente hasta que haya otra, y que sin cierres el resultado sea el de hoy; fuente: .valmen/features/corrida-autonoma/spec/s5-limpieza/spec.md:14-19; packages/engine/src/journey-advance.ts:111-119)
+- por ratificar: FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023 EVENT-008: el revisor aprobó el plan (recibo GR-20261023-FEATURE-ENGINE-EVENTO-JORNADA-CERRADA-20261023-plan-1)
+- por ratificar: FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023 D-001: ¿De dónde sale «la zona horaria del proyecto» (R-LIM-002), si el código no tiene ninguna? → Clave opcional nueva time-zone (IANA) en .valmen/config.yaml, validada con Intl; sin la clave, UTC como hoy (Conservadora y reversible: un proyecto sin la clave nombra igual que hoy y las pruebas existentes con días UTC (tests/avance-jornada.test.ts:254, tests/jornada-diaria.test.ts:303) no cambian; la zona del proceso haría el id depender de la máquina; journey-windows.ts ya valida zonas IANA con Intl; fuente: packages/engine/src/journey-plan.ts:71; packages/engine/src/journey-advance.ts:84; packages/engine/src/journey-windows.ts:26; .valmen/config.yaml (sin clave de zona))
+- por ratificar: FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023 D-002: ¿Qué forma lleva la sección de heredados del plan y qué pasa con los que --max deja fuera? → Se conserva la línea «Heredados de <JOR>: <ids>» y debajo va una línea por ticket «- <id> — <título> (<estado>)»; solo se listan los heredados que entraron al día (Mantiene verde la prueba existente que fija la línea y la clave de aviso (primera línea) intacta; el plan describe solo lo que la jornada contiene; fuente: packages/engine/src/journey-plan.ts:91-93,176-184; tests/jornada-diaria.test.ts:342; packages/cli/src/commands.ts:4464)
+- por ratificar: FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023 D-003: ¿Se declara la zona en el config.yaml de este repositorio? → Sí: time-zone: America/Bogota en .valmen/config.yaml del harness, con su comentario (Sin la clave el cambio no tiene efecto aquí; el PO trabaja en hora de Colombia (revisión de origen :112-113); es configuración del propio harness, reversible borrando una línea; fuente: .valmen/config.yaml; .valmen/features/corrida-autonoma/assets/revision-corridas-saiopencloud-20261019-23.md:112-113)
+- por ratificar: FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023 EVENT-007: la política por defecto aprobó el plan (recibo GR-20261023-FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023-plan-1)
+- por ratificar: FEATURE-ENGINE-JORNADA-FECHA-LOCAL-HEREDADOS-20261023 D-004: ¿Cómo llega time-zone a la configuración del harness si el integrador no deja pasar .valmen/config.yaml desde una rama? → Se saca de la rama y el orquestador la commitea en main aparte (El integrador protege la configuración; el cambio es de configuración del propio harness (modo directo) y reversible; fuente: packages/engine journey worktree integrate: «.valmen/config.yaml es un archivo que una jornada no commitea»)
+
+== 3. Jornada en fecha local (R-LIM-002)
+ticket de prueba: FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023 · 2026-10-23 20:10 -0500 · UTC 2026-10-24 01:10
+Plan del día JOR-20261023 (revisado): 1 ticket(s), ejecutor claude.
+1. FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023 — Reporte final de la corrida armado por el motor con decisiones y REVIEW
+Sin destino de aviso: la jornada quedó escrita y no se envió nada (--to telegram).
+líneas con JOR-20261024 en events.jsonl: 0
+última línea: {"revisionId":"JOR-20261023-rev-1792804256416","journeyId":"JOR-20261023","occurredAt":"2026-10-24T01:10:56.416Z","ticke

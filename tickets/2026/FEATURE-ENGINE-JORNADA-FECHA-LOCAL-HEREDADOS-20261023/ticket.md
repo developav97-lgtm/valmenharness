@@ -154,7 +154,16 @@ Validación manual (opcional): en un proyecto con `time-zone: America/Bogota`, d
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-10-24",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-autonoma sobre una copia del repositorio con el CLI de main: siguiente paso pide E2E, reporte con 6 secciones, jornada en fecha local con UTC ya en 24-oct, parte que anexa journey-closed una sola vez, /api/journeys con la vigente y ?todas=1; salida en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
+    "reference": "commit:17c5fd77628907f4b542729c593375bdf032d0b6",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -324,6 +333,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-004\",\"pregunta\":\"¿Cómo llega time-zone a la configuración del harness si el integrador no deja pasar .valmen/config.yaml desde una rama?\",\"eleccion\":\"Se saca de la rama y el orquestador la commitea en main aparte\",\"alternativas\":[\"Integrar a mano con git\",\"Dejar el harness en UTC\"],\"criterio\":\"El integrador protege la configuración; el cambio es de configuración del propio harness (modo directo) y reversible\",\"fuente\":\"packages/engine journey worktree integrate: «.valmen/config.yaml es un archivo que una jornada no commitea»\",\"reversion\":\"Quitar la clave time-zone de .valmen/config.yaml\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:11:08.139Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

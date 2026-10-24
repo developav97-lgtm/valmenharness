@@ -178,7 +178,16 @@ Directorio: raíz del worktree del ticket (`/Users/juanandrade/Desktop/ValmenHar
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-10-24",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-autonoma sobre una copia del repositorio con el CLI de main: siguiente paso pide E2E, reporte con 6 secciones, jornada en fecha local con UTC ya en 24-oct, parte que anexa journey-closed una sola vez, /api/journeys con la vigente y ?todas=1; salida en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
+    "reference": "commit:17c5fd77628907f4b542729c593375bdf032d0b6",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -348,6 +357,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":400,\"borradas\":42,\"total\":442,\"tope\":600,\"pasaElTope\":false,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:11:07.675Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

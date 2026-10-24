@@ -214,6 +214,14 @@ Validación manual (C16, C17): los pasos de «Qué mirar en el navegador» de la
     "description": "Navegador (Claude Browser) sobre valmen serve --root SaiOpenCloud en :4181, main 1424615, 2026-10-23: #/corrida con SaiOpenCloud muestra Entregados 7 y Cerrados 7, todos de JOR-20261023 (llaves-de-acceso), antes 125 filas (C16); la tabla de agentes solo trae la fila de la sesión principal, ningún subagente de ebc5f448 (C17); GET /api/journeys devuelve 1 jornada con vigente JOR-20261023 y ?todas=1 devuelve 9.",
     "reference": null,
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-10-24",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-autonoma sobre una copia del repositorio con el CLI de main: siguiente paso pide E2E, reporte con 6 secciones, jornada en fecha local con UTC ya en 24-oct, parte que anexa journey-closed una sola vez, /api/journeys con la vigente y ?todas=1; salida en .valmen/features/corrida-autonoma/e2e/e2e-20261023.txt",
+    "reference": "commit:17c5fd77628907f4b542729c593375bdf032d0b6",
+    "point_id": null
   }
 ]
 ```
@@ -367,6 +375,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-10-23",
+    "at": "2026-10-24T01:11:07.255Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
