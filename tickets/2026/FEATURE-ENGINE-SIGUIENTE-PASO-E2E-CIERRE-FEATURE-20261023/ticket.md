@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-SIGUIENTE-PASO-E2E-CIERRE-FEATURE-20261023
 title: Siguiente paso de la jornada exige E2E, cierre de feature y reporte
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -84,45 +84,45 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: (R-COR-004) con los tickets de una feature de la jornada todos entregados, uno abierto sin evidencia `x-e2e` hace que `journey next --wave` imprima «Siguiente paso de la jornada» con un paso E2E de esa feature.
+- [x] C1: (R-COR-004) con los tickets de una feature de la jornada todos entregados, uno abierto sin evidencia `x-e2e` hace que `journey next --wave` imprima «Siguiente paso de la jornada» con un paso E2E de esa feature.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C2: el paso E2E nombra cada ticket abierto de la feature que no tiene evidencia `x-e2e`.
+- [x] C2: el paso E2E nombra cada ticket abierto de la feature que no tiene evidencia `x-e2e`.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C3: el paso E2E nombra el comando `valmen add-evidence --id <ID> --kind x-e2e`.
+- [x] C3: el paso E2E nombra el comando `valmen add-evidence --id <ID> --kind x-e2e`.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C4: con un ticket de la feature en la jornada todavía en `in_progress`, no hay paso E2E de esa feature.
+- [x] C4: con un ticket de la feature en la jornada todavía en `in_progress`, no hay paso E2E de esa feature.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C5: con evidencia `x-e2e` en cada ticket abierto de la feature, no hay paso E2E de esa feature.
+- [x] C5: con evidencia `x-e2e` en cada ticket abierto de la feature, no hay paso E2E de esa feature.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C6: un ticket de la jornada que no viene de ninguna feature no genera paso E2E.
+- [x] C6: un ticket de la jornada que no viene de ninguna feature no genera paso E2E.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C7: (R-COR-005) con la feature fuera de `complete` con todos los tickets de su grafo en `closed`, el paso nombra `valmen feature verify <slug>`.
+- [x] C7: (R-COR-005) con la feature fuera de `complete` con todos los tickets de su grafo en `closed`, el paso nombra `valmen feature verify <slug>`.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C8: ese mismo paso nombra `valmen feature advance <slug> --to complete`.
+- [x] C8: ese mismo paso nombra `valmen feature advance <slug> --to complete`.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C9: con la feature ya en `complete`, no hay paso de cierre de feature.
+- [x] C9: con la feature ya en `complete`, no hay paso de cierre de feature.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C10: con un ticket del grafo de la feature en `awaiting_user_tests`, no hay paso de cierre de feature.
+- [x] C10: con un ticket del grafo de la feature en `awaiting_user_tests`, no hay paso de cierre de feature.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C11: con la ola agotada sin otros pasos de la jornada, el paso nombra `valmen journey report --id <JORNADA>`.
+- [x] C11: con la ola agotada sin otros pasos de la jornada, el paso nombra `valmen journey report --id <JORNADA>`.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C12: ese mismo paso nombra `valmen journey handoff --id <JORNADA>`.
+- [x] C12: ese mismo paso nombra `valmen journey handoff --id <JORNADA>`.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C13: con un ticket listo para despachar en la ola, no hay paso de reporte.
+- [x] C13: con un ticket listo para despachar en la ola, no hay paso de reporte.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C14: con un paso E2E pendiente, no hay paso de reporte.
+- [x] C14: con un paso E2E pendiente, no hay paso de reporte.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C15: con la jornada cerrada por `journey-closed`, la sección dice que la jornada está cerrada sin paso de reporte.
+- [x] C15: con la jornada cerrada por `journey-closed`, la sección dice que la jornada está cerrada sin paso de reporte.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C16: sin ningún paso que aplicar, la sección dice «Ninguno: sigue la ola.».
+- [x] C16: sin ningún paso que aplicar, la sección dice «Ninguno: sigue la ola.».
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C17: una feature de la jornada sin `feature.md` deja que `journey next --wave` salga con 0, con un aviso que nombra el slug.
+- [x] C17: una feature de la jornada sin `feature.md` deja que `journey next --wave` salga con 0, con un aviso que nombra el slug.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C18: `journey next --wave` con pasos de la jornada calculados deja idéntico todo el árbol del registro.
+- [x] C18: `journey next --wave` con pasos de la jornada calculados deja idéntico todo el árbol del registro.
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts -->
-- [ ] C19: las pruebas existentes de la ola siguen en verde.
+- [x] C19: las pruebas existentes de la ola siguen en verde.
       <!-- test: npx vitest run tests/journey-wave.test.ts tests/journey-ola-cli.test.ts -->
-- [ ] C20: el monorepo compila.
+- [x] C20: el monorepo compila.
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -133,11 +133,27 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Se siguió el plan aprobado sin salirse de él. Prueba primero: `tests/jornada-siguiente-paso.test.ts` se escribió antes que el módulo y se observó en rojo (20 de 20 fallaban: `siguientePasoDeJornada` no existía); después se implementó hasta verde.
+
+- `packages/engine/src/journey-next-step.ts` (nuevo, solo lectura): `siguientePasoDeJornada({ project, journey, ola })` devuelve `{ pasos, avisos }` y `renderSiguientePasoDeJornada` lo imprime («Siguiente paso de la jornada:», pasos numerados en el orden e2e, cerrar-feature, reporte, cerrada, o «- Ninguno: sigue la ola.», y los avisos). Agrupa los tickets de la jornada por `procedenciaDeTicket` (D-002: los que no vienen de una feature no entran). Paso `e2e`: todos los tickets de la feature en la jornada entregados (`ola.entregados`) y alguno fuera de `closed` sin evidencia `x-e2e` (`KIND_E2E`). Paso `cerrar-feature` (D-003): feature fuera de `complete`/`archived` y `blockersToComplete(featureTicketStatuses(...), false)` vacío; nombra `valmen feature verify` y `valmen feature advance --to complete`, sin `--pendientes-del-po`. Paso `reporte`: sin `closedAt`, sin pasos anteriores y con la ola agotada (sin listos, sin en curso y sin espera por `ventana`). Paso `cerrada`: con `closedAt` y sin otros pasos. Una feature sin `feature.md` (o con uno inválido) se omite con un aviso que nombra el slug; un grafo ilegible omite solo el cierre, con aviso; un ticket ilegible cuenta como sin E2E, con aviso.
+- `packages/engine/src/index.ts`: exporta el módulo.
+- `packages/cli/src/commands.ts`: `journeyNextCommand` añade la sección entre la ola y el aviso de árbol sucio, dentro del mismo `withAccessMode("ask", …)`.
+- `packages/cli/src/main.ts`: la ayuda de `journey next --wave` dice que también imprime el siguiente paso.
+- Los comandos del texto van entre comillas invertidas: así `tests/cli-mensajes-coherencia.test.ts` (R-MSG-002) los valida contra la tabla de comandos (sin ellas, dos comandos en una frase se leían como una sola cita).
+- Sin cambios en `calcularOlaDeJornada`, `renderOlaDeJornada`, `transition`, MCP ni servidor. Ninguna prueba existente se editó.
+- Verificación funcional con el CLI compilado del worktree: `node packages/cli/dist/main.js journey next --wave` sobre el registro real imprime la ola y «Siguiente paso de la jornada: - Ninguno: sigue la ola.» (hay tickets en curso).
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: la raíz del repositorio (el worktree o el checkout tras integrar).
+- Ambiente: Node 24 y `npm install` hecho; sin red ni servicios. Las pruebas usan un registro temporal.
+- Comandos y resultado esperado (todo en verde):
+  - `npx vitest run tests/jornada-siguiente-paso.test.ts`: 20 pruebas en una tabla por regla (E2E, cierre de feature, reporte y jornada cerrada, y el comando con solo lectura y el aviso de feature sin `feature.md`). C1–C18.
+  - `npx vitest run tests/journey-wave.test.ts tests/journey-ola-cli.test.ts tests/jornada-reporte.test.ts tests/jornada-cerrada.test.ts tests/cli-mensajes-coherencia.test.ts`: regresión de la ola, del comando `journey next --wave` y de la coherencia de los comandos citados. C19.
+  - `npx tsc --build tsconfig.build.json`: sin salida. C20.
+- Validación manual (opcional, no es criterio): `node packages/cli/dist/main.js journey next --wave` en un registro con una jornada vigente; al final aparece «Siguiente paso de la jornada:».
+- Resultado de la sesión: 111 pruebas en verde en los seis archivos, `tsc` sin errores, `eslint` sin hallazgos en los archivos nuevos, 19 archivos de prueba que mencionan USAGE o `journey next` (401 pruebas) en verde.
+- Limitación: el paso no corre el E2E ni escribe su evidencia (D-001): solo lo pide.
 
 ## QA
 
@@ -166,7 +182,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-10-24",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Sesión de subagente (implementación, claude-sonnet-5-5); el cliente no expone el agregado de tokens, sin números.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet-5-5",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -275,6 +307,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:28:26.855Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:31:48.519Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-10-23",
+    "at": "2026-10-24T00:33:11.385Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

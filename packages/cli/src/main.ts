@@ -276,7 +276,8 @@ Comandos:
                             ejecución es de la sesión orquestadora (journey next --wave).
   journey next --wave [--concurrency <n>] [--journey <id>] [--project <id>]
                             Los tickets de la jornada listos para despachar ahora a subagentes
-                            (3 a la vez por defecto, contando los que ya están en curso). Solo lectura.
+                            (3 a la vez por defecto, contando los que ya están en curso) y el siguiente
+                            paso de la jornada: E2E, cierre de feature y reporte. Solo lectura.
   journey brief --id <ID> [--cliente <c>] [--project <id>] [--out <ruta>]
                             El brief autocontenido de un ticket para un subagente: worktree, siguiente
                             paso, modelo, compuertas, contrato de entrega y prohibiciones. Con --out lo

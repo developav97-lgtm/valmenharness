@@ -244,6 +244,8 @@ import {
   calcularOlaDeJornada,
   renderBriefDeSubagente,
   renderOlaDeJornada,
+  renderSiguientePasoDeJornada,
+  siguientePasoDeJornada,
 } from "@valmen/engine";
 
 /**
@@ -4355,7 +4357,15 @@ export function journeyNextCommand(
         jornada?.tickets.map((t) => t.ticketId) ?? [],
         null,
       );
-      return ok(renderOlaDeJornada(ola) + avisoDeArbolSucio(project.root, propias));
+      const siguiente =
+        jornada === undefined
+          ? ""
+          : renderSiguientePasoDeJornada(
+              siguientePasoDeJornada({ project, journey: jornada, ola }),
+            );
+      return ok(
+        renderOlaDeJornada(ola) + siguiente + avisoDeArbolSucio(project.root, propias),
+      );
     });
   } catch (caught) {
     const failure = toFailure(caught);
