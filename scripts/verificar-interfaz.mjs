@@ -22,8 +22,7 @@
  *
  * Uso: `node scripts/verificar-interfaz.mjs [ruta-del-html]`
  */
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
@@ -738,7 +737,16 @@ export async function ejecutarInterfaz(rutaHtml, opciones = {}) {
   // ESM lo importa **una vez por ruta**, así que dos vistas en el mismo proceso
   // con el mismo nombre darían la segunda vacía —sin error— y la prueba diría
   // que la vista no pinta nada cuando lo que pasa es que no se ejecutó.
-  const destino = join(tmpdir(), `valmen-interfaz-${process.pid}-${randomUUID()}.mjs`);
+  //
+  // Y el archivo es un `.js` en una carpeta propia con `"type": "module"`, no un `.mjs`
+  // suelto: bajo vitest, vite-node transforma toda `.mjs` fuera de `node_modules`, y el
+  // proceso principal retenía cada copia de la interfaz (~2,5 MB más su mapa) en su grafo
+  // de módulos; unas 280 por corrida agotaban el heap por defecto de `npx vitest run`.
+  // `vitest.config.ts` externaliza esta carpeta: el worker la importa de forma nativa y la
+  // libera con él. Fuera de vitest, Node la carga como ESM por el `package.json`.
+  const carpeta = mkdtempSync(join(tmpdir(), `valmen-interfaz-${process.pid}-`));
+  writeFileSync(join(carpeta, "package.json"), '{ "type": "module" }\n');
+  const destino = join(carpeta, "vista.js");
   // El intérprete de Markdown se expone además de ejecutar la vista: el resto se
   // comprueba por lo que pinta, pero un documento hay que interpretarlo para saber
   // si se lee.
@@ -752,7 +760,7 @@ export async function ejecutarInterfaz(rutaHtml, opciones = {}) {
   await import(pathToFileURL(destino).href);
   for (let i = 0; i < 50; i += 1) await new Promise((r) => setImmediate(r));
   try {
-    unlinkSync(destino);
+    rmSync(carpeta, { recursive: true, force: true });
   } catch {
     // Si no se puede borrar, el temporal queda en /tmp y no afecta al resultado.
   }

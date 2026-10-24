@@ -86,5 +86,12 @@ export default defineConfig({
     include: ["packages/*/test/**/*.test.ts", "tests/**/*.test.ts"],
     exclude: ["**/node_modules/**", "**/dist/**", "tests/fixtures/**"],
     testTimeout: 30_000,
+    // `scripts/verificar-interfaz.mjs` escribe la interfaz entera en una carpeta
+    // `valmen-interfaz-<pid>-*/vista.js` por vista y la importa. Por vite, el proceso
+    // principal transformaba y retenía cada copia (~2,5 MB más su mapa): unas 280 por
+    // corrida agotaban el heap por defecto y `npx vitest run` moría por falta de memoria.
+    // Externalizada, el worker la importa de forma nativa y la libera con él. (Una `.mjs`
+    // no sirve: vitest fuerza a transformar toda `.mjs` fuera de `node_modules`.)
+    server: { deps: { external: [/[/\\]valmen-interfaz-[^/\\]+[/\\]vista\.js$/] } },
   },
 });
