@@ -4,7 +4,7 @@ id: BUGFIX-ADAPTER-CLAUDE-MD-SIN-IMPORT-DUPLICADO-20261101
 title: El bloque gestionado de CLAUDE.md no repite la importación de AGENTS.md
 type: BUGFIX
 module: ADAPTER
-workflow_status: intake
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -45,43 +45,35 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: la proyección de `CLAUDE.md` que hace `valmen sync` para el runtime `claude` (`mergeClaudeMdBlock` y `renderClaudeMdBlock`). No toca `AGENTS.md`, el estilo de salida, `settings.json` ni `.worktreeinclude`.
+- Usuario o rol afectado: quien mantiene un proyecto cuyo `CLAUDE.md` propio ya importa `@AGENTS.md` (SaiOpenCloud) y corre `valmen sync`; el agente de Claude Code que lee ese `CLAUDE.md`.
+- Comportamiento actual: el bloque gestionado lleva siempre la línea `@AGENTS.md`, sin mirar si el resto del archivo ya la tiene. Reproducido con el `CLAUDE.md` real de SaiOpenCloud (`/Users/juanandrade/Desktop/ValMenTech/10-Proyectos/SaiOpenCloud/CLAUDE.md`, importación propia en la línea 8): al fusionar queda con dos líneas `@AGENTS.md`, una de la persona y otra del bloque (con una copia sintética equivalente, líneas 9 y 19). Claude Code carga `AGENTS.md` dos veces y su contenido (50 626 bytes en SaiOpenCloud) entra duplicado en cada sesión. SaiOpenCloud ya muestra dos hoy: líneas 8 y 29.
+- Comportamiento esperado: R-SUB-003 (`.valmen/features/corrida-eficiente/spec/s1-subagentes/spec.md:28`). Si `CLAUDE.md` ya importa `@AGENTS.md` fuera del bloque gestionado, el bloque se escribe sin esa línea y el archivo resultante tiene una sola. Si no la importa, el bloque la conserva. Dos corridas seguidas de `sync` dan el mismo texto (`sync --check` limpio).
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): `renderClaudeMdBlock()` no recibe parámetros y escribe `"@AGENTS.md"` fijo (`packages/adapter/src/claude-code.ts:297`). `mergeClaudeMdBlock(actual)` lo llama sin mirar el texto (`claude-code.ts:310`) y solo busca los marcadores `CLAUDE_MD_BEGIN`/`CLAUDE_MD_END` (`claude-code.ts:313-314`) para anexarlo (`claude-code.ts:322`) o reemplazarlo (`claude-code.ts:323`); nunca revisa si lo de afuera del bloque ya importa `@AGENTS.md`. Comprobado con `mergeClaudeMdBlock` compilado sobre un `CLAUDE.md` con importación propia: 2 líneas `@AGENTS.md` (9 y 19) y el resultado es estable en la segunda pasada, así que `--check` no lo detecta.
+- Hipótesis pendientes: (1) Qué cuenta como «importa fuera del bloque»: se propone una línea completa `@AGENTS.md` (con espacios alrededor) fuera de bloques de código con cercas (```` ``` ````/`~~~`), porque Claude Code no resuelve importaciones dentro de bloques de código; otras formas (`@./AGENTS.md`, importación en medio de una frase) quedan sin detectar y se conserva el bloque con su línea, que es el lado seguro (duplicado, nunca ausente). Se decide en el plan y se registra con `valmen agent-decision`. (2) Si conviene avisar al hacer `sync` que se omitió la línea: no lo pide la spec; no se agrega.
+- Consumidores afectados: `packages/adapter/src/projection.ts:218-222` (único llamador de `mergeClaudeMdBlock`, para el runtime `claude`); `sync` y `sync --check` por el contenido proyectado; los proyectos con `CLAUDE.md` propio (SaiOpenCloud confirmado; ValmenHarness no: su importación vive dentro del bloque, `CLAUDE.md:1-7`). Pruebas que ejercen el bloque: `tests/claude-code-respuesta.test.ts:129-169` (`renderClaudeMdBlock()` con `@AGENTS.md` incluido, bloque de 10 líneas o menos, idempotencia, marcador sin pareja) y `tests/proyeccion-denegados.test.ts:509` (`CLAUDE.md` contiene `@AGENTS.md` tras `sync` en un proyecto sin `CLAUDE.md` propio). `renderClaudeMdBlock` también se reexporta por `packages/adapter/src/index.ts:17` (`export *`); sin otros usos en `packages/` (búsqueda).
+- Archivos y flujo investigados: `packages/adapter/src/claude-code.ts:287-324` (bloque y fusión), `packages/adapter/src/projection.ts:207-224` (lectura de `CLAUDE.md` con `leerSiExiste` y proyección), `tests/claude-code-respuesta.test.ts`, `tests/proyeccion-denegados.test.ts`, la spec R-SUB-003 y su cobertura (`.valmen/features/corrida-eficiente/tickets.yaml:89`), `CLAUDE.md` del repositorio y el de SaiOpenCloud. `buscar_memoria` («CLAUDE.md importación AGENTS.md duplicada bloque gestionado adapter») no trae un caso resuelto: los cuatro aprendizajes devueltos (AP-004, AP-007, AP-010, AP-013) son de compuertas, no de este síntoma. Flujo: `sync` → `projection.ts` lee `CLAUDE.md` → `mergeClaudeMdBlock(actual)` → `renderClaudeMdBlock()` → archivo proyectado.
+- Riesgos y compatibilidad: (a) Quitar la línea del bloque cuando la persona la tiene afuera deja el archivo con una sola importación; si luego la persona borra la suya, el siguiente `sync` vuelve a poner la del bloque (el bloque se recalcula en cada corrida), sin pérdida. (b) Un proyecto con bloque viejo (con la línea) y la importación afuera cambia en el próximo `sync`: es el arreglo esperado, y `--check` lo marca desactualizado hasta entonces. (c) La firma pública `renderClaudeMdBlock()` sin argumentos debe seguir devolviendo el bloque con la línea (la prueba existente lo exige); el parámetro nuevo es opcional con valor por defecto. (d) Una importación afuera dentro de un bloque de código no debe contar; si se contara, el archivo quedaría sin importación. (e) El límite de 10 líneas del bloque no cambia: sin la línea queda más corto.
+- Impactos de sync, migración, Docker o despliegue: ninguno. El cambio solo altera el texto que `valmen sync` proyecta en el `CLAUDE.md` de proyectos que ya tienen la importación; no hay migración de datos, ni contenedor, ni despliegue; la reversión es volver al código anterior y correr `valmen sync`.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código y su veredicto cierra la transición `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisión D-001 (`valmen agent-decision`, fuente DEL-20261101-001): cuenta como importación propia una línea que es exactamente `@AGENTS.md`, fuera del bloque gestionado y fuera de cercas de código.
+- Alcance y exclusiones: solo `mergeClaudeMdBlock` y `renderClaudeMdBlock` en `packages/adapter/src/claude-code.ts`, más pruebas en `tests/claude-code-respuesta.test.ts`. No se toca `projection.ts` (sigue pasando el texto actual de `CLAUDE.md`), `AGENTS.md`, el estilo de salida, `settings.json`, `.worktreeinclude`, la config ni los demás runtimes. No se agrega aviso al omitir la línea.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: en `tests/claude-code-respuesta.test.ts` agregar `describe("R-SUB-003: el bloque no duplica la importación de AGENTS.md")` con los casos de C1 a C5, usando `mergeClaudeMdBlock` y `syncProject` como los casos vecinos de `R-RESP-003`; correr `npx vitest run tests/claude-code-respuesta.test.ts` y observar en rojo C1, C4 y C5 (C2 y C3 ya pasan con el código actual y quedan como contraste). (C1, C2, C3, C4, C5)
+  2. En `packages/adapter/src/claude-code.ts`, `renderClaudeMdBlock(conImportacion = true)`: la línea `"@AGENTS.md"` solo entra si `conImportacion`; sin argumento el resultado es idéntico al actual. (C6)
+  3. En el mismo archivo, nueva función `importaAgentsFuera(texto: string): boolean` (privada al módulo): recorre las líneas del texto sin el bloque gestionado, alterna el estado de cerca al ver una línea que empieza con tres acentos graves o tres virgulillas (tras `trim`) y devuelve verdadero si alguna línea fuera de cerca cumple `trim() === "@AGENTS.md"`. (C1, C3)
+  4. En `mergeClaudeMdBlock`, tras validar los marcadores, calcular `fuera` (el texto sin lo comprendido entre `CLAUDE_MD_BEGIN` y `CLAUDE_MD_END`, o el texto entero si no hay bloque) y construir `renderClaudeMdBlock(!importaAgentsFuera(fuera))`; para `actual` vacío o `null` queda `renderClaudeMdBlock()`. Los dos `return` finales y la validación de marcadores no cambian. (C1, C2, C4, C5)
+  5. Correr `npx vitest run tests/claude-code-respuesta.test.ts tests/proyeccion-denegados.test.ts` (nuevas en verde y regresión sin editar nada existente) y `npx tsc --build tsconfig.build.json`; el `CLAUDE.md` de este repositorio no cambia (su importación vive dentro del bloque), comprobado con `node packages/cli/dist/main.js sync --check` tras compilar. (C6, C7)
+  6. Entrega: contrato en `## Pruebas`, criterios marcados, consumo de IA registrado, `valmen secrets`, commit solo con `git add` explícito de `packages/adapter/src/claude-code.ts`, `tests/claude-code-respuesta.test.ts` y el ticket.
+- Impactos declarados: ninguno. `sync_impact`, `migration_impact` y `docker_impact` están en falso: no hay datos sincronizados, orden de migración ni imagen que publicar; el único efecto es que el próximo `valmen sync` de un proyecto con importación propia reescribe su `CLAUDE.md` sin la línea duplicada.
+- Tamaño previsto: unas 90 líneas (20 de producción, 70 de pruebas), 7 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 600`).
+- Rollback (obligatorio): revertir el commit del ticket (cambio de texto en un módulo y sus pruebas) y correr `valmen sync` para que el bloque vuelva a llevar siempre `@AGENTS.md`; el `CLAUDE.md` de la persona queda intacto fuera del bloque y no hay datos que deshacer.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -90,7 +82,20 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-SUB-003: El bloque gestionado de CLAUDE.md NO DEBE duplicar una importación de AGENTS.md
+- [ ] C1: Con un `CLAUDE.md` que importa `@AGENTS.md` fuera del bloque, `mergeClaudeMdBlock` devuelve un texto con una sola línea `@AGENTS.md` (R-SUB-003)
+      <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
+- [ ] C2: Con un `CLAUDE.md` sin importación propia, el bloque gestionado conserva la línea `@AGENTS.md`
+      <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
+- [ ] C3: Una línea `@AGENTS.md` dentro de una cerca de código no cuenta como importación propia y el bloque conserva la suya
+      <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
+- [ ] C4: Un bloque viejo que traía la línea se reescribe sin ella cuando la importación propia está afuera, y una segunda fusión da el mismo texto
+      <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
+- [ ] C5: Tras `syncProject` sobre un proyecto con `CLAUDE.md` propio que importa `@AGENTS.md`, el archivo tiene una sola línea `@AGENTS.md` y `sync --check` sale con código 0
+      <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
+- [ ] C6: `renderClaudeMdBlock()` sin argumentos sigue devolviendo el bloque de diez líneas o menos con `@AGENTS.md` y «prevalece» (prueba existente de `R-RESP-003`, sin editar)
+      <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
+- [ ] C7: `sync` en un proyecto sin `CLAUDE.md` propio sigue escribiendo un `CLAUDE.md` que contiene `@AGENTS.md` (prueba existente de regresión en `tests/proyeccion-denegados.test.ts`, sin editar)
+      <!-- test: npx vitest run tests/proyeccion-denegados.test.ts -->
 
 ## Puntos
 
@@ -152,6 +157,60 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-01",
+    "at": "2026-11-01T22:58:07.615Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-01",
+    "at": "2026-11-01T22:59:22.372Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"Qué cuenta como «CLAUDE.md ya importa @AGENTS.md fuera del bloque gestionado»\",\"eleccion\":\"Una línea que es exactamente @AGENTS.md (espacios alrededor admitidos), fuera del bloque gestionado y fuera de cercas de código (``` o ~~~)\",\"alternativas\":[\"Cualquier aparición del texto @AGENTS.md\",\"También @./AGENTS.md y menciones dentro de una frase\"],\"criterio\":\"Conservadora: si la detección falla en un caso raro el bloque conserva la línea (importación duplicada, nunca ausente); Claude Code no resuelve importaciones dentro de bloques de código; la spec R-SUB-003 habla de una importación de la persona, no de una mención\",\"fuente\":\"DEL-20261101-001; .valmen/features/corrida-eficiente/spec/s1-subagentes/spec.md:28-41; packages/adapter/src/claude-code.ts:310-323\",\"reversion\":\"Revertir el commit del ticket y correr valmen sync: el bloque vuelve a llevar siempre @AGENTS.md\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-01",
+    "at": "2026-11-01T22:59:57.717Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:01:24.968Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"si es necesario que un agente verifique y tome la decision de los analisis, review o planes para que yo no los tenga que tomar en cada punto esta bien y ya al final si hay decisiones tomadas por el agente antes de poder cerrar el ticket yo los apruebo\",\"planHash\":\"sha256:8ea991382886adb5917d1e2aee964a70ea468128ca45ddd7afe46c906e8b8ff0\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a\",\"stage\":\"plan\",\"receiptId\":\"GR-20261101-BUGFIX-ADAPTER-CLAUDE-MD-SIN-IMPORT-DUPLICADO-20261101-plan-1\",\"receiptStateHash\":\"sha256:abaa2889bb64c85005b764b342fee4da4ac17bc61722601b33c93b93c657cebf\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:01:25.443Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a), plan sha256:8ea991382886adb5917d1e2aee964a70ea468128ca45ddd7afe46c906e8b8ff0."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:01:25.443Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
