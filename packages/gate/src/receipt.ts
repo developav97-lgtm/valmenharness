@@ -19,6 +19,7 @@ import { SCHEMA_VERSION } from "@valmen/core";
 import type { NotApplicableRecord } from "./dynamic.js";
 
 import type {
+  EvaluatedProposition,
   GateDecision,
   GatePolicy,
   MechanicalCheck,
@@ -582,6 +583,30 @@ export function withHumanDecision(receipt: GateReceipt, human: HumanDecision): G
     );
   }
   return { ...receipt, actor: "human", humanDecision: human };
+}
+
+/**
+ * Las proposiciones de un REVIEW que una aprobación debe explicar y que el motivo no nombra.
+ *
+ * Aprobar un REVIEW con «revisado por el orquestador» no dice por qué se acepta cada duda
+ * (R-CMP-003). Se exige nombrar, por su identificador y como palabra entera, cada proposición con
+ * veredicto que quedó en banda o sin aprobar; las descriptivas (`verdict: false`) no deciden y no se
+ * piden. Es pura: quien la usa decide si la regla aplica a su camino. Fuera de un REVIEW devuelve `[]`.
+ */
+export function proposicionesSinMotivo(
+  receipt: GateReceipt,
+  reason: string,
+): readonly EvaluatedProposition[] {
+  if (receipt.outcome !== "review") return [];
+  return receipt.propositions.filter((proposicion) => {
+    if (proposicion.verdict === false) return false;
+    const sinAprobar =
+      proposicion.inBand === true ||
+      (proposicion.effect !== null && proposicion.effect.outcome !== "approve");
+    if (!sinAprobar) return false;
+    const escapado = proposicion.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return !new RegExp(`(^|[^A-Za-z0-9_])${escapado}($|[^A-Za-z0-9_])`).test(reason);
+  });
 }
 
 /** Línea compacta del recibo, para el registro de actividad. */

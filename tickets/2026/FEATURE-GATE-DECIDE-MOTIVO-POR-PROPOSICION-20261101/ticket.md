@@ -4,7 +4,7 @@ id: FEATURE-GATE-DECIDE-MOTIVO-POR-PROPOSICION-20261101
 title: gate-decide rechaza un motivo que no responde a las proposiciones en banda
 type: FEATURE
 module: GATE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -93,39 +93,39 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-CMP-003): sobre el recibo de `plan` en REVIEW del laboratorio, con `criterio_04` en banda junto a `corresponde_a_la_investigacion`, `runGateDecide` con `--decision approve --reason "revisado por el orquestador"` sale con `EXIT_INVARIANT`.
+- [x] C1 (R-CMP-003): sobre el recibo de `plan` en REVIEW del laboratorio, con `criterio_04` en banda junto a `corresponde_a_la_investigacion`, `runGateDecide` con `--decision approve --reason "revisado por el orquestador"` sale con `EXIT_INVARIANT`.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C2 (R-CMP-003): el error de C1 nombra `criterio_04`.
+- [x] C2 (R-CMP-003): el error de C1 nombra `criterio_04`.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C3 (R-CMP-003): el error de C1 nombra `corresponde_a_la_investigacion`.
+- [x] C3 (R-CMP-003): el error de C1 nombra `corresponde_a_la_investigacion`.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C4 (R-CMP-003): tras la negativa de C1, el recibo vigente sigue con `humanDecision` en `null`.
+- [x] C4 (R-CMP-003): tras la negativa de C1, el recibo vigente sigue con `humanDecision` en `null`.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C5 (R-CMP-003): tras la negativa de C1, el ticket no tiene ningún evento `gate-approved`.
+- [x] C5 (R-CMP-003): tras la negativa de C1, el ticket no tiene ningún evento `gate-approved`.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C6 (R-CMP-003): con un `--reason` que nombra las dos proposiciones en banda del laboratorio, `runGateDecide` sale con código 0.
+- [x] C6 (R-CMP-003): con un `--reason` que nombra las dos proposiciones en banda del laboratorio, `runGateDecide` sale con código 0.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C7 (R-CMP-003): tras C6, el recibo vigente lleva `humanDecision.decision` igual a `approve` con el motivo tal como se pasó.
+- [x] C7 (R-CMP-003): tras C6, el recibo vigente lleva `humanDecision.decision` igual a `approve` con el motivo tal como se pasó.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C8 (R-CMP-003): un motivo que nombra solo `criterio_04` se niega con `EXIT_INVARIANT`.
+- [x] C8 (R-CMP-003): un motivo que nombra solo `criterio_04` se niega con `EXIT_INVARIANT`.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C9 (R-CMP-003): `proposicionesSinMotivo` no da por nombrada `criterio_04` cuando el motivo solo dice `criterio_041`.
+- [x] C9 (R-CMP-003): `proposicionesSinMotivo` no da por nombrada `criterio_04` cuando el motivo solo dice `criterio_041`.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C10 (R-CMP-003): `proposicionesSinMotivo` no exige la proposición descriptiva `contexto` (`verdict: false`) aunque quede en banda.
+- [x] C10 (R-CMP-003): `proposicionesSinMotivo` no exige la proposición descriptiva `contexto` (`verdict: false`) aunque quede en banda.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C11 (regresión, consumidores sin la opción): `recordHumanDecision` sin la opción `exigirMotivoPorProposicion` aprueba el REVIEW del laboratorio con el motivo «revisado por el orquestador».
+- [x] C11 (regresión, consumidores sin la opción): `recordHumanDecision` sin la opción `exigirMotivoPorProposicion` aprueba el REVIEW del laboratorio con el motivo «revisado por el orquestador».
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C12 (regresión, `block`): `runGateDecide` con `--decision approve` sin `--reason` sobre un recibo `block` sigue negándose con el mensaje de la frase literal.
+- [x] C12 (regresión, `block`): `runGateDecide` con `--decision approve` sin `--reason` sobre un recibo `block` sigue negándose con el mensaje de la frase literal.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C13 (regresión, `reject`): `runGateDecide` con `--decision reject --reason "revisado por el orquestador"` sobre el REVIEW de C1 sale con código 0.
+- [x] C13 (regresión, `reject`): `runGateDecide` con `--decision reject --reason "revisado por el orquestador"` sobre el REVIEW de C1 sale con código 0.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C14 (R-CMP-003): `USAGE` dice, en la línea de `--reason` de `gate-decide`, que aprobar un REVIEW exige nombrar cada proposición en banda.
+- [x] C14 (R-CMP-003): `USAGE` dice, en la línea de `--reason` de `gate-decide`, que aprobar un REVIEW exige nombrar cada proposición en banda.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
-- [ ] C15 (regresión, prueba existente que cambia): `tests/gate-human-decision.test.ts` pasa con el motivo del paso 5.
+- [x] C15 (regresión, prueba existente que cambia): `tests/gate-human-decision.test.ts` pasa con el motivo del paso 5.
       <!-- test: npx vitest run tests/gate-human-decision.test.ts -->
-- [ ] C16 (regresión, consumidores): `tests/aprobacion-de-lote.test.ts`, `tests/firma-de-compuerta.test.ts`, `tests/cli-tabla-comandos.test.ts`, `tests/cli-mensajes-coherencia.test.ts` siguen en verde.
+- [x] C16 (regresión, consumidores): `tests/aprobacion-de-lote.test.ts`, `tests/firma-de-compuerta.test.ts`, `tests/cli-tabla-comandos.test.ts`, `tests/cli-mensajes-coherencia.test.ts` siguen en verde.
       <!-- test: npx vitest run tests/aprobacion-de-lote.test.ts tests/firma-de-compuerta.test.ts tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts -->
-- [ ] C17 (R-CMP-003): el error del motivo de C8 nombra `corresponde_a_la_investigacion`.
+- [x] C17 (R-CMP-003): el error del motivo de C8 nombra `corresponde_a_la_investigacion`.
       <!-- test: npx vitest run tests/gate-decide-motivo.test.ts -->
 
 ## Puntos
@@ -136,11 +136,26 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho el plan aprobado, en el orden declarado:
+
+1. `tests/gate-decide-motivo.test.ts` (nuevo), 15 pruebas observadas en rojo antes del código (fallaban C1 a C5, C8, C9, C10, C14 y C17; C6, C7, C11, C12 y C13 son positivas o de regresión y pasaban).
+2. `packages/gate/src/receipt.ts`: `proposicionesSinMotivo`.
+3. `packages/server/src/gates.ts`: opción `exigirMotivoPorProposicion` en `HumanDecisionInput` y la comprobación en `recordHumanDecision`, antes de `withHumanDecision`.
+4. `packages/cli/src/main.ts`: `runGateDecide` pasa la opción; `USAGE` lo dice en la línea de `--reason`.
+5. `tests/gate-human-decision.test.ts`: el motivo de la prueba «gate-decide por el CLI firma con canal cli» pasa a «cubre_todos_los_criterios: decidido desde la terminal», el cambio que declara el paso 5 del plan. Ninguna otra prueba existente se puso en rojo.
+
+El texto de `USAGE` va en la misma línea de `--reason` (no en una continuación) porque la prueba C14 lee esa línea.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (el worktree `ticket-decide-motivo-por-proposicion`). Requisitos de ambiente: Node 24 y `npm ci` hecho; sin red ni base de datos.
+
+1. `npx vitest run tests/gate-decide-motivo.test.ts` — esperado: 15 pruebas en verde (C1 a C14 y C17).
+2. `npx vitest run tests/gate-human-decision.test.ts` — esperado: en verde con el motivo nuevo del paso 5 del plan (C15).
+3. `npx vitest run tests/aprobacion-de-lote.test.ts tests/firma-de-compuerta.test.ts tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts` — esperado: en verde (C16).
+4. `npx tsc --build tsconfig.build.json` — esperado: sin salida.
+
+Validación manual: ninguna. Sin la regla (`git stash` de `packages/`), las pruebas C1 a C5, C8, C9, C10, C14 y C17 fallan; con ella pasan.
 
 ## QA
 
@@ -169,7 +184,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Subagente de implementación (claude-sonnet-5-5) lanzado por el orquestador; la sesión no expone sus números.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -269,6 +300,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:40:52.752Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:44:04.029Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:44:07.221Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

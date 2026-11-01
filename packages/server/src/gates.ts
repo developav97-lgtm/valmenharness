@@ -36,6 +36,7 @@ import {
   extractCriteriaSpecs,
   gateFor,
   hashState,
+  proposicionesSinMotivo,
   weightedMean,
   withHumanDecision,
 } from "@valmen/gate";
@@ -600,6 +601,12 @@ export interface HumanDecisionInput {
   readonly actor: string;
   readonly reason: string;
   readonly channel?: string;
+  /**
+   * Al aprobar un REVIEW, exige que `reason` nombre cada proposición en banda o sin aprobar
+   * (R-CMP-003). Ausente por defecto: Mission Control, el celular y la ceremonia siguen aceptando
+   * un motivo libre.
+   */
+  readonly exigirMotivoPorProposicion?: boolean;
 }
 
 /** El resultado de registrar una decisión humana. */
@@ -651,6 +658,20 @@ export function recordHumanDecision(
       error: "Una decisión humana necesita un responsable: falta `actor`.",
       receipt: null,
     };
+  }
+
+  if (input.exigirMotivoPorProposicion === true && input.decision === "approve") {
+    const sinMotivo = proposicionesSinMotivo(vigente, input.reason);
+    if (sinMotivo.length > 0) {
+      const detalle = sinMotivo.map((p) => `${p.id}=${p.value}`).join(", ");
+      return {
+        ok: false,
+        error:
+          `El motivo no explica ${detalle}: sobre un REVIEW, --reason nombra cada ` +
+          "proposición que quedó en banda o bajo el umbral y por qué se aprueba igual.",
+        receipt: null,
+      };
+    }
   }
 
   let conDecision: GateReceipt;
