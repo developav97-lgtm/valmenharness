@@ -820,7 +820,10 @@ const DEFINICIONES: readonly ToolDefinition[] = [
       "apunta a la base de OpenCode se rechaza: diría una cosa y mostraría otra.\n\n" +
       "Si una sesión sirvió **varios** tickets, se registra con `manual:` y sin " +
       "números, diciendo en las notas cuáles y dónde quedó su costo completo: repartir " +
-      "a ojo sería un número inventado con forma de medición.",
+      "a ojo sería un número inventado con forma de medición.\n\n" +
+      "Un subagente de Claude Code se registra con `transcripcion`, la ruta de su " +
+      "`<madre>/subagents/agent-<id>.jsonl`: los números, el modelo, la fuente y la " +
+      "referencia salen de ella (una vez por mensaje) y no se pasan a mano.",
     inputSchema: conRoot({
       properties: {
         id: { type: "string", description: "Identificador del ticket." },
@@ -828,7 +831,15 @@ const DEFINICIONES: readonly ToolDefinition[] = [
           type: "string",
           description:
             "`<origen>:<referencia>` — por ejemplo " +
-            "`opencode:/Users/quien/.local/share/opencode/opencode.db`.",
+            "`opencode:/Users/quien/.local/share/opencode/opencode.db`. Se omite con " +
+            "`transcripcion`, que la deriva.",
+        },
+        transcripcion: {
+          type: "string",
+          description:
+            "La ruta de la transcripción de un subagente de Claude Code " +
+            "(`…/<madre>/subagents/agent-<id>.jsonl`). Con ella no se pasan `source`, " +
+            "`session_reference` ni los números.",
         },
         confidence: {
           type: "string",
@@ -847,7 +858,9 @@ const DEFINICIONES: readonly ToolDefinition[] = [
         output_tokens: { type: "number", description: "Tokens de salida." },
         total_tokens: {
           type: "number",
-          description: "Entrada + salida + razonamiento.",
+          description:
+            "Entrada + escritura de caché + lectura de caché + salida " +
+            "(+ razonamiento cuando el origen lo separa).",
         },
         estimated_cost_usd: {
           type: "number",
@@ -862,7 +875,7 @@ const DEFINICIONES: readonly ToolDefinition[] = [
             "que haga falta para leer el número dentro de seis meses.",
         },
       },
-      required: ["id", "source", "confidence"],
+      required: ["id", "confidence"],
     }),
   },
   {
@@ -3625,7 +3638,8 @@ async function ejecutarHerramienta(
         const salida = addAiUsage({
           paths,
           ticketId: texto(args, "id") as string,
-          source: texto(args, "source") as string,
+          source: texto(args, "source", false),
+          transcript: texto(args, "transcripcion", false),
           confidence: texto(args, "confidence") as string,
           sessionReference: texto(args, "session_reference", false),
           model: texto(args, "model", false),

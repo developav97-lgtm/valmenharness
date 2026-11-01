@@ -22,6 +22,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import {
   type JsonObject,
   type ParsedTicket,
@@ -52,6 +53,11 @@ import {
   resolveReference,
   validateFunctionalFile,
 } from "./references.js";
+import {
+  resolveSubagentTranscript,
+  totalTokens,
+  usageFromTranscript,
+} from "./transcript-usage.js";
 
 /** El estado de un ticket, tal como lo ve un comando de anexado. */
 interface Contexto {
@@ -312,8 +318,14 @@ export function addEvidence(request: AddEvidenceRequest): string {
 export interface AddAiUsageRequest {
   readonly paths: RegistryPaths;
   readonly ticketId: string;
-  readonly source: string;
+  /** Obligatoria salvo que se lea una transcripción, que la deriva. */
+  readonly source?: string | undefined;
   readonly confidence: string;
+  /** La transcripción de un subagente de Claude Code, de donde se leen los números. */
+  readonly transcript?: string | undefined;
+  /** El identificador del subagente, que se busca bajo `<home>/.claude/projects`. */
+  readonly subagentId?: string | undefined;
+  readonly home?: string | undefined;
   readonly sessionReference?: string | undefined;
   readonly model?: string | undefined;
   readonly reasoningEffort?: string | undefined;
@@ -394,7 +406,65 @@ function sessionNumbersFound(
   return null;
 }
 
-export function addAiUsage(request: AddAiUsageRequest): string {
+/**
+ * Lo que `add-ai-usage` deriva de la transcripción de un subagente (R-CON-001).
+ *
+ * Los números salen del archivo y no del llamador: por eso se rechaza cualquier campo que
+ * los escriba a mano, en vez de dejar que uno gane sobre el otro sin decirlo.
+ */
+function derivadoDeTranscripcion(request: AddAiUsageRequest): AddAiUsageRequest {
+  const aMano: [string, unknown][] = [
+    ["source", request.source],
+    ["session-reference", request.sessionReference],
+    ["input-tokens", request.inputTokens],
+    ["output-tokens", request.outputTokens],
+    ["total-tokens", request.totalTokens],
+    ["estimated-cost-usd", request.estimatedCostUsd],
+  ];
+  const sobran = aMano.filter(([, valor]) => valor !== undefined).map(([nombre]) => nombre);
+  if (sobran.length > 0) {
+    fail(
+      `Con --transcript o --subagent-id los números salen de la transcripción: quita ` +
+        `${sobran.map((nombre) => `--${nombre}`).join(", ")}.`,
+    );
+  }
+
+  const subagente = resolveSubagentTranscript({
+    transcript: request.transcript,
+    subagentId: request.subagentId,
+    home: request.home,
+  });
+  const uso = usageFromTranscript(readFileSync(subagente.path, "utf8"));
+  if (uso.mainModel === null) {
+    fail(`La transcripción ${subagente.path} no tiene mensajes del asistente con uso.`);
+  }
+  const desglose = uso.perModel
+    .map(
+      (m) =>
+        `${m.model}: entrada ${m.input}, escritura de caché ${m.cacheWrite}, ` +
+        `lectura de caché ${m.cacheRead}, salida ${m.output}`,
+    )
+    .join("; ");
+  return {
+    ...request,
+    source: `claude:${subagente.reference}`,
+    sessionReference: subagente.reference,
+    model: `anthropic/${uso.mainModel}`,
+    inputTokens: String(uso.total.input + uso.total.cacheWrite),
+    outputTokens: String(uso.total.output),
+    totalTokens: String(totalTokens(uso.total)),
+    notes:
+      `Subagente ${subagente.reference}, leído de su transcripción. ${desglose}. ` +
+      `El total incluye la caché leída.` +
+      (request.notes === undefined ? "" : ` ${request.notes}`),
+  };
+}
+
+export function addAiUsage(original: AddAiUsageRequest): string {
+  const deTranscripcion =
+    original.transcript !== undefined || original.subagentId !== undefined;
+  const request = deTranscripcion ? derivadoDeTranscripcion(original) : original;
+  if (request.source === undefined) fail("add-ai-usage requiere --source.");
   const source = validateText(request.source, "source");
   const confidence = validateText(request.confidence, "confidence");
   if (!["high", "medium", "low"].includes(confidence)) {
@@ -828,14 +898,20 @@ export function anotarResultadoDelResponsable(request: {
   const actor = request.actor.replace(/\s+/g, " ").trim();
   const frase = request.frase.replace(/\s+/g, " ").trim();
   if (actor === "" || frase === "") {
-    fail("El resultado de las pruebas necesita el nombre de quien probó y su frase literal.", EXIT_SCHEMA);
+    fail(
+      "El resultado de las pruebas necesita el nombre de quien probó y su frase literal.",
+      EXIT_SCHEMA,
+    );
   }
   if (!["pasaron", "fallo", "omitir"].includes(request.resultado)) {
     fail("El resultado debe ser pasaron, fallo u omitir.", EXIT_SCHEMA);
   }
   return conTicket(request.paths, request.ticketId, request.now, (contexto) => {
     if (contexto.document.fields.workflow_status !== "awaiting_user_tests") {
-      fail("El resultado de las pruebas solo se anota en un ticket en awaiting_user_tests.", EXIT_INVARIANT);
+      fail(
+        "El resultado de las pruebas solo se anota en un ticket en awaiting_user_tests.",
+        EXIT_INVARIANT,
+      );
     }
     const m = /^## Pruebas\n([\s\S]*?)(?=^## )/m.exec(contexto.document.text);
     if (m === null) fail("El ticket no tiene la sección Pruebas.", EXIT_INVARIANT);

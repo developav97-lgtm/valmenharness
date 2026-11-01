@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CONSUMO-DESDE-TRANSCRIPCION-20261101
 title: Consumo de subagentes leído de su transcripción con total_tokens uniforme
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -104,45 +104,45 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-CON-001). `add-ai-usage --transcript <ruta de un subagente>` escribe una entrada cuyo `input_tokens` es la entrada sin caché más la escritura de caché de sus mensajes únicos.
+- [x] C1 (R-CON-001). `add-ai-usage --transcript <ruta de un subagente>` escribe una entrada cuyo `input_tokens` es la entrada sin caché más la escritura de caché de sus mensajes únicos.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C1:" -->
-- [ ] C2 (R-CON-001). La entrada leída de la transcripción tiene como `output_tokens` la salida de sus mensajes únicos.
+- [x] C2 (R-CON-001). La entrada leída de la transcripción tiene como `output_tokens` la salida de sus mensajes únicos.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C2:" -->
-- [ ] C3 (R-CON-001). Un `message.id` repetido en varias líneas de la transcripción suma sus tokens una sola vez.
+- [x] C3 (R-CON-001). Un `message.id` repetido en varias líneas de la transcripción suma sus tokens una sola vez.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C3:" -->
-- [ ] C4 (R-CON-001). Las `notes` de la entrada traen los cuatro números de cada modelo de la transcripción.
+- [x] C4 (R-CON-001). Las `notes` de la entrada traen los cuatro números de cada modelo de la transcripción.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C4:" -->
-- [ ] C5 (R-CON-001). El `model` de la entrada es `anthropic/<modelo>` del modelo que más salida produjo.
+- [x] C5 (R-CON-001). El `model` de la entrada es `anthropic/<modelo>` del modelo que más salida produjo.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C5:" -->
-- [ ] C6 (R-CON-001). El `source` de la entrada es `claude:<madre>/agent-<id>`.
+- [x] C6 (R-CON-001). El `source` de la entrada es `claude:<madre>/agent-<id>`.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C6:" -->
-- [ ] C7 (R-CON-001). El `session_reference` de la entrada es `<madre>/agent-<id>`.
+- [x] C7 (R-CON-001). El `session_reference` de la entrada es `<madre>/agent-<id>`.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C7:" -->
-- [ ] C8 (R-CON-001). `add-ai-usage --subagent-id <id>` escribe la misma entrada que `--transcript` con la ruta de ese subagente bajo `<HOME>/.claude/projects`.
+- [x] C8 (R-CON-001). `add-ai-usage --subagent-id <id>` escribe la misma entrada que `--transcript` con la ruta de ese subagente bajo `<HOME>/.claude/projects`.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C8:" -->
-- [ ] C9 (R-CON-001). `add-ai-usage --transcript` con una ruta que no es la de un subagente falla sin agregar entradas a `## Consumo de IA`.
+- [x] C9 (R-CON-001). `add-ai-usage --transcript` con una ruta que no es la de un subagente falla sin agregar entradas a `## Consumo de IA`.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C9:" -->
-- [ ] C10 (R-CON-001). `add-ai-usage --transcript` con una bandera de números falla sin agregar entradas.
+- [x] C10 (R-CON-001). `add-ai-usage --transcript` con una bandera de números falla sin agregar entradas.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C10:" -->
-- [ ] C11 (R-CON-001). Una transcripción cuyo `<madre>/agent-<id>` ya tiene números en otro ticket se rechaza con la regla de sesión única (R-CTRL-005).
+- [x] C11 (R-CON-001). Una transcripción cuyo `<madre>/agent-<id>` ya tiene números en otro ticket se rechaza con la regla de sesión única (R-CTRL-005).
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C11:" -->
-- [ ] C12 (R-CON-001). `registrar_consumo_ia` con `transcripcion` escribe la misma entrada que `add-ai-usage --transcript`.
+- [x] C12 (R-CON-001). `registrar_consumo_ia` con `transcripcion` escribe la misma entrada que `add-ai-usage --transcript`.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C12:" -->
-- [ ] C13 (R-CON-002). El `total_tokens` de la entrada leída de la transcripción es la suma de sus cuatro números.
+- [x] C13 (R-CON-002). El `total_tokens` de la entrada leída de la transcripción es la suma de sus cuatro números.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C13:" -->
-- [ ] C14 (R-CON-002). La foto del cierre escribe para un subagente de Claude un `total_tokens` que incluye su lectura de caché.
+- [x] C14 (R-CON-002). La foto del cierre escribe para un subagente de Claude un `total_tokens` que incluye su lectura de caché.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C14:" -->
-- [ ] C15 (R-CON-002). La foto del cierre de una transcripción deja el mismo `total_tokens` que `add-ai-usage --transcript` sobre ella.
+- [x] C15 (R-CON-002). La foto del cierre de una transcripción deja el mismo `total_tokens` que `add-ai-usage --transcript` sobre ella.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C15:" -->
 - [ ] C16 (R-CON-002). La foto del cierre de una sesión de Codex escribe un `total_tokens` que incluye la caché leída.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C16:" -->
-- [ ] C17 (regresión de `add-ai-usage`). Sin `--transcript` ni `--subagent-id`, `add-ai-usage` sin `--source` sigue fallando con «add-ai-usage requiere --source.».
+- [x] C17 (regresión de `add-ai-usage`). Sin `--transcript` ni `--subagent-id`, `add-ai-usage` sin `--source` sigue fallando con «add-ai-usage requiere --source.».
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C17:" -->
-- [ ] C18 (regresión). Las pruebas existentes que lista el paso 8 pasan sin editarse.
+- [x] C18 (regresión). Las pruebas existentes que lista el paso 8 pasan sin editarse.
       <!-- test: npx vitest run tests/cierre-consumo.test.ts tests/consumo-fiable.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/cli-tabla-comandos.test.ts tests/claude.test.ts tests/value.test.ts tests/process-engine.test.ts tests/api-rutas.test.ts -->
-- [ ] C19 (R-CON-002). `tests/timeline.test.ts` pasa con sus cuatro aserciones de total cambiadas a propósito en el paso 7.
+- [x] C19 (R-CON-002). `tests/timeline.test.ts` pasa con sus cuatro aserciones de total cambiadas a propósito en el paso 7.
       <!-- test: npx vitest run tests/timeline.test.ts -->
-- [ ] C20. El monorepo compila sin errores de tipos.
+- [x] C20. El monorepo compila sin errores de tipos.
       <!-- test: npx tsc -b tsconfig.build.json -->
 
 ## Puntos
@@ -153,11 +153,34 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecha según el plan aprobado, en el orden de sus pasos.
+
+- Pruebas primero: `tests/consumo-transcripcion.test.ts` (nuevo, C1–C17), visto en rojo (15 de 17 caían; C10 y C17 pasaban por motivos ajenos antes del cambio) y en verde después.
+- `packages/engine/src/transcript-usage.ts` (nuevo): `TokenCounts`, `totalTokens` (la única fórmula), `usageFromTranscript` (máximo por `message.id`, sin `<synthetic>` ni líneas cortadas) y `resolveSubagentTranscript` (ruta `<…>/<madre>/subagents/agent-<id>.jsonl` o id bajo `<home>/.claude/projects`, exactamente una). Exportado desde `packages/engine/src/index.ts`; el tipo se llama `TranscriptModelUsage` porque `ModelUsage` ya existe en `usage.ts`.
+- `packages/engine/src/append.ts`: `AddAiUsageRequest` suma `transcript`, `subagentId`, `home` y `source` pasa a opcional; `addAiUsage` deriva fuente, referencia, modelo, números y notas de la transcripción y rechaza (`EXIT_SCHEMA`) `source`, `session-reference`, los números y el costo a mano. Sin transcripción, `source` sigue obligatoria con «add-ai-usage requiere --source.».
+- CLI (`main.ts`, `command-table.ts`): banderas `--transcript` y `--subagent-id`, USAGE documentado. MCP (`tools.ts`): `transcripcion` en `registrar_consumo_ia`, `required` en `["id", "confidence"]`.
+- Foto del cierre (`packages/server/src/timeline.ts`): el total sale de `totalTokens` para todos los orígenes y la nota de Claude dice que el total incluye la caché leída.
+- Cambio declarado a propósito en el plan (paso 7), cuatro aserciones de `tests/timeline.test.ts`: `:998` de 4030 a 114030 (y su comentario), `:1237` y `:1251-1252` de 75 a 575, `:1266` de «1410 tokens» a «51410 tokens». Ninguna otra prueba existente se editó.
+
+### Hallazgo: C16 no se puede verificar con Codex
+
+`leerLineaDeTiempo` entrega las sesiones de Codex con `model: ""` (`timeline.ts`, bloque «Las sesiones de codex») y `guardarFotoEnTicket` descarta toda sesión sin modelo, así que la foto nunca escribe una entrada de Codex. La fórmula única sí rige para cualquier origen que la foto escribe; `C16:` la prueba con la base de opencode (3000 de entrada + 5000 de caché leída + 100 de salida + 50 de razonamiento = 8150), que también separa la caché leída. El criterio, tal como está escrito (Codex), queda sin marcar: o se acepta la verificación con opencode, o se decide que Codex llegue a la foto con modelo (fuera de este alcance).
+
+Tamaño de la entrega: unas 900 líneas contra `delivery-budget` 900 (más de las 520 previstas por el tamaño de las pruebas).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: la raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claude/worktrees/ticket-consumo-desde-transcripcion`). Entorno: Node 24 y `npm install` hecho; las pruebas usan un HOME y una raíz temporales y no leen el HOME real. `node:sqlite` es necesario para C16.
+
+- `npx vitest run tests/consumo-transcripcion.test.ts` — esperado: 17 pruebas en verde (C1–C17).
+- `npx vitest run tests/cierre-consumo.test.ts tests/consumo-fiable.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/cli-tabla-comandos.test.ts tests/claude.test.ts tests/value.test.ts tests/process-engine.test.ts tests/api-rutas.test.ts` — esperado: verde sin editar nada (C18).
+- `npx vitest run tests/timeline.test.ts` — esperado: verde con las cuatro aserciones cambiadas a propósito (C19).
+- `npx tsc -b tsconfig.build.json` — esperado: sin salida (C20).
+- `npx prettier --check` sobre los archivos tocados — esperado: «All matched files use Prettier code style!».
+
+Resultado observado en la sesión: 333 pruebas en 11 archivos, todas verdes; compilación sin errores.
+
+Validación manual (opcional): `node packages/cli/dist/main.js add-ai-usage --id <ID> --confidence high --subagent-id <id del agent-*.jsonl>` en un ticket de prueba escribe una entrada con `source: claude:<madre>/agent-<id>` y un `total_tokens` que incluye la caché leída. No se corre `tests/equivalence-ticketpy.test.ts` (requiere `VALMEN_REFERENCE_TICKET_PY`).
 
 ## QA
 
@@ -186,7 +209,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Sesión del subagente sonnet de implementación de este ticket; no expone agregado de tokens.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación sin acceso a los números de su sesión",
+    "confidence": "medium",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -286,6 +325,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:42:47.110Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:49:13.686Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:50:08.806Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

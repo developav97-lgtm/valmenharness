@@ -994,8 +994,8 @@ describe("las sesiones de Claude Code", () => {
       expect(entrada?.["model"]).toBe("anthropic/claude-sonnet-5-5");
       expect(entrada?.["input_tokens"]).toBe(3030);
       expect(entrada?.["output_tokens"]).toBe(1000);
-      // El total es entrada + salida, sin la caché leída: la misma regla que el resto.
-      expect(entrada?.["total_tokens"]).toBe(4030);
+      // El total es entrada + caché leída + salida (R-CON-002): 3030 + 110000 + 1000.
+      expect(entrada?.["total_tokens"]).toBe(114030);
       // Sin coste en dólares: el campo queda en `null`, que no es cero.
       expect(entrada?.["estimated_cost_usd"]).toBeNull();
       expect(entrada?.["confidence"]).toBe("high");
@@ -1234,7 +1234,7 @@ describe("las sesiones de Claude Code", () => {
         expect(propia?.["session_reference"]).toBe(AGENTE_0);
         expect(propia?.["input_tokens"]).toBe(55);
         expect(propia?.["output_tokens"]).toBe(20);
-        expect(propia?.["total_tokens"]).toBe(75);
+        expect(propia?.["total_tokens"]).toBe(575);
         expect(propia?.["model"]).toBe("anthropic/claude-sonnet-5-5");
         expect(propia?.["estimated_cost_usd"]).toBeNull();
         const notas = String(propia?.["notes"]);
@@ -1248,8 +1248,8 @@ describe("las sesiones de Claude Code", () => {
 
         guardarFotoEnTicket(paths(), TICKET, { home: lab });
 
-        expect(entrada(AGENTE_0)?.["total_tokens"]).toBe(75);
-        expect(entrada(AGENTE_1)?.["total_tokens"]).toBe(75);
+        expect(entrada(AGENTE_0)?.["total_tokens"]).toBe(575);
+        expect(entrada(AGENTE_1)?.["total_tokens"]).toBe(575);
         expect(entrada(AGENTE_1)?.["notes"]).toEqual(expect.stringContaining("3 min"));
       });
 
@@ -1262,8 +1262,8 @@ describe("las sesiones de Claude Code", () => {
         expect(compartida?.["input_tokens"]).toBeNull();
         const notas = String(compartida?.["notes"]);
         expect(notas).toContain("compartida");
-        // 1010 de entrada y 400 de salida de la madre; 3 x 75 de los subagentes no cuentan.
-        expect(notas).toContain("1410 tokens");
+        // 1010 de entrada, 50000 de caché leída y 400 de salida de la madre; los subagentes no cuentan.
+        expect(notas).toContain("51410 tokens");
         expect(notas).toContain("sin los subagentes con ticket propio");
       });
 
