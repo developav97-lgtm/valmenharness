@@ -4,7 +4,7 @@ id: BUGFIX-ENGINE-REGLA-DEPENDENCIA-UNICA-20261101
 title: Una sola regla de dependencia cumplida en ola, selección, delegación y cierre
 type: BUGFIX
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -86,7 +86,7 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
   4. `packages/engine/src/journey-selection.ts:178-190` (`baseReasons`): bloquear con `dependency` solo cuando `evaluarDependencia` dice no cumplida; `baseReasons` recibe la raíz del proyecto. (C2, C4, C8)
   5. `packages/engine/src/delegation.ts`: `delegationProgress` (`:338-368`) suma `dependenciasEnGrafos` a cada ticket (también en la delegación por lista, D-003), lee el estado de una dependencia fuera del alcance con `ticketPathFor` y decide con `evaluarDependencia` (ausente no cumple, D-002); el motivo pasa a «depende de <id> (<estado>), que no está entregado» o «…, entregado sin integrar en <base>». Se actualiza el comentario de `:309-314`. (C3, C4, C8, C9, C10)
   6. `packages/engine/src/transition.ts:587` (rama `to === "closed"`): antes de los demás controles, rechazar con `EXIT_INVARIANT` si alguna dependencia de `dependenciasEnGrafos(request.paths, ticketId)` no está `closed` o no existe, con el mensaje «closed requiere que sus dependencias estén cerradas: <id> (<estado>), …». (C11, C12, C13, C14)
-  7. Cambio declarado a propósito de tres pruebas existentes de `tests/journey-selection.test.ts`, porque describen la regla vieja de «solo `closed`» que este ticket reemplaza por «entregada e integrada» (decisión del PO en «Supuestos y decisiones pendientes»): `:175` («ofrece el ticket independiente y mantiene explícita la dependencia bloqueada») deja de esperar `dependency` para el dependiente cuya dependencia está en `awaiting_user_tests` y pasa a esperar que no lo bloquee; `:194` («solo libera una dependencia cuando su ticket está cerrado») se renombra a «libera una dependencia entregada», con la misma aserción sobre `closed`; `:211` («… bloquea hasta que esté cerrada») se renombra a «… bloquea hasta que esté entregada» y su bucle de estados no entregados se conserva. Ninguna otra prueba existente se edita: si otra cae, se detiene y se reporta en el ticket. (C16)
+  7. Cambio declarado a propósito de tres pruebas existentes de `tests/journey-selection.test.ts`, porque describen la regla vieja de «solo `closed`» que este ticket reemplaza por «entregada e integrada» (decisión del PO en «Supuestos y decisiones pendientes»): `:175` («ofrece el ticket independiente y mantiene explícita la dependencia bloqueada») deja de esperar `dependency` para el dependiente cuya dependencia está en `awaiting_user_tests` y pasa a esperar que no lo bloquee; `:194` («solo libera una dependencia cuando su ticket está cerrado») se renombra a «libera una dependencia entregada», con la misma aserción sobre `closed`; `:211` («… bloquea hasta que esté cerrada») se renombra a «… bloquea hasta que esté entregada» y su bucle de estados no entregados se conserva. Enmienda del 2026-11-01 (D-005), tras detenerse la implementación: tres pruebas más del mismo archivo usan `awaiting_user_tests` como «dependencia sin cumplir» en su fixture para probar otra condición: `:321` («con capacidad agotada…»), `:347` («no habilita despacho a un ejecutor no autorizado…») y `:380` («no salta una condición de ventana incompleta»). Con la regla nueva su dependiente queda libre y se ofrece primero. Se cambia solo su fixture: la dependencia `FEATURE-JOURNEY-WAITING-20261005` pasa de `awaiting_user_tests` a `in_progress`, que sigue sin estar entregada, y las aserciones sobre capacidad, ejecutor y ventana se conservan tal cual. Ninguna otra prueba existente se edita: si otra cae, se detiene y se reporta en el ticket. (C16)
   8. Correr, sin editarlas, las pruebas del ticket y la regresión de los comandos tocados (C15): la ola `tests/journey-wave.test.ts` (`journey next --wave`); la delegación `tests/delegation.test.ts` (`delegation next` y `delegation close`); y todas las que llevan un ticket a `closed`, halladas con `git grep -l -E 'to: "closed"|"--to", "closed"|--to closed|closeCommand|closeDelegated|delegation close|approve-close' -- 'tests/*.ts'`: `tests/transitions.test.ts`, `tests/cierre-honesto.test.ts`, `tests/cierre-criterios.test.ts`, `tests/approve-close-shortcut.test.ts`, `tests/code-review-exigida-entregas.test.ts`, `tests/decisiones-del-agente.test.ts`, `tests/mcp-server.test.ts` y `tests/equivalence-ticketpy.test.ts` (desactivada salvo con `VALMEN_REFERENCE_TICKET_PY`); más las cuatro candidatas del diagnóstico, de las que `tests/feature-verify.test.ts` y `tests/jornada-reporte.test.ts` no cierran con `transition` (escriben sus tickets cerrados como fixture, `tests/feature-verify.test.ts:40-43`, `tests/jornada-reporte.test.ts:111`). Ninguna necesita a propósito una dependencia cerrada en su fixture: el único grafo con una dependencia real es el de `tests/delegation.test.ts:60-79` (B depende de A), y todas sus llamadas a `closeDelegated` (`:435-560`) cierran A, que tiene `depends_on: []`; los grafos de `tests/cierre-honesto.test.ts:249` y `tests/code-review-exigida-entregas.test.ts:276` declaran `depends_on: []`; `tests/mcp-server.test.ts:1035` copia solo `tickets/`, sin grafo. Coincidencias del grep que no cierran tickets y quedan fuera: `tests/cascada-guionada.test.ts` (`servidor.close`), `tests/qa-sombra.test.ts` (modo `close` de `qa-agent`), `tests/next-step.test.ts` (texto del siguiente paso) y `tests/mcp-anotaciones.test.ts`. Si alguna de la regresión cae, se detiene y se reporta en el ticket sin tocarla. Luego `tests/journey-selection.test.ts` (C16) y compilar con `npx tsc -b tsconfig.build.json` (C17). (C15, C16, C17)
 - Impactos declarados: ninguno. No hay sincronización, migración ni contenedores: es lógica del motor del harness y no cambia el formato del registro, de las jornadas ni de las delegaciones.
 - Tamaño previsto: unas 380 líneas (110 de producción, 270 de pruebas), 17 criterios, contra `delivery-budget` 600.
@@ -95,39 +95,39 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Criterios de aceptación
 
-- [ ] C1 (R-DEP-001). La ola ofrece como listo a un dependiente cuya dependencia está en `awaiting_user_tests` con su rama integrada.
+- [x] C1 (R-DEP-001). La ola ofrece como listo a un dependiente cuya dependencia está en `awaiting_user_tests` con su rama integrada.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C1 -->
-- [ ] C2 (R-DEP-001). La selección no bloquea con `dependency` a un dependiente cuya dependencia está en `awaiting_user_tests` con su rama integrada.
+- [x] C2 (R-DEP-001). La selección no bloquea con `dependency` a un dependiente cuya dependencia está en `awaiting_user_tests` con su rama integrada.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C2 -->
-- [ ] C3 (R-DEP-001). `delegation next` devuelve como siguiente a un dependiente cuya dependencia está en `awaiting_user_tests` con su rama integrada.
+- [x] C3 (R-DEP-001). `delegation next` devuelve como siguiente a un dependiente cuya dependencia está en `awaiting_user_tests` con su rama integrada.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C3 -->
-- [ ] C4 (R-DEP-001). Los tres lectores dan por cumplida una dependencia integrada en cualquiera de los cuatro estados de `ESTADOS_ENTREGADOS`.
+- [x] C4 (R-DEP-001). Los tres lectores dan por cumplida una dependencia integrada en cualquiera de los cuatro estados de `ESTADOS_ENTREGADOS`.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C4 -->
-- [ ] C5 (R-DEP-001). La ola deja en espera con motivo `dependencia` a un dependiente cuya dependencia está en `awaiting_user_tests` con commits de su rama fuera de la rama base.
+- [x] C5 (R-DEP-001). La ola deja en espera con motivo `dependencia` a un dependiente cuya dependencia está en `awaiting_user_tests` con commits de su rama fuera de la rama base.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C5 -->
-- [ ] C6 (R-DEP-001). El detalle de la espera por una dependencia entregada sin integrar dice que falta integrarla en la rama base.
+- [x] C6 (R-DEP-001). El detalle de la espera por una dependencia entregada sin integrar dice que falta integrarla en la rama base.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C6 -->
-- [ ] C7 (R-DEP-001). La ola dice que falta integrar una dependencia entregada solo en el registro de su worktree.
+- [x] C7 (R-DEP-001). La ola dice que falta integrar una dependencia entregada solo en el registro de su worktree.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C7 -->
-- [ ] C8 (R-DEP-001). Los tres lectores tratan como no cumplida una dependencia entregada con commits de su rama fuera de la rama base.
+- [x] C8 (R-DEP-001). Los tres lectores tratan como no cumplida una dependencia entregada con commits de su rama fuera de la rama base.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C8 -->
-- [ ] C9 (R-DEP-001). `delegation next` detiene, en una delegación por lista de tickets, a un dependiente cuya dependencia del grafo de la feature está en `intake`.
+- [x] C9 (R-DEP-001). `delegation next` detiene, en una delegación por lista de tickets, a un dependiente cuya dependencia del grafo de la feature está en `intake`.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C9 -->
-- [ ] C10 (R-DEP-001). `delegation next` detiene a un dependiente cuya dependencia está fuera del alcance de la delegación sin entregar.
+- [x] C10 (R-DEP-001). `delegation next` detiene a un dependiente cuya dependencia está fuera del alcance de la delegación sin entregar.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C10 -->
-- [ ] C11 (R-DEP-002). La transición a `closed` de un ticket en `qa_approved` se rechaza si una dependencia del grafo está en `awaiting_user_tests`.
+- [x] C11 (R-DEP-002). La transición a `closed` de un ticket en `qa_approved` se rechaza si una dependencia del grafo está en `awaiting_user_tests`.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C11 -->
-- [ ] C12 (R-DEP-002). El mensaje del rechazo del cierre nombra la dependencia con su estado.
+- [x] C12 (R-DEP-002). El mensaje del rechazo del cierre nombra la dependencia con su estado.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C12 -->
-- [ ] C13 (R-DEP-002). La transición a `closed` se rechaza si una dependencia del grafo no existe en el registro.
+- [x] C13 (R-DEP-002). La transición a `closed` se rechaza si una dependencia del grafo no existe en el registro.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C13 -->
-- [ ] C14 (R-DEP-002). La transición a `closed` se acepta cuando todas las dependencias del grafo están `closed`.
+- [x] C14 (R-DEP-002). La transición a `closed` se acepta cuando todas las dependencias del grafo están `closed`.
       <!-- test: npx vitest run tests/regla-dependencia.test.ts -t C14 -->
-- [ ] C15. Las pruebas existentes de los comandos tocados siguen en verde.
+- [x] C15. Las pruebas existentes de los comandos tocados siguen en verde.
       <!-- test: npx vitest run tests/journey-wave.test.ts tests/delegation.test.ts tests/transitions.test.ts tests/cierre-honesto.test.ts tests/cierre-criterios.test.ts tests/approve-close-shortcut.test.ts tests/code-review-exigida-entregas.test.ts tests/decisiones-del-agente.test.ts tests/mcp-server.test.ts tests/equivalence-ticketpy.test.ts tests/feature-verify.test.ts tests/jornada-reporte.test.ts -->
-- [ ] C16. Las pruebas de la selección pasan con las tres pruebas declaradas en el paso 7.
+- [x] C16. Las pruebas de la selección pasan con las tres pruebas declaradas en el paso 7.
       <!-- test: npx vitest run tests/journey-selection.test.ts -->
-- [ ] C17. El monorepo compila sin errores de tipos.
+- [x] C17. El monorepo compila sin errores de tipos.
       <!-- test: npx tsc -b tsconfig.build.json -->
 
 ## Puntos
@@ -138,11 +138,23 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado y su enmienda D-005:
+- `tests/regla-dependencia.test.ts` (nuevo, 28 casos, C1–C14): visto en rojo (15 fallos) antes de implementar y en verde después.
+- `packages/engine/src/dependencias.ts` (nuevo): `ESTADOS_ENTREGADOS`, `slugDeTicket` (movidos desde `journey-wave.ts`, que los reexporta), `dependenciasDelTicket`, `ramaIntegrada`, `evaluarDependencia` y `evaluarDependenciaDelRegistro` (lee git solo si la dependencia figura entregada; rama ausente o git sin repositorio cuenta integrada, D-001). Exportadas desde `index.ts`.
+- `journey-wave.ts` (`OlaDependencia.falta`, detalle «falta integrar en <base>»), `journey-selection.ts` y `delegation.ts` (suma el grafo también en la delegación por lista, lee la dependencia fuera del alcance) usan esa regla; `transition.ts` rechaza `closed` si una dependencia del grafo no está `closed` o no existe.
+- `tests/journey-selection.test.ts`, solo lo declarado en el paso 7: `:175` pasa a esperar al dependiente como candidato; `:194` y `:211` renombradas; y, por la enmienda D-005, el fixture de `:321`, `:347` y `:380` cambia la dependencia `waiting` de `awaiting_user_tests` a `in_progress`, con sus aserciones intactas. No se editó ninguna otra prueba existente.
+- La detención previa (esas tres pruebas en rojo, sin declarar) quedó resuelta por D-005.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (el worktree de la rama `valmen/ticket-regla-dependencia-unica`). Ambiente: Node 24 con `npm install` hecho y `git` en el PATH; las pruebas crean sus registros y repositorios temporales y no tocan el checkout.
+
+- C1–C14: `npx vitest run tests/regla-dependencia.test.ts` — esperado: 28 pruebas en verde (cada criterio con `-t C<n>`).
+- C15: `npx vitest run tests/journey-wave.test.ts tests/delegation.test.ts tests/transitions.test.ts tests/cierre-honesto.test.ts tests/cierre-criterios.test.ts tests/approve-close-shortcut.test.ts tests/code-review-exigida-entregas.test.ts tests/decisiones-del-agente.test.ts tests/mcp-server.test.ts tests/equivalence-ticketpy.test.ts tests/feature-verify.test.ts tests/jornada-reporte.test.ts` — esperado: sin fallos (la de equivalencia se omite sin `VALMEN_REFERENCE_TICKET_PY`).
+- C16: `npx vitest run tests/journey-selection.test.ts` — esperado: 10 en verde.
+- C17: `npx tsc -b tsconfig.build.json` — esperado: sin salida.
+
+Resultado de esta sesión: C1–C14 28/28; C15 234 pasan y 48 omitidas; C16 10/10; C17 sin errores. Validación manual: ninguna (lógica del motor, sin interfaz). Limitación: la suite completa la corre el orquestador al integrar.
 
 ## QA
 
@@ -171,7 +183,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": null,
+    "model": "claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Sesión de subagente que no expone tokens ni costo; sin números inventados.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación (Claude Code, sonnet) lanzado por el orquestador",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -298,6 +326,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:16:33.517Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:21:31.987Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-005\",\"pregunta\":\"¿Qué se hace con tres pruebas existentes de journey-selection (:321, :347, :380) que quedaron en rojo y el plan no declaraba?\",\"eleccion\":\"Enmendar el paso 7: cambiar solo su fixture (dependencia de awaiting_user_tests a in_progress) y conservar sus aserciones\",\"alternativas\":[\"Cambiar la regla\",\"Esperar al dependiente como candidato en esas pruebas\"],\"criterio\":\"Esas pruebas no prueban dependencias sino capacidad, ejecutor y ventana; usaban awaiting_user_tests como dependencia sin cumplir, que la regla decidida por el PO ya da por cumplida\",\"fuente\":\"DEL-20261101-001; tests/journey-selection.test.ts:321,347,380; decisión del PO «Entregada e integrada (Recomendado)»\",\"reversion\":\"Revertir el cambio de fixture y del paso 7\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:22:17.954Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:23:15.824Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

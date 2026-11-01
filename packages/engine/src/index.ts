@@ -94,6 +94,16 @@ export * from "./features.js";
 export * from "./feature-assets.js";
 export * from "./feature-verify.js";
 export * from "./delegation.js";
+export {
+  dependenciasDelTicket,
+  esEstadoEntregado,
+  evaluarDependencia,
+  evaluarDependenciaDelRegistro,
+  ramaDelTicket,
+  ramaIntegrada,
+  type DependenciaEvaluada,
+  type FaltaDeDependencia,
+} from "./dependencias.js";
 export * from "./test-setup.js";
 export * from "./revision-previa.js";
 export * from "./thresholds.js";
