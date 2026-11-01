@@ -4,7 +4,7 @@ id: FEATURE-CLI-SHOW-SECCION-Y-BRIEF-CON-COMANDOS-20261101
 title: valmen show por sección y brief de fase con comandos exactos y traspaso único
 type: FEATURE
 module: CLI
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -96,37 +96,37 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: `valmen show <ID> --section Plan` imprime solo el cuerpo de `## Plan`, sin el encabezado (R-CLI-001)
+- [x] C1: `valmen show <ID> --section Plan` imprime solo el cuerpo de `## Plan`, sin el encabezado (R-CLI-001)
       <!-- test: npx vitest run tests/show-seccion.test.ts -->
-- [ ] C2: `valmen show <ID> --section "Criterios de aceptación"` imprime solo el cuerpo de esa sección (R-CLI-001)
+- [x] C2: `valmen show <ID> --section "Criterios de aceptación"` imprime solo el cuerpo de esa sección (R-CLI-001)
       <!-- test: npx vitest run tests/show-seccion.test.ts -->
-- [ ] C3: `valmen show <ID> --section Inventada` sale con código 2 (R-CLI-001)
+- [x] C3: `valmen show <ID> --section Inventada` sale con código 2 (R-CLI-001)
       <!-- test: npx vitest run tests/show-seccion.test.ts -->
-- [ ] C4: El error de una sección inexistente nombra las 15 secciones disponibles (R-CLI-001)
+- [x] C4: El error de una sección inexistente nombra las 15 secciones disponibles (R-CLI-001)
       <!-- test: npx vitest run tests/show-seccion.test.ts -->
-- [ ] C5: `--section plan` en minúsculas imprime el mismo cuerpo que `--section Plan` (D-001)
+- [x] C5: `--section plan` en minúsculas imprime el mismo cuerpo que `--section Plan` (D-001)
       <!-- test: npx vitest run tests/show-seccion.test.ts -->
-- [ ] C6: `valmen show <ID>` sin `--section` imprime exactamente el resumen de diez líneas de antes (regresión de `show`)
+- [x] C6: `valmen show <ID>` sin `--section` imprime exactamente el resumen de diez líneas de antes (regresión de `show`)
       <!-- test: npx vitest run tests/show-seccion.test.ts -->
-- [ ] C7: El brief de un ticket en `intake` lista en orden, cada uno con `--id <ID>`, la secuencia `validate → transition --entity ticket --to analyzed → precheck analysis → gate analysis --evaluator cascade` (R-CLI-002)
+- [x] C7: El brief de un ticket en `intake` lista en orden, cada uno con `--id <ID>`, la secuencia `validate → transition --entity ticket --to analyzed → precheck analysis → gate analysis --evaluator cascade` (R-CLI-002)
       <!-- test: npx vitest run tests/journey-brief-comandos.test.ts -->
-- [ ] C8: El brief de un ticket en `analyzed` lista en orden, cada uno con `--id <ID>`, la secuencia `validate → transition --entity ticket --to planned → precheck plan → gate plan --evaluator cascade` (R-CLI-002)
+- [x] C8: El brief de un ticket en `analyzed` lista en orden, cada uno con `--id <ID>`, la secuencia `validate → transition --entity ticket --to planned → precheck plan → gate plan --evaluator cascade` (R-CLI-002)
       <!-- test: npx vitest run tests/journey-brief-comandos.test.ts -->
-- [ ] C9: El brief de un ticket en `approved` lista en orden la secuencia `transition --to in_progress → gate qa-mechanical --evaluator command → add-ai-usage --source <origen>:<referencia> --confidence <high|medium|low> → secrets → transition --to awaiting_user_tests` (R-CLI-002)
+- [x] C9: El brief de un ticket en `approved` lista en orden la secuencia `transition --to in_progress → gate qa-mechanical --evaluator command → add-ai-usage --source <origen>:<referencia> --confidence <high|medium|low> → secrets → transition --to awaiting_user_tests` (R-CLI-002)
       <!-- test: npx vitest run tests/journey-brief-comandos.test.ts -->
-- [ ] C10: El brief de un ticket en `approved` trae el cuerpo de su `## Plan` (R-SUB-002)
+- [x] C10: El brief de un ticket en `approved` trae el cuerpo de su `## Plan` (R-SUB-002)
       <!-- test: npx vitest run tests/journey-brief-comandos.test.ts -->
-- [ ] C11: El brief de un ticket en `approved` trae el cuerpo de sus `## Criterios de aceptación` (R-SUB-002)
+- [x] C11: El brief de un ticket en `approved` trae el cuerpo de sus `## Criterios de aceptación` (R-SUB-002)
       <!-- test: npx vitest run tests/journey-brief-comandos.test.ts -->
-- [ ] C12: El encabezado del brief de un ticket en `approved`, antes de «Dónde trabajas:», dice que es un subagente nuevo de la fase implementación que no hereda la conversación del análisis (R-SUB-002)
+- [x] C12: El encabezado del brief de un ticket en `approved`, antes de «Dónde trabajas:», dice que es un subagente nuevo de la fase implementación que no hereda la conversación del análisis (R-SUB-002)
       <!-- test: npx vitest run tests/journey-brief-comandos.test.ts -->
-- [ ] C13: El brief de un ticket en `intake` no trae la línea de subagente nuevo ni el bloque «Plan aprobado:» (control de D-003)
+- [x] C13: El brief de un ticket en `intake` no trae la línea de subagente nuevo ni el bloque «Plan aprobado:» (control de D-003)
       <!-- test: npx vitest run tests/journey-brief-comandos.test.ts -->
-- [ ] C14: Las pruebas existentes del brief siguen en verde sin editarlas (regresión de `journey brief`)
+- [x] C14: Las pruebas existentes del brief siguen en verde sin editarlas (regresión de `journey brief`)
       <!-- test: npx vitest run tests/journey-brief.test.ts tests/journey-brief-worktree.test.ts tests/contexto-orquestador.test.ts tests/code-review-exigida.test.ts -->
-- [ ] C15: Las comprobaciones de la tabla de comandos, que exigen declarar cada bandera documentada en la ayuda, siguen en verde sin editarlas con `--section` agregada (regresión de la tabla)
+- [x] C15: Las comprobaciones de la tabla de comandos, que exigen declarar cada bandera documentada en la ayuda, siguen en verde sin editarlas con `--section` agregada (regresión de la tabla)
       <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts tests/cli.test.ts -->
-- [ ] C16: `ver_ticket` del MCP sigue devolviendo el resumen sin sección (regresión del consumidor de `showTicket`)
+- [x] C16: `ver_ticket` del MCP sigue devolviendo el resumen sin sección (regresión del consumidor de `showTicket`)
       <!-- test: npx vitest run tests/mcp-server.test.ts -->
 
 ## Puntos
@@ -137,11 +137,28 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho el plan aprobado, en el orden de sus pasos:
+
+1. Pruebas primero, en rojo: `tests/show-seccion.test.ts` (6 casos: C1, C2, C5 y C6 por tabla, C3 y C4 juntos) y `tests/journey-brief-comandos.test.ts` (5 casos: C7–C9 por tabla, C10–C12 y el control C13). Con el código anterior fallaron 9 de 11 (la bandera `--section` no existía y el brief no traía los comandos ni el traspaso); C6 y C13 pasaban como contraste.
+2. `packages/cli/src/command-table.ts`: `show` declara `--section`.
+3. `packages/cli/src/commands.ts`: `showTicket(paths, id, { section })` busca el nombre canónico en `SECTIONS` sin distinguir mayúsculas (D-001) y devuelve el cuerpo recortado; una sección inexistente sale con código 2 y nombra las 15.
+4. `packages/cli/src/main.ts`: la rama `show` pasa `--section` solo si es texto; la ayuda documenta la bandera. `docs/02-MOTOR.md` suma el ejemplo.
+5. `packages/engine/src/journey-brief.ts`: `compuertasPorFase` lista la secuencia completa de cada fase (comandos nuevos con `evaluador: null`); el título del bloque pasa a «Comandos por fase, en orden (con el id y las banderas puestas):».
+6. Mismo archivo: `BriefDeSubagente.traspaso` (plan y criterios) en `approved`, `in_progress` y `changes_requested` (D-003), con la línea de subagente nuevo bajo el título y los bloques «Plan aprobado:» y «Criterios de aceptación:». No se tocó `next-step.ts`, `valmen resume`, `ver_ticket` ni el nombre del campo `compuertas`.
+
+Ninguna prueba existente cambió ni se puso en rojo.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (el worktree del ticket, o el checkout principal tras integrar). Sin servicios ni datos externos: las pruebas usan el fixture `tests/fixtures/saicloud` y un registro temporal.
+
+- `npx vitest run tests/show-seccion.test.ts` → 6 pruebas en verde (C1–C6). Confirma que `show --section Plan` / `"Criterios de aceptación"` / `plan` imprimen solo el cuerpo, que `Inventada` sale con código 2 nombrando las 15 secciones y que sin bandera el resumen sigue en diez líneas.
+- `npx vitest run tests/journey-brief-comandos.test.ts` → 5 pruebas en verde (C7–C13). Confirma la secuencia de comandos de `intake`, `analyzed` y `approved`, el traspaso de plan y criterios en `approved` y que `intake` no lo trae.
+- Regresión, sin editar nada existente: `npx vitest run tests/journey-brief.test.ts tests/journey-brief-worktree.test.ts tests/contexto-orquestador.test.ts tests/code-review-exigida.test.ts tests/cli-tabla-comandos.test.ts tests/cli.test.ts tests/mcp-server.test.ts` → en verde (C14–C16).
+- Compilación: `npx tsc --build tsconfig.build.json` → sin errores.
+- Resultado de la corrida de las nueve suites juntas: 9 archivos, 200 pruebas en verde.
+
+Validación manual (opcional): tras compilar, `node packages/cli/dist/main.js show <ID> --section Plan` imprime el plan sin el encabezado; `node packages/cli/dist/main.js journey brief --id <ID> --project <proyecto>` de un ticket `approved` muestra el encabezado de subagente nuevo, «Plan aprobado:» y «Criterios de aceptación:».
 
 ## QA
 
@@ -170,7 +187,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Subagente de la fase implementación (claude-sonnet-5-5, high); la sesión no expone tokens ni coste, sin números.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet-5-5",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -261,6 +294,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:15:53.534Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:18:34.931Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:18:41.166Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

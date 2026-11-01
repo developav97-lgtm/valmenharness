@@ -483,7 +483,7 @@ y le faltaban los que sí—. Si algo no coincide, manda el comando.
 valmen create --id --title --type --module --request   # alta, en intake
 valmen validate --all | --id <ID>     # el contrato del ticket
 valmen active                         # los no cerrados (alias: list)
-valmen show <ID>                      # el resumen de un ticket
+valmen show <ID> [--section Plan]     # el resumen de un ticket, o el cuerpo de una sección
 valmen resume [--id <ID>]             # contexto para retomar, y el SIGUIENTE PASO
 valmen transition --id --entity --to  # mueve estados, con la tabla del contrato
 valmen index [--check]                # el índice derivado

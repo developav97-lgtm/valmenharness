@@ -105,7 +105,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
   list: { conValor: [], booleanas: [] },
   resume: { conValor: ["--id", "--cliente"], booleanas: ["--quiet"] },
   ask: { conValor: ["--id"], booleanas: [] },
-  show: { conValor: [], booleanas: [] },
+  show: { conValor: ["--section"], booleanas: [] },
   index: { conValor: [], booleanas: ["--check"] },
   secrets: { conValor: [], booleanas: ["--staged"] },
   estandar: {

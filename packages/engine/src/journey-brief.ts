@@ -25,6 +25,9 @@ export const ESTADOS_LANZABLES = [
   "changes_requested",
 ] as const;
 
+/** Los estados de la fase de implementación: el brief lleva el plan y los criterios (D-003). */
+const ESTADOS_CON_TRASPASO: readonly string[] = ["approved", "in_progress", "changes_requested"];
+
 export interface CompuertaDelBrief {
   readonly fase: string;
   /** Los estados del ticket a los que aplica. */
@@ -56,6 +59,11 @@ export interface BriefDeSubagente {
   readonly fase: FaseDeSesion | null;
   readonly skills: readonly string[];
   readonly compuertas: readonly CompuertaDelBrief[];
+  /**
+   * El traspaso de la fase de implementación: el plan aprobado y los criterios, para que el
+   * subagente no tenga que releerlos del ticket. `null` en las demás fases.
+   */
+  readonly traspaso: { readonly plan: string; readonly criterios: string } | null;
   readonly contratoDeEntrega: readonly string[];
   readonly prohibiciones: readonly string[];
   /** Solo en un ticket SECURITY: lo que queda para una persona. */
@@ -95,6 +103,12 @@ export function armarBriefDeSubagente(request: ArmarBriefRequest): BriefDeSubage
   );
   const motivoNoLanzable = motivoDeNoLanzable(estado);
   const esSecurity = ticket.fields.type === "SECURITY";
+  const traspaso = ESTADOS_CON_TRASPASO.includes(estado)
+    ? Object.freeze({
+        plan: ticket.sections["Plan"].trim(),
+        criterios: ticket.sections["Criterios de aceptación"].trim(),
+      })
+    : null;
 
   return Object.freeze({
     ticketId,
@@ -116,6 +130,7 @@ export function armarBriefDeSubagente(request: ArmarBriefRequest): BriefDeSubage
     fase: resume.fases.fases.find((fase) => fase.fase === resume.fases.faseActual) ?? null,
     skills: resume.nextStep.skills,
     compuertas: compuertasPorFase(ticketId, codeReviewExigida(project.root)),
+    traspaso,
     contratoDeEntrega: contratoDeEntrega(ticketId),
     prohibiciones: prohibiciones(project.root, worktree),
     bloqueSecurity: esSecurity ? bloqueSecurity() : [],
@@ -126,6 +141,11 @@ export function armarBriefDeSubagente(request: ArmarBriefRequest): BriefDeSubage
 export function renderBriefDeSubagente(brief: BriefDeSubagente): string {
   const lineas = [
     `Brief de subagente — ${brief.ticketId}: ${brief.titulo}`,
+    ...(brief.traspaso === null
+      ? []
+      : [
+          "Eres un subagente nuevo de la fase implementación: no heredas la conversación del análisis ni del plan; este brief es tu único traspaso.",
+        ]),
     `Tipo/Módulo: ${brief.tipo} / ${brief.modulo} · Estado: ${brief.estado}`,
     brief.registro.origen === "worktree"
       ? `Registro: worktree (${brief.registro.ruta}): el estado y el siguiente paso salen de ahí.`
@@ -163,13 +183,24 @@ export function renderBriefDeSubagente(brief: BriefDeSubagente): string {
     lineas.push("El estado del ticket no corresponde a una fase con modelo propio.");
   }
 
+  if (brief.traspaso !== null) {
+    lineas.push(
+      "",
+      "Plan aprobado:",
+      brief.traspaso.plan,
+      "",
+      "Criterios de aceptación:",
+      brief.traspaso.criterios,
+    );
+  }
+
   lineas.push(
     "",
     brief.skills.length > 0
       ? `Skills a cargar: ${brief.skills.join(", ")}.`
       : "Skills a cargar: ninguna de proceso en esta fase.",
     "",
-    "Compuertas por fase:",
+    "Comandos por fase, en orden (con el id y las banderas puestas):",
   );
   for (const compuerta of brief.compuertas) {
     const marca = compuerta.estados.includes(brief.estado) ? "→" : "-";
@@ -224,6 +255,11 @@ function compuertasPorFase(
       fase: "análisis",
       estados: ["intake"],
       comandos: [
+        { comando: `valmen validate --id ${ticketId}`, evaluador: null },
+        {
+          comando: `valmen transition --id ${ticketId} --entity ticket --to analyzed`,
+          evaluador: null,
+        },
         { comando: `valmen precheck analysis --id ${ticketId}`, evaluador: null },
         {
           comando: `valmen gate analysis --id ${ticketId} --evaluator cascade`,
@@ -236,6 +272,11 @@ function compuertasPorFase(
       fase: "plan",
       estados: ["analyzed"],
       comandos: [
+        { comando: `valmen validate --id ${ticketId}`, evaluador: null },
+        {
+          comando: `valmen transition --id ${ticketId} --entity ticket --to planned`,
+          evaluador: null,
+        },
         { comando: `valmen precheck plan --id ${ticketId}`, evaluador: null },
         {
           comando: `valmen gate plan --id ${ticketId} --evaluator cascade`,
@@ -249,6 +290,10 @@ function compuertasPorFase(
       estados: ["approved", "in_progress", "changes_requested"],
       comandos: [
         {
+          comando: `valmen transition --id ${ticketId} --entity ticket --to in_progress`,
+          evaluador: null,
+        },
+        {
           comando: `valmen gate qa-mechanical --id ${ticketId} --evaluator command`,
           evaluador: "command",
         },
@@ -256,6 +301,15 @@ function compuertasPorFase(
         ...(revisionExigida
           ? [{ comando: `valmen gate code-review --id ${ticketId}`, evaluador: null }]
           : []),
+        {
+          comando: `valmen add-ai-usage --id ${ticketId} --source <origen>:<referencia> --confidence <high|medium|low>`,
+          evaluador: null,
+        },
+        { comando: "valmen secrets", evaluador: null },
+        {
+          comando: `valmen transition --id ${ticketId} --entity ticket --to awaiting_user_tests`,
+          evaluador: null,
+        },
       ],
       nota: null,
     },
