@@ -168,6 +168,40 @@ describe("R-RESP-003: el bloque gestionado de CLAUDE.md", () => {
   });
 });
 
+function lineasAgents(texto: string): number {
+  return texto.split("\n").filter((linea) => linea.trim() === "@AGENTS.md").length;
+}
+
+describe("R-SUB-003: el bloque no duplica la importación de AGENTS.md", () => {
+  const conCerca = "# Notas\n\n```md\n@AGENTS.md\n```\n";
+  const propia = "# Notas\n\n@AGENTS.md\n\nNo usar tabs.\n";
+  const viejo = `${propia}\n${CLAUDE_MD_BEGIN}\n## Cómo se responde\n@AGENTS.md\n${CLAUDE_MD_END}\n`;
+
+  it.each([
+    ["C1: importación propia afuera del bloque", propia, 1],
+    ["C2: sin importación propia", "# Notas\n\nNo usar tabs.\n", 1],
+    ["C3: la línea dentro de una cerca no cuenta", conCerca, 2],
+    ["C4: bloque viejo con la línea e importación afuera", viejo, 1],
+  ])("%s deja %i línea(s) @AGENTS.md", (_caso, entrada, esperadas) => {
+    const una = mergeClaudeMdBlock(entrada);
+    expect(lineasAgents(una)).toBe(esperadas);
+    expect(mergeClaudeMdBlock(una)).toBe(una);
+    expect(una).toContain(CLAUDE_MD_BEGIN);
+  });
+
+  it("C1: lo de afuera del bloque queda intacto", () => {
+    const texto = mergeClaudeMdBlock(propia);
+    expect(texto.startsWith(propia.trimEnd())).toBe(true);
+  });
+
+  it("C5: syncProject con CLAUDE.md propio deja una sola línea y --check sale 0", () => {
+    escribir("CLAUDE.md", propia);
+    expect(syncProject(lab, "Demo", false).exitCode).toBe(0);
+    expect(lineasAgents(leer("CLAUDE.md"))).toBe(1);
+    expect(syncProject(lab, "Demo", true).exitCode).toBe(0);
+  });
+});
+
 describe("el runtime claude fuera de alcance", () => {
   it("no proyecta estilo, settings ni CLAUDE.md", () => {
     scaffold("name: Demo\nruntimes:\n  - codex\n");
