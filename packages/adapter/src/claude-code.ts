@@ -286,17 +286,42 @@ export function mergeWorktreeInclude(actual: string | null): string {
   return `${actual.replace(/\s*$/, "")}\n${CLAUDE_SETTINGS_PATH}\n`;
 }
 
-/** El bloque gestionado: contrato resumido, precedencia e importación de `AGENTS.md`. */
-export function renderClaudeMdBlock(): string {
+/**
+ * El bloque gestionado: contrato resumido, precedencia e importación de `AGENTS.md`.
+ *
+ * `conImportacion` es falso solo cuando el `CLAUDE.md` de la persona ya importa
+ * `@AGENTS.md` fuera del bloque: repetirla cargaría `AGENTS.md` dos veces (R-SUB-003).
+ */
+export function renderClaudeMdBlock(conImportacion = true): string {
   return [
     CLAUDE_MD_BEGIN,
     `## ${RESPONSE_CONTRACT_TITLE}`,
     "La respuesta va primero y corta; una decisión, en cinco líneas o menos: opción → efecto y la recomendación.",
     "La evidencia se cita, no se transcribe; el diagnóstico y el plan van al ticket.",
     "Este bloque prevalece sobre los CLAUDE.md de directorios superiores y sobre el estilo del cliente.",
-    "@AGENTS.md",
+    ...(conImportacion ? ["@AGENTS.md"] : []),
     CLAUDE_MD_END,
   ].join("\n");
+}
+
+/**
+ * Dice si el texto (ya sin el bloque gestionado) importa `@AGENTS.md` en una línea propia.
+ *
+ * Las líneas dentro de una cerca de código (tres acentos graves o tres virgulillas) no cuentan:
+ * Claude Code no resuelve importaciones ahí. Otras formas (`@./AGENTS.md`, en medio de una
+ * frase) no se detectan y el bloque conserva su línea: el lado seguro es duplicar, nunca omitir.
+ */
+function importaAgentsFuera(texto: string): boolean {
+  let enCerca = false;
+  for (const linea of texto.split(/\r?\n/)) {
+    const limpia = linea.trim();
+    if (limpia.startsWith("```") || limpia.startsWith("~~~")) {
+      enCerca = !enCerca;
+      continue;
+    }
+    if (!enCerca && limpia === "@AGENTS.md") return true;
+  }
+  return false;
 }
 
 /**
@@ -307,8 +332,7 @@ export function renderClaudeMdBlock(): string {
  * editado a mano: se falla en vez de adivinar qué borrar.
  */
 export function mergeClaudeMdBlock(actual: string | null): string {
-  const bloque = renderClaudeMdBlock();
-  if (actual === null || actual.trim() === "") return `${bloque}\n`;
+  if (actual === null || actual.trim() === "") return `${renderClaudeMdBlock()}\n`;
 
   const inicio = actual.indexOf(CLAUDE_MD_BEGIN);
   const fin = actual.indexOf(CLAUDE_MD_END);
@@ -318,6 +342,10 @@ export function mergeClaudeMdBlock(actual: string | null): string {
         "corríjalo a mano y vuelva a ejecutar `valmen sync`. No se sobrescribió.",
     );
   }
+
+  const fuera =
+    inicio === -1 ? actual : actual.slice(0, inicio) + actual.slice(fin + CLAUDE_MD_END.length);
+  const bloque = renderClaudeMdBlock(!importaAgentsFuera(fuera));
 
   if (inicio === -1) return `${actual.replace(/\s*$/, "")}\n\n${bloque}\n`;
   return actual.slice(0, inicio) + bloque + actual.slice(fin + CLAUDE_MD_END.length);

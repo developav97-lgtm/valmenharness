@@ -4,7 +4,7 @@ id: BUGFIX-ADAPTER-CLAUDE-MD-SIN-IMPORT-DUPLICADO-20261101
 title: El bloque gestionado de CLAUDE.md no repite la importación de AGENTS.md
 type: BUGFIX
 module: ADAPTER
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -82,19 +82,19 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: Con un `CLAUDE.md` que importa `@AGENTS.md` fuera del bloque, `mergeClaudeMdBlock` devuelve un texto con una sola línea `@AGENTS.md` (R-SUB-003)
+- [x] C1: Con un `CLAUDE.md` que importa `@AGENTS.md` fuera del bloque, `mergeClaudeMdBlock` devuelve un texto con una sola línea `@AGENTS.md` (R-SUB-003)
       <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
-- [ ] C2: Con un `CLAUDE.md` sin importación propia, el bloque gestionado conserva la línea `@AGENTS.md`
+- [x] C2: Con un `CLAUDE.md` sin importación propia, el bloque gestionado conserva la línea `@AGENTS.md`
       <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
-- [ ] C3: Una línea `@AGENTS.md` dentro de una cerca de código no cuenta como importación propia y el bloque conserva la suya
+- [x] C3: Una línea `@AGENTS.md` dentro de una cerca de código no cuenta como importación propia y el bloque conserva la suya
       <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
-- [ ] C4: Un bloque viejo que traía la línea se reescribe sin ella cuando la importación propia está afuera, y una segunda fusión da el mismo texto
+- [x] C4: Un bloque viejo que traía la línea se reescribe sin ella cuando la importación propia está afuera, y una segunda fusión da el mismo texto
       <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
-- [ ] C5: Tras `syncProject` sobre un proyecto con `CLAUDE.md` propio que importa `@AGENTS.md`, el archivo tiene una sola línea `@AGENTS.md` y `sync --check` sale con código 0
+- [x] C5: Tras `syncProject` sobre un proyecto con `CLAUDE.md` propio que importa `@AGENTS.md`, el archivo tiene una sola línea `@AGENTS.md` y `sync --check` sale con código 0
       <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
-- [ ] C6: `renderClaudeMdBlock()` sin argumentos sigue devolviendo el bloque de diez líneas o menos con `@AGENTS.md` y «prevalece» (prueba existente de `R-RESP-003`, sin editar)
+- [x] C6: `renderClaudeMdBlock()` sin argumentos sigue devolviendo el bloque de diez líneas o menos con `@AGENTS.md` y «prevalece» (prueba existente de `R-RESP-003`, sin editar)
       <!-- test: npx vitest run tests/claude-code-respuesta.test.ts -->
-- [ ] C7: `sync` en un proyecto sin `CLAUDE.md` propio sigue escribiendo un `CLAUDE.md` que contiene `@AGENTS.md` (prueba existente de regresión en `tests/proyeccion-denegados.test.ts`, sin editar)
+- [x] C7: `sync` en un proyecto sin `CLAUDE.md` propio sigue escribiendo un `CLAUDE.md` que contiene `@AGENTS.md` (prueba existente de regresión en `tests/proyeccion-denegados.test.ts`, sin editar)
       <!-- test: npx vitest run tests/proyeccion-denegados.test.ts -->
 
 ## Puntos
@@ -105,11 +105,19 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/adapter/src/claude-code.ts`: `renderClaudeMdBlock(conImportacion = true)` omite la línea `@AGENTS.md` solo si es falso (sin argumento, idéntico al anterior); nueva `importaAgentsFuera(texto)` (privada) recorre las líneas fuera de cercas (``` o ~~~) y detecta una línea que es exactamente `@AGENTS.md`; `mergeClaudeMdBlock` calcula el texto fuera del bloque gestionado y renderiza con `!importaAgentsFuera(fuera)`. Para `actual` vacío o `null` queda el bloque completo. Marcadores y los dos `return` finales sin cambios.
+- `tests/claude-code-respuesta.test.ts`: `describe("R-SUB-003 ...")` con una tabla de casos (C1 a C4: una línea, idempotencia, bloque presente), una comprobación de que lo de afuera queda intacto y la de `syncProject` + `--check` (C5). Antes del cambio fallaron C1, C4 y C5 (3 de 20) y C2, C3 pasaban como contraste; después pasan los 20.
+- Pruebas existentes (`R-RESP-003` y `tests/proyeccion-denegados.test.ts`): sin editar y en verde.
+- Comprobación con el `CLAUDE.md` de este repositorio: `mergeClaudeMdBlock(CLAUDE.md) === CLAUDE.md` (no cambia; su importación vive dentro del bloque). `valmen sync --check` en el worktree lista 96 archivos faltantes porque el worktree recién creado no tiene los generados, con o sin este cambio (mismo código de salida con `git stash`); `CLAUDE.md` no aparece entre ellos.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del repositorio (o del worktree).
+- Comando: `npx vitest run tests/claude-code-respuesta.test.ts tests/proyeccion-denegados.test.ts`
+- Resultado esperado: 2 archivos, 53 pruebas, todas en verde (C1 a C5 en el primero; C6 es la prueba existente `R-RESP-003` y C7 la regresión de `proyeccion-denegados`).
+- Compilación: `npx tsc --build tsconfig.build.json` sin errores.
+- Validación manual: en un proyecto con `CLAUDE.md` propio que ya tiene la línea `@AGENTS.md`, correr `valmen sync`: el archivo queda con una sola línea `@AGENTS.md` y `valmen sync --check` sale 0.
+- Ambiente: Node 24, `npm install` hecho; sin red ni servicios.
 
 ## QA
 
@@ -138,7 +146,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": null,
+    "model": "claude-sonnet-5-5",
+    "reasoning_effort": "high",
+    "notes": "Subagente de implementación; la sesión no expone números de tokens ni coste.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-BUGFIX-ADAPTER-CLAUDE-MD-SIN-IMPORT-DUPLICADO-20261101",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -211,6 +235,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:01:42.713Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:03:49.652Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:03:55.815Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
   }
 ]
 ```
