@@ -29,8 +29,6 @@ import { listPortfolioRows, portfolioRange, summarizePortfolio } from "./portafo
 import {
   type RegistryPaths,
   type AuthorizedProject,
-  ESQUEMA_DESCOMPOSICION,
-  SISTEMA_DESCOMPOSICION,
   advanceFeature,
   materializeFeature,
   renderMaterialization,
@@ -38,6 +36,9 @@ import {
   closedTickets,
   decomposeFeature,
   decompositionPrompt,
+  esquemaDescomposicion,
+  sistemaDescomposicion,
+  topeDeEntrega,
   defaultReportRange,
   filterReport,
   CAMPOS_ORDENABLES,
@@ -941,13 +942,16 @@ export async function handleApi(
             timeoutMs: 900_000,
             effort: arquitecto.effort,
             messages: [
-              { role: "system", content: SISTEMA_DESCOMPOSICION },
+              {
+                role: "system",
+                content: sistemaDescomposicion(topeDeEntrega(context.root)),
+              },
               { role: "user", content: decompositionPrompt(entrada) },
             ],
             structured: {
               name: "feature_decomposition",
               description: "El grafo de tickets de la feature.",
-              schema: ESQUEMA_DESCOMPOSICION,
+              schema: esquemaDescomposicion(topeDeEntrega(context.root)),
             },
           });
           return {

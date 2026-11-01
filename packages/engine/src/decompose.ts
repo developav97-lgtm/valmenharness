@@ -38,6 +38,7 @@ import {
 
 import { type FeatureRow, readFeature } from "./features.js";
 import { readRequirements } from "./spec.js";
+import { topeDeEntrega } from "./tamano-entrega.js";
 import { assertDentroDelTope } from "./tope-descomposicion.js";
 
 /** El estado del que se puede descomponer. */
@@ -347,12 +348,12 @@ export async function decomposeFeature(
     fail(`El grafo dice pertenecer a "${document.feature}" y no a "${slug}".`);
   }
   assertDecomposable(requisitos, document.decomposition);
-  // El tope de tamaño: un ticket estimado sobre 20 criterios o 900 líneas, o sin
+  // El tope de tamaño: un ticket estimado sobre 20 criterios o sobre el tope de líneas, o sin
   // estimar, no entra. Se comprueba antes de escribir, así que un rechazo no deja
   // `tickets.yaml` y la feature no pasa a `decomposed`.
   assertDentroDelTope(
     decompositionTickets(document.decomposition),
-    { exigirEstimacion: true },
+    { exigirEstimacion: true, topeDeLineas: topeDeEntrega(root) },
     "**no se escribió el tickets.yaml**",
   );
 
@@ -439,104 +440,108 @@ export function decompositionPrompt(entrada: DecomposeInput): string {
   ].join("\n");
 }
 
-/** El mensaje de sistema del descomponedor. */
-export const SISTEMA_DESCOMPOSICION = [
-  "Eres un arquitecto de software que descompone una especificación en tickets",
-  "de implementación.",
-  "",
-  "Reglas:",
-  "1. Cada requisito de la spec tiene que quedar cubierto por al menos un ticket.",
-  "   Es la regla dura: un requisito sin cobertura invalida la descomposición.",
-  "2. No inventes requisitos. La cobertura usa exactamente los identificadores que",
-  "   se te dan.",
-  "3. Un ticket no puede estar en dos sprints, y `depends_on` solo puede mencionar",
-  "   tickets que existan en el grafo. Sin ciclos.",
-  "4. Un ticket es una unidad revisable y verificable. Propón el menor número de tickets",
-  "   que respete eso: un cambio que cruza capas o archivos para entregar una sola",
-  "   cosa es un ticket, no uno por archivo ni por componente. Divide solo cuando una",
-  "   parte se verifica sola o cuando un impacto crítico —migración, despliegue,",
-  "   sincronización— exige su propia compuerta.",
-  "5. El identificador es `<TIPO>-<MODULO>-<DESC>-<YYYYMMDD>`, en mayúsculas.",
-  "   El título es **una línea corta** —hasta unos ochenta caracteres— que se lee en",
-  "   una tarjeta del tablero. El detalle va en la spec, no en el título: un título",
-  "   de tres renglones no se lee y esconde el trabajo en vez de anunciarlo.",
-  "   El título va en una línea y **sin «: »**: el frontmatter de un ticket se lee sin",
-  "   una librería YAML, y dos puntos seguidos de espacio lo convierten en un mapa.",
-  "   Un título que no se puede escribir obliga a corregir el grafo a mano.",
-  "6. Si el mensaje trae las reglas del proyecto, **manda el proyecto**: decide",
-  "   cómo se agrupa el trabajo, qué archivos viven juntos y qué no se mezcla en",
-  "   un mismo ticket. Partir el trabajo ignorándolas produce un grafo que se",
-  "   rechaza al implementarlo, no al escribirlo.",
-  "7. Estima el tamaño de cada ticket: `estimated_lines` (líneas de producción y de",
-  "   pruebas) y `estimated_criteria` (criterios de aceptación). Un ticket no puede",
-  "   pasar de 20 criterios ni de 900 líneas: si tu estimación lo pasa, pártelo en",
-  "   tickets que se verifiquen solos antes de responder. Un grafo con un ticket sobre",
-  "   el tope, o sin estimar, se rechaza.",
-  "",
-  "Responde solo con el grafo, en la forma que se te pide.",
-].join("\n");
+/** El mensaje de sistema del descomponedor, con el tope de líneas por ticket del proyecto. */
+export function sistemaDescomposicion(topeDeLineas: number): string {
+  return [
+    "Eres un arquitecto de software que descompone una especificación en tickets",
+    "de implementación.",
+    "",
+    "Reglas:",
+    "1. Cada requisito de la spec tiene que quedar cubierto por al menos un ticket.",
+    "   Es la regla dura: un requisito sin cobertura invalida la descomposición.",
+    "2. No inventes requisitos. La cobertura usa exactamente los identificadores que",
+    "   se te dan.",
+    "3. Un ticket no puede estar en dos sprints, y `depends_on` solo puede mencionar",
+    "   tickets que existan en el grafo. Sin ciclos.",
+    "4. Un ticket es una unidad revisable y verificable. Propón el menor número de tickets",
+    "   que respete eso: un cambio que cruza capas o archivos para entregar una sola",
+    "   cosa es un ticket, no uno por archivo ni por componente. Divide solo cuando una",
+    "   parte se verifica sola o cuando un impacto crítico —migración, despliegue,",
+    "   sincronización— exige su propia compuerta.",
+    "5. El identificador es `<TIPO>-<MODULO>-<DESC>-<YYYYMMDD>`, en mayúsculas.",
+    "   El título es **una línea corta** —hasta unos ochenta caracteres— que se lee en",
+    "   una tarjeta del tablero. El detalle va en la spec, no en el título: un título",
+    "   de tres renglones no se lee y esconde el trabajo en vez de anunciarlo.",
+    "   El título va en una línea y **sin «: »**: el frontmatter de un ticket se lee sin",
+    "   una librería YAML, y dos puntos seguidos de espacio lo convierten en un mapa.",
+    "   Un título que no se puede escribir obliga a corregir el grafo a mano.",
+    "6. Si el mensaje trae las reglas del proyecto, **manda el proyecto**: decide",
+    "   cómo se agrupa el trabajo, qué archivos viven juntos y qué no se mezcla en",
+    "   un mismo ticket. Partir el trabajo ignorándolas produce un grafo que se",
+    "   rechaza al implementarlo, no al escribirlo.",
+    "7. Estima el tamaño de cada ticket: `estimated_lines` (líneas de producción y de",
+    "   pruebas) y `estimated_criteria` (criterios de aceptación). Un ticket no puede",
+    `   pasar de 20 criterios ni de ${topeDeLineas} líneas: si tu estimación lo pasa, pártelo en`,
+    "   tickets que se verifiquen solos antes de responder. Un grafo con un ticket sobre",
+    "   el tope, o sin estimar, se rechaza.",
+    "",
+    "Responde solo con el grafo, en la forma que se te pide.",
+  ].join("\n");
+}
 
 /** La forma exacta de la respuesta, para los proveedores que no la imponen. */
-export const ESQUEMA_DESCOMPOSICION = {
-  type: "object",
-  properties: {
-    sprints: {
-      type: "array",
-      description: "Los tramos entregables, en orden.",
-      items: {
-        type: "object",
-        properties: {
-          id: { type: "string", description: "S1, S2…" },
-          goal: { type: "string", description: "Qué se entrega en este tramo." },
-          tickets: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                id: { type: "string" },
-                title: { type: "string" },
-                depends_on: {
-                  type: "array",
-                  items: { type: "string" },
+export function esquemaDescomposicion(topeDeLineas: number) {
+  return {
+    type: "object",
+    properties: {
+      sprints: {
+        type: "array",
+        description: "Los tramos entregables, en orden.",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string", description: "S1, S2…" },
+            goal: { type: "string", description: "Qué se entrega en este tramo." },
+            tickets: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  id: { type: "string" },
+                  title: { type: "string" },
+                  depends_on: {
+                    type: "array",
+                    items: { type: "string" },
+                  },
+                  estimated_lines: {
+                    type: "integer",
+                    description: `Líneas estimadas del ticket, como máximo ${topeDeLineas}.`,
+                  },
+                  estimated_criteria: {
+                    type: "integer",
+                    description: "Criterios de aceptación estimados, como máximo 20.",
+                  },
                 },
-                estimated_lines: {
-                  type: "integer",
-                  description: "Líneas estimadas del ticket, como máximo 900.",
-                },
-                estimated_criteria: {
-                  type: "integer",
-                  description: "Criterios de aceptación estimados, como máximo 20.",
-                },
+                required: [
+                  "id",
+                  "title",
+                  "depends_on",
+                  "estimated_lines",
+                  "estimated_criteria",
+                ],
+                additionalProperties: false,
               },
-              required: [
-                "id",
-                "title",
-                "depends_on",
-                "estimated_lines",
-                "estimated_criteria",
-              ],
-              additionalProperties: false,
             },
           },
+          required: ["id", "goal", "tickets"],
+          additionalProperties: false,
         },
-        required: ["id", "goal", "tickets"],
-        additionalProperties: false,
+      },
+      coverage: {
+        type: "array",
+        description: "Qué ticket cubre qué requisito. Uno por requisito.",
+        items: {
+          type: "object",
+          properties: {
+            requirement: { type: "string", description: "R-XXX-NNN de la spec." },
+            covered_by: { type: "array", items: { type: "string" } },
+          },
+          required: ["requirement", "covered_by"],
+          additionalProperties: false,
+        },
       },
     },
-    coverage: {
-      type: "array",
-      description: "Qué ticket cubre qué requisito. Uno por requisito.",
-      items: {
-        type: "object",
-        properties: {
-          requirement: { type: "string", description: "R-XXX-NNN de la spec." },
-          covered_by: { type: "array", items: { type: "string" } },
-        },
-        required: ["requirement", "covered_by"],
-        additionalProperties: false,
-      },
-    },
-  },
-  required: ["sprints", "coverage"],
-  additionalProperties: false,
-} as const;
+    required: ["sprints", "coverage"],
+    additionalProperties: false,
+  } as const;
+}

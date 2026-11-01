@@ -88,14 +88,15 @@ describe("medir y leer el tope", () => {
     expect(r.total).toBe(10);
   });
 
-  // El tope por defecto subió de 400 a 600 líneas el 2026-10-13 (decisión del PO por AskUserQuestion).
-  it("C4 el tope es 600 si config.yaml no declara delivery-budget", () => {
+  // El tope por defecto subió de 400 a 600 el 2026-10-13 y a 900 el 2026-11-01 (D-002 de
+  // IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101): es el mismo número que usa la descomposición.
+  it("C4 el tope es 900 si config.yaml no declara delivery-budget", () => {
     const root = mkdtempSync(join(tmpdir(), "valmen-tope-"));
     limpiezas.push(() => rmSync(root, { recursive: true, force: true }));
     mkdirSync(join(root, ".valmen"));
-    expect(topeDeEntrega(root)).toBe(600);
+    expect(topeDeEntrega(root)).toBe(900);
     writeFileSync(join(root, ".valmen", "config.yaml"), "delivery-budget: 0\n");
-    expect(topeDeEntrega(root)).toBe(600);
+    expect(topeDeEntrega(root)).toBe(900);
   });
 
   it("C5 el tope es el que declara delivery-budget", () => {
@@ -187,7 +188,7 @@ describe("integrar un worktree", () => {
       añadidas: 120,
       borradas: 30,
       total: 150,
-      tope: 600,
+      tope: 900,
       pasaElTope: false,
       via: "worktree",
     });
@@ -215,21 +216,20 @@ describe("integrar un worktree", () => {
     );
   });
 
-  it("C10 con 900 líneas contra el tope de 600 termina con código de salida 0", () => {
+  it("C10 con 1000 líneas contra el tope de 900 termina con código de salida 0", () => {
     const e = worktree();
-    cambiarRama(e, 900, false);
+    cambiarRama(e, 1000, false);
     expect(integrar(e).exitCode).toBe(0);
     expect(eventosDe(e.lab.root, TICKET_A)).toHaveLength(1);
   });
 
-  // El tope por defecto subió de 400 a 600 líneas el 2026-10-13 (decisión del PO por AskUserQuestion).
-  it("C11 con 900 líneas contra el tope de 600 la salida avisa 900 contra 600", () => {
+  it("C11 con 1000 líneas contra el tope de 900 la salida avisa 1000 contra 900", () => {
     const e = worktree();
-    cambiarRama(e, 900, false);
+    cambiarRama(e, 1000, false);
     const r = integrar(e);
-    expect(r.stdout).toContain("Tamaño de la entrega: 900 líneas (+900 −0), tope 600.");
+    expect(r.stdout).toContain("Tamaño de la entrega: 1000 líneas (+1000 −0), tope 900.");
     expect(r.stdout).toContain("Aviso: La entrega de");
-    expect(r.stdout).toContain("suma 900 líneas (+900 −0), más que el tope de 600");
+    expect(r.stdout).toContain("suma 1000 líneas (+1000 −0), más que el tope de 900");
   });
 
   it("C12 si la medición falla integra la rama con un aviso de que no se pudo medir", () => {
@@ -261,7 +261,10 @@ describe("integrar un ticket de la jornada", () => {
     limpiezas.push(() => rmSync(home, { recursive: true, force: true }));
     const root = join(home, "proyecto");
     mkdirSync(join(root, ".valmen"), { recursive: true });
-    writeFileSync(join(root, ".valmen", "config.yaml"), "project-id: ent-lab\n");
+    writeFileSync(
+      join(root, ".valmen", "config.yaml"),
+      "project-id: ent-lab\ndelivery-budget: 400\n",
+    );
     writeFixtureTicket(root, {
       id: ID,
       workflowStatus: "in_progress",

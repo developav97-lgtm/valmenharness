@@ -52,6 +52,7 @@ import {
   listFeatureAssets,
 } from "./feature-assets.js";
 import { featuresDir } from "./features.js";
+import { topeDeEntrega } from "./tamano-entrega.js";
 import { assertDentroDelTope } from "./tope-descomposicion.js";
 import { type LocatedRequirement, readSpecs } from "./spec.js";
 
@@ -579,7 +580,7 @@ export function materializeFeature(
   // grafo sin estimaciones pasa: solo se rechaza lo que sí dice estar sobre el tope.
   assertDentroDelTope(
     tickets,
-    { exigirEstimacion: false },
+    { exigirEstimacion: false, topeDeLineas: topeDeEntrega(paths.root) },
     "**no se creó ningún ticket**",
   );
   const alcance: Alcance = {
