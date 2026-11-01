@@ -41,7 +41,7 @@ Adjuntos de la feature (ningún requisito de este ticket cita uno en particular)
 campo, bandera, columna, migración— y no lo especifica, listá cada elemento
 con su pregunta antes de avanzar a análisis; el análisis no planifica sobre
 la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
-- ¿Cuál es el tope único de líneas? Hoy conviven 600 (`delivery-budget`) y 900 (`TOPE_DE_LINEAS_AL_DESCOMPONER`), y la mediana real de la semana fue 1.300. Conservador mientras el PO no decida: 900 en los dos, el techo vigente al descomponer; el análisis no planifica otro número sin su respuesta.
+- ¿Cuál es el tope único de líneas? Hoy conviven 600 (`delivery-budget`) y 900 (`TOPE_DE_LINEAS_AL_DESCOMPONER`), y la mediana real de la semana fue 1.300. Decidido por el PO el 2026-11-01 con AskUserQuestion: «900 (Recomendado)». El tope único es 900.
 
 ## Descripción funcional
 

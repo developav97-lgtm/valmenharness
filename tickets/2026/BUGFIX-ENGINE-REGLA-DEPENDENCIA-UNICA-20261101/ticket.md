@@ -42,7 +42,7 @@ Adjuntos de la feature (ningún requisito de este ticket cita uno en particular)
 campo, bandera, columna, migración— y no lo especifica, listá cada elemento
 con su pregunta antes de avanzar a análisis; el análisis no planifica sobre
 la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
-- ¿Basta «entregado e integrado en la rama base» para que un dependiente empiece, aunque la persona no haya probado la dependencia? Conservador: sí para empezar, y el dependiente no se cierra antes que su dependencia (R-DEP-002).
+- ¿Basta «entregado e integrado en la rama base» para que un dependiente empiece, aunque la persona no haya probado la dependencia? Decidido por el PO el 2026-11-01 con AskUserQuestion: «Entregada e integrada (Recomendado)». Empieza con la dependencia entregada e integrada, y no se cierra antes que ella (R-DEP-002).
 
 ## Descripción funcional
 
