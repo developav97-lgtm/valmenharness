@@ -262,6 +262,15 @@ Sin publicar todavía.
     "action": "ai-usage-added",
     "actor": "cli",
     "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:04:08.417Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":67,\"borradas\":5,\"total\":72,\"tope\":600,\"pasaElTope\":false,\"via\":\"worktree\"}"
   }
 ]
 ```
