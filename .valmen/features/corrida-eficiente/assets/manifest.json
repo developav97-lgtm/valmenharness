@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/revision-corridas-saiopencloud-20261026-1101.md",
+      "sha256": "15f0d9b436700d6f28a104ed345197e56299dacbb64ba60608f26973aa8b5d8f",
+      "bytes": 11874,
+      "kind": "documento",
+      "description": "Revisión de las corridas orquestadas de SaiOpenCloud del 26-oct al 1-nov-2026 que origina la feature",
+      "origin_url": null,
+      "added": "2026-11-01"
+    }
+  ]
+}

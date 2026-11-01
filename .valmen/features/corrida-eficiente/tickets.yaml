@@ -1,0 +1,152 @@
+feature: corrida-eficiente
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "Las bases que no dependen de nada: un solo tope de tamaño leído de la configuración, una sola regla de dependencia, CLAUDE.md sin la importación duplicada, show por sección y brief con sus comandos, gate-decide con motivo por proposición, cleanup --confirm negado a un agente y consumo medido desde las transcripciones"
+    tickets:
+      - id: IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101
+        title: Un solo tope de líneas leído de la configuración al descomponer y al entregar
+        depends_on: []
+        estimated_lines: 300
+        estimated_criteria: 6
+      - id: BUGFIX-ENGINE-REGLA-DEPENDENCIA-UNICA-20261101
+        title: "Una sola regla de dependencia cumplida en ola, selección, delegación y cierre"
+        depends_on: []
+        estimated_lines: 550
+        estimated_criteria: 10
+      - id: BUGFIX-ADAPTER-CLAUDE-MD-SIN-IMPORT-DUPLICADO-20261101
+        title: El bloque gestionado de CLAUDE.md no repite la importación de AGENTS.md
+        depends_on: []
+        estimated_lines: 220
+        estimated_criteria: 5
+      - id: FEATURE-CLI-SHOW-SECCION-Y-BRIEF-CON-COMANDOS-20261101
+        title: valmen show por sección y brief de fase con comandos exactos y traspaso único
+        depends_on: []
+        estimated_lines: 550
+        estimated_criteria: 11
+      - id: FEATURE-GATE-DECIDE-MOTIVO-POR-PROPOSICION-20261101
+        title: gate-decide rechaza un motivo que no responde a las proposiciones en banda
+        depends_on: []
+        estimated_lines: 400
+        estimated_criteria: 8
+      - id: SECURITY-CLI-CLEANUP-CONFIRM-SOLO-PERSONA-20261101
+        title: valmen cleanup --confirm se niega cuando lo corre una sesión de agente
+        depends_on: []
+        estimated_lines: 250
+        estimated_criteria: 5
+      - id: FEATURE-ENGINE-CONSUMO-DESDE-TRANSCRIPCION-20261101
+        title: Consumo de subagentes leído de su transcripción con total_tokens uniforme
+        depends_on: []
+        estimated_lines: 650
+        estimated_criteria: 12
+  - id: S2
+    goal: "Lo que se apoya en las bases: el paso compuesto que cierra la fase con WIP, el cierre de la delegación al terminar, el E2E visual por ticket de pantalla y la calibración de plan contra los recibos reales"
+    tickets:
+      - id: FEATURE-CLI-PASO-COMPUESTO-FASE-CON-WIP-20261101
+        title: Paso compuesto que cierra la fase del subagente con commit WIP y salida corta
+        depends_on:
+          - FEATURE-CLI-SHOW-SECCION-Y-BRIEF-CON-COMANDOS-20261101
+        estimated_lines: 600
+        estimated_criteria: 12
+      - id: FEATURE-ENGINE-CIERRE-DELEGACION-FIN-CORRIDA-20261101
+        title: La corrida cierra su delegación al terminar
+        depends_on:
+          - BUGFIX-ENGINE-REGLA-DEPENDENCIA-UNICA-20261101
+        estimated_lines: 300
+        estimated_criteria: 6
+      - id: FEATURE-ENGINE-E2E-VISUAL-POR-TICKET-DE-PANTALLA-20261101
+        title: "E2E visual en claro, oscuro y 390 px antes de pedir la ratificación"
+        depends_on: []
+        estimated_lines: 650
+        estimated_criteria: 13
+      - id: IMPROVEMENT-BENCH-CALIBRAR-PLAN-CON-RECIBOS-20261101
+        title: Compuerta plan calibrada contra los recibos reales de la semana
+        depends_on:
+          - FEATURE-GATE-DECIDE-MOTIVO-POR-PROPOSICION-20261101
+        estimated_lines: 450
+        estimated_criteria: 8
+  - id: S3
+    goal: "La skill de corrida orquestada usa todo lo anterior: subagente nuevo por fase con su modelo, navegador en Sonnet, relevo del orquestador, sesión por feature y sección para retomar un corte"
+    tickets:
+      - id: DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101
+        title: "Skill de corrida con subagente por fase, relevo, sesión por feature y retomar"
+        depends_on:
+          - FEATURE-CLI-PASO-COMPUESTO-FASE-CON-WIP-20261101
+          - FEATURE-ENGINE-CIERRE-DELEGACION-FIN-CORRIDA-20261101
+          - FEATURE-ENGINE-E2E-VISUAL-POR-TICKET-DE-PANTALLA-20261101
+          - SECURITY-CLI-CLEANUP-CONFIRM-SOLO-PERSONA-20261101
+        estimated_lines: 350
+        estimated_criteria: 12
+coverage:
+  - requirement: R-SUB-001
+    covered_by:
+      - DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101
+  - requirement: R-SUB-002
+    covered_by:
+      - FEATURE-CLI-SHOW-SECCION-Y-BRIEF-CON-COMANDOS-20261101
+  - requirement: R-SUB-003
+    covered_by:
+      - BUGFIX-ADAPTER-CLAUDE-MD-SIN-IMPORT-DUPLICADO-20261101
+  - requirement: R-SUB-004
+    covered_by:
+      - DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101
+  - requirement: R-CLI-001
+    covered_by:
+      - FEATURE-CLI-SHOW-SECCION-Y-BRIEF-CON-COMANDOS-20261101
+  - requirement: R-CLI-002
+    covered_by:
+      - FEATURE-CLI-SHOW-SECCION-Y-BRIEF-CON-COMANDOS-20261101
+  - requirement: R-CLI-003
+    covered_by:
+      - FEATURE-CLI-PASO-COMPUESTO-FASE-CON-WIP-20261101
+  - requirement: R-ORQ-001
+    covered_by:
+      - DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101
+  - requirement: R-ORQ-002
+    covered_by:
+      - DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101
+  - requirement: R-CMP-003
+    covered_by:
+      - FEATURE-GATE-DECIDE-MOTIVO-POR-PROPOSICION-20261101
+  - requirement: R-CMP-004
+    covered_by:
+      - IMPROVEMENT-BENCH-CALIBRAR-PLAN-CON-RECIBOS-20261101
+  - requirement: R-DEP-001
+    covered_by:
+      - BUGFIX-ENGINE-REGLA-DEPENDENCIA-UNICA-20261101
+  - requirement: R-DEP-002
+    covered_by:
+      - BUGFIX-ENGINE-REGLA-DEPENDENCIA-UNICA-20261101
+  - requirement: R-E2V-001
+    covered_by:
+      - FEATURE-ENGINE-E2E-VISUAL-POR-TICKET-DE-PANTALLA-20261101
+  - requirement: R-E2V-002
+    covered_by:
+      - FEATURE-ENGINE-E2E-VISUAL-POR-TICKET-DE-PANTALLA-20261101
+  - requirement: R-E2V-003
+    covered_by:
+      - FEATURE-ENGINE-E2E-VISUAL-POR-TICKET-DE-PANTALLA-20261101
+  - requirement: R-CRT-001
+    covered_by:
+      - FEATURE-CLI-PASO-COMPUESTO-FASE-CON-WIP-20261101
+  - requirement: R-CRT-002
+    covered_by:
+      - FEATURE-ENGINE-CIERRE-DELEGACION-FIN-CORRIDA-20261101
+  - requirement: R-CRT-003
+    covered_by:
+      - DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101
+  - requirement: R-CRT-004
+    covered_by:
+      - SECURITY-CLI-CLEANUP-CONFIRM-SOLO-PERSONA-20261101
+  - requirement: R-CON-001
+    covered_by:
+      - FEATURE-ENGINE-CONSUMO-DESDE-TRANSCRIPCION-20261101
+  - requirement: R-CON-002
+    covered_by:
+      - FEATURE-ENGINE-CONSUMO-DESDE-TRANSCRIPCION-20261101
+  - requirement: R-TAM-001
+    covered_by:
+      - IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101
+gaps: []
