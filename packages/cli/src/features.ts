@@ -14,8 +14,6 @@ import { architectRoutingFor } from "@valmen/adapter";
 import { callChat } from "@valmen/credentials";
 import {
   type FeatureRow,
-  ESQUEMA_DESCOMPOSICION,
-  SISTEMA_DESCOMPOSICION,
   advanceFeature,
   attachFeatureAsset,
   refreshAfterAttach,
@@ -29,6 +27,9 @@ import {
   createFeature,
   decomposeFeature,
   decompositionPrompt,
+  esquemaDescomposicion,
+  sistemaDescomposicion,
+  topeDeEntrega,
   detachTicketFromFeature,
   listFeatures,
   readFeature,
@@ -385,13 +386,13 @@ export async function featureDecompose(
           timeoutMs: TIMEOUT_DESCOMPOSICION_MS,
           effort: routing.effort,
           messages: [
-            { role: "system", content: SISTEMA_DESCOMPOSICION },
+            { role: "system", content: sistemaDescomposicion(topeDeEntrega(root)) },
             { role: "user", content: decompositionPrompt(entrada) },
           ],
           structured: {
             name: "feature_decomposition",
             description: "El grafo de tickets de la feature.",
-            schema: ESQUEMA_DESCOMPOSICION,
+            schema: esquemaDescomposicion(topeDeEntrega(root)),
           },
         });
         return {

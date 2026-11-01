@@ -4,7 +4,7 @@ id: IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101
 title: Un solo tope de líneas leído de la configuración al descomponer y al entregar
 type: IMPROVEMENT
 module: CORE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -96,45 +96,45 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-TAM-001): con `delivery-budget: 700`, `decomposeFeature` rechaza un grafo con un ticket estimado en 800 líneas sin escribir `tickets.yaml`.
+- [x] C1 (R-TAM-001): con `delivery-budget: 700`, `decomposeFeature` rechaza un grafo con un ticket estimado en 800 líneas sin escribir `tickets.yaml`.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C2 (R-TAM-001): con `delivery-budget: 1000`, `decomposeFeature` acepta un ticket estimado en 950 líneas.
+- [x] C2 (R-TAM-001): con `delivery-budget: 1000`, `decomposeFeature` acepta un ticket estimado en 950 líneas.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C3 (R-TAM-001): con `delivery-budget: 700`, `materializeFeature` no crea ningún ticket cuando el grafo trae uno estimado en 800 líneas.
+- [x] C3 (R-TAM-001): con `delivery-budget: 700`, `materializeFeature` no crea ningún ticket cuando el grafo trae uno estimado en 800 líneas.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C4 (R-TAM-001): el error del tope al descomponer con `delivery-budget: 700` nombra el tope de 700 líneas.
+- [x] C4 (R-TAM-001): el error del tope al descomponer con `delivery-budget: 700` nombra el tope de 700 líneas.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C5 (R-TAM-001): con `delivery-budget: 900`, `registrarEntrega` (`packages/engine/src/tamano-entrega.ts:75`) devuelve `tope: 900` con `pasaElTope: true` para una entrega de 901 líneas, que es estrictamente mayor que el tope.
+- [x] C5 (R-TAM-001): con `delivery-budget: 900`, `registrarEntrega` (`packages/engine/src/tamano-entrega.ts:75`) devuelve `tope: 900` con `pasaElTope: true` para una entrega de 901 líneas, que es estrictamente mayor que el tope.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C6 (R-TAM-001): con `delivery-budget: 900`, `decomposeFeature` rechaza un ticket estimado en 901 líneas.
+- [x] C6 (R-TAM-001): con `delivery-budget: 900`, `decomposeFeature` rechaza un ticket estimado en 901 líneas.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C7 (R-TAM-001): sin `delivery-budget` en `.valmen/config.yaml`, `topeDeEntrega` devuelve 900.
+- [x] C7 (R-TAM-001): sin `delivery-budget` en `.valmen/config.yaml`, `topeDeEntrega` devuelve 900.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C8 (R-TAM-001): `sistemaDescomposicion(700)` nombra «700 líneas» en la regla del tamaño.
+- [x] C8 (R-TAM-001): `sistemaDescomposicion(700)` nombra «700 líneas» en la regla del tamaño.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C9 (R-TAM-001): `esquemaDescomposicion(700)` describe `estimated_lines` con «como máximo 700».
+- [x] C9 (R-TAM-001): `esquemaDescomposicion(700)` describe `estimated_lines` con «como máximo 700».
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C10 (R-TAM-001): la ruta `POST /api/features/:slug/decompose` envía al arquitecto un mensaje de sistema con el tope de `delivery-budget: 700`.
+- [x] C10 (R-TAM-001): la ruta `POST /api/features/:slug/decompose` envía al arquitecto un mensaje de sistema con el tope de `delivery-budget: 700`.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C11 (R-TAM-001): `featureDecompose` del CLI envía al arquitecto un mensaje de sistema con el tope de `delivery-budget: 700`.
+- [x] C11 (R-TAM-001): `featureDecompose` del CLI envía al arquitecto un mensaje de sistema con el tope de `delivery-budget: 700`.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C12 (R-TAM-001): `@valmen/engine` ya no exporta `TOPE_DE_LINEAS_AL_DESCOMPONER`.
+- [x] C12 (R-TAM-001): `@valmen/engine` ya no exporta `TOPE_DE_LINEAS_AL_DESCOMPONER`.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C13 (regresión de `valmen feature decompose`): `tests/tope-tamano-descomposicion.test.ts` pasa completo.
+- [x] C13 (regresión de `valmen feature decompose`): `tests/tope-tamano-descomposicion.test.ts` pasa completo.
       <!-- test: npx vitest run tests/tope-tamano-descomposicion.test.ts -->
-- [ ] C14 (regresión de `valmen feature decompose`): `tests/feature-decompose.test.ts` pasa completo.
+- [x] C14 (regresión de `valmen feature decompose`): `tests/feature-decompose.test.ts` pasa completo.
       <!-- test: npx vitest run tests/feature-decompose.test.ts -->
-- [ ] C15 (regresión de la integración de una entrega): `tests/entrega-tope.test.ts` pasa completo.
+- [x] C15 (regresión de la integración de una entrega): `tests/entrega-tope.test.ts` pasa completo.
       <!-- test: npx vitest run tests/entrega-tope.test.ts -->
-- [ ] C16 (regresión de `valmen precheck plan`): `tests/plan-tamano.test.ts` pasa completo.
+- [x] C16 (regresión de `valmen precheck plan`): `tests/plan-tamano.test.ts` pasa completo.
       <!-- test: npx vitest run tests/plan-tamano.test.ts -->
-- [ ] C17 (regresión de `valmen feature materialize`): `tests/materializar-feature.test.ts` pasa completo.
+- [x] C17 (regresión de `valmen feature materialize`): `tests/materializar-feature.test.ts` pasa completo.
       <!-- test: npx vitest run tests/materializar-feature.test.ts -->
-- [ ] C18 (regresión de la ruta `POST /api/features/:slug/decompose`): `tests/features-view.test.ts` pasa completo.
+- [x] C18 (regresión de la ruta `POST /api/features/:slug/decompose`): `tests/features-view.test.ts` pasa completo.
       <!-- test: npx vitest run tests/features-view.test.ts -->
-- [ ] C19 (R-TAM-001): `@valmen/engine` reexporta `sistemaDescomposicion`, `esquemaDescomposicion`, `TOPE_DE_LINEAS_POR_DEFECTO` desde `packages/engine/src/index.ts`.
+- [x] C19 (R-TAM-001): `@valmen/engine` reexporta `sistemaDescomposicion`, `esquemaDescomposicion`, `TOPE_DE_LINEAS_POR_DEFECTO` desde `packages/engine/src/index.ts`.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
-- [ ] C20 (R-TAM-001): con `delivery-budget: 900`, `registrarEntrega` devuelve `pasaElTope: false` para una entrega de exactamente 900 líneas.
+- [x] C20 (R-TAM-001): con `delivery-budget: 900`, `registrarEntrega` devuelve `pasaElTope: false` para una entrega de exactamente 900 líneas.
       <!-- test: npx vitest run tests/tope-unico.test.ts -->
 
 ## Puntos
@@ -145,11 +145,25 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Implementación
 
-Pendiente.
+Hecha según el plan aprobado, en modo harness completo.
+
+- `packages/engine/src/tamano-entrega.ts`: `TOPE_DE_LINEAS_POR_DEFECTO = 900` (exportado); `topeDeEntrega` es la única lectura del tope.
+- `packages/engine/src/tope-descomposicion.ts`: se borra `TOPE_DE_LINEAS_AL_DESCOMPONER`; `ticketsSobreElTope` y `assertDentroDelTope` reciben `topeDeLineas` en `opciones`.
+- `packages/engine/src/decompose.ts`: `decomposeFeature` pasa `topeDeEntrega(root)`; `SISTEMA_DESCOMPOSICION` y `ESQUEMA_DESCOMPOSICION` pasan a `sistemaDescomposicion(tope)` y `esquemaDescomposicion(tope)`.
+- `packages/engine/src/materialize.ts`: `assertDentroDelTope` recibe `topeDeEntrega(paths.root)`.
+- `packages/cli/src/features.ts` (`featureDecompose`) y `packages/server/src/server.ts` (`POST /api/features/:slug/decompose`): construyen el prompt y el esquema con el tope del proyecto.
+- Pruebas existentes cambiadas a propósito, como declara el paso 8 del plan (D-002 y D-003): `tests/tope-tamano-descomposicion.test.ts` y `tests/feature-decompose.test.ts` (de las constantes a `sistemaDescomposicion(900)`/`esquemaDescomposicion(900)`, mismas aserciones); `tests/entrega-tope.test.ts` (C4 espera 900; C7 `tope: 900`; C10 y C11 miden 1000 líneas contra 900; C15 escribe `delivery-budget: 400` en su laboratorio); `tests/plan-tamano.test.ts` (C5 espera «900»; C10 declara 1000 líneas sin la clave). Ninguna otra prueba existente se puso en rojo.
+- No se tocó `.valmen/config.yaml`: el orquestador cambia `delivery-budget` a 900 al integrar.
+- Prueba nueva `tests/tope-unico.test.ts`, observada en rojo antes del código (10 de 13 fallaban) y en verde después.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del repositorio (o del worktree del ticket).
+- Comando: `npx vitest run tests/tope-unico.test.ts tests/tope-tamano-descomposicion.test.ts tests/feature-decompose.test.ts tests/materializar-feature.test.ts tests/entrega-tope.test.ts tests/plan-tamano.test.ts tests/features-view.test.ts` y `npx tsc --build tsconfig.build.json`.
+- Resultado esperado: 7 archivos, 141 pruebas en verde; la compilación sin errores. Verificado en la implementación; también en verde `tests/worktree-integrar.test.ts`, `tests/notify*`, `tests/revision-previa*` y `tests/journey*` (167 pruebas).
+- Validación manual: ninguna; no toca interfaz.
+- Entorno: Node 24; sin red ni servicios (los `fetch` de C10 y C11 son falsos).
+- Limitación: la suite completa la corre el orquestador al integrar. `tsc --noEmit -p tsconfig.json` ya traía un error en `tests/vista-tickets-turno.test.ts`, ajeno al ticket.
 
 ## QA
 
@@ -178,7 +192,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": null,
+    "model": "claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente sonnet de la fase implementación lanzado por el orquestador; la sesión no expone números, por eso se declara manual sin cifras. El gasto completo queda en la sesión del orquestador.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación sin contador de tokens expuesto",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -287,6 +317,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:14:31.379Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:18:39.783Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-01T23:18:43.428Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

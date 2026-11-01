@@ -6,16 +6,13 @@
  * Sin esto el tamaño se descubre en el plan de cada ticket, a mitad de la corrida, y
  * partirlo ahí cuesta una partición por ticket.
  *
- * El tope de criterios es el del plan (`TOPE_DE_CRITERIOS`). El de líneas es una
- * constante propia y no `delivery-budget`: aquel mide la entrega real, solo avisa y
- * vale 600; este es el techo de lo que se propone al descomponer, unas 900 líneas.
+ * El tope de criterios es el del plan (`TOPE_DE_CRITERIOS`). El de líneas es
+ * `delivery-budget` (`topeDeEntrega`): el mismo número mide la entrega real y fija el
+ * techo de lo que se propone al descomponer; quien llama lo lee y lo pasa.
  */
 import { EXIT_INVARIANT, type NormalizedTicket, fail } from "@valmen/core";
 
 import { TOPE_DE_CRITERIOS } from "./revision-previa.js";
-
-/** Las líneas por ticket que la descomposición no debe pasar. */
-export const TOPE_DE_LINEAS_AL_DESCOMPONER = 900;
 
 /** Un ticket del grafo que no cabe en el tope, con el motivo. */
 export interface TicketSobreElTope {
@@ -32,7 +29,7 @@ export interface TicketSobreElTope {
  */
 export function ticketsSobreElTope(
   tickets: readonly Pick<NormalizedTicket, "id" | "estimatedLines" | "estimatedCriteria">[],
-  opciones: { readonly exigirEstimacion: boolean },
+  opciones: { readonly exigirEstimacion: boolean; readonly topeDeLineas: number },
 ): TicketSobreElTope[] {
   const sobre: TicketSobreElTope[] = [];
   for (const ticket of tickets) {
@@ -46,9 +43,9 @@ export function ticketsSobreElTope(
     }
     if (ticket.estimatedLines === undefined) {
       if (opciones.exigirEstimacion) motivos.push("sin estimación de líneas");
-    } else if (ticket.estimatedLines > TOPE_DE_LINEAS_AL_DESCOMPONER) {
+    } else if (ticket.estimatedLines > opciones.topeDeLineas) {
       motivos.push(
-        `estimado en ${ticket.estimatedLines} líneas, más que el tope de ${TOPE_DE_LINEAS_AL_DESCOMPONER}`,
+        `estimado en ${ticket.estimatedLines} líneas, más que el tope de ${opciones.topeDeLineas}`,
       );
     }
     if (motivos.length > 0) sobre.push({ id: ticket.id, motivos });
@@ -64,14 +61,14 @@ export function ticketsSobreElTope(
  */
 export function assertDentroDelTope(
   tickets: readonly Pick<NormalizedTicket, "id" | "estimatedLines" | "estimatedCriteria">[],
-  opciones: { readonly exigirEstimacion: boolean },
+  opciones: { readonly exigirEstimacion: boolean; readonly topeDeLineas: number },
   contexto: string,
 ): void {
   const sobre = ticketsSobreElTope(tickets, opciones);
   if (sobre.length === 0) return;
   fail(
     `${sobre.length} ticket(s) del grafo no caben en el tope (${TOPE_DE_CRITERIOS} criterios, ` +
-      `${TOPE_DE_LINEAS_AL_DESCOMPONER} líneas) y por eso ${contexto}:\n` +
+      `${opciones.topeDeLineas} líneas) y por eso ${contexto}:\n` +
       sobre.map((t) => `  · ${t.id}: ${t.motivos.join("; ")}`).join("\n") +
       "\nPartí cada uno de esos tickets en dos o más que se verifiquen solos, " +
       "y estimá de nuevo.",

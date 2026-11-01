@@ -8,8 +8,8 @@ import { join } from "node:path";
 
 import { type YamlMap, type YamlValue, parseYamlSubset } from "@valmen/core";
 
-/** El tope orientativo de líneas cuando `config.yaml` no declara `delivery-budget`. */
-const TOPE_DE_ENTREGA_POR_DEFECTO = 600;
+/** El tope de líneas por ticket cuando `config.yaml` no declara `delivery-budget`. */
+export const TOPE_DE_LINEAS_POR_DEFECTO = 900;
 
 /** Archivos que `valmen sync` o el gestor de paquetes generan: no son trabajo del ticket. */
 const GENERADOS = new Set(["AGENTS.md", "CLAUDE.md", "package-lock.json"]);
@@ -52,7 +52,11 @@ export function medirEntrega(salidaNumstatZ: string): EntregaMedida {
   return { añadidas, borradas, total: añadidas + borradas };
 }
 
-/** `delivery-budget` de `.valmen/config.yaml` (líneas); 600 sin la clave o con un valor no positivo. */
+/**
+ * `delivery-budget` de `.valmen/config.yaml` (líneas); 900 sin la clave o con un valor no positivo.
+ * Es la única lectura del tope de líneas por ticket: la usan la entrega, la revisión del plan, la
+ * descomposición y la materialización.
+ */
 export function topeDeEntrega(root: string): number {
   try {
     const documento: YamlValue = parseYamlSubset(
@@ -60,14 +64,14 @@ export function topeDeEntrega(root: string): number {
       { fileName: ".valmen/config.yaml" },
     );
     if (typeof documento !== "object" || Array.isArray(documento))
-      return TOPE_DE_ENTREGA_POR_DEFECTO;
+      return TOPE_DE_LINEAS_POR_DEFECTO;
     const bruto = (documento as YamlMap)["delivery-budget"];
     const lineas = typeof bruto === "number" ? bruto : Number.parseInt(String(bruto), 10);
     return Number.isFinite(lineas) && lineas > 0
       ? Math.round(lineas)
-      : TOPE_DE_ENTREGA_POR_DEFECTO;
+      : TOPE_DE_LINEAS_POR_DEFECTO;
   } catch {
-    return TOPE_DE_ENTREGA_POR_DEFECTO;
+    return TOPE_DE_LINEAS_POR_DEFECTO;
   }
 }
 

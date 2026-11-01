@@ -27,13 +27,13 @@ import {
 } from "../packages/core/src/index.js";
 import type { RegistryPaths } from "../packages/engine/src/discovery.js";
 import {
-  ESQUEMA_DESCOMPOSICION,
-  SISTEMA_DESCOMPOSICION,
   advanceFeature,
   attachTicketToFeature,
   createFeature,
   decomposeFeature,
+  esquemaDescomposicion,
   materializeFeature,
+  sistemaDescomposicion,
 } from "../packages/engine/src/index.js";
 import { listTickets } from "../packages/engine/src/tickets.js";
 import { renderFixtureTicket } from "./helpers/fixtures.js";
@@ -260,9 +260,9 @@ describe("tickets.yaml con estimaciones", () => {
 });
 
 describe("el arquitecto sabe del tope", () => {
-  it("ESQUEMA_DESCOMPOSICION exige las dos estimaciones por ticket (C10)", () => {
+  it("esquemaDescomposicion(900) exige las dos estimaciones por ticket (C10)", () => {
     const ticket = (
-      ESQUEMA_DESCOMPOSICION as unknown as {
+      esquemaDescomposicion(900) as unknown as {
         properties: {
           sprints: {
             items: {
@@ -286,9 +286,9 @@ describe("el arquitecto sabe del tope", () => {
     expect(ticket.properties["estimated_criteria"]?.type).toBe("integer");
   });
 
-  it("SISTEMA_DESCOMPOSICION nombra el tope de criterios (C11) y el de líneas (C12)", () => {
-    expect(SISTEMA_DESCOMPOSICION).toMatch(/20 criterios/);
-    expect(SISTEMA_DESCOMPOSICION).toMatch(/900 líneas/);
+  it("sistemaDescomposicion(900) nombra el tope de criterios (C11) y el de líneas (C12)", () => {
+    expect(sistemaDescomposicion(900)).toMatch(/20 criterios/);
+    expect(sistemaDescomposicion(900)).toMatch(/900 líneas/);
   });
 });
 

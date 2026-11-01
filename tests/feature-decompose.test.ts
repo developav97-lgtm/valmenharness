@@ -23,7 +23,6 @@ import {
   renderTicketsYaml,
 } from "../packages/core/src/index.js";
 import {
-  SISTEMA_DESCOMPOSICION,
   advanceFeature,
   createFeature,
   decomposeFeature,
@@ -31,6 +30,7 @@ import {
   parseRequirements,
   projectRulesFor,
   readRequirements,
+  sistemaDescomposicion,
 } from "../packages/engine/src/index.js";
 
 const temporales: string[] = [];
@@ -489,8 +489,8 @@ describe("decomposeFeature", () => {
     // «Si toca más de un módulo, divídelo» contradecía la skill del proyecto
     // —«un ticket puede cruzar capas cuando el cambio es uno»— y, sin ella,
     // partía una pantalla en tres tickets.
-    expect(SISTEMA_DESCOMPOSICION).not.toContain("si toca más de un módulo");
-    expect(SISTEMA_DESCOMPOSICION).toContain("el menor número de tickets");
+    expect(sistemaDescomposicion(900)).not.toContain("si toca más de un módulo");
+    expect(sistemaDescomposicion(900)).toContain("el menor número de tickets");
   });
 
   it("un proyecto sin reglas no recibe un bloque vacío", async () => {
