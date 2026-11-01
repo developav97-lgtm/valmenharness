@@ -17,6 +17,7 @@ import {
   EXIT_OK,
   EXIT_SCHEMA,
   MutationLock,
+  SECTIONS,
   SCHEMA_VERSION,
   TicketError,
   atomicWrite,
@@ -662,7 +663,11 @@ function activosOrdenados(
 }
 
 /** `show`: imprime un resumen legible de un ticket. */
-export function showTicket(paths: RegistryPaths, id: string): CommandResult {
+export function showTicket(
+  paths: RegistryPaths,
+  id: string,
+  opciones: { readonly section?: string } = {},
+): CommandResult {
   const ticket = findTicket(paths, id);
   if (ticket === undefined) {
     return error("La ruta canónica solicitada no existe.");
@@ -673,6 +678,18 @@ export function showTicket(paths: RegistryPaths, id: string): CommandResult {
   }
 
   const parsed = parseTicket(ticket.text);
+  if (opciones.section !== undefined) {
+    // El nombre canónico se compara sin distinguir mayúsculas (D-001).
+    const pedida = opciones.section.toLocaleLowerCase("es");
+    const nombre = SECTIONS.find((seccion) => seccion.toLocaleLowerCase("es") === pedida);
+    if (nombre === undefined) {
+      return error(
+        `La sección «${opciones.section}» no existe en ${id}. Secciones disponibles: ${SECTIONS.join(", ")}.`,
+        EXIT_SCHEMA,
+      );
+    }
+    return ok(parsed.sections[nombre].trim() + "\n");
+  }
   const { fields } = parsed;
   const blocking = parsed.blocks.Puntos.filter((point: Record<string, unknown>) =>
     ["open", "analyzed", "in_progress", "awaiting_retest"].includes(

@@ -198,7 +198,10 @@ Comandos:
                             consulta —registro activo, el ticket con --id y lo que
                             la memoria del proyecto sabe del tema— y quién responde
                             no recibe el permiso.
-  show <ID>                 Muestra el resumen de un ticket.
+  show <ID> [--section <Sección>]
+                            Muestra el resumen de un ticket. Con --section imprime
+                            solo el cuerpo de esa sección (p. ej. Plan), sin el
+                            encabezado, sin distinguir mayúsculas.
   index [--check]           Regenera el índice, o comprueba que esté al día.
   secrets [--staged]        Revisa los cambios pendientes en busca de secretos.
                             Solo mira las líneas agregadas. No imprime el valor.
@@ -1393,7 +1396,12 @@ export function dispatch(options: Options): CommandResult {
           exitCode: EXIT_SCHEMA,
         };
       }
-      return showTicket(paths, id);
+      const seccion = options.flags["section"];
+      return showTicket(
+        paths,
+        id,
+        typeof seccion === "string" ? { section: seccion } : {},
+      );
     }
 
     case "index":
