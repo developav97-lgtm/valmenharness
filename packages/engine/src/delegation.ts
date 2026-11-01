@@ -37,8 +37,10 @@ import {
 } from "@valmen/core";
 
 import { ticketPathFor } from "./create.js";
+import { dependenciasDelTicket, evaluarDependenciaDelRegistro } from "./dependencias.js";
 import { type RegistryPaths } from "./discovery.js";
 import { readDecomposition } from "./materialize.js";
+import { ramaBaseDelProyecto } from "./rama-base.js";
 
 /** El alcance de una delegación: una feature o una lista de tickets. */
 export interface DelegationScope {
@@ -299,7 +301,7 @@ export interface DelegationProgress {
   readonly next: { readonly id: string; readonly state: string } | null;
   readonly closed: readonly string[];
   readonly waitingPo: readonly string[];
-  /** Tickets que no se pueden trabajar y por qué (bloqueado, dependencia sin cerrar, parada dura). */
+  /** Tickets que no se pueden trabajar y por qué (bloqueado, dependencia sin entregar o sin integrar, parada dura). */
   readonly stopped: readonly { readonly id: string; readonly reason: string }[];
   readonly done: boolean;
 }
@@ -307,16 +309,20 @@ export interface DelegationProgress {
 /**
  * Qué ticket sigue.
  *
- * Un ticket cerrado o en `awaiting_user_tests` no se vuelve a tocar. Que uno espere
- * al PO **no** frena a los que dependen de él —así se trabajó la corrida real, con
- * los tickets visuales a la espera—, pero uno bloqueado o con una dependencia en
- * cualquier otro estado sí se salta, y se dice por qué.
+ * Un ticket cerrado o en `awaiting_user_tests` no se vuelve a tocar. Que uno espere al PO **no**
+ * frena a los que dependen de él —así se trabajó la corrida real, con los tickets visuales a la
+ * espera—, pero uno bloqueado o con una dependencia que no está cumplida sí se salta, y se dice
+ * por qué. «Cumplida» es la regla única de `dependencias.ts`: entregada e integrada en la rama
+ * base, venga la dependencia del grafo o de la lista, esté o no en el alcance de la delegación.
  */
 export function delegationProgress(
   paths: RegistryPaths,
   delegation: Delegation,
 ): DelegationProgress {
-  const ordenados = delegatedTickets(paths, delegation);
+  const ordenados = delegatedTickets(paths, delegation).map(({ id, dependsOn }) => ({
+    id,
+    dependsOn: dependenciasDelTicket(paths, id, dependsOn),
+  }));
   const estado = new Map<string, string>();
   const textos = new Map<string, string>();
   for (const { id } of ordenados) {
@@ -329,6 +335,17 @@ export function delegationProgress(
     textos.set(id, texto);
     estado.set(id, parseTicket(texto).fields.workflow_status);
   }
+
+  // El estado de una dependencia: el que ya se leyó si está en el alcance; si no, el del registro.
+  const estadoDeDependencia = (d: string): string | null => {
+    const leido = estado.get(d);
+    if (leido !== undefined) return leido === "missing" ? null : leido;
+    const ruta = ticketPathFor(paths, d);
+    if (!existsSync(ruta)) return null;
+    return parseTicket(readFileSync(ruta, "utf8")).fields.workflow_status;
+  };
+  let ramaBaseLeida: string | null = null;
+  const ramaBase = (): string => (ramaBaseLeida ??= ramaBaseDelProyecto(paths.root));
 
   const closed: string[] = [];
   const waitingPo: string[] = [];
@@ -356,14 +373,26 @@ export function delegationProgress(
       stopped.push({ id, reason: "está bloqueado" });
       continue;
     }
-    const sinCerrar = dependsOn.filter((d) => {
-      const de = estado.get(d);
-      return de !== undefined && de !== "closed" && de !== "awaiting_user_tests";
-    });
-    if (sinCerrar.length > 0) {
+    const sinCumplir = dependsOn
+      .map((d) =>
+        evaluarDependenciaDelRegistro({
+          raiz: paths.root,
+          ramaBase: ramaBase(),
+          ticketId: d,
+          estadoPrincipal: estadoDeDependencia(d),
+        }),
+      )
+      .filter((d) => !d.cumplida);
+    if (sinCumplir.length > 0) {
       stopped.push({
         id,
-        reason: `depende de ${sinCerrar.join(", ")}, que no está cerrado`,
+        reason: sinCumplir
+          .map((d) =>
+            d.falta === "integrar"
+              ? `depende de ${d.ticketId} (${d.estado}), entregado sin integrar en ${ramaBase()}`
+              : `depende de ${d.ticketId} (${d.estado}), que no está entregado`,
+          )
+          .join("; "),
       });
       continue;
     }

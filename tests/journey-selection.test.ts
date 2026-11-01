@@ -172,7 +172,7 @@ function select(overrides: Partial<Parameters<typeof selectJourneyTickets>[0]> =
 }
 
 describe("selección elegible de jornadas", () => {
-  it("ofrece el ticket independiente y mantiene explícita la dependencia bloqueada", () => {
+  it("ofrece al dependiente cuya dependencia ya está entregada y deja explícito el ticket entregado", () => {
     writeTicket(waiting, "awaiting_user_tests");
     writeTicket(dependent, "approved");
     writeTicket(independent, "approved");
@@ -180,18 +180,18 @@ describe("selección elegible de jornadas", () => {
 
     const result = select();
     expect(result).toMatchObject({
-      manualCandidate: { ticketId: independent },
-      dispatchCandidate: { ticketId: independent },
+      manualCandidate: { ticketId: dependent },
+      dispatchCandidate: { ticketId: dependent },
     });
     expect(result.blocked).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ ticketId: waiting, reasons: ["qa"] }),
-        expect.objectContaining({ ticketId: dependent, reasons: ["dependency"] }),
       ]),
     );
+    expect(result.blocked.map((item) => item.ticketId)).not.toContain(dependent);
   });
 
-  it("solo libera una dependencia cuando su ticket está cerrado", () => {
+  it("libera una dependencia entregada", () => {
     writeClosedTicket(waiting);
     writeTicket(dependent, "approved");
     writeTicket(independent, "planned");
@@ -208,7 +208,7 @@ describe("selección elegible de jornadas", () => {
     );
   });
 
-  it("una dependencia del grafo de la feature fuera de la jornada bloquea hasta que esté cerrada", () => {
+  it("una dependencia del grafo de la feature fuera de la jornada bloquea hasta que esté entregada", () => {
     const externo = "FEATURE-JOURNEY-EXTERNO-20261005";
     writeClosedTicket(waiting);
     writeTicket(dependent, "approved");
@@ -319,7 +319,7 @@ describe("selección elegible de jornadas", () => {
   });
 
   it("con capacidad agotada conserva la oferta manual y no altera jornada ni tickets", () => {
-    writeTicket(waiting, "awaiting_user_tests");
+    writeTicket(waiting, "in_progress");
     writeTicket(dependent, "approved");
     writeTicket(independent, "approved");
     createSelectionJourney();
@@ -345,7 +345,7 @@ describe("selección elegible de jornadas", () => {
   });
 
   it("no habilita despacho a un ejecutor no autorizado y no espera una hora posterior", () => {
-    writeTicket(waiting, "awaiting_user_tests");
+    writeTicket(waiting, "in_progress");
     writeTicket(dependent, "approved");
     writeTicket(independent, "approved");
     createSelectionJourney();
@@ -382,7 +382,7 @@ describe("selección elegible de jornadas", () => {
   });
 
   it("no salta una condición de ventana incompleta", () => {
-    writeTicket(waiting, "awaiting_user_tests");
+    writeTicket(waiting, "in_progress");
     writeTicket(dependent, "approved");
     writeTicket(independent, "approved");
     createSelectionJourney({ missingIndependentWindow: true });

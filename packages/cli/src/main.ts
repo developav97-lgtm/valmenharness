@@ -1397,11 +1397,7 @@ export function dispatch(options: Options): CommandResult {
         };
       }
       const seccion = options.flags["section"];
-      return showTicket(
-        paths,
-        id,
-        typeof seccion === "string" ? { section: seccion } : {},
-      );
+      return showTicket(paths, id, typeof seccion === "string" ? { section: seccion } : {});
     }
 
     case "index":
