@@ -4,7 +4,7 @@ id: FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101
 title: valmen plan-amend enmienda el plan en in_progress con compuerta y aprobación
 type: FEATURE
 module: CLI
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -77,27 +77,22 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: compuerta `plan` con evaluador `cascade`; la aprobación la registra la política por defecto (`valmen approve-by-authorization`) si da APPROVE, o el revisor (`valmen review-agent --record`) si da REVIEW.
+- Alcance: el comando `valmen plan-amend`, la compuerta `plan` en `in_progress` con una enmienda pendiente, la exigencia de aprobación vigente al entregar un ticket enmendado y la enmienda en `valmen ratify`. Exclusiones: la herramienta MCP, el siguiente paso de `valmen resume`, las skills, la máquina de estados (`packages/core/src/transitions.ts`), la regla de `qa-mechanical` de la elegibilidad y los umbrales.
+- Decisiones del agente registradas: D-001 (la entrega exige la aprobación vigente solo a los tickets con un evento `plan-amended`), D-002 (la compuerta `plan` se abre en `in_progress` con una excepción en `runGate`, sin tocar `PLAN_GATE.appliesTo`) y D-003 (la aprobación de la política o del revisor posterior a una enmienda se lista en `valmen ratify` como aprobación de esa enmienda).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Escribir primero `tests/plan-amend.test.ts` y verlo en rojo con `npx vitest run tests/plan-amend.test.ts`: un laboratorio en un directorio temporal sin git, con `writeFixtureTicket` (`tests/helpers/fixtures.ts:236`) en `in_progress` y la aprobación registrada, recibos construidos con `buildReceipt` como en `tests/politica-por-defecto.test.ts:93`, y un caso por criterio C1–C14 (C1–C14).
+  2. Crear `packages/engine/src/plan-amendment.ts` con `PLAN_AMENDED_ACTION = "plan-amended"` y `enmendarPlan({ paths, ticketId, motivo, texto, now })`, bajo `MutationLock.run` y `assertWriteAllowed` como `conTicket` (`packages/engine/src/append.ts:77`). Falla sin escribir: si el estado no es `in_progress`, con un mensaje que dice que el plan se corrige antes de aprobar o, tras QA, con `changes_requested` (C5); sin motivo; con el texto vacío; con una línea que empieza por `# ` o `## ` (C6); o con una línea «Gate de plan y aprobación:» (C7). Numera `E-00N` por los eventos `plan-amended` previos (C4). Inserta al final de la sección `## Plan`, antes del comentario HTML que la cierra si lo hay, el bloque `### Enmienda E-00N (<fechaLocal>)` con `- Motivo: <motivo>` y el texto, sin tocar lo anterior (C1, C2), y escribe texto y evento juntos con `finalizeMutation` (`packages/engine/src/mutate.ts:196`): `details` JSON con `id`, `motivo`, `fecha`, `planHashAnterior` y `planHash` (`hashDelPlan`, `packages/engine/src/plan-approval.ts:40`) (C3). Añadir `enmiendaPendiente(documento)`: hay un `plan-amended` y `aprobacionDePlanVigente` no da `vigente`. Exportarlo desde `packages/engine/src/index.ts`.
+  3. En `runGate` (`packages/engine/src/gate.ts:559`), dejar pasar la compuerta `plan` en `in_progress` cuando `enmiendaPendiente` es verdadero (C8); en cualquier otro caso el rechazo sigue igual, con el texto «solo aplica a un ticket en `planned`», y para `plan` en `in_progress` añade que ahí se evalúa solo tras `valmen plan-amend` (C9, C16).
+  4. En `applyTicket` (`packages/engine/src/transition.ts:528`), antes de `exigirVerificacionMecanica`, si el ticket tiene un `plan-amended`: rechazar si `aprobacionDePlanVigente` no da `vigente`, nombrando `plan-cambiado` (C10) y los comandos `valmen gate plan --id <ID> --evaluator cascade`, `valmen approve-by-authorization --id <ID> --stage plan` y `valmen review-agent --id <ID> --stage plan --record`. Con la aprobación vigente, re-verificar su fuente igual que al entrar a `approved`: se extrae de `transition.ts:476`–`:512` la función `motivoDeFuenteDeAprobacionInvalida` y la usan los dos destinos (C11, C12, C15, C17).
+  5. En `decisionesPorRatificar` (`packages/engine/src/agent-decisions.ts:117`), recordar el último `plan-amended` desde el `plan-approved` anterior; si la aprobación de la política o del revisor que sigue cubre una enmienda, el resumen dice `<evento>: la política por defecto aprobó la enmienda E-00N del plan (motivo: …; recibo …)` (C13, C14, C17).
+  6. CLI: en `packages/cli/src/command-table.ts:369` declarar `"plan-amend": { conValor: ["--id", "--reason", "--text", "--file"], booleanas: [] }`; en `packages/cli/src/commands.ts` añadir `planAmendCommand` (exige `--id`, `--reason` y exactamente uno de `--text` o `--file`, que se lee con `readFileSync`) que llama a `enmendarPlan` e imprime la enmienda, que el ticket sigue en `in_progress` y los comandos de la compuerta y la aprobación; en `packages/cli/src/main.ts` la línea de ayuda y el despacho junto a `ratify` (`packages/cli/src/main.ts:2127`) (C1, C18).
+  7. Correr `npx vitest run tests/plan-amend.test.ts` en verde y las regresiones: `tests/arbol-probado.test.ts` y `tests/code-review-exigida.test.ts` (C15), `tests/gate-command.test.ts`, `tests/code-review.test.ts` y `tests/mcp-server.test.ts` (C16), `tests/politica-por-defecto.test.ts`, `tests/elegibilidad-aprobacion.test.ts` y `tests/decisiones-del-agente.test.ts` (C17), `tests/cli-tabla-comandos.test.ts` y `tests/cli-mensajes-coherencia.test.ts` (C18), y `npx tsc --noEmit -p tsconfig.json` (C19). Una prueba existente en rojo no se edita: se detiene y se reporta en el ticket.
+- Riesgo conocido: si el último recibo de `qa-mechanical` bloqueó, la regla 4 de la elegibilidad (`packages/engine/src/approval-eligibility.ts:144`) no deja aprobar la enmienda por la política; se vuelve a correr la verificación mecánica tras ajustar el código o la aprueba una persona. No se cambia la regla.
+- Impactos declarados: ninguno; el ticket no declara sincronización, migración ni contenedores.
+- Tamaño previsto: unas 620 líneas (210 de producción, 410 de pruebas), 19 criterios.
+- Si excede el tope: no excede el tope (unas 620 líneas contra 900 de `delivery-budget`, 19 criterios contra 20).
+- Rollback (obligatorio): revertir el commit del ticket. No hay datos que migrar: un ticket que ya tenga una enmienda conserva el bloque `### Enmienda` y su evento `plan-amended` (append-only), que sin este código no se leen, y la entrega vuelve a no exigir la aprobación.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -106,9 +101,44 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-ENM-001: El harness DEBE permitir enmendar el plan de un ticket en `in_progress` sin salir de ese estado
-- [ ] R-ENM-002: Una enmienda DEBE pasar la compuerta `plan` y aprobarse antes de seguir implementando
-- [ ] R-ENM-003: La ratificación DEBE listar las enmiendas aprobadas por el agente
+- [ ] C1 (R-ENM-001): `valmen plan-amend` sobre un ticket en `in_progress` anexa al final de `## Plan` el bloque `### Enmienda E-001` con el texto dado.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C2 (R-ENM-001): El texto del plan anterior a la enmienda queda igual.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C3 (R-ENM-001): El evento `plan-amended` de la enmienda guarda el motivo dado.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C4 (R-ENM-001): Una segunda enmienda se numera `E-002`.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C5 (R-ENM-001): Sobre un ticket que no está en `in_progress`, `valmen plan-amend` falla sin escribir nada.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C6 (R-ENM-001): Un texto de enmienda con un encabezado `## ` se rechaza sin escribir.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C7 (R-ENM-001): Un texto de enmienda con la línea «Gate de plan y aprobación» se rechaza sin escribir.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C8 (R-ENM-002): La compuerta `plan` se evalúa en `in_progress` cuando hay una enmienda sin aprobación vigente.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C9 (R-ENM-002): Sin enmienda pendiente, la compuerta `plan` en `in_progress` se rechaza con «solo aplica a un ticket en `planned`».
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C10 (R-ENM-002): Con una enmienda sin aprobar, la entrega a `awaiting_user_tests` se rechaza nombrando `plan-cambiado`.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C11 (R-ENM-002): Con la compuerta `plan` en APPROVE sobre el plan enmendado, `approve-by-authorization --stage plan` registra un `plan-approved` cuyo `planHash` es el del plan enmendado.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C12 (R-ENM-002): Con la enmienda aprobada por la política, la entrega a `awaiting_user_tests` procede.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C13 (R-ENM-003): `valmen ratify` lista la enmienda `E-001` aprobada por la política con su motivo.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C14 (R-ENM-003): La línea de la enmienda en `valmen ratify` nombra a la política por defecto como quien la aprobó.
+      <!-- test: npx vitest run tests/plan-amend.test.ts -->
+- [ ] C15: Un ticket sin enmienda entrega como antes: pasan las pruebas existentes de la entrega.
+      <!-- test: npx vitest run tests/arbol-probado.test.ts tests/code-review-exigida.test.ts -->
+- [ ] C16: `valmen gate` conserva su comportamiento fuera de la enmienda: pasan sus pruebas existentes.
+      <!-- test: npx vitest run tests/gate-command.test.ts tests/code-review.test.ts tests/mcp-server.test.ts -->
+- [ ] C17: Las pruebas existentes de la aprobación por autorización pasan sin cambios.
+      <!-- test: npx vitest run tests/politica-por-defecto.test.ts tests/elegibilidad-aprobacion.test.ts tests/decisiones-del-agente.test.ts -->
+- [ ] C18: La tabla de comandos del CLI sigue coherente con `plan-amend` declarado.
+      <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts -->
+- [ ] C19: El chequeo de tipos del proyecto pasa.
+      <!-- test: npx tsc --noEmit -p tsconfig.json -->
 
 ## Puntos
 
@@ -179,6 +209,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:11:58.352Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿La entrega exige la aprobación vigente del plan a todos los tickets o solo a los que tienen una enmienda?\",\"eleccion\":\"Solo a los tickets con un evento plan-amended\",\"alternativas\":[\"Solo con plan-amended\",\"A todos los tickets\"],\"criterio\":\"Exigirlo a todos rompería tickets aprobados antes del evento plan-approved o con el plan editado tras aprobar; atarlo a la enmienda cumple R-ENM-002 sin cambiar nada de lo existente (opción conservadora)\",\"fuente\":\"packages/engine/src/transition.ts:528; .valmen/features/hallazgos-corrida-eficiente/spec/h3-enmienda/spec.md:29\",\"reversion\":\"Quitar la condición de plan-amended en el bloque de awaiting_user_tests de transition.ts para exigirlo a todos, o borrar el bloque para no exigirlo\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:11:58.765Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Cómo se abre la compuerta plan en in_progress?\",\"eleccion\":\"Excepción en runGate solo con una enmienda sin aprobación vigente; PLAN_GATE.appliesTo sigue en planned\",\"alternativas\":[\"Excepción en runGate con enmienda pendiente\",\"Agregar in_progress a PLAN_GATE.appliesTo\"],\"criterio\":\"Agregar in_progress a appliesTo dejaría reevaluar un plan aprobado sin enmienda, lo que mide otra cosa, y cambiaría lo que el servidor muestra como aplicable; la excepción conserva el mensaje que citan las pruebas existentes\",\"fuente\":\"packages/gate/src/definitions.ts:43; packages/engine/src/gate.ts:559\",\"reversion\":\"Quitar la excepción de gate.ts: la compuerta plan vuelve a negarse en in_progress\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:11:59.133Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Cómo aparece la enmienda en valmen ratify?\",\"eleccion\":\"La aprobación de la política o del revisor posterior a una enmienda se lista como aprobación de la enmienda E-00N con su motivo, en vez de «aprobó el plan»\",\"alternativas\":[\"Reemplazar el resumen de la aprobación\",\"Agregar un elemento aparte por cada plan-amended\"],\"criterio\":\"Un elemento por aprobación mantiene un solo pendiente por hecho del agente; una enmienda aprobada por una persona no se lista porque ya la decidió una persona (R-ENM-003 pide las aprobadas por el agente)\",\"fuente\":\"packages/engine/src/agent-decisions.ts:133; .valmen/features/hallazgos-corrida-eficiente/spec/h3-enmienda/spec.md:44\",\"reversion\":\"Volver al resumen genérico de decisionesPorRatificar\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:14:13.262Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
