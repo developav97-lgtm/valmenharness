@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-E2E-VISUAL-POR-TICKET-DE-PANTALLA-20261101
 title: E2E visual en claro, oscuro y 390 px antes de pedir la ratificación
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -83,45 +83,45 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1 (R-E2V-001): con `e2e-visual-paths` declarado, un ticket entregado de la feature cuyo `delivery-size` trae una ruta de `FrontEnd/src/**` sin evidencia `x-e2e-visual` recibe un paso `e2e-visual` que lo nombra
+- [x] C1 (R-E2V-001): con `e2e-visual-paths` declarado, un ticket entregado de la feature cuyo `delivery-size` trae una ruta de `FrontEnd/src/**` sin evidencia `x-e2e-visual` recibe un paso `e2e-visual` que lo nombra
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C2 (R-E2V-002): el texto del paso `e2e-visual` pide `--kind x-e2e-visual` con las capturas «tema claro», «tema oscuro», «390 px»
+- [x] C2 (R-E2V-002): el texto del paso `e2e-visual` pide `--kind x-e2e-visual` con las capturas «tema claro», «tema oscuro», «390 px»
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C3 (R-E2V-001): un ticket entregado cuyas rutas no coinciden con `e2e-visual-paths` no recibe paso `e2e-visual`
+- [x] C3 (R-E2V-001): un ticket entregado cuyas rutas no coinciden con `e2e-visual-paths` no recibe paso `e2e-visual`
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C4 (R-E2V-001): sin `delivery-size` con rutas, una ruta de interfaz citada en el `## Plan` del ticket produce su paso `e2e-visual`
+- [x] C4 (R-E2V-001): sin `delivery-size` con rutas, una ruta de interfaz citada en el `## Plan` del ticket produce su paso `e2e-visual`
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C5 (R-E2V-001): sin la clave `e2e-visual-paths`, un ticket que tocó `FrontEnd/src/**` no recibe paso `e2e-visual`
+- [x] C5 (R-E2V-001): sin la clave `e2e-visual-paths`, un ticket que tocó `FrontEnd/src/**` no recibe paso `e2e-visual`
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C6 (R-E2V-002): una evidencia `x-e2e-visual` que cita «claro», «oscuro», «390» quita el paso de su ticket
+- [x] C6 (R-E2V-002): una evidencia `x-e2e-visual` que cita «claro», «oscuro», «390» quita el paso de su ticket
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C7 (R-E2V-002): una evidencia `x-e2e-visual` sin la captura «oscuro» deja el paso de su ticket
+- [x] C7 (R-E2V-002): una evidencia `x-e2e-visual` sin la captura «oscuro» deja el paso de su ticket
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C8 (R-E2V-002): el aviso de una evidencia visual incompleta nombra la captura que falta
+- [x] C8 (R-E2V-002): el aviso de una evidencia visual incompleta nombra la captura que falta
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C9 (R-E2V-002): dos tickets de pantalla con la misma descripción `x-e2e-visual` reciben cada uno su paso `e2e-visual`
+- [x] C9 (R-E2V-002): dos tickets de pantalla con la misma descripción `x-e2e-visual` reciben cada uno su paso `e2e-visual`
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C10 (R-E2V-001): un ticket `closed` que tocó la interfaz no recibe paso `e2e-visual`
+- [x] C10 (R-E2V-001): un ticket `closed` que tocó la interfaz no recibe paso `e2e-visual`
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C11 (R-E2V-003): un paso `e2e-visual` pendiente con la ola agotada deja fuera el paso `reporte` de la ratificación en lote
+- [x] C11 (R-E2V-003): un paso `e2e-visual` pendiente con la ola agotada deja fuera el paso `reporte` de la ratificación en lote
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C12 (R-E2V-001): en la salida de `journey next --wave`, el paso del E2E visual va antes que el del E2E de la feature
+- [x] C12 (R-E2V-001): en la salida de `journey next --wave`, el paso del E2E visual va antes que el del E2E de la feature
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C13: `coincideConGlob` hace coincidir `FrontEnd/src/**` con `FrontEnd/src/app/caja/caja.component.html` sin dejar que `*` cruce una barra
+- [x] C13: `coincideConGlob` hace coincidir `FrontEnd/src/**` con `FrontEnd/src/app/caja/caja.component.html` sin dejar que `*` cruce una barra
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C14: `medirEntrega` devuelve en `rutas` solo las rutas que cuenta para el tamaño
+- [x] C14: `medirEntrega` devuelve en `rutas` solo las rutas que cuenta para el tamaño
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C15: integrar un worktree deja en el `delivery-size` del ticket las rutas que cambió su rama
+- [x] C15: integrar un worktree deja en el `delivery-size` del ticket las rutas que cambió su rama
       <!-- test: npx vitest run tests/e2e-visual-por-ticket.test.ts -->
-- [ ] C16 (R-E2V-002): `referencias/cierre.md` de `corrida-orquestada` manda por ticket capturas «tema claro», «tema oscuro», «390 px» con rutas propias en la descripción de `x-e2e-visual`
+- [x] C16 (R-E2V-002): `referencias/cierre.md` de `corrida-orquestada` manda por ticket capturas «tema claro», «tema oscuro», «390 px» con rutas propias en la descripción de `x-e2e-visual`
       <!-- test: npx vitest run tests/skill-corrida-e2e-visual.test.ts -->
-- [ ] C17 (R-E2V-003): `referencias/cierre.md` pide la pregunta de ratificación después de anexar el E2E visual de los tickets de pantalla
+- [x] C17 (R-E2V-003): `referencias/cierre.md` pide la pregunta de ratificación después de anexar el E2E visual de los tickets de pantalla
       <!-- test: npx vitest run tests/skill-corrida-e2e-visual.test.ts -->
-- [ ] C18: `.valmen/skills/corrida-orquestada/referencias/cierre.md` es idéntica a la del catálogo
+- [x] C18: `.valmen/skills/corrida-orquestada/referencias/cierre.md` es idéntica a la del catálogo
       <!-- test: npx vitest run tests/skill-corrida-e2e-visual.test.ts -->
-- [ ] C19: las pruebas existentes de la jornada, de la entrega medida, de la skill `corrida-orquestada` siguen en verde
+- [x] C19: las pruebas existentes de la jornada, de la entrega medida, de la skill `corrida-orquestada` siguen en verde
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts tests/journey-ola-cli.test.ts tests/retiro-disparador.test.ts tests/entrega-tope.test.ts tests/worktree-integrar.test.ts tests/skill-corrida-orquestada.test.ts tests/contexto-orquestador.test.ts tests/skills-catalogo-tope.test.ts -->
-- [ ] C20: el monorepo compila sin errores de tipos
+- [x] C20: el monorepo compila sin errores de tipos
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -132,11 +132,22 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/tamano-entrega.ts`: `EntregaMedida.rutas`, `medirEntrega` las junta (ordenadas, sin repetir, sin registro ni generados), `textoDelEvento` las escribe en `delivery-size` y `rutasDeLaEntrega(eventos)` lee las del evento más reciente que las trae. Desviación mínima del plan: `entregaDeLosEventos` también devuelve `rutas` (vacío si el evento es anterior), porque su tipo de retorno extiende `EntregaRegistrada` y el campo nuevo es obligatorio; `journey-handoff.ts`, `worktree-integrar.ts` e `integration-commit.ts` no cambian.
+- `packages/engine/src/e2e-visual.ts` (nuevo, exportado en `index.ts`): `KIND_E2E_VISUAL`, `patronesDeE2EVisual`, `coincideConGlob`, `rutasDeInterfaz` y `evidenciaVisual`.
+- `packages/engine/src/journey-next-step.ts`: tipo de paso `e2e-visual`, primero en el orden; con `e2e-visual-paths` declarado, un paso por ticket de pantalla entregado y no cerrado, con avisos de evidencia incompleta o repetida. Sin la clave no lee nada nuevo.
+- `skills/corrida-orquestada/referencias/cierre.md` y su copia en `.valmen/skills/` (con `cp`): sección «2. El E2E visual de cada ticket de pantalla»; la ratificación pasa a ir solo con esa evidencia anexada. `SKILL.md`, `config.yaml` y `journeyNextCommand` sin tocar.
+- Pruebas nuevas: `tests/e2e-visual-por-ticket.test.ts` (C1–C15) y `tests/skill-corrida-e2e-visual.test.ts` (C16–C18). Observadas en rojo antes de implementar (C5 y C18 pasaban ya, por ser regresión); ninguna prueba existente se editó.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: la raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claude/worktrees/ticket-e2e-visual-por-ticket-de-pantalla`). Sin requisitos de ambiente (registros y repositorios git temporales; sin red).
+
+1. `npx vitest run tests/e2e-visual-por-ticket.test.ts` — esperado: 21 pruebas en verde (C1–C15).
+2. `npx vitest run tests/skill-corrida-e2e-visual.test.ts` — esperado: 3 pruebas en verde (C16–C18).
+3. `npx vitest run tests/jornada-siguiente-paso.test.ts tests/journey-ola-cli.test.ts tests/retiro-disparador.test.ts tests/entrega-tope.test.ts tests/worktree-integrar.test.ts tests/skill-corrida-orquestada.test.ts tests/contexto-orquestador.test.ts tests/skills-catalogo-tope.test.ts` — esperado: 8 archivos, 295 pruebas en verde (C19).
+4. `npx tsc --build tsconfig.build.json` — esperado: sin salida y código 0 (C20).
+
+Validación manual: ninguna; el ticket no tiene pantalla propia. La primera corrida real con `e2e-visual-paths` declarado la observa el orquestador.
 
 ## QA
 
@@ -165,7 +176,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente sonnet de implementación, sin números expuestos",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -265,6 +292,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:26:30.218Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:30:28.317Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:31:56.683Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
