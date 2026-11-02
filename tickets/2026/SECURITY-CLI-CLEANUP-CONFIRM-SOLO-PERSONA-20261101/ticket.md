@@ -4,7 +4,7 @@ id: SECURITY-CLI-CLEANUP-CONFIRM-SOLO-PERSONA-20261101
 title: valmen cleanup --confirm se niega cuando lo corre una sesión de agente
 type: SECURITY
 module: CLI
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -79,27 +79,27 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1 (R-CRT-004): con `CLAUDECODE=1` en el entorno, `valmen cleanup --confirm` sale con código 3
+- [x] C1 (R-CRT-004): con `CLAUDECODE=1` en el entorno, `valmen cleanup --confirm` sale con código 3
       <!-- test: npx vitest run tests/limpieza-solo-persona.test.ts -->
-- [ ] C2: con `CLAUDECODE=1` en el entorno, `valmen cleanup --confirm` deja en disco el worktree integrado que la vista previa lista como «se quitaría»
+- [x] C2: con `CLAUDECODE=1` en el entorno, `valmen cleanup --confirm` deja en disco el worktree integrado que la vista previa lista como «se quitaría»
       <!-- test: npx vitest run tests/limpieza-solo-persona.test.ts -->
-- [ ] C3: con `CLAUDECODE=1` en el entorno, `valmen cleanup --confirm` no crea `.valmen/backups/cleanup/`
+- [x] C3: con `CLAUDECODE=1` en el entorno, `valmen cleanup --confirm` no crea `.valmen/backups/cleanup/`
       <!-- test: npx vitest run tests/limpieza-solo-persona.test.ts -->
-- [ ] C4: con `VALMEN_UNATTENDED=1` en el entorno, `valmen cleanup --confirm` sale con código 3
+- [x] C4: con `VALMEN_UNATTENDED=1` en el entorno, `valmen cleanup --confirm` sale con código 3
       <!-- test: npx vitest run tests/limpieza-solo-persona.test.ts -->
-- [ ] C5: el mensaje de la negativa dice que la limpieza la confirma la persona
+- [x] C5: el mensaje de la negativa dice que la limpieza la confirma la persona
       <!-- test: npx vitest run tests/limpieza-solo-persona.test.ts -->
-- [ ] C6: con `CLAUDECODE=1` en el entorno, `valmen cleanup` sin `--confirm` sale con código 0 listando el worktree como «se quitaría»
+- [x] C6: con `CLAUDECODE=1` en el entorno, `valmen cleanup` sin `--confirm` sale con código 0 listando el worktree como «se quitaría»
       <!-- test: npx vitest run tests/limpieza-solo-persona.test.ts -->
-- [ ] C7: sin `CLAUDECODE` ni `VALMEN_UNATTENDED` en el entorno, `valmen cleanup --confirm` quita el worktree integrado
+- [x] C7: sin `CLAUDECODE` ni `VALMEN_UNATTENDED` en el entorno, `valmen cleanup --confirm` quita el worktree integrado
       <!-- test: npx vitest run tests/limpieza-solo-persona.test.ts -->
-- [ ] C8: por el despacho de la CLI, con `CLAUDECODE=1` en el entorno del proceso, `valmen cleanup --confirm` sale con código 3
+- [x] C8: por el despacho de la CLI, con `CLAUDECODE=1` en el entorno del proceso, `valmen cleanup --confirm` sale con código 3
       <!-- test: npx vitest run tests/limpieza-solo-persona.test.ts -->
-- [ ] C9: las pruebas existentes de R-LIM-001 a R-LIM-003 de `tests/limpieza.test.ts` siguen en verde
+- [x] C9: las pruebas existentes de R-LIM-001 a R-LIM-003 de `tests/limpieza.test.ts` siguen en verde
       <!-- test: npx vitest run tests/limpieza.test.ts -->
-- [ ] C10: las pruebas existentes de `tests/rama-base-restos.test.ts` siguen en verde
+- [x] C10: las pruebas existentes de `tests/rama-base-restos.test.ts` siguen en verde
       <!-- test: npx vitest run tests/rama-base-restos.test.ts -->
-- [ ] C11: el monorepo compila sin errores de tipos
+- [x] C11: el monorepo compila sin errores de tipos
       <!-- test: npx tsc --build tsconfig.build.json -->
 - [ ] C12: la persona, en su propia terminal sin `CLAUDECODE`, confirma la limpieza con `valmen cleanup --confirm`
       <!-- verify: manual -->
@@ -112,11 +112,22 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/cli/src/limpieza.ts`: `OpcionesDeLimpieza.env` y `variableDeSesionDeAgente(env)` (`CLAUDECODE` o `VALMEN_UNATTENDED`, cualquier valor no vacío); con `--confirm` y marca de agente, `cleanupCommand` devuelve el código 3 y el mensaje «La limpieza la confirma la persona…» antes de llamar al motor (no se quita nada ni se escribe recibo). Por defecto lee `process.env` (falla cerrado).
+- `packages/cli/src/main.ts`: la ayuda de `cleanup` nombra la negativa.
+- `tests/limpieza-solo-persona.test.ts` (nuevo, 5 pruebas) y `env: {}` en `tests/limpieza.test.ts` (ayudante `limpiar` y C14), declarado en el plan.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: el worktree `/Users/juanandrade/Desktop/ValmenHarness/.claude/worktrees/ticket-cleanup-confirm-solo-persona` (rama `valmen/ticket-cleanup-confirm-solo-persona`). Requisitos de ambiente: Node 24 y dependencias instaladas; sin servicios externos (el laboratorio crea repositorios git temporales).
+
+1. `npx vitest run tests/limpieza-solo-persona.test.ts` — esperado: 5 pruebas en verde (C1-C8). Observadas en rojo antes de implementar: las 3 de la negativa (CLAUDECODE, VALMEN_UNATTENDED, despacho); las 2 de regresión (C6, C7) ya pasaban.
+2. `npx vitest run tests/limpieza.test.ts` — esperado: 19 pruebas en verde (C9). Cambio intencional declarado en el plan (paso 4): `tests/limpieza.test.ts` pasa `env: {}` en el ayudante `limpiar` y en C14, sin tocar ninguna aserción.
+3. `npx vitest run tests/rama-base-restos.test.ts` — esperado: en verde, incluida la ayuda de `cleanup` (C10).
+4. `npx tsc --build tsconfig.build.json` — esperado: sin salida y código 0 (C11).
+
+Validación manual C12 (la hace la persona, en su propia terminal, sin `CLAUDECODE` ni `VALMEN_UNATTENDED`): `valmen cleanup` lista lo que se quitaría; `valmen cleanup --confirm` lo quita y escribe el recibo en `.valmen/backups/cleanup/`. Dentro de una sesión de Claude Code el mismo `--confirm` sale con código 3 y el mensaje «La limpieza la confirma la persona».
+
+Limitación: la detección es por variable de entorno (barrera de proceso, no criptográfica), igual que `assertSesionAtendida`; sin bandera de escape (D-003).
 
 ## QA
 
@@ -145,7 +156,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet-5-5",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -254,6 +281,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:10:40.407Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:11:41.867Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:12:25.232Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
