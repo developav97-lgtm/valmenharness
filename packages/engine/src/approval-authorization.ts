@@ -30,6 +30,8 @@ export const TIPOS_APROBABLES = [
   "SYNC",
   "INTEGRATION",
   "AGENT",
+  "DOCS",
+  "CLAUDIO",
 ] as const;
 
 /** El riesgo máximo que una autorización puede cubrir. */
@@ -363,27 +365,36 @@ export function comandoDeRevocacionDeAprobacion(id: string): string {
 export const POLITICA_POR_DEFECTO_ID = "POLITICA-POR-DEFECTO";
 
 /**
- * La política por defecto (decisión del PO del 2026-10-13): el agente aprueba el análisis y el plan
- * de cualquier ticket que no sea SECURITY, de riesgo hasta `normal`, con impacto de sincronización o
- * de contenedores pero no de migración, en cualquier módulo; un `review` lo decide el revisor. El despliegue, un `block` y un `block` de
- * `qa-mechanical` siguen siendo de una persona, como en toda autorización. La persona ratifica en
- * lote lo que el agente aprobó y decidió antes de cerrar el ticket.
+ * La política por defecto: el agente aprueba el análisis y el plan de cualquier ticket que no sea
+ * SECURITY, de riesgo hasta `normal`, con impacto de sincronización o de contenedores pero no de
+ * migración, en cualquier módulo; un `review` lo decide el revisor. El despliegue, un `block` y un
+ * `block` de `qa-mechanical` siguen siendo de una persona, como en toda autorización. La persona
+ * ratifica en lote lo que el agente aprobó y decidió antes de cerrar el ticket.
  *
  * No vive en el registro: no hay nada que crear. Se revoca como cualquier autorización
  * (`valmen approval-authorize revoke --id POLITICA-POR-DEFECTO`), y desde ese instante vuelve a
- * aprobar una persona.
+ * aprobar una persona; la revocación va por id y alcanza a todas las versiones.
+ *
+ * Está versionada: ampliarla es **otra versión con otro hash**, nunca editar la anterior, porque
+ * una aprobación ya registrada cita el hash de la versión que la firmó y debe seguir valiendo.
+ * Una aprobación nueva cita la versión más reciente con `validFrom <= ahora`.
  */
-export const POLITICA_POR_DEFECTO: ApprovalAuthorization = (() => {
+
+/**
+ * La versión del 2026-10-13 (decisión del PO): siete tipos. Sus campos son literales —la lista de
+ * tipos escrita a mano— para que su hash no cambie cuando cambie `TIPOS_APROBABLES`.
+ */
+export const POLITICA_POR_DEFECTO_20261013: ApprovalAuthorization = (() => {
   const base: Omit<ApprovalAuthorization, "hash"> = {
     kind: "approval-authorization-created",
     version: 1,
     id: POLITICA_POR_DEFECTO_ID,
-    types: [...TIPOS_APROBABLES],
+    types: ["BUGFIX", "IMPROVEMENT", "CHORE", "FEATURE", "SYNC", "INTEGRATION", "AGENT"],
     modules: ["*"],
     maxRisk: "normal",
     // Sin `migration_impact`: una migración sigue siendo de una persona (AGENTS.md, «Gates»).
     impacts: ["sync_impact", "docker_impact"],
-    stages: [...ETAPAS_APROBABLES],
+    stages: ["analysis", "plan"],
     mode: "reviewer",
     dailyQuota: 1000,
     validFrom: "2026-10-13T00:00:00.000Z",
@@ -399,6 +410,56 @@ export const POLITICA_POR_DEFECTO: ApprovalAuthorization = (() => {
   return { ...base, hash: hashDeAutorizacionDeAprobacion(base) };
 })();
 
+/** La versión vigente desde el 2026-11-01 (decisión del PO): todos los tipos salvo SECURITY. */
+export const POLITICA_POR_DEFECTO: ApprovalAuthorization = (() => {
+  const base: Omit<ApprovalAuthorization, "hash"> = {
+    kind: "approval-authorization-created",
+    version: 1,
+    id: POLITICA_POR_DEFECTO_ID,
+    types: [...TIPOS_APROBABLES],
+    modules: ["*"],
+    maxRisk: "normal",
+    impacts: ["sync_impact", "docker_impact"],
+    stages: [...ETAPAS_APROBABLES],
+    mode: "reviewer",
+    dailyQuota: 1000,
+    validFrom: "2026-11-01T00:00:00.000Z",
+    validUntil: "9999-12-31T00:00:00.000Z",
+    actor: "Juan Andrade",
+    quote:
+      "Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto " +
+      "debería cubrir todos",
+    source: "politica-por-defecto",
+    createdAt: "2026-11-01T00:00:00.000Z",
+  };
+  return { ...base, hash: hashDeAutorizacionDeAprobacion(base) };
+})();
+
+/** Todas las versiones de la política, de la más antigua a la más nueva. */
+export const VERSIONES_DE_POLITICA_POR_DEFECTO: readonly ApprovalAuthorization[] = [
+  POLITICA_POR_DEFECTO_20261013,
+  POLITICA_POR_DEFECTO,
+];
+
+/** La versión de la política que rige a `ahora` (la última con `validFrom <= ahora`), o `undefined`. */
+export function politicaPorDefectoEn(ahora: Date): ApprovalAuthorization | undefined {
+  return [...VERSIONES_DE_POLITICA_POR_DEFECTO]
+    .reverse()
+    .find((v) => new Date(v.validFrom).getTime() <= ahora.getTime());
+}
+
+/** La versión de la política que rige a `ahora`, con su estado; `undefined` si ninguna rige aún. */
+export function politicaPorDefectoVigente(
+  root: string,
+  ahora: Date = new Date(),
+): AutorizacionDeAprobacionConEstado | undefined {
+  const version = politicaPorDefectoEn(ahora);
+  if (version === undefined) return undefined;
+  return conEstado([...leerRegistro(root), version], ahora).find(
+    (a) => a.id === version.id && a.hash === version.hash,
+  );
+}
+
 /** Todas las autorizaciones con su estado a `ahora`; una con el hash roto no se lista como vigente. */
 export function leerAutorizacionesDeAprobacion(
   root: string,
@@ -408,18 +469,20 @@ export function leerAutorizacionesDeAprobacion(
 }
 
 /**
- * Las autorizaciones que pueden respaldar una aprobación: las del registro y, al final, la política
- * por defecto. Una creada por una persona manda sobre la política porque se busca primero.
+ * Las autorizaciones que pueden respaldar una aprobación: las del registro y, al final, **todas** las
+ * versiones de la política por defecto, para encontrar por id y hash la que firmó una aprobación
+ * anterior. Una creada por una persona manda sobre la política porque se busca primero.
  */
 function autorizacionesQueRespaldan(
   root: string,
   ahora: Date,
+  versiones: readonly ApprovalAuthorization[] = VERSIONES_DE_POLITICA_POR_DEFECTO,
 ): AutorizacionDeAprobacionConEstado[] {
   const registro = leerRegistro(root);
   const yaEsta = registro.some(
     (e) => e.kind === "approval-authorization-created" && e.id === POLITICA_POR_DEFECTO_ID,
   );
-  return conEstado(yaEsta ? registro : [...registro, POLITICA_POR_DEFECTO], ahora);
+  return conEstado(yaEsta ? registro : [...registro, ...versiones], ahora);
 }
 
 /** Una autorización del registro o la política por defecto, por id y hash. */
@@ -485,7 +548,9 @@ export function autorizacionDeAprobacionQueCubre(
   },
   ahora: Date = new Date(),
 ): AutorizacionDeAprobacionConEstado | null {
-  const cubren = autorizacionesQueRespaldan(root, ahora).filter(
+  // Una aprobación nueva solo cita la versión de la política que rige ahora, nunca una reemplazada.
+  const vigente = politicaPorDefectoEn(ahora);
+  const cubren = autorizacionesQueRespaldan(root, ahora, vigente === undefined ? [] : [vigente]).filter(
     (a) =>
       a.estado === "vigente" &&
       a.types.includes(ticket.type.toUpperCase()) &&

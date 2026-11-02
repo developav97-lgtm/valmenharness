@@ -135,6 +135,8 @@ describe("opcionesDeAutorizacion", () => {
       "SYNC",
       "INTEGRATION",
       "AGENT",
+      "DOCS",
+      "CLAUDIO",
     ]);
     expect(o.qa.types).toEqual(["BUGFIX", "IMPROVEMENT", "CHORE", "FEATURE"]);
     expect(o.approval.stages).toEqual(["analysis", "plan"]);
