@@ -18,6 +18,22 @@ export interface OpcionesDeLimpieza {
   readonly home?: string;
   readonly git?: EjecutorDeGit;
   readonly ahora?: Date;
+  /** El entorno donde se busca la marca de una sesión de agente; por defecto el del proceso. */
+  readonly env?: Readonly<Record<string, string | undefined>>;
+}
+
+/**
+ * La variable que delata una sesión de agente (`CLAUDECODE` o `VALMEN_UNATTENDED`), o `null`.
+ * Cuenta cualquier valor no vacío, como `assertSesionAtendida` del motor.
+ */
+function variableDeSesionDeAgente(
+  env: Readonly<Record<string, string | undefined>>,
+): string | null {
+  for (const variable of ["CLAUDECODE", "VALMEN_UNATTENDED"]) {
+    const valor = env[variable];
+    if (valor !== undefined && valor !== "") return variable;
+  }
+  return null;
 }
 
 function linea(e: ElementoQuitado): string {
@@ -39,6 +55,14 @@ export function cleanupCommand(
 ): CommandResult {
   const confirmar = flags["confirm"] === true;
   const json = flags["json"] === true;
+  const variable = confirmar ? variableDeSesionDeAgente(opciones.env ?? process.env) : null;
+  if (variable !== null) {
+    return {
+      stdout: "",
+      stderr: `La limpieza la confirma la persona: valmen cleanup --confirm no corre en una sesión de agente (${variable} en el entorno). La vista previa sigue disponible: valmen cleanup.\n`,
+      exitCode: EXIT_INVARIANT,
+    };
+  }
   const peticion = {
     paths,
     ...(opciones.home === undefined ? {} : { home: opciones.home }),
