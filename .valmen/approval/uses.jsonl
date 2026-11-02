@@ -40,6 +40,8 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CLI-SHOW-SECCION-Y-BRIEF-CON-COMANDOS-20261101","stage":"plan","usedAt":"2026-11-01T23:15:34.156Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CONSUMO-DESDE-TRANSCRIPCION-20261101","stage":"plan","usedAt":"2026-11-01T23:42:27.065Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-GATE-DECIDE-MOTIVO-POR-PROPOSICION-20261101","stage":"plan","usedAt":"2026-11-01T23:40:37.152Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CLI-PASO-COMPUESTO-FASE-CON-WIP-20261101","stage":"plan","usedAt":"2026-11-02T00:27:19.284Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-E2E-VISUAL-POR-TICKET-DE-PANTALLA-20261101","stage":"plan","usedAt":"2026-11-02T00:26:13.786Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-WEB-FASE-EN-VIVO-FEATURE-Y-TICKET-20261101","stage":"plan","usedAt":"2026-11-02T00:22:58.559Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CIERRE-DELEGACION-FIN-CORRIDA-20261101","stage":"plan","usedAt":"2026-11-02T00:23:19.080Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-WEB-PROGRESO-FEATURE-ENTREGADO-20261101","stage":"plan","usedAt":"2026-11-02T00:53:34.678Z"}

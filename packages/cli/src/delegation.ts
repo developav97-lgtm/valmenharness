@@ -14,6 +14,7 @@
  * proyecto; el motor guarda el registro y las reglas puras (`engine/delegation`).
  */
 import { execFileSync } from "node:child_process";
+import { relative, sep } from "node:path";
 
 import { EXIT_INVARIANT, EXIT_SCHEMA, parseTicket, toFailure } from "@valmen/core";
 import { extractCriteriaSpecs } from "@valmen/gate";
@@ -24,6 +25,7 @@ import {
   appendDelegationEvent,
   assertInScope,
   codeReviewExigida,
+  computeNextStep,
   delegationEvents,
   delegationFinish,
   delegationProgress,
@@ -32,9 +34,14 @@ import {
   hardGateStop,
   markManualCriteria,
   readReceipts,
+  receiptsPath,
+  renderPreReview,
   resolveDelegation,
   revisionPendiente,
+  reviewBeforeGate,
+  ticketPathFor,
   transition,
+  veredictoDeCompuerta,
 } from "@valmen/engine";
 import { recordHumanDecision } from "@valmen/server";
 
@@ -70,6 +77,15 @@ export interface DelegationDeps {
   readonly head: (root: string) => string;
   /** Los archivos con cambios sin commitear entre los dados. */
   readonly dirty: (root: string, files: readonly string[]) => string[];
+  /**
+   * La revisión previa de la compuerta, en código y sin modelo. Opcional: por defecto es la
+   * misma `reviewBeforeGate` que corre la compuerta, y quien no la pasa (el MCP) no cambia.
+   */
+  readonly precheck?: (input: {
+    readonly root: string;
+    readonly ticketText: string;
+    readonly gateId: string;
+  }) => ReturnType<typeof reviewBeforeGate>;
 }
 
 export const REAL_GIT: Pick<DelegationDeps, "head" | "dirty"> = {
@@ -79,6 +95,7 @@ export const REAL_GIT: Pick<DelegationDeps, "head" | "dirty"> = {
     execFileSync("git", ["status", "--porcelain", "--", ...files], {
       cwd: root,
       encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
     })
       .split("\n")
       .filter((l) => l.trim() !== "")
@@ -231,6 +248,149 @@ export async function advanceDelegated(
     `${ticketId}: ${estado()}${pasos.length > 0 ? ` (pasó por ${pasos.join(" → ")})` : ""}. ` +
       "Listo para implementar.\n",
   );
+}
+
+/** Las fases del subagente que el paso compuesto cierra, con el estado donde aplica su compuerta. */
+const FASES_COMPUESTAS = {
+  analysis: { entrada: ["intake", "analyzed"], destino: "analyzed" },
+  plan: { entrada: ["analyzed", "planned"], destino: "planned" },
+} as const;
+
+export type FaseCompuesta = keyof typeof FASES_COMPUESTAS;
+
+export function esFaseCompuesta(valor: string): valor is FaseCompuesta {
+  return Object.hasOwn(FASES_COMPUESTAS, valor);
+}
+
+/** El nombre de una ruta como la espera `git add`: relativa al registro y con barras. */
+function rutaDeGit(root: string, ruta: string): string {
+  return relative(root, ruta).split(sep).join("/");
+}
+
+/**
+ * La línea del commit WIP de una fase: el ticket y su recibo, con lo que `git status` ve sucio.
+ *
+ * Nunca nombra `tickets/index.md` —lo comparten todas las ramas y lo regenera el orquestador al
+ * integrar— ni usa `-A`. El CLI no commitea: imprime el comando y lo corre quien cerró la fase.
+ */
+function lineaWip(
+  paths: RegistryPaths,
+  ticketId: string,
+  fase: string,
+  resultado: string,
+  deps: Pick<DelegationDeps, "dirty">,
+): string {
+  const candidatos = [
+    rutaDeGit(paths.root, ticketPathFor(paths, ticketId)),
+    rutaDeGit(paths.root, receiptsPath(paths, ticketId)),
+  ];
+  let sucios: string[];
+  try {
+    sucios = deps.dirty(paths.root, candidatos);
+  } catch {
+    return "WIP: este registro no es un repositorio git, no hay rama donde commitear.";
+  }
+  const archivos = candidatos.filter((c) => sucios.includes(c));
+  if (archivos.length === 0) return "WIP: nada que commitear.";
+  return (
+    `WIP: valmen secrets && git add ${archivos.join(" ")} && ` +
+    `git commit -m "wip(${ticketId}): ${fase} ${resultado}"`
+  );
+}
+
+/**
+ * `delegation advance --phase analysis|plan`: cierra **una** fase del subagente en un paso.
+ *
+ * Es la secuencia que el brief listaba en cuatro comandos —validar, mover al estado donde aplica
+ * la compuerta, revisión previa, compuerta— con una salida de cuatro líneas: el resultado, el
+ * recibo, el siguiente paso que calcula `valmen resume` y el comando del commit WIP.
+ *
+ * Lo que **no** hace: aprobar el plan, decidir una REVIEW o un BLOCK, commitear, ni leer o
+ * escribir la delegación. Sale con 0 si la compuerta aprobó y con 3 si queda en manos de alguien.
+ */
+export async function cerrarFase(
+  paths: RegistryPaths,
+  ticketId: string,
+  fase: FaseCompuesta,
+  deps: DelegationDeps,
+): Promise<CommandResult> {
+  const { entrada, destino } = FASES_COMPUESTAS[fase];
+  const estado = (): string => parseTicket(leer(paths, ticketId)).fields.workflow_status;
+  try {
+    const inicial = estado();
+    if (!(entrada as readonly string[]).includes(inicial)) {
+      return error(
+        `${ticketId} está en ${inicial}: la fase ${fase} se cierra desde ${entrada.join(" o ")}.`,
+        EXIT_INVARIANT,
+      );
+    }
+
+    // La revisión previa corre antes de mover: con hallazgos el ticket no cambia de estado.
+    const revision = (deps.precheck ?? reviewBeforeGate)({
+      root: paths.root,
+      ticketText: leer(paths, ticketId),
+      gateId: fase,
+    });
+    if (revision.findings.length > 0) {
+      const informe = renderPreReview(fase, ticketId, revision).split("\n").filter(Boolean);
+      const dicho = informe.slice(0, 8);
+      if (informe.length > dicho.length) {
+        dicho.push(`  … y ${informe.length - dicho.length} más.`);
+      }
+      return error(
+        [...dicho, `Detalle: valmen precheck ${fase} --id ${ticketId}`].join("\n"),
+        EXIT_INVARIANT,
+      );
+    }
+
+    if (inicial !== destino) {
+      const v = validateOne(paths, ticketId);
+      if (v.exitCode !== 0) return v;
+      transition({ paths, ticketId, entity: "ticket", to: destino });
+    }
+
+    // Mismo criterio que `resolverCompuerta`: un veredicto aprobado vigente no se vuelve a pedir.
+    let veredicto = veredictoDeCompuerta(readReceipts(paths, ticketId), fase);
+    if (veredicto.tipo !== "aprobada") {
+      const corrida = await deps.runGate(fase, ticketId);
+      veredicto = veredictoDeCompuerta(readReceipts(paths, ticketId), fase);
+      if (veredicto.tipo === "sin-recibo") {
+        return error(
+          `${ticketId}: la compuerta ${fase} no dejó recibo (estado ${estado()}): ` +
+            `${(corrida.stderr || corrida.stdout).trim().slice(-300)}`,
+          EXIT_INVARIANT,
+        );
+      }
+    }
+
+    const resultado =
+      veredicto.tipo === "aprobada"
+        ? "APPROVE"
+        : veredicto.tipo === "bloqueada"
+          ? "BLOCK"
+          : "REVIEW";
+    const recibo = veredicto.recibo;
+    const motivo = recibo.reason.replace(/\s+/g, " ").trim().slice(0, 160);
+    const siguiente = computeNextStep(
+      paths,
+      parseTicket(leer(paths, ticketId)),
+      readReceipts(paths, ticketId),
+    );
+    const que = (siguiente.alto ?? siguiente.pasos[0] ?? "—").replace(/\s+/g, " ").trim();
+    const salida =
+      [
+        `${ticketId}: ${fase} ${resultado} · estado ${estado()}`,
+        `Recibo: ${recibo.id}${motivo === "" ? "" : ` — ${motivo}`}`,
+        `Siguiente: ${siguiente.fase} — ${que}`,
+        lineaWip(paths, ticketId, fase, resultado, deps),
+      ].join("\n") + "\n";
+    return resultado === "APPROVE"
+      ? ok(salida)
+      : { stdout: salida, stderr: "", exitCode: EXIT_INVARIANT };
+  } catch (caught) {
+    const f = toFailure(caught);
+    return error(f.message, f.exitCode);
+  }
 }
 
 export interface CloseOptions {
@@ -513,6 +673,19 @@ export async function runDelegation(
         actor: texto(flags, "actor"),
       });
       return ok(`Delegación ${d.id} registrada en .valmen/delegations/${d.id}.jsonl.\n`);
+    }
+    // `advance --phase` cierra una sola fase del subagente y no pide delegación: se despacha
+    // antes de buscarla.
+    if (sub === "advance" && flags["phase"] !== undefined) {
+      const fase = texto(flags, "phase");
+      const id = texto(flags, "id");
+      if (fase === undefined || !esFaseCompuesta(fase)) {
+        return error("delegation advance --phase acepta analysis|plan.", EXIT_SCHEMA);
+      }
+      if (id === undefined) {
+        return error("delegation advance requiere --id <TICKET-ID>.", EXIT_SCHEMA);
+      }
+      return await cerrarFase(paths, id, fase, deps);
     }
     const delegation = resolveDelegation(paths.root, texto(flags, "delegation"));
     if (sub === "status") return statusDelegated(paths, delegation, false);
