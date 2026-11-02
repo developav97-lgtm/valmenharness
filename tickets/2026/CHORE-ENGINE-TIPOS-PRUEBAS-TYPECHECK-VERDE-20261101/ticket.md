@@ -4,7 +4,7 @@ id: CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101
 title: Errores de tipos de las pruebas corregidos sin tocar aserciones
 type: CHORE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -81,13 +81,13 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-TIP-001): `npm run typecheck`, corrido como `node --run typecheck`, termina con salida 0
+- [x] C1 (R-TIP-001): `npm run typecheck`, corrido como `node --run typecheck`, termina con salida 0
       <!-- test: node --run typecheck -->
-- [ ] C2 (R-TIP-002): cada uno de los 7 archivos de prueba tocados, sin tipos y sin espacios, es el mismo texto que en 63dd05a5
+- [x] C2 (R-TIP-002): cada uno de los 7 archivos de prueba tocados, sin tipos y sin espacios, es el mismo texto que en 63dd05a5
       <!-- test: node -e "const {execFileSync:x}=require('child_process'),{readFileSync:r}=require('fs'),{stripTypeScriptTypes:s}=require('module');const n=c=>s(c).replace(/\s+/g,'');let m=0;for(const f of ['ajustes-proveedores','portafolio-vista','procesos-vista','progreso-feature-entregado','vista-modelos-ajustes','vista-proyecto-ajustes','vista-tickets-turno']){const p='tests/'+f+'.test.ts';if(n(x('git',['show','63dd05a5:'+p],{encoding:'utf8'}))!==n(r(p,'utf8'))){console.error('cambia el JS de '+p);m=1}}process.exit(m)" -->
-- [ ] C3 (R-TIP-002): las 102 pruebas de los 7 archivos tocados siguen pasando
+- [x] C3 (R-TIP-002): las 102 pruebas de los 7 archivos tocados siguen pasando
       <!-- test: npx vitest run tests/ajustes-proveedores.test.ts tests/portafolio-vista.test.ts tests/procesos-vista.test.ts tests/progreso-feature-entregado.test.ts tests/vista-modelos-ajustes.test.ts tests/vista-proyecto-ajustes.test.ts tests/vista-tickets-turno.test.ts -->
-- [ ] C4 (R-TIP-002): `scripts/verificar-interfaz.mjs`, el DOM falso que ejecutan las pruebas, queda igual que en 63dd05a5
+- [x] C4 (R-TIP-002): `scripts/verificar-interfaz.mjs`, el DOM falso que ejecutan las pruebas, queda igual que en 63dd05a5
       <!-- test: node -e "require('child_process').execFileSync('git',['diff','--quiet','63dd05a5','--','scripts/verificar-interfaz.mjs'])" -->
 
 ## Puntos
@@ -98,11 +98,30 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Solo tipos, sin cambio en tiempo de ejecución. Rojo de partida: `node --run typecheck` salió 1 con 54 `error TS` en los 7 archivos (ajustes-proveedores 1, portafolio-vista 7, procesos-vista 20, progreso-feature-entregado 2, vista-modelos-ajustes 2, vista-proyecto-ajustes 6, vista-tickets-turno 16); las guardias de C2, C3 (102 pruebas) y C4 estaban en verde.
+
+- `scripts/verificar-interfaz.d.mts`: `NodoFalso.attrs` y `className` pasan a obligatorios; se añaden `style` y `type` (como fija el constructor de `Nodo`, `scripts/verificar-interfaz.mjs:31-46`); `declare global { var location: { hash: string } }` (lo que instala `scripts/verificar-interfaz.mjs:684-686`). Con esto bajaron de 54 a 24 errores.
+- `tests/portafolio-vista.test.ts` y `tests/procesos-vista.test.ts`: `conClase` acepta `NodoFalso | undefined` y las llamadas `texto(contenido)` pasan a `texto(contenido!)`.
+- `tests/ajustes-proveedores.test.ts:372`: `confirm?: ((m: string) => boolean) | undefined`.
+- Los otros cuatro archivos (progreso-feature-entregado, vista-modelos-ajustes, vista-proyecto-ajustes, vista-tickets-turno) quedaron sin errores solo con la declaración: no se tocaron (paso 5 sin trabajo).
+- Sin `?.`, `??` ni condiciones nuevas, sin comentarios nuevos en las pruebas; `scripts/verificar-interfaz.mjs` intacto.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claude/worktrees/ticket-tipos-pruebas-typecheck-verde`) o la raíz del repositorio con la rama integrada.
+
+Requisito de ambiente: Node con `module.stripTypeScriptTypes` (v23.2 o posterior; el proyecto usa Node 24) y el commit 63dd05a5 presente en el repositorio.
+
+Comandos y resultado esperado:
+
+1. C1: `node --run typecheck` -> salida 0, sin `error TS` (antes: salida 1 con 54).
+2. C2: `node -e "const {execFileSync:x}=require('child_process'),{readFileSync:r}=require('fs'),{stripTypeScriptTypes:s}=require('module');const n=c=>s(c).replace(/\s+/g,'');let m=0;for(const f of ['ajustes-proveedores','portafolio-vista','procesos-vista','progreso-feature-entregado','vista-modelos-ajustes','vista-proyecto-ajustes','vista-tickets-turno']){const p='tests/'+f+'.test.ts';if(n(x('git',['show','63dd05a5:'+p],{encoding:'utf8'}))!==n(r(p,'utf8'))){console.error('cambia el JS de '+p);m=1}}process.exit(m)"` -> salida 0, sin mensajes.
+3. C3: `npx vitest run tests/ajustes-proveedores.test.ts tests/portafolio-vista.test.ts tests/procesos-vista.test.ts tests/progreso-feature-entregado.test.ts tests/vista-modelos-ajustes.test.ts tests/vista-proyecto-ajustes.test.ts tests/vista-tickets-turno.test.ts` -> 7 archivos, 102 pruebas pasan.
+4. C4: `node -e "require('child_process').execFileSync('git',['diff','--quiet','63dd05a5','--','scripts/verificar-interfaz.mjs'])"` -> salida 0.
+
+Resultado observado en esta sesión: los cuatro en verde (typecheck salida 0; C2 salida 0; 7 archivos y 102 pruebas pasan; C4 salida 0).
+
+Validación manual: ninguna. Rollback: `git revert` del commit del ticket.
 
 ## QA
 
@@ -131,7 +150,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet-sin-numeros",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -204,6 +239,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:47:10.050Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:48:27.228Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:48:27.919Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

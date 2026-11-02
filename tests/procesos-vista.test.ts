@@ -126,7 +126,7 @@ function texto(nodo: NodoFalso): string {
   return partes.join(" ");
 }
 
-const conClase = (raiz: NodoFalso, clase: string): NodoFalso[] =>
+const conClase = (raiz: NodoFalso | undefined, clase: string): NodoFalso[] =>
   buscarNodos(raiz, (n: NodoFalso) => String(n.className ?? "").split(" ").includes(clase));
 
 /** Abre Procesos con la respuesta dada y registra cada pedido con su método y su cuerpo. */
@@ -159,7 +159,7 @@ describe("Procesos con las corridas detenidas primero (R-VIVO-003)", () => {
   it("C2: pinta la cabecera del boceto", async () => {
     const { contenido, fallos } = await abrir();
     expect(fallos).toEqual([]);
-    const todo = texto(contenido);
+    const todo = texto(contenido!);
     expect(todo).toContain("En vivo");
     expect(todo).toContain("Procesos: despliegues y tareas de varias etapas");
   });
@@ -170,7 +170,7 @@ describe("Procesos con las corridas detenidas primero (R-VIVO-003)", () => {
     expect(bloques).toHaveLength(2);
     expect(texto(bloques[0] as NodoFalso)).toContain("Detenido: espera tu aprobación");
     expect(texto(bloques[0] as NodoFalso)).toContain("deploy · v0.4.0");
-    const todo = texto(contenido);
+    const todo = texto(contenido!);
     expect(todo.indexOf("Detenido: espera tu aprobación")).toBeLessThan(todo.indexOf("Procesos del proyecto"));
   });
 
@@ -293,7 +293,7 @@ describe("Procesos con las corridas detenidas primero (R-VIVO-003)", () => {
 
   it("C14: sin corridas detenidas dice «Nada detenido» y no pinta bloque ámbar", async () => {
     const { contenido } = await abrir(respuestaCon([HISTORICA]));
-    expect(texto(contenido)).toContain("Nada detenido");
+    expect(texto(contenido!)).toContain("Nada detenido");
     expect(conClase(contenido, "proc-detenida")).toEqual([]);
   });
 
@@ -306,7 +306,7 @@ describe("Procesos con las corridas detenidas primero (R-VIVO-003)", () => {
     for (const parte of ["Más detalle", "Detenidos", "Gates sin aprobar", "Gates de proceso", "Corridas", "Procesos", ".valmen/processes/deploy.yaml"]) {
       expect(todo).toContain(parte);
     }
-    const textoTotal = texto(contenido);
+    const textoTotal = texto(contenido!);
     expect(textoTotal.indexOf("Más detalle")).toBeGreaterThan(textoTotal.indexOf("Procesos del proyecto"));
   });
 
