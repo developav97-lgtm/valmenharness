@@ -4,7 +4,7 @@ id: CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101
 title: Errores de tipos de las pruebas corregidos sin tocar aserciones
 type: CHORE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -51,7 +51,7 @@ Ninguno.
 - Causa comprobada (con `ruta:línea`): tres causas que suman los 54 errores (27 + 23 + 4), reproducidas con `node --run typecheck` sobre 63dd05a5 (54 `error TS`).
   1. La declaración del DOM falso no describe el nodo real. `scripts/verificar-interfaz.d.mts:11-32` declara `attrs?` y `className?` opcionales y no declara `style` ni `type`, pero el constructor de `Nodo` en `scripts/verificar-interfaz.mjs:31-46` los fija siempre (`this.style = {}`, `this.attrs = {}`, `this.className = ""`, `this.type = ""`). Produce: TS18048/TS2532 «`attrs` is possibly undefined» (`tests/procesos-vista.test.ts:245,248,277`, `tests/vista-modelos-ajustes.test.ts:146`, `tests/vista-proyecto-ajustes.test.ts:128,206,207`); TS2339 «`style`/`type` does not exist» (`tests/progreso-feature-entregado.test.ts:178-179`, `tests/vista-proyecto-ajustes.test.ts:236,244,250`, `tests/vista-tickets-turno.test.ts:229,234`); y los 13 TS2345 de `tests/vista-tickets-turno.test.ts` (líneas 34, 36, 38, 182, 192, 199, 207, 214, 229, 234, 245, 257, 296): el alias local `Nodo` (`tests/vista-tickets-turno.test.ts:21`) exige `attrs` y `className` obligatorios, y con `exactOptionalPropertyTypes` (`tsconfig.json`) un predicado `(n: Nodo) => boolean` no es asignable al `(nodo: NodoFalso) => boolean` que pide `buscarNodos` (`scripts/verificar-interfaz.d.mts:77-80`).
   2. Los ayudantes locales piden `NodoFalso` y reciben `NodoFalso | undefined`. `ResultadoDeInterfaz.contenido` es `NodoFalso | undefined` (`scripts/verificar-interfaz.d.mts:37`), y `texto`/`conClase` de `tests/portafolio-vista.test.ts:98,108` y `tests/procesos-vista.test.ts:119,129` lo reciben como `NodoFalso`: 6 TS2345 en portafolio (142, 147, 155, 186, 195, 209) y 17 en procesos (162-315). En tiempo de ejecución `contenido` existe (las 102 pruebas pasan) y `buscarNodos` ya tolera `undefined` (`scripts/verificar-interfaz.mjs:620-621`).
-  3. El chequeo no tiene el DOM: `tsconfig.json` usa `lib: ["ES2023"]` sin `DOM`, así que `globalThis.location` es TS7017 (`tests/portafolio-vista.test.ts:201`, `tests/vista-modelos-ajustes.test.ts:172`, `tests/vista-tickets-turno.test.ts:209`); `localStorage` sí tipa porque lo declara `@types/node`. Y `tests/ajustes-proveedores.test.ts:372,381` tipa `confirm?: (m) => boolean`, que con `exactOptionalPropertyTypes` no admite volver a asignarle el `undefined` guardado (TS2412).
+  3. El chequeo no tiene el DOM: `tsconfig.json` usa `lib: ["ES2023"]` sin `DOM` y la declaración del verificador no declara el `location` que instala (`scripts/verificar-interfaz.mjs:686`), así que `globalThis.location` es TS7017 (`tests/portafolio-vista.test.ts:201`, `tests/vista-modelos-ajustes.test.ts:172`, `tests/vista-tickets-turno.test.ts:209`); `localStorage` sí tipa porque lo declara `@types/node`. Y `tests/ajustes-proveedores.test.ts:372,381` tipa `confirm?: (m) => boolean`, que con `exactOptionalPropertyTypes` no admite volver a asignarle el `undefined` guardado (TS2412).
 - Hipótesis pendientes: por qué se acumularon sin que nadie lo viera. Hipótesis: las compuertas `qa-mechanical` de esos tickets (6 del 2026-10-14 y `progreso-feature-entregado`, e1337ffa del 2026-11-01, según `git log -1` de cada archivo) corrieron `npx vitest run`, que transpila sin comprobar tipos, y ninguna declaró `typecheck`. No se verifica en este ticket; queda como dato para la feature, no como alcance.
 - Consumidores afectados: `scripts/verificar-interfaz.d.mts` lo importan como tipo unas 30 pruebas de `tests/` (`grep -rl verificar-interfaz tests`); ningún código de `packages/*/src` lo importa. El `.mjs` lo usan vitest (`vitest.config.ts:89`) y el comando de verificación de la interfaz, y no se toca. Los 7 archivos de prueba no los importa nadie.
 - Archivos y flujo investigados: `package.json:14-21` (scripts `build` y `typecheck`), `tsconfig.json` (opciones estrictas, `lib`, `paths`), `tsconfig.build.json`, `packages/engine/tsconfig.json` (los paquetes compilan solo `src/**`), `scripts/verificar-interfaz.d.mts` y `scripts/verificar-interfaz.mjs:31-46,620-625`, los 7 archivos de prueba en las líneas citadas, `vitest.config.ts:86-87`, `packages/gate-command/src/command.ts:40-60,299` (el gate corre el programa con `spawnSync`, sin shell: un criterio no puede encadenar con `&&`), `.valmen/config.yaml:25-33` (`test-commands` admite `npx vitest run`, `npx tsc` y `node`; `test-timeout` 420; `delivery-budget` 900). `buscar_memoria` («typecheck errores de tipos en pruebas tsc --noEmit») no devolvió ningún caso previo de este síntoma.
@@ -60,27 +60,19 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: compuerta `plan` con el evaluador `cascade`. La aprobación es de la política por defecto del PO (`valmen approve-by-authorization` si la compuerta da APPROVE; `valmen review-agent --record` si da REVIEW); este ticket no la registra en la fase de plan. Modo: harness completo, porque el ticket viene de la feature `hallazgos-corrida-eficiente` (sprint S1). Decisión del agente D-001 (dónde se corrigen los tipos del DOM falso), para ratificar.
+- Alcance: tipos de `scripts/verificar-interfaz.d.mts` y de los 7 archivos de prueba con errores. Exclusiones: `scripts/verificar-interfaz.mjs`, todo `packages/*/src`, `tsconfig*.json` (no se añade `DOM` a `lib`), cualquier aserción, `it`/`describe`, ayudante o dato de prueba en tiempo de ejecución, y comentarios nuevos en las pruebas (la guardia de C2 compara el texto sin tipos).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Rojo: correr `node --run typecheck` y dejar en `## Pruebas` la salida 1 con 54 `error TS` en los 7 archivos; correr las guardias de C2, C3 y C4 y dejar su verde de partida (102 pruebas pasan, el JS sin tipos es igual a 63dd05a5, el `.mjs` no cambia). (C1, C2, C3, C4)
+  2. En `scripts/verificar-interfaz.d.mts`, interfaz `NodoFalso`: `attrs` y `className` pasan de opcionales a obligatorios, y se añaden `readonly style: Record<string, string>` y `readonly type: string`, como los fija el constructor de `Nodo` (`scripts/verificar-interfaz.mjs:31-46`). En el mismo archivo, `declare global { var location: { hash: string } }`, que es lo que el verificador instala en `globalThis` (`scripts/verificar-interfaz.mjs:684-686`). Quita los TS18048, TS2532, TS2339, los 13 TS2345 de `vista-tickets-turno` y los 3 TS7017. (C1, C4)
+  3. En `tests/portafolio-vista.test.ts` (ayudantes `texto` y `conClase`, líneas 98 y 108) y `tests/procesos-vista.test.ts` (líneas 119 y 129): `conClase` acepta `NodoFalso | undefined`, como `buscarNodos`; las llamadas `texto(contenido)` pasan a `texto(contenido!)`. Solo anotaciones y `!`, que TypeScript borra. (C1, C2, C3)
+  4. En `tests/ajustes-proveedores.test.ts:372` la conversión de `globalThis` declara `confirm?: ((m: string) => boolean) | undefined`, para que la línea 381 pueda devolverle el valor guardado. (C1, C2, C3)
+  5. Correr `node --run typecheck`; si queda algún `error TS` en `tests/progreso-feature-entregado.test.ts`, `tests/vista-modelos-ajustes.test.ts`, `tests/vista-proyecto-ajustes.test.ts` o `tests/vista-tickets-turno.test.ts`, corregirlo solo con anotaciones, `as` o `!` en la línea del error, sin `?.`, `??` ni condiciones nuevas, y volver a correr hasta salida 0. (C1)
+  6. Correr la guardia de C2 (los 7 archivos sin tipos y sin espacios, iguales a 63dd05a5), `npx vitest run` de los 7 archivos (C3) y la guardia de C4; escribir en `## Pruebas` el contrato de entrega: comandos exactos, directorio (la raíz del worktree), resultado esperado y requisito de ambiente (Node con `module.stripTypeScriptTypes`, v23.2 o posterior, y el commit 63dd05a5 presente en el repositorio). (C2, C3, C4)
+- Impactos declarados: ninguno de sincronización, migración ni contenedores (`sync_impact`, `migration_impact` y `docker_impact` en `false`); los cambios son de tipos de pruebas y no llegan a ningún paquete publicado.
+- Tamaño previsto: unas 70 líneas (8 en la declaración `.d.mts`, unas 60 de tipos en 7 archivos de prueba), 4 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): `git revert` del commit del ticket; la declaración vuelve a sus opcionales y las pruebas a su texto anterior, sin efecto en tiempo de ejecución porque nada de lo cambiado llega al JavaScript.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -89,8 +81,14 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-TIP-001: `npm run typecheck` DEBE terminar sin errores
-- [ ] R-TIP-002: Arreglar los tipos NO DEBE cambiar lo que las pruebas comprueban
+- [ ] C1 (R-TIP-001): `npm run typecheck`, corrido como `node --run typecheck`, termina con salida 0
+      <!-- test: node --run typecheck -->
+- [ ] C2 (R-TIP-002): cada uno de los 7 archivos de prueba tocados, sin tipos y sin espacios, es el mismo texto que en 63dd05a5
+      <!-- test: node -e "const {execFileSync:x}=require('child_process'),{readFileSync:r}=require('fs'),{stripTypeScriptTypes:s}=require('module');const n=c=>s(c).replace(/\s+/g,'');let m=0;for(const f of ['ajustes-proveedores','portafolio-vista','procesos-vista','progreso-feature-entregado','vista-modelos-ajustes','vista-proyecto-ajustes','vista-tickets-turno']){const p='tests/'+f+'.test.ts';if(n(x('git',['show','63dd05a5:'+p],{encoding:'utf8'}))!==n(r(p,'utf8'))){console.error('cambia el JS de '+p);m=1}}process.exit(m)" -->
+- [ ] C3 (R-TIP-002): las 102 pruebas de los 7 archivos tocados siguen pasando
+      <!-- test: npx vitest run tests/ajustes-proveedores.test.ts tests/portafolio-vista.test.ts tests/procesos-vista.test.ts tests/progreso-feature-entregado.test.ts tests/vista-modelos-ajustes.test.ts tests/vista-proyecto-ajustes.test.ts tests/vista-tickets-turno.test.ts -->
+- [ ] C4 (R-TIP-002): `scripts/verificar-interfaz.mjs`, el DOM falso que ejecutan las pruebas, queda igual que en 63dd05a5
+      <!-- test: node -e "require('child_process').execFileSync('git',['diff','--quiet','63dd05a5','--','scripts/verificar-interfaz.mjs'])" -->
 
 ## Puntos
 
@@ -161,6 +159,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:41:54.361Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Dónde se corrigen los errores de attrs, className, style y type del DOM falso: en la declaración o con conversiones en cada prueba?\",\"eleccion\":\"En scripts/verificar-interfaz.d.mts, para que NodoFalso declare lo que el constructor de Nodo fija siempre (attrs, className, style, type); en las pruebas solo quedan anotaciones, as y ! que TypeScript borra\",\"alternativas\":[\"Conversiones (n as X).type en cada prueba\",\"Añadir DOM a lib del tsconfig\"],\"criterio\":\"La declaración miente sobre el nodo real (scripts/verificar-interfaz.mjs:31-46); corregirla quita 27 de 54 errores sin tocar el JavaScript de las pruebas, y una conversión con paréntesis cambiaría el texto que compara la guardia de R-TIP-002; añadir DOM a lib cambia los tipos de todo el monorepo\",\"fuente\":\"scripts/verificar-interfaz.mjs:31-46, scripts/verificar-interfaz.d.mts:11-32\",\"reversion\":\"git revert del commit del ticket: la declaración vuelve a sus opcionales y las pruebas a su texto anterior\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:43:47.546Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
