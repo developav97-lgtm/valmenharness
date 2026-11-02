@@ -67,6 +67,12 @@ sprints:
           - FEATURE-GATE-DECIDE-MOTIVO-POR-PROPOSICION-20261101
         estimated_lines: 450
         estimated_criteria: 8
+      - id: FEATURE-WEB-FASE-EN-VIVO-FEATURE-Y-TICKET-20261101
+        title: La feature y el ticket muestran la fase en vivo del agente como la vista Agentes
+        depends_on: []
+      - id: FEATURE-WEB-PROGRESO-FEATURE-ENTREGADO-20261101
+        title: El progreso de la feature separa lo entregado en pruebas de lo cerrado
+        depends_on: []
   - id: S3
     goal: "La skill de corrida orquestada usa todo lo anterior: subagente nuevo por fase con su modelo, navegador en Sonnet, relevo del orquestador, sesión por feature y sección para retomar un corte"
     tickets:

@@ -439,7 +439,7 @@ Comandos:
                             Sin consumo el ticket no cierra.
   gate-decide --id <ID> --receipt <GR-…> --decision <approve|reject> --actor <nombre>
                             Registra la decisión humana sobre un gate escalado.
-      --reason <texto>      Queda en el recibo y en el historial del ticket.
+      --reason <texto>      Queda en el recibo y en el historial del ticket. Para aprobar un REVIEW, nombra cada proposición en banda.
   gate-decide --code <CÓDIGO> --decision <approve|reject> --actor <nombre>
                             La misma decisión, tomada desde el celular. El código
                             lo emite "valmen hermes notify"; el ticket y el recibo
@@ -957,6 +957,7 @@ export function runGateDecide(
     actor,
     reason: flag(flags, "reason") ?? "",
     channel: CANAL_CLI,
+    exigirMotivoPorProposicion: true,
   });
 
   if (!resultado.ok) {
