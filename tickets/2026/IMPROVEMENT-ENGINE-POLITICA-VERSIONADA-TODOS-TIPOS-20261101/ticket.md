@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101
 title: Política por defecto versionada que cubre todos los tipos salvo SECURITY
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -74,7 +74,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: compuerta `plan` con el evaluador `cascade`; la aprobación es **del PO**, no de `approve-by-authorization`: el ticket amplía la autorización que aprobaría su propio plan, y crear o ampliar una autorización de aprobación es de una persona (AGENTS.md, «Acciones que nunca se automatizan»; un gate no amplía su propia autoridad).
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), compuerta `plan` con el evaluador `cascade` en REVIEW; la aprobación es del PO, no de `approve-by-authorization`: el ticket amplía la autorización que aprobaría su propio plan, y crear o ampliar una autorización de aprobación es de una persona (AGENTS.md, «Acciones que nunca se automatizan»; un gate no amplía su propia autoridad).
 - Alcance y exclusiones: se tocan `packages/engine/src/approval-authorization.ts`, `packages/engine/src/approval-eligibility.ts`, `packages/server/src/approval-autorizaciones.ts`, la prueba nueva `tests/politica-por-defecto-versiones.test.ts` y una aserción de `tests/pantalla-autorizaciones.test.ts`. No se toca `.valmen/approval/authorizations.jsonl`, ni el formato de los eventos de aprobación, ni las autorizaciones de QA (`TIPOS_AUTORIZABLES`), ni los umbrales de las compuertas. Las fechas de día (`APA-AAAAMMDD`, el día del cupo) son del ticket hermano BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101 y no se tocan aquí.
 - Decisiones del agente (para ratificar con `valmen ratify`): D-001, la versión que aprueba algo nuevo es la más reciente con `validFrom <= ahora`, y las anteriores solo verifican lo que ya aprobaron; D-002, `TIPOS_APROBABLES` se amplía (no solo la política), y por eso la aserción de siete tipos de `tests/pantalla-autorizaciones.test.ts:130` cambia a propósito.
 - Pasos ordenados:
@@ -224,6 +224,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:55:30.386Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:67f9a4262466e3f890cdaba63543b98f9583f715e03ddb4192cb8095f7f4f9b1\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:56:08.601Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan Andrade (recibo GR-20261102-IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101-plan-1, canal cli, decidida 2026-11-02T02:56:08.597Z): «Apruebo el plan (Recomendado)», respondido por AskUserQuestion con el REVIEW a la vista. Cada criterio en banda tiene su caso en tests/politica-por-defecto-versiones.test.ts: criterio_02 (el plan DOCS aprobado por la política queda approved), criterio_04 (SECURITY no sale elegible), criterio_07 (la versión del 2026-10-13 conserva su hash c1bb46dd), criterio_09 (la aprobación nueva cita el hash nuevo), criterio_11 (revocada, ni BUGFIX ni DOCS salen elegibles) y criterio_12 (revocada, la aprobación vieja deja de valer). criterio_05 lo cubre la regresión de tests/pantalla-autorizaciones.test.ts, que cambia a propósito (D-002)."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:56:09.025Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan Andrade (fuente cli), plan sha256:67f9a4262466e3f890cdaba63543b98f9583f715e03ddb4192cb8095f7f4f9b1."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:56:09.025Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
