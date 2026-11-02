@@ -1,0 +1,29 @@
+# Un subagente por fase
+
+Detalle de «Lanzar los subagentes» y «Cerrar» en `SKILL.md`. Cada fase corre en un subagente con el modelo que su brief declara; el orquestador no hereda la conversación de ninguno.
+
+## La implementación, en un subagente nuevo
+
+Con el plan aprobado, el orquestador escribe el brief de la fase de implementación con `valmen journey brief --id <ID> --cliente <c> --out <ruta>`, para que el brief declare el alias de subagente de esa fase. El brief dice que es un subagente **nuevo**, sin la conversación del análisis ni del plan, y su texto es el único traspaso: dale la ruta y la orden de leerlo entero.
+
+- Nunca retomes con `SendMessage` al subagente del análisis o del plan para implementar: arrastra su contexto y el modelo de su fase, y el costo se paga dos veces.
+- Si el brief no declara alias, la fase usa el modelo de la sesión; se dice en el parte.
+
+## El cierre de análisis y plan
+
+El subagente cierra cada fase con `valmen delegation advance --id <ID> --phase analysis` o `--phase plan`. Los comandos de la fase, con el ticket puesto, ya vienen en su brief: no los copies a otro lugar.
+
+## Leer el plan sin leer el ticket
+
+Para revisar un plan o armar el brief de la implementación, el orquestador lee `valmen show <ID> --section Plan` y no el ticket entero.
+
+## La verificación en el navegador
+
+El E2E de la feature (`referencias/cierre.md` §1) y el E2E visual (§2) los navega un subagente Sonnet, con un brief de verificación escrito por el orquestador en un archivo. El brief lleva:
+
+- el ambiente de pruebas y su dirección;
+- los tickets y las pantallas, con la ruta de captura de cada una;
+- lo prohibido: sin código, sin commit, sin aprobar;
+- un informe de 8 líneas: qué se probó, qué falló y dónde quedó cada captura.
+
+Sin ambiente de pruebas declarado no se lanza: queda para la persona. Al terminar, el orquestador lee solo su informe y la ruta de la evidencia, no las capturas ni el recorrido. El `valmen add-evidence` de esa verificación lo corre el orquestador, en el checkout principal, citando las rutas del informe; el subagente no anexa evidencia.
