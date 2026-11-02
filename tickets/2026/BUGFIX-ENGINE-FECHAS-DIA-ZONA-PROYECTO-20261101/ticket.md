@@ -4,7 +4,7 @@ id: BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101
 title: Fechas de día del registro con el time-zone del proyecto
 type: BUGFIX
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -57,37 +57,67 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: compuerta `plan` con evaluador `cascade` (el plan toca código de varios módulos). Con APPROVE lo aprueba la política por defecto del PO con `valmen approve-by-authorization`; con REVIEW decide el revisor (`valmen review-agent --record`); un BLOCK es de una persona. Modo: harness completo, porque el cambio toca core, engine, adapter, cli y server.
+- Alcance: una función de fecha de día y su uso en los sitios que **escriben** una fecha de día (Diagnóstico, «Causa comprobada»). Exclusiones: los instantes (`at`, `createdAt`, `decidedAt`, `usedAt`, `revokedAt`) no cambian; los lectores de instantes listados en «Consumidores afectados» como fuera no se tocan; no se reescribe ningún dato ya registrado; no se toca `zonaDelProyecto` salvo para reutilizarla.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/fechas-dia-zona-proyecto.test.ts` con un proyecto temporal con `time-zone: America/Bogota` y otro sin la clave, el reloj fijo en `2026-11-02T01:30:00Z` (C1–C18). Correr `npx vitest run tests/fechas-dia-zona-proyecto.test.ts` y ver los casos en rojo antes de tocar código.
+  2. `packages/core/src/edit.ts`: nueva `fechaDelDia(ahora: Date, zona?: string): string` con `Intl.DateTimeFormat("en-CA", { timeZone })` y `formatToParts`, más `fechaCompacta` (`AAAAMMDD`); `today(now, zona?)` delega en ella (sin zona conserva la zona de la máquina, para no romper a quien la llame sin zona); `newEvent(..., momento, zona?)` pasa la zona a `today`. Core sigue sin leer el disco (C1, C2).
+  3. `packages/engine/src/discovery.ts`: `fechaLocal(root, ahora)` y `fechaLocalCompacta(root, ahora)` junto a `zonaDelProyecto`, que llaman a `fechaDelDia(ahora, zonaDelProyecto(root))`; `packages/engine/src/journey-advance.ts` `jornadaDelDia` pasa a usar `fechaDelDia` para que haya una sola implementación (C1, C2).
+  4. Eventos y bloques del ticket: `packages/engine/src/mutate.ts:198,207,209` (`today` y `newEvent` con la zona del proyecto), `packages/engine/src/append.ts:96`, `packages/engine/src/transition.ts:140`, `packages/engine/src/create.ts:148,183` y `packages/engine/src/release.ts:177,223,232` con `fechaLocal(paths.root, …)` (C3, C4, C5, C15, C17).
+  5. Ids y recibos: `packages/engine/src/gate.ts:436` (`defaultReceiptId`), `packages/engine/src/manuales-auditar.ts:849`, `packages/engine/src/approval-authorization.ts:289`, `packages/engine/src/qa-authorization.ts:214` y `packages/engine/src/delegation.ts:129` con `fechaLocalCompacta` / `fechaLocal` (C6, C7, C8, C13).
+  6. Cupos diarios: `cupoRestanteDeAprobacion` (`packages/engine/src/approval-authorization.ts:566`) y `cupoRestante` (`packages/engine/src/qa-authorization.ts:382`) comparan `fechaLocal(root, new Date(u.usedAt)) === fechaLocal(root, ahora)` en vez de `usedAt.startsWith(dia)`; los `usedAt` escritos no cambian (C9, C10).
+  7. Memoria y estándares: `packages/engine/src/memory.ts:397`, `packages/engine/src/learnings.ts:182`, `packages/engine/src/standards.ts:249,317`, `packages/engine/src/features.ts:212,291`, `packages/engine/src/feature-verify.ts:232` y `packages/engine/src/feature-assets.ts:275` con `fechaLocal` (C11, C12).
+  8. Delegación y CLI: `packages/engine/src/delegation.ts:255` y `packages/cli/src/delegation.ts:227,619,643` muestran `fechaLocal(root, new Date(at))` en vez de `at.slice(0, 10)`, y el `at` se sigue escribiendo con `toISOString()`; `packages/cli/src/commands.ts:1761` (`released-at` por defecto de `deliver-manifest`) y `packages/cli/src/hermes.ts:1428,1483,1530,1552` (rango, sesiones del día comparadas por día local del instante, aprobaciones del día y fecha del parte) con `fechaLocal` (C14, C16).
+  9. Reporte y rama: `defaultReportRange(now, zona = "UTC")` en `packages/engine/src/report.ts:311-317` calcula `hasta` con `fechaDelDia`; sus llamadores `packages/cli/src/commands.ts:1687` y `packages/server/src/server.ts:1271` pasan `zonaDelProyecto(root)`. `resolveWorkBranch(workBranch, fecha, zona = "UTC")` en `packages/adapter/src/config.ts:1095-1099` usa `fechaDelDia` y la validación de `config.ts:1131` le pasa la `time-zone` del mismo documento (C18).
+  10. Guarda estructural en `tests/fechas-dia-zona-proyecto.test.ts`: lee `packages/*/src/**/*.ts` y falla si aparece `toISOString().slice(0, 10)` fuera de la lista de lectores declarada en el Diagnóstico (C18).
+  11. Verde y regresión: `npx vitest run tests/fechas-dia-zona-proyecto.test.ts` en verde, después las suites existentes de los comandos tocados (C19) y `npx tsc --build tsconfig.build.json` (C20). Si una prueba existente se pone en rojo, se detiene y se reporta en el ticket; no se edita.
+- Impactos declarados: ninguno; sin sincronización, sin migración y sin contenedores (`sync_impact`, `migration_impact` y `docker_impact` en false). Los datos ya escritos no se reescriben.
+- Tamaño previsto: unas 430 líneas (130 de producción, 300 de pruebas), 20 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket devuelve cada sitio a su reloj anterior; no hay esquema ni datos que deshacer, y las fechas escritas mientras estuvo vigente siguen siendo fechas válidas `AAAA-MM-DD`.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-FEC-001: Toda fecha de día que escribe el harness DEBE salir con el `time-zone` del proyecto
-- [ ] R-FEC-002: Los instantes NO DEBEN cambiar de formato
+- [ ] C1 (R-FEC-001): `fechaLocal` devuelve `2026-11-01` para `2026-11-02T01:30:00Z` en un proyecto con `time-zone: America/Bogota`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C2 (R-FEC-001): `fechaLocal` devuelve `2026-11-02` para el mismo instante en un proyecto sin `time-zone`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C3 (R-FEC-001): el evento que deja una transición de ticket a esa hora lleva `date` `2026-11-01`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C4 (R-FEC-001): la entrada de evidencia anexada a esa hora lleva `date` `2026-11-01`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C5 (R-FEC-001): un ticket creado a esa hora lleva `created` `2026-11-01`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C6 (R-FEC-001): el recibo de una compuerta corrida a esa hora lleva un id que empieza por `GR-20261101-`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C7 (R-FEC-001): una autorización de aprobación creada a esa hora lleva un id que empieza por `APA-20261101-`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C8 (R-FEC-001): una autorización de QA creada a esa hora lleva un id que empieza por `QAA-20261101-`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C9 (R-FEC-001): el cupo de aprobación consultado a `2026-11-02T01:30:00Z` descuenta un uso registrado a `2026-11-01T23:00:00Z`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C10 (R-FEC-001): el cupo de QA consultado a `2026-11-02T01:30:00Z` descuenta un uso registrado a `2026-11-01T23:00:00Z`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C11 (R-FEC-001): un aprendizaje guardado a esa hora lleva fecha `2026-11-01`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C12 (R-FEC-001): una propuesta de estándar hecha a esa hora lleva fecha `2026-11-01`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C13 (R-FEC-001): una delegación abierta a esa hora lleva el id `DEL-20261101-001`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C14 (R-FEC-001): el estado de una delegación cerrada a esa hora dice «terminada el 2026-11-01»
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C15 (R-FEC-002): el `at` del evento de esa transición es `2026-11-02T01:30:00.000Z`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C16 (R-FEC-002): el `at` del cierre de esa delegación es `2026-11-02T01:30:00.000Z`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C17 (R-FEC-001): sin `time-zone`, el evento de una transición a esa hora lleva `date` `2026-11-02`
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C18 (R-FEC-001): ningún archivo de `packages/*/src` calcula una fecha de día con `toISOString().slice(0, 10)` fuera de la lista de lectores declarada
+      <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
+- [ ] C19: las suites existentes de los comandos tocados siguen en verde
+      <!-- test: npx vitest run tests/transitions.test.ts tests/receipt-identity.test.ts tests/autorizacion-aprobacion.test.ts tests/autorizacion-qa.test.ts tests/aprendizajes.test.ts tests/memory.test.ts tests/estandares.test.ts tests/delegation.test.ts tests/delegation-fase.test.ts tests/hermes.test.ts tests/report-delivery.test.ts tests/feature-assets.test.ts tests/jornada-fecha-local-heredados.test.ts tests/reglas-integracion.test.ts -->
+- [ ] C20: los paquetes compilan sin errores de tipos
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -167,6 +197,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:44:17.409Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
