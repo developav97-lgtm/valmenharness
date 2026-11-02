@@ -2134,6 +2134,17 @@
         border: 1px solid var(--borde); font-size: 14px;
       }
       .feat-tk-titulo { color: var(--texto); text-decoration: none; overflow-wrap: anywhere; }
+      .feat-tk-fase { grid-column: 2; font-size: 12.5px; color: var(--tenue); overflow-wrap: anywhere; }
+      .feat-tk-fase:empty { display: none; }
+      .fase-en-vivo {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0;
+        margin: 0 0 14px; padding: 8px 12px; border-radius: 10px;
+        border: 1px solid var(--modelo); background: var(--modelo-suave);
+        color: var(--texto); font-size: 14px;
+      }
+      .fase-en-vivo-rotulo { font-weight: 600; }
+      .fase-en-vivo-worktree { color: var(--tenue); font-size: 12.5px; overflow-wrap: anywhere; min-width: 0; }
+      .fase-en-vivo-enlace { margin-left: auto; color: var(--acento); }
       a.feat-tk-titulo:hover { color: var(--acento); }
       .feat-tk-icono { font-weight: 700; text-align: center; line-height: 1.4; }
       .feat-tk-cerrado .feat-tk-icono { color: var(--ok); }
@@ -6705,7 +6716,36 @@
         }
         cont.append(rejilla);
 
-        if (detalle !== null) cont.append(featuresTablero(detalle));
+        if (detalle !== null) {
+          const filasVivas = new Map();
+          cont.append(featuresTablero(detalle, filasVivas));
+          if (filasVivas.size > 0) montarFaseEnVivo((agentes) => featuresPintarFases(filasVivas, agentes));
+          else {
+            faseEnVivoActual = null;
+            clearTimeout(refrescoDeFaseEnVivo);
+          }
+        }
+      }
+
+      /** Pone en cada fila la fase del agente que trabaja su ticket, o lo que el registro dice. */
+      function featuresPintarFases(filasVivas, agentes) {
+        for (const [id, { fila, icono, fase, base }] of filasVivas) {
+          const vivo = agenteVivoDelTicket(agentes, id);
+          if (vivo === null) {
+            fila.className = `feat-tk feat-tk-${base[0]}`;
+            icono.textContent = base[2];
+            icono.setAttribute("aria-label", base[1]);
+            icono.title = base[1];
+            fase.textContent = "";
+            continue;
+          }
+          const texto = fraseDeFase(vivo).texto;
+          fila.className = "feat-tk feat-tk-en-curso";
+          icono.textContent = "◐";
+          icono.setAttribute("aria-label", `en curso: ${texto}`);
+          icono.title = `en curso: ${texto}`;
+          fase.textContent = texto;
+        }
       }
 
       // ── Vista: una feature, con su grafo y su cobertura ───────────────────
@@ -6855,7 +6895,7 @@
        * El tablero de la feature elegida: recorrido, siguiente paso, tickets por
        * sprint y adjuntos; debajo, plegado, el detalle de siempre (D-004).
        */
-      function featuresTablero(f) {
+      function featuresTablero(f, filasVivas = new Map()) {
         const caja = el("div", undefined, "feat-zona");
         const seccion = el("section", undefined, "feat-tablero");
         seccion.setAttribute("aria-labelledby", "feat-titulo");
@@ -6993,7 +7033,8 @@
             );
             columna.append(cabeza);
             for (const t of sprint.tickets) {
-              const [clave, rotulo, glifo] = featuresEstadoTicket(t, porId);
+              const base = featuresEstadoTicket(t, porId);
+              const [clave, rotulo, glifo] = base;
               const fila = el("div", undefined, `feat-tk feat-tk-${clave}`);
               const icono = el("span", glifo, "feat-tk-icono");
               icono.setAttribute("role", "img");
@@ -7003,6 +7044,11 @@
               if (t.exists) nombreTk.href = `#/ticket/${t.id}`;
               nombreTk.title = t.id;
               fila.append(icono, nombreTk);
+              if (t.exists) {
+                const fase = el("span", undefined, "feat-tk-fase");
+                fila.append(fase);
+                filasVivas.set(t.id, { fila, icono, fase, base });
+              }
               columna.append(fila);
             }
             rejilla.append(columna);
@@ -8267,6 +8313,14 @@
         pagina.append(cabecera);
 
         pagina.append(cicloDelTicket(turno));
+
+        // La fase del agente vivo: se repinta sola, sin volver a pedir el ticket.
+        const zonaEnVivo = el("div", undefined, "fase-en-vivo-zona");
+        pagina.append(zonaEnVivo);
+        montarFaseEnVivo((agentes) => {
+          const vivo = agenteVivoDelTicket(agentes, id);
+          zonaEnVivo.replaceChildren(...(vivo === null ? [] : [franjaDeFaseEnVivo(vivo)]));
+        });
 
         // ── Pestañas: todas se pintan; las no elegidas quedan ocultas ──
         const NOMBRES = ["Resumen", "Análisis", "Plan", "Compuertas", "Decisiones del agente", "Evidencia", "Consumo de IA"];
@@ -10442,6 +10496,26 @@
         return { texto: "—", inferida: false };
       }
 
+      /** El primer agente vivo que trabaja el ticket, o `null`. */
+      function agenteVivoDelTicket(agentes, id) {
+        return agentesVivos(agentes).find((a) => a.ticket === id) ?? null;
+      }
+
+      /** La franja «Agente en vivo» del ticket: la fase como la ve la vista Agentes. */
+      function franjaDeFaseEnVivo(agente) {
+        const franja = el("section", undefined, "fase-en-vivo");
+        franja.setAttribute("aria-label", "Agente en vivo");
+        franja.setAttribute("aria-live", "polite");
+        const fase = fraseDeFase(agente);
+        franja.append(el("strong", "Agente en vivo", "fase-en-vivo-rotulo"), el("span", fase.texto, "corrida-fase"));
+        if (fase.inferida) franja.append(el("span", "inferida", "corrida-inferida"));
+        if (agente.ticketEstado) franja.append(el("span", `worktree: ${agente.ticketEstado}`, "fase-en-vivo-worktree"));
+        const enlace = el("a", "Ver agentes →", "fase-en-vivo-enlace");
+        enlace.href = "#/agentes";
+        franja.append(enlace);
+        return franja;
+      }
+
       /** Los tickets de la corrida: los de la jornada y los que algún agente trabaja. */
       function idsDeLaCorrida(agentes, filas) {
         const ids = [];
@@ -11098,6 +11172,45 @@
           }
           void navegar({ conservarVista: true });
         }, REFRESCO_DE_CORRIDA_MS);
+      }
+
+      // ── Fase en vivo en la vista del ticket y el tablero de la feature ────
+      let faseEnVivoActual = null;
+      let refrescoDeFaseEnVivo = null;
+
+      /**
+       * Pide los agentes una vez y después cada 5 s mientras la vista que la montó siga
+       * siendo la vigente; `pintar(agentes)` solo repinta la franja o las filas, nunca
+       * el ticket ni la feature. Sin proyecto elegido no consulta; un fallo no pinta.
+       */
+      function montarFaseEnVivo(pintar) {
+        clearTimeout(refrescoDeFaseEnVivo);
+        const vista = { pintar };
+        faseEnVivoActual = vista;
+        if (proyectoSeleccionado === "") return;
+        const consultar = async () => {
+          if (faseEnVivoActual !== vista) return;
+          try {
+            const r = await api("GET", "/api/corrida/agentes");
+            if (faseEnVivoActual !== vista || !puedeRefrescar()) return;
+            vista.pintar(Array.isArray(r) ? r : (r?.agentes ?? []));
+          } catch (error) {
+            // Un fallo de la ruta no pinta nada; una respuesta de otro proyecto se descarta.
+            if (error !== RESPUESTA_DE_PROYECTO_OBSOLETA) return;
+          }
+        };
+        const programar = () => {
+          clearTimeout(refrescoDeFaseEnVivo);
+          refrescoDeFaseEnVivo = setTimeout(async () => {
+            if (faseEnVivoActual !== vista) return;
+            // Una pestaña oculta no consulta: espera a volver a verse.
+            if (document.visibilityState === "visible") await consultar();
+            if (faseEnVivoActual === vista) programar();
+          }, REFRESCO_DE_CORRIDA_MS);
+        };
+        void consultar();
+        // Sin la API de visibilidad (un entorno sin navegador) no hay sondeo.
+        if ("visibilityState" in document) programar();
       }
 
       // ── «Pedir un cambio»: el chat de configuración ───────────────────────
@@ -14515,6 +14628,8 @@
       async function navegar(opciones = {}) {
         clearTimeout(refrescoPendiente);
         bandaDeFasesActual = null;
+        faseEnVivoActual = null;
+        clearTimeout(refrescoDeFaseEnVivo);
         const ruta = location.hash.replace(/^#\//, "") || "inicio";
         const [nombre, parametro] = ruta.split("/");
         clearTimeout(refrescoDeCorrida);
