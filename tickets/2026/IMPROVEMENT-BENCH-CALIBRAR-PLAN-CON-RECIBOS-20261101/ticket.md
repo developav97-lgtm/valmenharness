@@ -4,7 +4,7 @@ id: IMPROVEMENT-BENCH-CALIBRAR-PLAN-CON-RECIBOS-20261101
 title: Compuerta plan calibrada contra los recibos reales de la semana
 type: IMPROVEMENT
 module: BENCH
-workflow_status: intake
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -46,43 +46,102 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: la decisión de la compuerta `plan` sobre una proposición `criterio_NN` que cae en banda de revisión con valor entre 0,80 y 0,90. Se calibra con los recibos `plan` reales de SaiOpenCloud del 26-oct al 1-nov-2026 (R-CMP-004, `.valmen/features/corrida-eficiente/spec/s4-compuertas/spec.md`). Fuera de alcance: los umbrales firmados (`gate-thresholds` de `.valmen/config.yaml`, que no se tocan), la banda firmada (`bandaFirmada`), las proposiciones de impacto (`sync_impact_*` y demás), la proposición descriptiva `corresponde_a_la_investigacion` y el motivo de `gate-decide` (R-CMP-003, que cubre FEATURE-GATE-DECIDE-MOTIVO-POR-PROPOSICION-20261101).
+- Usuario o rol afectado: el orquestador y los subagentes que corren `valmen gate plan`, y el PO, que hoy recibe esos REVIEW o ve cómo se firman con un texto fijo.
+- Comportamiento actual: un `criterio_NN` en banda produce REVIEW aunque el plan tenga un paso que cita «Cn» y aunque el criterio declare su `test:` con el archivo de prueba nombrado en el plan. En la semana medida, 66 de 101 corridas de `plan` dieron REVIEW y 42 de esas 66 tenían una sola causa: uno o más `criterio_NN` entre 0,80 y 0,90.
+- Comportamiento esperado: un `criterio_NN` en banda con valor de 0,80 o más deja de producir REVIEW cuando el código comprueba en el ticket tres cosas: un paso numerado del plan lo cita como «Cn», el criterio declara un `test:` y el plan nombra el archivo de prueba de ese comando. Fuera de eso no cambia nada: sigue en BLOCK un criterio en 0,00 o bajo `blockAt`; sigue en REVIEW un criterio bajo 0,80, uno sin paso que lo cite, uno sin `test:`, uno cuyo archivo de prueba el plan no nombra, un ticket SECURITY y cualquier otra proposición en banda. El recibo dice qué banda resolvió el código.
 
 ## Diagnóstico
 
 - Causa comprobada (con `ruta:línea`):
+  - Con criterios declarados, el veredicto de `plan` lo dan las proposiciones atómicas por criterio (`packages/gate/src/dynamic.ts:222`, `criterionProposition`), y las fijas pasan a descriptivas (`packages/gate/src/dynamic.ts:741`). El único voto de modelo que queda es «existe en `plan` al menos un paso que satisface este criterio».
+  - `decide` manda a REVIEW toda proposición que vota y queda en banda, salvo las que un respaldo de código resuelve (`packages/gate/src/decide.ts:586-620`). El respaldo existe (R-CMP-001, `RespaldoMecanico` en `packages/gate/src/decide.ts:301`), pero se declara por identificador fijo y solo lo usa `analysis` (`packages/gate/src/definitions.ts:230`). `PLAN_GATE` (`packages/gate/src/definitions.ts:25`) no declara ninguno, y `criterio_NN` no tiene identificador fijo.
+  - El motor ya sabe leer en código si un criterio tiene paso y prueba: `criteriosCitados` (`packages/engine/src/revision-previa.ts:524`) lee las citas «Cn» de los pasos numerados, y `decidirCriterioEnCodigo` (`packages/engine/src/revision-previa.ts:544-568`) exige además que el plan nombre el archivo del comando. Solo lo aplica a los criterios manuales y a los «la prueba pasa» (`packages/engine/src/gate.ts:689-704`). Al criterio `test:` que describe un comportamiento lo responde el modelo, y su duda queda en banda aunque el plan cumpla la misma comprobación.
+  - Medido en los recibos reales: 101 corridas únicas de `plan` (152 líneas en `…/SaiOpenCloud/.valmen/receipts/*.jsonl`, 51 repetidas al anexar `humanDecision`), con 66 REVIEW, 25 APPROVE y 10 BLOCK, en `jev` 87 y `cascade` 14. De 1.743 valores `criterio_NN`, 330 están entre 0,80 y 0,90, 56 entre 0,10 y 0,80 y 18 en 0,10 o menos. De los 66 REVIEW, 42 se resolverían si se resolviera la banda 0,80–0,90 de los criterios. Los otros 24 siguen en REVIEW por un criterio bajo 0,80 (17), por `sync_impact_clientes_desactualizados` (4) o por las dos cosas (3).
+  - Vectores reales con su texto: se reconstruyeron 23 recibos únicos (10 REVIEW y 13 APPROVE). Para eso se probaron todas las versiones de `docs/tickets/2026/<ID>/ticket.md` en el historial git de SaiOpenCloud, con las casillas `[x]` puestas en `[ ]`, y se quedaron las que dan el mismo `stateHash` con `buildGateState` + `hashState` (`packages/engine/src/state.ts:25`, `packages/gate/src/receipt.ts:415`). Con la regla de arriba, 7 de los 10 REVIEW pasan a APPROVE y 6 si se excluye SECURITY. Son FEATURE-INVENTARIO-CONSULTA-API-20261027 plan-2, FEATURE-INVENTARIO-CONSULTA-PANTALLA-20261015 plan-1, FEATURE-INVENTARIO-SERIAL-PANTALLA-20261027 plan-1, IMPROVEMENT-INVENTARIO-DETALLE-PANTALLA-20261027 plan-1, IMPROVEMENT-INVENTARIO-SINCRONIZACION-PANTALLA-20261027 plan-1 y SYNC-AGENTE-CLASE-COMANDO-20261028 plan-3. Ninguno de los 13 APPROVE cambia. Los 3 REVIEW que quedan son legítimos: FEATURE-INVENTARIO-CONFIG-API plan-1 (criterio_17=0,71 y sync en banda), FEATURE-INVENTARIO-DISPONIBLE-SERVICIO plan-1 (once criterios bajo 0,80) e INTEGRATION-INVENTARIO-CANARIO-PILOTO plan-5 (criterio_06=0,44).
+  - Control: los 10 BLOCK de la semana son todos `criterio_NN=0.00`: CANARIO-PILOTO plan-1 a plan-4, SYNC-AGENTE-CLASE-COMANDO plan-1 y plan-2, BUGFIX-DOCTORFACTURAS plan-1, BUGFIX-TERCEROS-EXPORTAR-EXCEL plan-1, CHORE-INVENTARIO-LOTES-PRUEBA plan-1 y FEATURE-INVENTARIO-CONSULTA-API plan-1. El veto del `block` se aplica antes que cualquier respaldo (`packages/gate/src/decide.ts:560-584`), así que ninguno puede cambiar.
+  - Memoria citada: AP-012 (`.valmen/memory/aprendizajes.md:99`, los REVIEW se aprueban sin cambios, pero no hay rechazos para aflojar el umbral) y AP-013 (`.valmen/memory/aprendizajes.md:107`, el ruido entre 0,80 y 0,90 es del evaluador, no de criterios compuestos). Este ticket no afloja el umbral: cambia la pregunta en banda por una comprobación de código, como R-CMP-001 hizo en `analysis`.
 - Hipótesis pendientes:
+  - Los 43 REVIEW sin texto reconstruible no se pueden comprobar, porque no hay versión del ticket con su `stateHash`: el plan se escribió en un worktree antes del commit. La cifra de 42 de 66 es una cota superior. La tasa de conversión medida con texto fue de 7 de 10.
+  - La mediana de `corresponde_a_la_investigacion` es 0,62, pero la proposición es descriptiva con criterios (`packages/gate/src/dynamic.ts:741`) y no causó ninguno de los 66 REVIEW. Su redacción (AP-010, `.valmen/memory/aprendizajes.md:84`) queda fuera de este ticket.
 - Consumidores afectados:
-- Archivos y flujo investigados:
+  - `packages/gate/src/decide.ts:301` (`RespaldoMecanico`) y `:588` (`respaldo` dentro de `decide`): admiten un valor mínimo desde el que se resuelve la banda.
+  - `packages/gate/src/decide.ts:210` (`GateDefinition`) y `packages/gate/src/definitions.ts:25` (`PLAN_GATE`): declaran el respaldo de criterios.
+  - `packages/engine/src/revision-previa.ts:544`: la comprobación en código de paso y prueba de un criterio `test:`.
+  - `packages/engine/src/gate.ts:929` (los respaldos que recibe `decide`) y `:1026` (la nota del recibo).
+  - No cambian, y se dice en el plan: `packages/engine/src/simulate.ts:224` (`valmen gate simulate` llama a `decide` sin respaldos, igual que hoy con R-CMP-001), `packages/engine/src/banda-revision.ts:40` (la repetición con banda firmada lee recibos, no tickets), `packages/engine/src/thresholds.ts:136` (`bandaFirmada`) y `packages/engine/src/criteria-marks.ts:198` (marca un criterio solo si su efecto es `approve`, y el respaldado conserva `review`).
+  - Pruebas que fijan el comportamiento actual: `tests/gate-sin-review-espurio.test.ts:203-216` (C8: `plan` con `criterio_01=0.46` sigue en REVIEW, y `PLAN_GATE.respaldoMecanico` sigue sin definir). Las de `runGate` sobre `plan` con valores 0,85 son `tests/umbrales-por-evaluador.test.ts:88`, `tests/gate-banda-revision.test.ts:251` y `tests/gate-plan-aviso.test.ts`; sus planes no citan «Cn», y la regla no las toca.
+- Archivos y flujo investigados: `valmen gate plan` → `runGate` (`packages/engine/src/gate.ts`) → `gateFor`/`expandGate` (`packages/gate/src/dynamic.ts:639`) → los criterios decididos en código (`packages/engine/src/gate.ts:689`) → el evaluador (`jev` o `cascade`) → `decide` (`packages/gate/src/decide.ts:526`) con `respaldadasPorChequeos` (`packages/gate/src/decide.ts:310`) → `buildReceipt`. Además: `packages/gate/src/criteria.ts:144` (`esCriterioDePrueba`), `packages/engine/src/thresholds.ts:162` (la banda firmada excluye SECURITY), `tests/gate-sin-review-espurio.test.ts` y el adjunto `.valmen/features/corrida-eficiente/assets/revision-corridas-saiopencloud-20261026-1101.md:148-150`.
 - Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+  - Riesgo de aprobar de más: un criterio citado como «Cn» por un paso que no lo satisface de verdad. Se acota de tres formas. Solo aplica desde 0,80, porque el evaluador ya dijo que lo más probable es que esté cubierto. Exige el archivo de prueba nombrado en el plan, que `qa-mechanical` luego corre. Y no levanta ningún BLOCK.
+  - SECURITY queda fuera, igual que en `bandaFirmada` (`packages/engine/src/thresholds.ts:162`).
+  - Los recibos viejos no cambian, porque la decisión se toma al correr. Un recibo nuevo puede ser APPROVE con un `criterio_NN` en `inBand: true`, una forma que R-CMP-001 ya produce en `analysis`.
+  - `gateHash` no cambia, porque se calcula solo con proposiciones y política (`packages/gate/src/receipt.ts:430`).
+- Impactos de sync, migración, Docker o despliegue: ninguno; es lógica pura de la compuerta y del motor, sin datos persistidos nuevos ni cambio de formato del recibo.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), con su respuesta «Apruebo el plan (Recomendado)» del 2026-11-01, porque el ticket cambia una compuerta.
+- Alcance: el respaldo de código para la banda 0,80–0,90 de `criterio_NN` en `plan`, y el fixture de vectores reales que lo calibra. Queda excluido:
+  - `.valmen/config.yaml`, con `gate-thresholds` y la banda firmada;
+  - `corresponde_a_la_investigacion` (AP-010);
+  - las proposiciones de impacto, que siguen votando con su banda;
+  - `valmen gate simulate` (`packages/engine/src/simulate.ts:224`), que sigue sin aplicar respaldos, como hoy con R-CMP-001;
+  - `packages/engine/src/banda-revision.ts:40`;
+  - el motivo de `gate-decide` (R-CMP-003).
+- Pruebas existentes: ninguna se pone en rojo a propósito. `tests/gate-sin-review-espurio.test.ts:214` (`PLAN_GATE.respaldoMecanico` sin definir) sigue siendo cierto, porque el respaldo de criterios es un campo aparte (`respaldoDeCriterios`). Si alguna existente se pone en rojo, se detiene y se reporta en el ticket.
 - Pasos ordenados:
   <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
        «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
        revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
+  1. (C17) Crear `scripts/vectores-plan-de-recibos.mjs`, que escribe `tests/fixtures/recibos-plan-semana-20261026.jsonl`; corre con `node scripts/vectores-plan-de-recibos.mjs <raíz-SaiOpenCloud>` y sigue estos pasos:
+     - lee `<raíz>/.valmen/receipts/*.jsonl` sin modificarlos y toma los recibos `plan` decididos del 2026-10-26 al 2026-11-01, la última línea por id;
+     - reconstruye el texto de cada recibo probando las versiones de `docs/tickets/2026/<ID>/ticket.md` de `git log --all`, con `[x]` puesto en `[ ]`, hasta dar con la que coincide en `stateHash` (`buildGateState` + `hashState`);
+     - escribe `tests/fixtures/recibos-plan-semana-20261026.jsonl`, un vector por línea. Cada vector lleva el id del recibo, `archivo:línea`, el resultado, el tipo, los impactos, las respuestas por proposición y, en los reconstruidos, `Plan` y `Criterios de aceptación`.
+
+     Los vectores elegidos son estos:
+     - los 6 REVIEW sin hueco: FEATURE-INVENTARIO-CONSULTA-API-20261027 plan-2, FEATURE-INVENTARIO-CONSULTA-PANTALLA-20261015 plan-1, FEATURE-INVENTARIO-SERIAL-PANTALLA-20261027 plan-1, IMPROVEMENT-INVENTARIO-DETALLE-PANTALLA-20261027 plan-1, IMPROVEMENT-INVENTARIO-SINCRONIZACION-PANTALLA-20261027 plan-1 y SYNC-AGENTE-CLASE-COMANDO-20261028 plan-3;
+     - SECURITY-SYNC-SETTINGS-SMTP-20261026 plan-1;
+     - INTEGRATION-INVENTARIO-CANARIO-PILOTO-20261015 plan-5;
+     - 2 APPROVE reconstruidos: FEATURE-INVENTARIO-SERIAL-API-20261027 plan-1 y BUGFIX-POS-DESCUENTO-EXISTENCIAS-20261028 plan-1;
+     - los 10 BLOCK, sin texto.
+
+     El fixture sale del script, no de una edición a mano.
+  2. (C1–C11) Pruebas primero, en rojo: crear `tests/gate-plan-calibrado-recibos.test.ts`, que lee el fixture del paso 1, arma las proposiciones con `gateFor(PLAN_GATE, …)` y `partitionByApplicability`, y decide con `decide(…, respaldosDeCriterios(…))`. Cada criterio tiene su caso con nombre:
+     - «C1 los seis vectores reales sin hueco dan approve»;
+     - «C2 los diez BLOCK siguen en block con todos los criterios respaldados»;
+     - «C3 un vector real sin la cita Cn sigue en review», que quita «C6» de los pasos de SERIAL-PANTALLA plan-1;
+     - «C4 un criterio cuyo archivo de prueba el plan no nombra sigue en review»;
+     - «C5 un criterio que solo declara http sigue en review»;
+     - «C6 criterio_06=0.44 de CANARIO-PILOTO plan-5 sigue en review»;
+     - «C7 el vector SECURITY de SYNC-SETTINGS-SMTP sigue en review»;
+     - «C8 con sync_impact_clientes_desactualizados en banda sigue en review», sobre SYNC-AGENTE-CLASE-COMANDO plan-3 con esa proposición en 0,85;
+     - «C9 los vectores approve conservan su veredicto».
+
+     En `runGate`, con `writeFixtureTicket` de `tests/helpers/fixtures.ts`, un plan que cita «C1» y nombra `tests/filtros.test.ts`, y un jev guionado con `criterio_01=0.85`:
+     - «C10 un criterio en 0,85 citado con su archivo de prueba escribe un recibo approve»;
+     - «C11 el motivo del recibo nombra paso_y_prueba_C1=pass».
+
+     Se corre con `npx vitest run tests/gate-plan-calibrado-recibos.test.ts` y se observa en rojo antes del paso 3.
+  3. `packages/gate/src/decide.ts:301`: `RespaldoMecanico` suma `desde?: number`, el valor mínimo desde el que el respaldo resuelve la banda. `respaldo` en `decide` (`packages/gate/src/decide.ts:588`) exige `item.value >= desde`. Sin `desde`, el comportamiento de `analysis` no cambia, y el veto del `block` (`packages/gate/src/decide.ts:560-584`) se sigue aplicando antes. (C2, C6, C12)
+  4. `packages/gate/src/decide.ts:210`: `GateDefinition` suma `respaldoDeCriterios?: { desde: number; excluyeTipos: readonly string[] }`, y `PLAN_GATE` (`packages/gate/src/definitions.ts:25`) declara `respaldoDeCriterios: { desde: 0.8, excluyeTipos: ["SECURITY"] }`. `respaldoMecanico` de `PLAN_GATE` sigue sin definir. (C1, C7)
+  5. `packages/engine/src/revision-previa.ts:544`: se extrae `archivoDelComando` de `decidirCriterioEnCodigo`, sin cambiar su resultado, y se suma `criterioConPasoYPrueba(indice, criterio, ticketText)`. Devuelve `true` solo si se cumplen tres condiciones: `criterio.command` no es `null`, `criteriosCitados(plan)` (`packages/engine/src/revision-previa.ts:524`) contiene el índice, y el plan nombra el archivo de `archivoDelComando` cuando el comando lo tiene. (C3, C4, C5)
+  6. `packages/engine/src/gate.ts`: se exporta `respaldosDeCriterios(definition, criteria, ticketText, tipo)`. Devuelve, para cada criterio que cumple `criterioConPasoYPrueba`, `{ propositionId: "criterio_NN", checkId: "paso_y_prueba_C<n>", desde }`, y una lista vacía si el gate no declara `respaldoDeCriterios` o si `tipo` está en `excluyeTipos`. Se une a `respaldadasPorChequeos` en `packages/engine/src/gate.ts:929`. La nota del recibo de `packages/engine/src/gate.ts:1026` dice «su banda de revisión se resolvió por el chequeo de código paso_y_prueba_C<n>=pass, no por el modelo». (C1, C7, C8, C9, C10, C11)
+  7. Regresión de lo que el cambio toca, cada archivo con su comando: `npx vitest run tests/gate-sin-review-espurio.test.ts` (respaldo de `analysis` y C8 de `plan`), `npx vitest run tests/umbrales-por-evaluador.test.ts`, `npx vitest run tests/gate-banda-revision.test.ts`, `npx vitest run tests/gate-plan-aviso.test.ts` y `npx tsc --build tsconfig.build.json`. (C12, C13, C14, C15, C16)
+- Impactos declarados: ninguno. No hay sincronización, migración ni contenedores: es lógica pura de `@valmen/gate` y `@valmen/engine`, y el recibo conserva su formato.
   <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
        sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
        migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
+- Tamaño previsto: unas 420 líneas (70 de producción, 100 del script, 250 de pruebas), más unas 22 líneas de fixture con un vector por línea, 17 criterios.
   <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
        «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
        `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
+- Si excede el tope: no excede el tope.
   <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
        «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
        esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
        pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+- Rollback (obligatorio): revertir el commit del ticket. Para desactivarlo sin revertir, quitar `respaldoDeCriterios` de `PLAN_GATE` en `packages/gate/src/definitions.ts:25`: `respaldosDeCriterios` devuelve la lista vacía y `plan` vuelve a dar REVIEW por la banda. Los recibos ya escritos no cambian, y no hay datos ni configuración que deshacer.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -91,7 +150,40 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-CMP-004: La compuerta plan DEBE calibrarse contra los recibos reales de la semana
+- [ ] C1. (R-CMP-004) Con los seis vectores reales sin hueco del fixture, la decisión de `plan` es `approve`.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C1 " -->
+- [ ] C2. (R-CMP-004) Con los diez vectores BLOCK de la semana, la decisión sigue en `block` aunque todos sus criterios tengan paso con prueba.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C2 " -->
+- [ ] C3. Con un vector real en banda cuyo «Cn» ningún paso cita, la decisión sigue en `review`.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C3 " -->
+- [ ] C4. Con un criterio en banda cuyo archivo de prueba el plan no nombra, la decisión sigue en `review`.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C4 " -->
+- [ ] C5. Con un criterio en banda que solo declara `http:`, la decisión sigue en `review`.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C5 " -->
+- [ ] C6. Con `criterio_06=0.44` del vector real de INTEGRATION-INVENTARIO-CANARIO-PILOTO-20261015 plan-5, la decisión sigue en `review`.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C6 " -->
+- [ ] C7. Con el vector real de SECURITY-SYNC-SETTINGS-SMTP-20261026 plan-1, la decisión sigue en `review`.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C7 " -->
+- [ ] C8. Con `sync_impact_clientes_desactualizados` en banda junto a criterios respaldados, la decisión sigue en `review`.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C8 " -->
+- [ ] C9. Los vectores reales `approve` del fixture conservan su veredicto.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C9 " -->
+- [ ] C10. Con un criterio en 0,85 que un paso cita con su archivo de prueba, `valmen gate plan` escribe un recibo `approve`.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C10 " -->
+- [ ] C11. Con esa banda resuelta, el motivo del recibo nombra `paso_y_prueba_C1=pass`.
+      <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C11 " -->
+- [ ] C12. Las pruebas de `tests/gate-sin-review-espurio.test.ts` pasan.
+      <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
+- [ ] C13. Las pruebas de `tests/umbrales-por-evaluador.test.ts` pasan.
+      <!-- test: npx vitest run tests/umbrales-por-evaluador.test.ts -->
+- [ ] C14. Las pruebas de `tests/gate-banda-revision.test.ts` pasan.
+      <!-- test: npx vitest run tests/gate-banda-revision.test.ts -->
+- [ ] C15. Las pruebas de `tests/gate-plan-aviso.test.ts` pasan.
+      <!-- test: npx vitest run tests/gate-plan-aviso.test.ts -->
+- [ ] C16. El monorepo compila sin errores de tipos.
+      <!-- test: npx tsc --build tsconfig.build.json -->
+- [ ] C17. El fixture `tests/fixtures/recibos-plan-semana-20261026.jsonl` sale de `scripts/vectores-plan-de-recibos.mjs` sin edición a mano.
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -153,6 +245,78 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:37:30.970Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo se resuelve la banda 0,80–0,90 de criterio_NN en la compuerta plan?\",\"eleccion\":\"Respaldo de código por criterio: un paso cita Cn, el criterio declara test: y el plan nombra su archivo de prueba; desde 0,80 y sin levantar ningún BLOCK\",\"alternativas\":[\"Bajar approveAt de plan a 0,80\",\"Banda firmada en gate-thresholds\",\"Respaldo de código por criterio\"],\"criterio\":\"Bajar el umbral o firmar una banda lo decide una persona y no está permitido tocar .valmen/config.yaml; el respaldo replica R-CMP-001 y en 23 vectores reales reconstruidos pasa 7 de 10 REVIEW a APPROVE sin cambiar ningún APPROVE ni BLOCK. Delegación DEL-20261101-001.\",\"fuente\":\"packages/gate/src/decide.ts:586-620; packages/engine/src/revision-previa.ts:544-568; AP-012 .valmen/memory/aprendizajes.md:99\",\"reversion\":\"Quitar respaldoDeCriterios de PLAN_GATE (packages/gate/src/definitions.ts:25) o revertir el commit del ticket\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:37:31.396Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿El respaldo de criterios se aplica a tickets SECURITY y a los que declaran impactos?\",\"eleccion\":\"Se excluye SECURITY; los tickets con impacto sí lo reciben, porque sus proposiciones de impacto siguen votando y no se respaldan\",\"alternativas\":[\"Aplicarlo a todos\",\"Excluir SECURITY\",\"Excluir SECURITY e impactos como bandaFirmada\"],\"criterio\":\"Opción conservadora alineada con bandaFirmada para SECURITY; excluir impactos dejaría fuera 17 de los 42 REVIEW resolubles sin ganar control, porque sync_impact_* en banda sigue dando REVIEW. Delegación DEL-20261101-001.\",\"fuente\":\"packages/engine/src/thresholds.ts:162; recibos plan 26-oct a 1-nov de SaiOpenCloud\",\"reversion\":\"Cambiar la condición de tipo en la función que arma los respaldos de criterios en packages/engine/src/gate.ts\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:37:35.876Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:41:30.412Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:53:19.405Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan Andrade (recibo GR-20261102-IMPROVEMENT-BENCH-CALIBRAR-PLAN-CON-RECIBOS-20261101-plan-1, canal cli, decidida 2026-11-02T00:53:19.396Z): Apruebo el plan (Recomendado): criterio_08 quedó en 0,895 dentro de la banda que este ticket calibra; el PO aprobó el cambio de compuerta con AskUserQuestion el 2026-11-01"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:53:19.814Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:de582e3ef14e3b7e3cb683a4b5a87939b127dec6d524fe735892ae7385deb581\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:53:20.198Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan Andrade (fuente cli), plan sha256:de582e3ef14e3b7e3cb683a4b5a87939b127dec6d524fe735892ae7385deb581."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:53:20.198Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
