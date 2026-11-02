@@ -4,7 +4,7 @@ id: DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101
 title: Skill de corrida con subagente por fase, relevo, sesión por feature y retomar
 type: DOCS
 module: ADAPTER
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -85,7 +85,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el veredicto cierra `planned → approved` y el plan cambia una prueba existente a propósito); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisiones del agente con fuente DEL-20261101-001: D-001 el archivo de estado vive en `~/.valmen/corridas/<proyecto>-<JORNADA>.md`, fuera de todo checkout; D-002 el brief de verificación lo escribe el orquestador en un archivo y él corre `valmen add-evidence`, sin comando nuevo; D-003 al retomar, un worktree en `in_progress` se commitea WIP en su rama y sigue con un subagente nuevo, sin integrarse a medias; D-004 la versión sube a 1.6.0 y la aserción de `tests/skill-corrida-orquestada.test.ts:57` cambia a propósito.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), con su respuesta «Apruebo el plan (Recomendado)» del 2026-11-01; la política por defecto no cubre DOCS.
 - Alcance y exclusiones: `skills/corrida-orquestada/SKILL.md`, `skills/corrida-orquestada/referencias/decisiones-e-ids.md`, `skills/corrida-orquestada/referencias/cierre.md`, dos referencias nuevas (`skills/corrida-orquestada/referencias/subagentes-por-fase.md` y `skills/corrida-orquestada/referencias/relevo-y-retomar.md`), su copia byte a byte en `.valmen/skills/corrida-orquestada/`, la prueba nueva `tests/skill-corrida-relevo-retomar.test.ts` y la línea `tests/skill-corrida-orquestada.test.ts:57`. No se toca código de `packages/` (el brief ya declara el subagente nuevo en `packages/engine/src/journey-brief.ts:153`), ni `.valmen/config.yaml` (`skill-budget` sigue en 6500), ni la skill `corrida-delegada`. No se agrega un comando de brief de verificación (D-002) ni se automatiza el archivo de estado: es texto que el orquestador escribe.
 - Pasos ordenados:
   1. Pruebas primero, en rojo: `tests/skill-corrida-relevo-retomar.test.ts` con un `it` por criterio nombrado «C1:» … «C19:», sobre `CUERPO` (`skills/corrida-orquestada/SKILL.md` sin frontmatter, con `\s+` aplanado y sin `**`) y `RECORRIDO` (cuerpo más cada `referencias/*.md`, como `tests/skill-corrida-orquestada.test.ts:33-43`); C17 con el laboratorio de `tests/skills-catalogo-tope.test.ts:423-430` (`adoptProject` + `syncProject` en un `mkdtempSync` con `skill-budget: 6500`, y `expect(stdout).not.toContain("La skill \`corrida-orquestada\` pasa del presupuesto")`); C19 con la comparación de `tests/skills-catalogo-tope.test.ts:407-421` (SKILL.md y cada referencia, por nombre y contenido). Cambiar a propósito `tests/skill-corrida-orquestada.test.ts:57` de `1\.5\.0` a `1\.6\.0` (D-004). Correr `npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-orquestada.test.ts` y ver en rojo C1–C16, C18 y C19. (C1–C19)
@@ -273,6 +273,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:54:40.788Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:2f33f33a0d53b312f2e153f695ad1b933876db3155777fda84fe774f9b9f9071\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:54:41.260Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan Andrade (fuente cli), plan sha256:2f33f33a0d53b312f2e153f695ad1b933876db3155777fda84fe774f9b9f9071."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:54:41.260Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
