@@ -356,6 +356,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:00:41.595Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":309,\"borradas\":17,\"total\":326,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"skills/corrida-orquestada/SKILL.md\",\"skills/corrida-orquestada/referencias/cierre.md\",\"skills/corrida-orquestada/referencias/decisiones-e-ids.md\",\"skills/corrida-orquestada/referencias/relevo-y-retomar.md\",\"skills/corrida-orquestada/referencias/subagentes-por-fase.md\",\"tests/skill-corrida-orquestada.test.ts\",\"tests/skill-corrida-relevo-retomar.test.ts\"]}"
   }
 ]
 ```
