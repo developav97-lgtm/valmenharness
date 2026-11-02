@@ -252,6 +252,8 @@ Comandos:
                             (execution.base-branch, main si falta)
                             y los respaldos de sync vencidos (backup-retention-days, 30 por
                             defecto); sin --confirm no quita nada.
+                            --confirm se niega en una sesión de agente (CLAUDECODE o
+                            VALMEN_UNATTENDED): lo confirma la persona.
   adopt [--dry-run] [--machine-id <id>] [--codegraph]
                             Incorpora el harness a un proyecto existente. Ofrece
                             CodeGraph; con --codegraph lo indexa (init o sync), solo
@@ -484,6 +486,9 @@ Comandos:
                             en cada decisión que el agente toma en su nombre.
   delegation status|next [--delegation <DEL-…>]
                             Dónde va la delegación; next dice el ticket que sigue.
+  delegation finish [--delegation <DEL-…>]
+                            Cierra la delegación al terminar la corrida: anota cuántos tickets
+                            se cerraron y cuáles quedan.
   delegation advance --id <ID> [--reason <por qué>] [--evaluator cascade]
                             Del análisis a in_progress: corre las compuertas, aprueba una
                             REVIEW solo con --reason y se detiene ante BLOCK o un gate

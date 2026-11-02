@@ -62,7 +62,11 @@ function agregarRespaldo(l: Laboratorio, marca: string): string {
 }
 
 function limpiar(l: Laboratorio, flags: Record<string, string | true> = {}) {
-  return cleanupCommand(defaultPaths(l.root), flags, { home: l.home, ahora: AHORA });
+  return cleanupCommand(defaultPaths(l.root), flags, {
+    home: l.home,
+    ahora: AHORA,
+    env: {},
+  });
 }
 
 interface Elemento {
@@ -240,7 +244,7 @@ describe("R-LIM-002: solo con --confirm quita lo que la vista previa listó", ()
     cleanupCommand(
       defaultPaths(l.root),
       { confirm: true },
-      { home: l.home, git, ahora: AHORA },
+      { home: l.home, git, ahora: AHORA, env: {} },
     );
     expect(existiaAlQuitar).toEqual([true]);
     expect(readdirSync(carpetaDeRecibos)).toEqual(["20261011T120000Z.json"]);
