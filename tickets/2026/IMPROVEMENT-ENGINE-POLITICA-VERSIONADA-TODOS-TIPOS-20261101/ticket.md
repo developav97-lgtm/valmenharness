@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101
 title: Política por defecto versionada que cubre todos los tipos salvo SECURITY
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -99,33 +99,33 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-POL-001): un plan DOCS de riesgo `normal`, sin impactos y con la compuerta `plan` en APPROVE sale elegible por `POLITICA-POR-DEFECTO`.
+- [x] C1 (R-POL-001): un plan DOCS de riesgo `normal`, sin impactos y con la compuerta `plan` en APPROVE sale elegible por `POLITICA-POR-DEFECTO`.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C1:" -->
-- [ ] C2 (R-POL-001): ese plan DOCS, aprobado por la política, deja el ticket en `approved`.
+- [x] C2 (R-POL-001): ese plan DOCS, aprobado por la política, deja el ticket en `approved`.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C2:" -->
-- [ ] C3 (R-POL-001): un plan CLAUDIO de riesgo `normal`, sin impactos y con la compuerta en APPROVE sale elegible por `POLITICA-POR-DEFECTO`.
+- [x] C3 (R-POL-001): un plan CLAUDIO de riesgo `normal`, sin impactos y con la compuerta en APPROVE sale elegible por `POLITICA-POR-DEFECTO`.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C3:" -->
-- [ ] C4 (R-POL-001): un plan SECURITY con la compuerta en APPROVE no sale elegible, con un motivo que dice que lo aprueba una persona.
+- [x] C4 (R-POL-001): un plan SECURITY con la compuerta en APPROVE no sale elegible, con un motivo que dice que lo aprueba una persona.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C4:" -->
-- [ ] C5 (R-POL-001): las opciones de la pantalla de autorizaciones ofrecen los nueve tipos de `TICKET_TYPES` salvo SECURITY.
+- [x] C5 (R-POL-001): las opciones de la pantalla de autorizaciones ofrecen los nueve tipos de `TICKET_TYPES` salvo SECURITY.
       <!-- test: npx vitest run tests/pantalla-autorizaciones.test.ts -t "C8 a C12" -->
-- [ ] C6 (R-POL-001): una persona puede crear una autorización de aprobación con el tipo DOCS.
+- [x] C6 (R-POL-001): una persona puede crear una autorización de aprobación con el tipo DOCS.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C6:" -->
-- [ ] C7 (R-POL-002): la versión del 2026-10-13 conserva el hash `sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a`.
+- [x] C7 (R-POL-002): la versión del 2026-10-13 conserva el hash `sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a`.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C7:" -->
-- [ ] C8 (R-POL-002): un ticket `approved` por la versión del 2026-10-13 pasa a `in_progress` después de la ampliación.
+- [x] C8 (R-POL-002): un ticket `approved` por la versión del 2026-10-13 pasa a `in_progress` después de la ampliación.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C8:" -->
-- [ ] C9 (R-POL-002): una aprobación nueva por la política cita el hash de la versión del 2026-11-01.
+- [x] C9 (R-POL-002): una aprobación nueva por la política cita el hash de la versión del 2026-11-01.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C9:" -->
-- [ ] C10 (R-POL-002): la lista de aprobaciones automáticas muestra una aprobación de la versión del 2026-10-13 con estado `vigente`.
+- [x] C10 (R-POL-002): la lista de aprobaciones automáticas muestra una aprobación de la versión del 2026-10-13 con estado `vigente`.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C10:" -->
-- [ ] C11 (R-POL-003): con `POLITICA-POR-DEFECTO` revocada, ni un plan BUGFIX ni uno DOCS salen elegibles.
+- [x] C11 (R-POL-003): con `POLITICA-POR-DEFECTO` revocada, ni un plan BUGFIX ni uno DOCS salen elegibles.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C11:" -->
-- [ ] C12 (R-POL-003): con `POLITICA-POR-DEFECTO` revocada, una aprobación registrada por la versión del 2026-10-13 deja de valer.
+- [x] C12 (R-POL-003): con `POLITICA-POR-DEFECTO` revocada, una aprobación registrada por la versión del 2026-10-13 deja de valer.
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C12:" -->
-- [ ] C13 (regresión): las pruebas existentes de autorización, elegibilidad, política por defecto, revisor, ratificación y Mission Control siguen en verde.
+- [x] C13 (regresión): las pruebas existentes de autorización, elegibilidad, política por defecto, revisor, ratificación y Mission Control siguen en verde.
       <!-- test: npx vitest run tests/politica-por-defecto.test.ts tests/autorizacion-aprobacion.test.ts tests/autorizacion-aprobacion-canales.test.ts tests/elegibilidad-aprobacion.test.ts tests/agente-revisor.test.ts tests/decisiones-del-agente.test.ts tests/jornada-reporte.test.ts tests/proyecto-ajustes-servidor.test.ts tests/vista-proyecto-ajustes.test.ts tests/revocar-autorizacion-pantalla.test.ts tests/pantalla-autorizaciones.test.ts -->
-- [ ] C14 (regresión): la compilación de producción pasa sin errores.
+- [x] C14 (regresión): la compilación de producción pasa sin errores.
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -136,11 +136,26 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado, en orden de prueba primero:
+
+- `tests/politica-por-defecto-versiones.test.ts` (nueva, 11 pruebas C1–C4, C6–C12): vista en rojo antes de implementar (7 fallaban: C1, C2, C3, C4, C6, C7, C9; C8, C10, C11 y C12 pasaban y fijan lo que el cambio podía romper).
+- `packages/engine/src/approval-authorization.ts`: `TIPOS_APROBABLES` suma `DOCS` y `CLAUDIO` (sigue sin SECURITY); `POLITICA_POR_DEFECTO_20261013` congelada con campos literales (hash `sha256:c1bb46dd…` intacto); `POLITICA_POR_DEFECTO` es la versión del 2026-11-01 con la frase del PO; `VERSIONES_DE_POLITICA_POR_DEFECTO`, `politicaPorDefectoEn(ahora)` y `politicaPorDefectoVigente(root, ahora)`; `autorizacionesQueRespaldan` agrega todas las versiones y `autorizacionDeAprobacionQueCubre` solo la vigente a `ahora`.
+- `packages/engine/src/approval-eligibility.ts`: la lista de vigentes usa `politicaPorDefectoVigente`; el motivo de SECURITY dice «lo aprueba una persona»; `listarAprobacionesAutomaticas` incluye todas las versiones.
+- `packages/server/src/approval-autorizaciones.ts`: `estadoPorDefecto` consulta `politicaPorDefectoVigente`.
+- `tests/pantalla-autorizaciones.test.ts` («C8 a C12 las constantes del motor»): la lista de `approval.types` pasa a nueve tipos. Único cambio a una prueba existente, declarado por el plan (D-002).
+
+Ninguna otra prueba existente se puso en rojo. No se tocó `.valmen/approval/authorizations.jsonl`.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (el worktree del ticket). Requisitos: Node 24 y `npm install` hecho; sin servicios externos.
+
+- `npx vitest run tests/politica-por-defecto-versiones.test.ts` — esperado: 11 pruebas en verde (C1–C4, C6–C12).
+- `npx vitest run tests/pantalla-autorizaciones.test.ts -t "C8 a C12"` — esperado: verde; los nueve tipos con `DOCS` y `CLAUDIO` al final (C5).
+- `npx vitest run tests/politica-por-defecto.test.ts tests/autorizacion-aprobacion.test.ts tests/autorizacion-aprobacion-canales.test.ts tests/elegibilidad-aprobacion.test.ts tests/agente-revisor.test.ts tests/decisiones-del-agente.test.ts tests/jornada-reporte.test.ts tests/proyecto-ajustes-servidor.test.ts tests/vista-proyecto-ajustes.test.ts tests/revocar-autorizacion-pantalla.test.ts tests/pantalla-autorizaciones.test.ts` — esperado: 11 archivos, 280 pruebas en verde (C13).
+- `npx tsc --build tsconfig.build.json` — esperado: sin salida y código 0 (C14).
+
+Validación manual: ninguna requerida. Tras integrar, el PO puede ver en Mission Control que la política por defecto lista nueve tipos y que las aprobaciones ya hechas con la versión del 2026-10-13 siguen `vigente`.
 
 ## QA
 
@@ -169,7 +184,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Sesión del subagente de implementación (claude-sonnet-5-5); no expone los números de la sesión. El gasto completo queda en la sesión orquestadora.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet-5-5-sin-numeros-expuestos",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -260,6 +291,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:56:42.726Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:59:30.710Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:00:07.832Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

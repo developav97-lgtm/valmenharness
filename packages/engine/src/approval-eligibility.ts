@@ -34,13 +34,14 @@ import {
   ETAPAS_APROBABLES,
   RIESGOS_APROBABLES,
   TIPOS_APROBABLES,
-  POLITICA_POR_DEFECTO,
+  VERSIONES_DE_POLITICA_POR_DEFECTO,
   autorizacionDeAprobacionQueCubre,
   autorizacionQueRespalda,
   autorizacionesDeAprobacionVigentes,
   cupoRestanteDeAprobacion,
   hayUsoDeCupoDeAprobacion,
   leerAutorizacionesDeAprobacion,
+  politicaPorDefectoVigente,
   registrarUsoDeCupoDeAprobacion,
 } from "./approval-authorization.js";
 import { type RegistryPaths, findAllTickets, findTicket } from "./discovery.js";
@@ -227,18 +228,17 @@ export function elegibilidadDeAprobacion(
         `impactos ${impactosDelTicket.length === 0 ? "ninguno" : impactosDelTicket.join(", ")} y etapa ${etapa}`,
     );
   } else {
-    const politica = autorizacionQueRespalda(
-      paths.root,
-      POLITICA_POR_DEFECTO.id,
-      POLITICA_POR_DEFECTO.hash,
-      ahora,
-    );
+    const politica = politicaPorDefectoVigente(paths.root, ahora);
     const vigentes = [
       ...autorizacionesDeAprobacionVigentes(paths.root, ahora),
       ...(politica?.estado === "vigente" ? [politica] : []),
     ];
     if (esSecurity) {
-      regla("autorizacion", false, "un ticket SECURITY no admite autorización");
+      regla(
+        "autorizacion",
+        false,
+        "un ticket SECURITY no admite autorización: lo aprueba una persona",
+      );
     } else if (!riesgoConocido) {
       regla(
         "autorizacion",
@@ -557,7 +557,11 @@ export function listarAprobacionesAutomaticas(
 ): ListaDeAprobacionesAutomaticas {
   const autorizaciones = [
     ...leerAutorizacionesDeAprobacion(paths.root, opciones.ahora ?? new Date()),
-    { ...POLITICA_POR_DEFECTO, estado: "vigente" as const, revocacion: null },
+    ...VERSIONES_DE_POLITICA_POR_DEFECTO.map((v) => ({
+      ...v,
+      estado: "vigente" as const,
+      revocacion: null,
+    })),
   ];
   const aprobaciones: AprobacionAutomaticaListada[] = [];
   const omitidos: string[] = [];

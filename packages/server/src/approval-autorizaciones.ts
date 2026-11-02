@@ -9,12 +9,11 @@
 import { existsSync, readFileSync } from "node:fs";
 
 import {
-  POLITICA_POR_DEFECTO,
   POLITICA_POR_DEFECTO_ID,
   approvalAuthorizationsPath,
-  autorizacionQueRespalda,
   crearAutorizacionDeAprobacion,
   leerAutorizacionesDeAprobacion,
+  politicaPorDefectoVigente,
   revocarAutorizacionDeAprobacion,
 } from "@valmen/engine";
 import { toFailure } from "@valmen/core";
@@ -41,7 +40,7 @@ export interface EstadoPorDefecto {
 }
 
 function estadoPorDefecto(root: string, ahora: Date): EstadoPorDefecto {
-  const a = autorizacionQueRespalda(root, POLITICA_POR_DEFECTO_ID, POLITICA_POR_DEFECTO.hash, ahora);
+  const a = politicaPorDefectoVigente(root, ahora);
   if (a !== undefined) {
     return { id: POLITICA_POR_DEFECTO_ID, estado: a.estado, revocacion: a.revocacion };
   }
