@@ -2,7 +2,7 @@
 schema_version: 2
 id: corrida-eficiente
 title: Corridas orquestadas más baratas, sin trámite y que aguantan un corte
-state: decomposed
+state: complete
 created: 2026-11-01
 updated: 2026-11-01
 ---

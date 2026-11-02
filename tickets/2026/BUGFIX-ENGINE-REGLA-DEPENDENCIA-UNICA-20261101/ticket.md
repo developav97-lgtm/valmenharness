@@ -4,8 +4,8 @@ id: BUGFIX-ENGINE-REGLA-DEPENDENCIA-UNICA-20261101
 title: Una sola regla de dependencia cumplida en ola, selección, delegación y cierre
 type: BUGFIX
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -156,16 +156,66 @@ Directorio de ejecución: la raíz del repositorio (el worktree de la rama `valm
 
 Resultado de esta sesión: C1–C14 28/28; C15 234 pasan y 48 omitidas; C16 10/10; C17 sin errores. Validación manual: ninguna (lógica del motor, sin interfaz). Limitación: la suite completa la corre el orquestador al integrar.
 
+- Resultado del PO: necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Pruebas del ticket sobre main integrado: npx vitest run tests/approve-close-shortcut.test.ts tests/cierre-criterios.test.ts tests/cierre-honesto.test.ts tests/code-review-exigida-entregas.test.ts tests/decisiones-del-agente.test.ts tests/delegation.test.ts tests/equivalence-ticketpy.test.ts tests/feature-verify.test.ts tests/jornada-reporte.test.ts tests/journey-selection.test.ts tests/journey-wave.test.ts tests/mcp-server.test.ts tests/regla-dependencia.test.ts tests/transitions.test.ts -> 14 archivos -> Test Files 13 passed | 1 skipped (14)  Tests 272 passed | 48 skipped (320) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "environment": "local, main a075685f, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "automated-test",
+    "description": "Pruebas del ticket sobre main integrado: npx vitest run tests/approve-close-shortcut.test.ts tests/cierre-criterios.test.ts tests/cierre-honesto.test.ts tests/code-review-exigida-entregas.test.ts tests/decisiones-del-agente.test.ts tests/delegation.test.ts tests/equivalence-ticketpy.test.ts tests/feature-verify.test.ts tests/jornada-reporte.test.ts tests/journey-selection.test.ts tests/journey-wave.test.ts tests/mcp-server.test.ts tests/regla-dependencia.test.ts tests/transitions.test.ts -> 14 archivos -> Test Files 13 passed | 1 skipped (14)  Tests 272 passed | 48 skipped (320) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "worktree:sha256:7e61c83a3f5f2164f26d49f4a1bc32221032f7389120af86884a8d024c55c14b",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/delegation.ts",
+      "packages/engine/src/dependencias.ts",
+      "packages/engine/src/index.ts",
+      "packages/engine/src/journey-selection.ts",
+      "packages/engine/src/journey-wave.ts",
+      "packages/engine/src/transition.ts",
+      "tests/journey-selection.test.ts",
+      "tests/regla-dependencia.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -177,7 +227,19 @@ Resultado de esta sesión: C1–C14 28/28; C15 234 pasan y 48 omitidas; C16 10/1
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "Una sola función (dependencias.ts) decide si una dependencia está cumplida, entregada e integrada, en ola, selección y delegación; el cierre exige la dependencia cerrada.",
+    "functional_summary": "Un ticket empieza cuando su dependencia está entregada e integrada y no se cierra antes que ella.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Cambia la selección de la ola; las pruebas declaradas del plan (D-005) lo reflejan."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -198,6 +260,36 @@ Resultado de esta sesión: C1–C14 28/28; C15 234 pasan y 48 omitidas; C16 10/1
     "source": "manual:subagente de implementación (Claude Code, sonnet) lanzado por el orquestador",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a5e156a25d16d5224",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a5e156a25d16d5224, leído de su transcripción. claude-opus-5-5: entrada 142, escritura de caché 173033, lectura de caché 8392124, salida 41907. El total incluye la caché leída.",
+    "input_tokens": 173175,
+    "output_tokens": 41907,
+    "total_tokens": 8607206,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a5e156a25d16d5224",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a819b67c84c8e319c",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a819b67c84c8e319c, leído de su transcripción. claude-sonnet-5-5: entrada 98, escritura de caché 141230, lectura de caché 6692400, salida 40543. El total incluye la caché leída.",
+    "input_tokens": 141328,
+    "output_tokens": 40543,
+    "total_tokens": 6874271,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a819b67c84c8e319c",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -371,6 +463,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":596,\"borradas\":66,\"total\":662,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:13.007Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:09:57.445Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:09:58.230Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:46.449Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-003\",\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"EVENT-011\",\"D-005\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:26.851Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:27.267Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:27.763Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:28.084Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:28.325Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:28.561Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:28.803Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

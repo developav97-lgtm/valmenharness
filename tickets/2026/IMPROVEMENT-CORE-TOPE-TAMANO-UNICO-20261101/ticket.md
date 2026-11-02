@@ -4,8 +4,8 @@ id: IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101
 title: Un solo tope de líneas leído de la configuración al descomponer y al entregar
 type: IMPROVEMENT
 module: CORE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -165,16 +165,69 @@ Hecha según el plan aprobado, en modo harness completo.
 - Entorno: Node 24; sin red ni servicios (los `fetch` de C10 y C11 son falsos).
 - Limitación: la suite completa la corre el orquestador al integrar. `tsc --noEmit -p tsconfig.json` ya traía un error en `tests/vista-tickets-turno.test.ts`, ajeno al ticket.
 
+- Resultado del PO: necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Pruebas del ticket sobre main integrado: npx vitest run tests/entrega-tope.test.ts tests/feature-decompose.test.ts tests/features-view.test.ts tests/materializar-feature.test.ts tests/plan-tamano.test.ts tests/tope-tamano-descomposicion.test.ts tests/tope-unico.test.ts -> 7 archivos -> Test Files 7 passed (7)  Tests 143 passed (143) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "environment": "local, main a075685f, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "automated-test",
+    "description": "Pruebas del ticket sobre main integrado: npx vitest run tests/entrega-tope.test.ts tests/feature-decompose.test.ts tests/features-view.test.ts tests/materializar-feature.test.ts tests/plan-tamano.test.ts tests/tope-tamano-descomposicion.test.ts tests/tope-unico.test.ts -> 7 archivos -> Test Files 7 passed (7)  Tests 143 passed (143) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "worktree:sha256:5e85e775f69a0ff8a2be3a09d28b44ed7e03b359b520a41700f32f503e985df3",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/features.ts",
+      "packages/engine/src/decompose.ts",
+      "packages/engine/src/materialize.ts",
+      "packages/engine/src/tamano-entrega.ts",
+      "packages/engine/src/tope-descomposicion.ts",
+      "packages/server/src/server.ts",
+      "tests/entrega-tope.test.ts",
+      "tests/feature-decompose.test.ts",
+      "tests/plan-tamano.test.ts",
+      "tests/tope-tamano-descomposicion.test.ts",
+      "tests/tope-unico.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -186,7 +239,19 @@ Hecha según el plan aprobado, en modo harness completo.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "Un solo tope de líneas, delivery-budget de la configuración, al descomponer, materializar y entregar; la constante de 900 deja de ser propia.",
+    "functional_summary": "La descomposición y el aviso de entrega comparan contra el mismo número, 900 por decisión del PO.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Sin migración; delivery-budget del harness pasa a 900."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -207,6 +272,36 @@ Hecha según el plan aprobado, en modo harness completo.
     "source": "manual:subagente de implementación sin contador de tokens expuesto",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a4f6f59c78e2a9c40",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a4f6f59c78e2a9c40, leído de su transcripción. claude-opus-5-5: entrada 108, escritura de caché 153900, lectura de caché 5889002, salida 34444. El total incluye la caché leída.",
+    "input_tokens": 154008,
+    "output_tokens": 34444,
+    "total_tokens": 6077454,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a4f6f59c78e2a9c40",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a196f55f69652e208",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a196f55f69652e208, leído de su transcripción. claude-sonnet-5-5: entrada 72, escritura de caché 142867, lectura de caché 3878677, salida 23775. El total incluye la caché leída.",
+    "input_tokens": 142939,
+    "output_tokens": 23775,
+    "total_tokens": 4045391,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a196f55f69652e208",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -353,6 +448,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":458,\"borradas\":147,\"total\":605,\"tope\":600,\"pasaElTope\":true,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:18.490Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:09:56.170Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:09:56.675Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:51.998Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-009\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:24.376Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:24.807Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:25.183Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:25.438Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:25.782Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:26.073Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:26.339Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

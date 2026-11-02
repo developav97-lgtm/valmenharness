@@ -4,8 +4,8 @@ id: IMPROVEMENT-BENCH-CALIBRAR-PLAN-CON-RECIBOS-20261101
 title: Compuerta plan calibrada contra los recibos reales de la semana
 type: IMPROVEMENT
 module: BENCH
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -229,16 +229,65 @@ Validación manual (C17): `node scripts/vectores-plan-de-recibos.mjs /Users/juan
 
 Cobertura honesta: sin `respaldoDeCriterios` en `PLAN_GATE` fallan C1, C2, C3, C5, C8, C10 y C11; con `desde: 0` y sin `excluyeTipos` fallan C6 y C7.
 
+- Resultado del PO: necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Pruebas del ticket sobre main integrado: npx vitest run tests/gate-banda-revision.test.ts tests/gate-plan-aviso.test.ts tests/gate-plan-calibrado-recibos.test.ts tests/gate-sin-review-espurio.test.ts tests/umbrales-por-evaluador.test.ts -> 5 archivos -> Test Files 5 passed (5)  Tests 72 passed (72) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "environment": "local, main a075685f, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "automated-test",
+    "description": "Pruebas del ticket sobre main integrado: npx vitest run tests/gate-banda-revision.test.ts tests/gate-plan-aviso.test.ts tests/gate-plan-calibrado-recibos.test.ts tests/gate-sin-review-espurio.test.ts tests/umbrales-por-evaluador.test.ts -> 5 archivos -> Test Files 5 passed (5)  Tests 72 passed (72) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "worktree:sha256:5e8da71bc85dd56bcb6a34295965dd82d361327169f0862c3aec8960bb53277a",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/gate.ts",
+      "packages/engine/src/revision-previa.ts",
+      "packages/gate/src/decide.ts",
+      "packages/gate/src/definitions.ts",
+      "scripts/vectores-plan-de-recibos.mjs",
+      "tests/fixtures/recibos-plan-semana-20261026.jsonl",
+      "tests/gate-plan-calibrado-recibos.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -250,7 +299,19 @@ Cobertura honesta: sin `respaldoDeCriterios` en `PLAN_GATE` fallan C1, C2, C3, C
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "La compuerta plan aprueba un criterio entre 0,80 y 0,90 si el plan tiene un paso que lo cita y una prueba nombrada; SECURITY queda fuera; validado con vectores reales.",
+    "functional_summary": "Menos REVIEW de trámite en plan sin aprobar planes con huecos.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Cambia la decisión de la compuerta plan, aprobado por el PO."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -271,6 +332,36 @@ Cobertura honesta: sin `respaldoDeCriterios` en `PLAN_GATE` fallan C1, C2, C3, C
     "source": "manual:subagente-sonnet-implementacion-sin-cifras-expuestas",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a1a4a52e8401ab27f",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a1a4a52e8401ab27f, leído de su transcripción. claude-opus-5-5: entrada 166, escritura de caché 211029, lectura de caché 13605628, salida 59671. El total incluye la caché leída.",
+    "input_tokens": 211195,
+    "output_tokens": 59671,
+    "total_tokens": 13876494,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a1a4a52e8401ab27f",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a3c886f74055eb331",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a3c886f74055eb331, leído de su transcripción. claude-sonnet-5-5: entrada 148, escritura de caché 212920, lectura de caché 12703106, salida 66119. El total incluye la caché leída.",
+    "input_tokens": 213068,
+    "output_tokens": 66119,
+    "total_tokens": 12982293,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a3c886f74055eb331",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -408,6 +499,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":750,\"borradas\":9,\"total\":759,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/gate.ts\",\"packages/engine/src/revision-previa.ts\",\"packages/gate/src/decide.ts\",\"packages/gate/src/definitions.ts\",\"scripts/vectores-plan-de-recibos.mjs\",\"tests/fixtures/recibos-plan-semana-20261026.jsonl\",\"tests/gate-plan-calibrado-recibos.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:18.000Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:10.265Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:10.859Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:51.527Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:47.669Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:48.070Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:48.503Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:48.765Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:48.982Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:49.183Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:49.394Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

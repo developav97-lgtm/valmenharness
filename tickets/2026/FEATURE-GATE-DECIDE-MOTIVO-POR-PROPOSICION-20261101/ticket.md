@@ -4,8 +4,8 @@ id: FEATURE-GATE-DECIDE-MOTIVO-POR-PROPOSICION-20261101
 title: gate-decide rechaza un motivo que no responde a las proposiciones en banda
 type: FEATURE
 module: GATE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -157,16 +157,63 @@ Directorio de ejecución: la raíz del repositorio (el worktree `ticket-decide-m
 
 Validación manual: ninguna. Sin la regla (`git stash` de `packages/`), las pruebas C1 a C5, C8, C9, C10, C14 y C17 fallan; con ella pasan.
 
+- Resultado del PO: necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Pruebas del ticket sobre main integrado: npx vitest run tests/aprobacion-de-lote.test.ts tests/cli-mensajes-coherencia.test.ts tests/cli-tabla-comandos.test.ts tests/firma-de-compuerta.test.ts tests/gate-decide-motivo.test.ts tests/gate-human-decision.test.ts -> 6 archivos -> Test Files 6 passed (6)  Tests 107 passed (107) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "environment": "local, main a075685f, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "automated-test",
+    "description": "Pruebas del ticket sobre main integrado: npx vitest run tests/aprobacion-de-lote.test.ts tests/cli-mensajes-coherencia.test.ts tests/cli-tabla-comandos.test.ts tests/firma-de-compuerta.test.ts tests/gate-decide-motivo.test.ts tests/gate-human-decision.test.ts -> 6 archivos -> Test Files 6 passed (6)  Tests 107 passed (107) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "worktree:sha256:ca4e84f6fc9a1da86a07cb05431619ac81f3a6912d9beb18d9eee96df7f40d3e",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/main.ts",
+      "packages/gate/src/receipt.ts",
+      "packages/server/src/gates.ts",
+      "tests/gate-decide-motivo.test.ts",
+      "tests/gate-human-decision.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -178,7 +225,19 @@ Validación manual: ninguna. Sin la regla (`git stash` de `packages/`), las prue
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "gate-decide --id/--receipt exige que el motivo nombre cada proposición en banda o bajo el umbral.",
+    "functional_summary": "Un REVIEW ya no se firma con un texto fijo.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -199,6 +258,36 @@ Validación manual: ninguna. Sin la regla (`git stash` de `packages/`), las prue
     "source": "manual:subagente-implementacion-sonnet",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a584b8de963b427ff",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a584b8de963b427ff, leído de su transcripción. claude-opus-5-5: entrada 162, escritura de caché 138677, lectura de caché 9648339, salida 45827. El total incluye la caché leída.",
+    "input_tokens": 138839,
+    "output_tokens": 45827,
+    "total_tokens": 9833005,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a584b8de963b427ff",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a9d60e7ca8d9b6d5a",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a9d60e7ca8d9b6d5a, leído de su transcripción. claude-sonnet-5-5: entrada 72, escritura de caché 120336, lectura de caché 3616146, salida 18912. El total incluye la caché leída.",
+    "input_tokens": 120408,
+    "output_tokens": 18912,
+    "total_tokens": 3755466,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a9d60e7ca8d9b6d5a",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -336,6 +425,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":293,\"borradas\":2,\"total\":295,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:16.575Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:01.356Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:01.981Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:50.069Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-008\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:33.358Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:33.691Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:34.079Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:34.308Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:34.603Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:34.854Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:35.130Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

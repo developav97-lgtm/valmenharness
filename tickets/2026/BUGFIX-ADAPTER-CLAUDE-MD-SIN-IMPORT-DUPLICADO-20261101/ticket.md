@@ -4,8 +4,8 @@ id: BUGFIX-ADAPTER-CLAUDE-MD-SIN-IMPORT-DUPLICADO-20261101
 title: El bloque gestionado de CLAUDE.md no repite la importación de AGENTS.md
 type: BUGFIX
 module: ADAPTER
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -119,16 +119,60 @@ Ninguno.
 - Validación manual: en un proyecto con `CLAUDE.md` propio que ya tiene la línea `@AGENTS.md`, correr `valmen sync`: el archivo queda con una sola línea `@AGENTS.md` y `valmen sync --check` sale 0.
 - Ambiente: Node 24, `npm install` hecho; sin red ni servicios.
 
+- Resultado del PO: necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Pruebas del ticket sobre main integrado: npx vitest run tests/claude-code-respuesta.test.ts tests/proyeccion-denegados.test.ts -> 2 archivos -> Test Files 2 passed (2)  Tests 53 passed (53) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "environment": "local, main a075685f, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "automated-test",
+    "description": "Pruebas del ticket sobre main integrado: npx vitest run tests/claude-code-respuesta.test.ts tests/proyeccion-denegados.test.ts -> 2 archivos -> Test Files 2 passed (2)  Tests 53 passed (53) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "worktree:sha256:c7b74f6fe1e983882c6e16ddba2b917d31ea9c1b79b152e0fd6bb04e6c1dabe7",
+    "point_id": null,
+    "affected_files": [
+      "packages/adapter/src/claude-code.ts",
+      "tests/claude-code-respuesta.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -140,7 +184,19 @@ Ninguno.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "El bloque gestionado de CLAUDE.md omite @AGENTS.md si el archivo ya lo importa fuera del bloque.",
+    "functional_summary": "Claude Code ya no carga AGENTS.md dos veces en cada sesión y subagente.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Al correr valmen sync en cada proyecto."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -161,6 +217,36 @@ Ninguno.
     "source": "manual:subagente-implementacion-BUGFIX-ADAPTER-CLAUDE-MD-SIN-IMPORT-DUPLICADO-20261101",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a39e65c75e95ca975",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a39e65c75e95ca975, leído de su transcripción. claude-sonnet-5-5: entrada 58, escritura de caché 109754, lectura de caché 2386566, salida 17786. El total incluye la caché leída.",
+    "input_tokens": 109812,
+    "output_tokens": 17786,
+    "total_tokens": 2514164,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a39e65c75e95ca975",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ae10d7d90debd8601",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ae10d7d90debd8601, leído de su transcripción. claude-sonnet-5-5: entrada 36, escritura de caché 62686, lectura de caché 1405678, salida 8626. El total incluye la caché leída.",
+    "input_tokens": 62722,
+    "output_tokens": 8626,
+    "total_tokens": 1477026,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ae10d7d90debd8601",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -271,6 +357,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":67,\"borradas\":5,\"total\":72,\"tope\":600,\"pasaElTope\":false,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:12.576Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:09:58.847Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:09:59.505Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:46.050Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"EVENT-005\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:29.350Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:29.614Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:29.890Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:30.119Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:30.346Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:30.568Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:30.789Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

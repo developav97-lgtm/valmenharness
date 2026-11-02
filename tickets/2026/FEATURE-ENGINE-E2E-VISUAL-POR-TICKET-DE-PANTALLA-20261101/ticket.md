@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-E2E-VISUAL-POR-TICKET-DE-PANTALLA-20261101
 title: E2E visual en claro, oscuro y 390 px antes de pedir la ratificación
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -149,16 +149,66 @@ Directorio: la raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.cl
 
 Validación manual: ninguna; el ticket no tiene pantalla propia. La primera corrida real con `e2e-visual-paths` declarado la observa el orquestador.
 
+- Resultado del PO: necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Pruebas del ticket sobre main integrado: npx vitest run tests/contexto-orquestador.test.ts tests/e2e-visual-por-ticket.test.ts tests/entrega-tope.test.ts tests/jornada-siguiente-paso.test.ts tests/journey-ola-cli.test.ts tests/retiro-disparador.test.ts tests/skill-corrida-e2e-visual.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-catalogo-tope.test.ts tests/worktree-integrar.test.ts -> 10 archivos -> Test Files 10 passed (10)  Tests 319 passed (319) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "environment": "local, main a075685f, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "automated-test",
+    "description": "Pruebas del ticket sobre main integrado: npx vitest run tests/contexto-orquestador.test.ts tests/e2e-visual-por-ticket.test.ts tests/entrega-tope.test.ts tests/jornada-siguiente-paso.test.ts tests/journey-ola-cli.test.ts tests/retiro-disparador.test.ts tests/skill-corrida-e2e-visual.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-catalogo-tope.test.ts tests/worktree-integrar.test.ts -> 10 archivos -> Test Files 10 passed (10)  Tests 319 passed (319) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "worktree:sha256:90b5e9cc2d779b2deb277a7cfb2eafd32d9a912e1bac234c39990515cd435c2d",
+    "point_id": null,
+    "affected_files": [
+      ".valmen/skills/corrida-orquestada/referencias/cierre.md",
+      "packages/engine/src/e2e-visual.ts",
+      "packages/engine/src/index.ts",
+      "packages/engine/src/journey-next-step.ts",
+      "packages/engine/src/tamano-entrega.ts",
+      "skills/corrida-orquestada/referencias/cierre.md",
+      "tests/e2e-visual-por-ticket.test.ts",
+      "tests/skill-corrida-e2e-visual.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -170,7 +220,19 @@ Validación manual: ninguna; el ticket no tiene pantalla propia. La primera corr
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "Con e2e-visual-paths, journey next pide un x-e2e-visual por ticket que tocó la interfaz; la receta de claro, oscuro y 390 px y la ratificación después del E2E van en referencias/cierre.md.",
+    "functional_summary": "Lo visual se prueba antes de que lo encuentre el PO.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Clave opcional e2e-visual-paths por proyecto."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -191,6 +253,36 @@ Validación manual: ninguna; el ticket no tiene pantalla propia. La primera corr
     "source": "manual:subagente sonnet de implementación, sin números expuestos",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a56394a54de3d9c10",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a56394a54de3d9c10, leído de su transcripción. claude-opus-5-5: entrada 146, escritura de caché 161067, lectura de caché 9272781, salida 56607. El total incluye la caché leída.",
+    "input_tokens": 161213,
+    "output_tokens": 56607,
+    "total_tokens": 9490601,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a56394a54de3d9c10",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ad5ba575b74aa38ab",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ad5ba575b74aa38ab, leído de su transcripción. claude-sonnet-5-5: entrada 70, escritura de caché 124686, lectura de caché 4297017, salida 31475. El total incluye la caché leída.",
+    "input_tokens": 124756,
+    "output_tokens": 31475,
+    "total_tokens": 4453248,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ad5ba575b74aa38ab",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -328,6 +420,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":669,\"borradas\":9,\"total\":678,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:16.126Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:09.081Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:09.665Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:49.566Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"EVENT-008\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:44.828Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:45.561Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:46.031Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:46.338Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:46.614Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:46.869Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:47.074Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

@@ -1,0 +1,48 @@
+== E2E corrida-eficiente · 2026-11-01 20:07:21 -0500 · main a075685f · copia /private/tmp/claude-501/-Users-juanandrade-Desktop-ValmenHarness/4ded9408-c2af-4689-b69a-d5d649c8b21b/scratchpad/e2e-ef/clone
+
+== 1. valmen show --section (R-CLI-001)
+- Gate de plan y aprobación: compuerta `plan` con el evaluador `cascade`; aprueba la política por defecto del PO (`val
+- Alcance: lectura de la transcripción de un subagente en `add-ai-usage` y `registrar_consumo_ia` (R-CON-001), y una so
+Error: La sección «Inventada» no existe en FEATURE-ENGINE-CONSUMO-DESDE-TRANSCRIPCION-20261101. Secciones disponibles: Solicitud original
+
+== 2. Tope único 900 (R-TAM-001)
+33:delivery-budget: 900
+
+== 3. CLAUDE.md sin @AGENTS.md duplicado (R-SUB-003)
+líneas @AGENTS.md: 1
+
+== 4. cleanup --confirm negado a un agente (R-CRT-004)
+con CLAUDECODE=1: salida 3
+worktree sigue
+
+== 5. cleanup --confirm de la persona sin CLAUDECODE (C12 del SECURITY)
+  .claude/worktrees/e2e-residuo: quitado
+worktree quitado
+
+== 6. Consumo desde la transcripción de un subagente (R-CON-001)
+Consumo de IA agregado: CONSUMO-002
+
+== 7. Siguiente paso de la jornada (E2E pendiente)
+Siguiente paso de la jornada:
+1. Corre el E2E de la feature corrida-eficiente y anéxalo antes de cerrar los tickets abiertos (IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101, BUGFIX-ENGINE-REGLA-DEPENDENCIA-UNICA-20261101, BUGFIX-ADA
+
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación sin acceso a los números de su sesión",
+    "confidence": "medium",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a024fa3a4a5c28cf4",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a024fa3a4a5c28cf4, leído de su transcripción. claude-opus-5-5: entrada 4, escritura de cach
+    "input_tokens": 33567,
+    "output_tokens": 374,
+    "total_tokens": 130837,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a024fa3a4a5c28cf4",
+    "confidence": "high",
+    "id": "CONSUMO-002"

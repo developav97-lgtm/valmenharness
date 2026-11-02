@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-CONSUMO-DESDE-TRANSCRIPCION-20261101
 title: Consumo de subagentes leído de su transcripción con total_tokens uniforme
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -182,16 +182,67 @@ Resultado observado en la sesión: 333 pruebas en 11 archivos, todas verdes; com
 
 Validación manual (opcional): `node packages/cli/dist/main.js add-ai-usage --id <ID> --confidence high --subagent-id <id del agent-*.jsonl>` en un ticket de prueba escribe una entrada con `source: claude:<madre>/agent-<id>` y un `total_tokens` que incluye la caché leída. No se corre `tests/equivalence-ticketpy.test.ts` (requiere `VALMEN_REFERENCE_TICKET_PY`).
 
+- Resultado del PO: necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Pruebas del ticket sobre main integrado: npx vitest run tests/api-rutas.test.ts tests/cierre-consumo.test.ts tests/claude.test.ts tests/cli-tabla-comandos.test.ts tests/consumo-fiable.test.ts tests/consumo-transcripcion.test.ts tests/mcp-anotaciones.test.ts tests/mcp-server.test.ts tests/process-engine.test.ts tests/timeline.test.ts tests/value.test.ts -> 11 archivos -> Test Files 11 passed (11)  Tests 333 passed (333) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "environment": "local, main a075685f, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "automated-test",
+    "description": "Pruebas del ticket sobre main integrado: npx vitest run tests/api-rutas.test.ts tests/cierre-consumo.test.ts tests/claude.test.ts tests/cli-tabla-comandos.test.ts tests/consumo-fiable.test.ts tests/consumo-transcripcion.test.ts tests/mcp-anotaciones.test.ts tests/mcp-server.test.ts tests/process-engine.test.ts tests/timeline.test.ts tests/value.test.ts -> 11 archivos -> Test Files 11 passed (11)  Tests 333 passed (333) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "worktree:sha256:67c94329199a73ddbbbf6d16f894064a287555f9f53e43b89c7cea5d6ffd014c",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/command-table.ts",
+      "packages/cli/src/main.ts",
+      "packages/engine/src/append.ts",
+      "packages/engine/src/index.ts",
+      "packages/engine/src/transcript-usage.ts",
+      "packages/mcp/src/tools.ts",
+      "packages/server/src/timeline.ts",
+      "tests/consumo-transcripcion.test.ts",
+      "tests/timeline.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -203,7 +254,19 @@ Validación manual (opcional): `node packages/cli/dist/main.js add-ai-usage --id
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "add-ai-usage --transcript lee la transcripción de un subagente, sin repetir message.id, y total_tokens suma entrada, caché y salida en todas las rutas.",
+    "functional_summary": "El consumo de cada ticket queda con números medidos en vez de manual:.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -224,6 +287,36 @@ Validación manual (opcional): `node packages/cli/dist/main.js add-ai-usage --id
     "source": "manual:subagente de implementación sin acceso a los números de su sesión",
     "confidence": "medium",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ada008d6a68cc82e9",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ada008d6a68cc82e9, leído de su transcripción. claude-opus-5-5: entrada 152, escritura de caché 166220, lectura de caché 10240925, salida 59265. El total incluye la caché leída.",
+    "input_tokens": 166372,
+    "output_tokens": 59265,
+    "total_tokens": 10466562,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ada008d6a68cc82e9",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a6ded635ebba884a3",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a6ded635ebba884a3, leído de su transcripción. claude-sonnet-5-5: entrada 112, escritura de caché 145321, lectura de caché 7785140, salida 45900. El total incluye la caché leída.",
+    "input_tokens": 145433,
+    "output_tokens": 45900,
+    "total_tokens": 7976473,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a6ded635ebba884a3",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -370,6 +463,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":873,\"borradas\":25,\"total\":898,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:15.554Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:03.854Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:04.409Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:49.064Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"EVENT-008\",\"D-005\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:36.282Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:36.756Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:37.242Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:37.512Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:37.791Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:38.091Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:38.354Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

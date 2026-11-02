@@ -4,8 +4,8 @@ id: FEATURE-WEB-PROGRESO-FEATURE-ENTREGADO-20261101
 title: El progreso de la feature separa lo entregado en pruebas de lo cerrado
 type: FEATURE
 module: WEB
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -113,11 +113,11 @@ Memoria consultada (`buscar_memoria` «progreso de la feature cuenta solo ticket
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -->
 - [x] C17: Las pruebas existentes de la proyección de features siguen en verde.
       <!-- test: npx vitest run tests/features-view.test.ts -->
-- [ ] C18: En tema claro las barras de avance muestran el tramo de cerrados distinto del tramo en pruebas.
+- [x] C18: En tema claro las barras de avance muestran el tramo de cerrados distinto del tramo en pruebas.
       <!-- verify: manual -->
-- [ ] C19: En tema oscuro las barras de avance muestran el tramo de cerrados distinto del tramo en pruebas.
+- [x] C19: En tema oscuro las barras de avance muestran el tramo de cerrados distinto del tramo en pruebas.
       <!-- verify: manual -->
-- [ ] C20: A 390 px de ancho la tarjeta de la lista más la cabecera del tablero se ven completas sin desplazamiento horizontal.
+- [x] C20: A 390 px de ancho la tarjeta de la lista más la cabecera del tablero se ven completas sin desplazamiento horizontal.
       <!-- verify: manual -->
 
 ## Puntos
@@ -152,16 +152,78 @@ Resultado de la corrida de los cinco archivos: 75 pruebas en verde.
 
 Validaciones manuales (C18, C19, C20): abrir `#/features` con corrida-eficiente elegida en tema claro (C18), en oscuro (C19) y a 390 px de ancho (C20); comprobar el tramo de cerrados distinto del tramo en pruebas y que no haya desplazamiento horizontal.
 
+- Resultado del PO: necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Pruebas del ticket sobre main: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts tests/features-view.test.ts tests/progreso-feature-entregado.test.ts tests/trabajo-features.test.ts ->4 archivos -> Test Files 4 passed (4)  Tests 70 passed (70) . Suite completa 5866 en verde. Verificación visual en claro, oscuro y 375 px en el navegador.
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "commit:978a0174e038d977f3aa648bb710ca5f6329fd86",
+    "environment": "local, main 978a0174, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "x-e2e-visual",
+    "description": "Navegador (Claude Browser) sobre valmen serve en :4180, main a075685f, 2026-11-01: #/feature/corrida-eficiente muestra «0/14 cerrados · 12 en pruebas · falta 14 %» en tarjeta y cabecera, filas en curso repintadas a «ejecutando» en ~5 s; #/ticket/IMPROVEMENT-BENCH-CALIBRAR-PLAN-CON-RECIBOS-20261101 con la franja «Agente en vivo · ejecutando · worktree: in_progress»; verificado en tema claro y oscuro a 375 px sin desborde horizontal (scrollWidth 375) y en escritorio",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-02",
+    "kind": "x-e2e-visual",
+    "description": "Navegador sobre valmen serve :4180 con 13 de 14 cerrados: tarjeta y cabecera de #/feature/corrida-eficiente muestran «13/14 cerrados · 1 en pruebas · falta 0 %» con el tramo cerrado y el tramo en pruebas distinguibles en tema claro y oscuro a 375 px, sin desborde (scrollWidth 375)",
+    "reference": "commit:978a0174e038d977f3aa648bb710ca5f6329fd86",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-02",
+    "kind": "automated-test",
+    "description": "Pruebas del ticket sobre main: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts tests/features-view.test.ts tests/progreso-feature-entregado.test.ts tests/trabajo-features.test.ts ->4 archivos -> Test Files 4 passed (4)  Tests 70 passed (70) . Suite completa 5866 en verde. Verificación visual en claro, oscuro y 375 px en el navegador.",
+    "reference": "worktree:sha256:f9fd2c832378cc171a657502f0d4862d5bd54cb3f0e86d7a5008ad1065862d5e",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/src/features.ts",
+      "packages/server/web/index.html",
+      "tests/progreso-feature-entregado.test.ts",
+      "tests/features-view.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -173,7 +235,19 @@ Validaciones manuales (C18, C19, C20): abrir `#/features` con corrida-eficiente 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "La lista y el tablero de la feature muestran cerrados, entregados en pruebas y el porcentaje que falta; el servidor agrega deliveredTickets.",
+    "functional_summary": "El PO ve cuánto está listo para probar y cuánto falta de verdad.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Recompilar y reiniciar valmen serve."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -194,6 +268,36 @@ Validaciones manuales (C18, C19, C20): abrir `#/features` con corrida-eficiente 
     "source": "manual:subagente de implementación sonnet, sin números de la sesión",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-aff310a6fb92d07d9",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-aff310a6fb92d07d9, leído de su transcripción. claude-opus-5-5: entrada 126, escritura de caché 140051, lectura de caché 7356216, salida 47949. El total incluye la caché leída.",
+    "input_tokens": 140177,
+    "output_tokens": 47949,
+    "total_tokens": 7544342,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-aff310a6fb92d07d9",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a92e5c41fe502d1e2",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a92e5c41fe502d1e2, leído de su transcripción. claude-sonnet-5-5: entrada 90, escritura de caché 141880, lectura de caché 5025873, salida 25574. El total incluye la caché leída.",
+    "input_tokens": 141970,
+    "output_tokens": 25574,
+    "total_tokens": 5193417,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a92e5c41fe502d1e2",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -340,6 +444,123 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":435,\"borradas\":5,\"total\":440,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/src/features.ts\",\"packages/server/web/index.html\",\"tests/features-view.test.ts\",\"tests/progreso-feature-entregado.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:17.506Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:19.934Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:11.464Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:12.070Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:51.023Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"D-005\",\"EVENT-009\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:21:39.382Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:21:39.820Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:21:40.088Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:21:40.383Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:21:40.596Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:21:40.796Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:21:41.002Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:21:41.214Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

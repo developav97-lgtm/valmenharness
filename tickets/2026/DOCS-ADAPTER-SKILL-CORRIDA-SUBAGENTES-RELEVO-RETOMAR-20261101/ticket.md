@@ -4,8 +4,8 @@ id: DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101
 title: Skill de corrida con subagente por fase, relevo, sesión por feature y retomar
 type: DOCS
 module: ADAPTER
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -186,16 +186,70 @@ Directorio de ejecución: la raíz del repositorio (o de su worktree). Requisito
 - Validación manual (opcional): leer `skills/corrida-orquestada/referencias/relevo-y-retomar.md` y confirmar que el orden de retomar es el que el PO quiere.
 - Nota: `valmen sync --check` en el worktree reporta proyecciones (`.claude/`, `.codex/`, `.agents/`, `.opencode/`) «falta» tanto en la base como con el cambio; no es del ticket.
 
+- Resultado del PO: necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Pruebas del ticket sobre main integrado: npx vitest run tests/cli-mensajes-coherencia.test.ts tests/contexto-orquestador.test.ts tests/delegacion-cierre-corrida.test.ts tests/plantillas-compactas.test.ts tests/skill-corrida-e2e-visual.test.ts tests/skill-corrida-orquestada.test.ts tests/skill-corrida-relevo-retomar.test.ts tests/skill-presupuesto.test.ts tests/skills-catalogo-tope.test.ts -> 9 archivos -> Test Files 9 passed (9)  Tests 311 passed (311) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "environment": "local, main a075685f, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "automated-test",
+    "description": "Pruebas del ticket sobre main integrado: npx vitest run tests/cli-mensajes-coherencia.test.ts tests/contexto-orquestador.test.ts tests/delegacion-cierre-corrida.test.ts tests/plantillas-compactas.test.ts tests/skill-corrida-e2e-visual.test.ts tests/skill-corrida-orquestada.test.ts tests/skill-corrida-relevo-retomar.test.ts tests/skill-presupuesto.test.ts tests/skills-catalogo-tope.test.ts -> 9 archivos -> Test Files 9 passed (9)  Tests 311 passed (311) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "worktree:sha256:26c352331c60007a73f25d22b97532f3d9a0a56c972a86a7792f91d402a6435a",
+    "point_id": null,
+    "affected_files": [
+      ".valmen/skills/corrida-orquestada/SKILL.md",
+      ".valmen/skills/corrida-orquestada/referencias/cierre.md",
+      ".valmen/skills/corrida-orquestada/referencias/decisiones-e-ids.md",
+      ".valmen/skills/corrida-orquestada/referencias/relevo-y-retomar.md",
+      ".valmen/skills/corrida-orquestada/referencias/subagentes-por-fase.md",
+      "skills/corrida-orquestada/SKILL.md",
+      "skills/corrida-orquestada/referencias/cierre.md",
+      "skills/corrida-orquestada/referencias/decisiones-e-ids.md",
+      "skills/corrida-orquestada/referencias/relevo-y-retomar.md",
+      "skills/corrida-orquestada/referencias/subagentes-por-fase.md",
+      "tests/skill-corrida-orquestada.test.ts",
+      "tests/skill-corrida-relevo-retomar.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -207,7 +261,19 @@ Directorio de ejecución: la raíz del repositorio (o de su worktree). Requisito
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "Skill corrida-orquestada 1.6.0: implementación en subagente nuevo con el modelo del brief, navegador en un subagente Sonnet, relevo del orquestador, sesión por feature y sección para retomar un corte.",
+    "functional_summary": "La corrida gasta menos y se retoma limpia tras un corte.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Proyectar con valmen sync a cada proyecto."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -228,6 +294,51 @@ Directorio de ejecución: la raíz del repositorio (o de su worktree). Requisito
     "source": "manual:subagente de implementación (sonnet), sesión sin números expuestos",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-aa5718937f67014aa",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-aa5718937f67014aa, leído de su transcripción. claude-opus-5-5: entrada 134, escritura de caché 151382, lectura de caché 8380804, salida 50075. El total incluye la caché leída.",
+    "input_tokens": 151516,
+    "output_tokens": 50075,
+    "total_tokens": 8582395,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-aa5718937f67014aa",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ad84765e483a059ed",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ad84765e483a059ed, leído de su transcripción. claude-sonnet-5-5: entrada 62, escritura de caché 112391, lectura de caché 3562278, salida 30807. El total incluye la caché leída.",
+    "input_tokens": 112453,
+    "output_tokens": 30807,
+    "total_tokens": 3705538,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ad84765e483a059ed",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 279 intervención(es) sobre el registro, 5 con fallo. 278 de 1117 mensajes tocaron el registro. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 297047579 tokens. Modelos: claude-opus-5-5 (1054 mensajes), claude-sonnet-5-5 (59 mensajes), claude-haiku-5-5 (4 mensajes); el registrado es el que más produjo. Incluye el gasto de 15 subagente(s). Sesión \"Revisión ejecuciones saiopencloud semana\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 3189868,
+    "output_tokens": 761933,
+    "total_tokens": 300999380,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b",
+    "confidence": "high",
+    "id": "CONSUMO-004"
   }
 ]
 ```
@@ -365,6 +476,114 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":309,\"borradas\":17,\"total\":326,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"skills/corrida-orquestada/SKILL.md\",\"skills/corrida-orquestada/referencias/cierre.md\",\"skills/corrida-orquestada/referencias/decisiones-e-ids.md\",\"skills/corrida-orquestada/referencias/relevo-y-retomar.md\",\"skills/corrida-orquestada/referencias/subagentes-por-fase.md\",\"tests/skill-corrida-orquestada.test.ts\",\"tests/skill-corrida-relevo-retomar.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:13.542Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:12.663Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:13.261Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:47.027Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:51.478Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:51.840Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:52.218Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:52.440Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:52.694Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:52.941Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:20:28.287Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:20:30.672Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
   }
 ]
 ```

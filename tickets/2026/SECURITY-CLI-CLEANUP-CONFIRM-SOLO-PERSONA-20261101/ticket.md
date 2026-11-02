@@ -4,8 +4,8 @@ id: SECURITY-CLI-CLEANUP-CONFIRM-SOLO-PERSONA-20261101
 title: valmen cleanup --confirm se niega cuando lo corre una sesión de agente
 type: SECURITY
 module: CLI
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -101,7 +101,7 @@ Ninguno.
       <!-- test: npx vitest run tests/rama-base-restos.test.ts -->
 - [x] C11: el monorepo compila sin errores de tipos
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C12: la persona, en su propia terminal sin `CLAUDECODE`, confirma la limpieza con `valmen cleanup --confirm`
+- [x] C12: la persona, en su propia terminal sin `CLAUDECODE`, confirma la limpieza con `valmen cleanup --confirm`
       <!-- verify: manual -->
 
 ## Puntos
@@ -129,16 +129,61 @@ Validación manual C12 (la hace la persona, en su propia terminal, sin `CLAUDECO
 
 Limitación: la detección es por variable de entorno (barrera de proceso, no criptográfica), igual que `assertSesionAtendida`; sin bandera de escape (D-003).
 
+- Resultado del PO: «necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas» (2026-11-01). Pruebas ejecutadas por el agente sobre main integrado: `npx vitest run tests/limpieza-solo-persona.test.ts tests/limpieza.test.ts tests/rama-base-restos.test.ts` → 3 archivos -> Test Files 3 passed (3)  Tests 38 passed (38); C12 en el E2E de la feature (sin CLAUDECODE quitó el worktree sobrante; con CLAUDECODE=1 salió con 3); suite completa 5866 en verde.
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "worktree:sha256:03e5f02278856b7b4b28f8e070feb5816403df9b7a1ef69200603ab5d12295f7",
+    "environment": "local, main 978a0174, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas",
+    "not_covered": []
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "manual-test",
+    "description": "QA del agente con autorización del PO («necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas»): npx vitest run tests/limpieza-solo-persona.test.ts tests/limpieza.test.ts tests/rama-base-restos.test.ts ->3 archivos -> Test Files 3 passed (3)  Tests 38 passed (38) ; C12 verificado en el E2E (sin CLAUDECODE quita, con CLAUDECODE=1 sale con 3)",
+    "reference": "worktree:sha256:03e5f02278856b7b4b28f8e070feb5816403df9b7a1ef69200603ab5d12295f7",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/limpieza.ts",
+      "packages/cli/src/main.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -150,7 +195,19 @@ Limitación: la detección es por variable de entorno (barrera de proceso, no cr
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "valmen cleanup --confirm se niega con CLAUDECODE o VALMEN_UNATTENDED en el entorno (salida 3); la vista previa sigue.",
+    "functional_summary": "Solo la persona confirma la limpieza, desde su terminal.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -171,6 +228,36 @@ Limitación: la detección es por variable de entorno (barrera de proceso, no cr
     "source": "manual:subagente-implementacion-sonnet-5-5",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ad534af04004aaf29",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ad534af04004aaf29, leído de su transcripción. claude-opus-5-5: entrada 86, escritura de caché 88465, lectura de caché 3998245, salida 25130. El total incluye la caché leída.",
+    "input_tokens": 88551,
+    "output_tokens": 25130,
+    "total_tokens": 4111926,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ad534af04004aaf29",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ab3fcb2f7322e0986",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ab3fcb2f7322e0986, leído de su transcripción. claude-sonnet-5-5: entrada 30, escritura de caché 96281, lectura de caché 1108400, salida 8113. El total incluye la caché leída.",
+    "input_tokens": 96311,
+    "output_tokens": 8113,
+    "total_tokens": 1212824,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ab3fcb2f7322e0986",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -317,6 +404,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":113,\"borradas\":2,\"total\":115,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:18.948Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:02.617Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:03.266Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:52.465Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:17:14.160Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:20:20.363Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:20:20.846Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:20:21.539Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:20:22.154Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:20:25.108Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:20:25.673Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

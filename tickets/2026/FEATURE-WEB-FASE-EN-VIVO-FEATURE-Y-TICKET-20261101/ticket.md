@@ -4,8 +4,8 @@ id: FEATURE-WEB-FASE-EN-VIVO-FEATURE-Y-TICKET-20261101
 title: La feature y el ticket muestran la fase en vivo del agente como la vista Agentes
 type: FEATURE
 module: WEB
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -108,13 +108,13 @@ Ninguno.
       <!-- test: npx vitest run tests/tema-tokens.test.ts -->
 - [x] C16: Las pruebas existentes de las vistas que el cambio toca siguen en verde.
       <!-- test: npx vitest run tests/trabajo-features.test.ts tests/interfaz-ejecutable.test.ts tests/estado-publico-web.test.ts tests/vista-corrida.test.ts tests/menu-grupos.test.ts tests/inicio-decisiones.test.ts -->
-- [ ] C17: La franja en vivo del ticket se lee con contraste suficiente en tema claro.
+- [x] C17: La franja en vivo del ticket se lee con contraste suficiente en tema claro.
       <!-- verify: manual -->
-- [ ] C18: La franja en vivo del ticket se lee con contraste suficiente en tema oscuro.
+- [x] C18: La franja en vivo del ticket se lee con contraste suficiente en tema oscuro.
       <!-- verify: manual -->
-- [ ] C19: A 390 px de ancho, la franja en vivo del ticket no provoca scroll horizontal.
+- [x] C19: A 390 px de ancho, la franja en vivo del ticket no provoca scroll horizontal.
       <!-- verify: manual -->
-- [ ] C20: A 390 px de ancho, la fase de la fila del tablero de la feature no provoca scroll horizontal.
+- [x] C20: A 390 px de ancho, la fase de la fila del tablero de la feature no provoca scroll horizontal.
       <!-- verify: manual -->
 
 ## Puntos
@@ -157,10 +157,33 @@ Automáticas (todas en verde):
 
 Manuales (C17–C20, sin marcar): `valmen serve` desde el worktree con el proyecto elegido y un agente vivo de un ticket que pertenezca a una feature; abrir `#/ticket/<ID>` y `#/feature/<slug>` en tema claro, oscuro y a 390 px; esperar 5 s para ver el cambio de fase.
 
+- Resultado del PO: necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Pruebas del ticket sobre main integrado: npx vitest run tests/estado-publico-web.test.ts tests/fase-en-vivo-feature-ticket.test.ts tests/inicio-decisiones.test.ts tests/interfaz-ejecutable.test.ts tests/menu-grupos.test.ts tests/tema-tokens.test.ts tests/trabajo-features.test.ts tests/vista-corrida.test.ts -> 8 archivos -> Test Files 8 passed (8)  Tests 183 passed (183) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-02",
+    "build_reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "environment": "local, main a075685f, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-02",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que te encargues de probar todo y cerrarlo comentando las pruebas ejecutadas"
+  }
+]
 ```
 
 ## Evidencia
@@ -174,6 +197,34 @@ Manuales (C17–C20, sin marcar): `valmen serve` desde el worktree con el proyec
     "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
     "reference": null,
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-02",
+    "kind": "x-e2e",
+    "description": "E2E de la feature corrida-eficiente sobre una copia del repositorio con el CLI de main: show --section, tope 900, CLAUDE.md sin @AGENTS.md duplicado, cleanup --confirm negado con CLAUDECODE=1 y permitido a la persona, consumo leído de la transcripción de un subagente y siguiente paso de la jornada; suite completa 5866 en verde; salida en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-02",
+    "kind": "x-e2e-visual",
+    "description": "Navegador (Claude Browser) sobre valmen serve en :4180, main a075685f, 2026-11-01: #/feature/corrida-eficiente muestra «0/14 cerrados · 12 en pruebas · falta 14 %» en tarjeta y cabecera, filas en curso repintadas a «ejecutando» en ~5 s; #/ticket/IMPROVEMENT-BENCH-CALIBRAR-PLAN-CON-RECIBOS-20261101 con la franja «Agente en vivo · ejecutando · worktree: in_progress»; verificado en tema claro y oscuro a 375 px sin desborde horizontal (scrollWidth 375) y en escritorio",
+    "reference": "commit:a075685fb56524c9b09173915e8260dc881e438d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-02",
+    "kind": "automated-test",
+    "description": "Pruebas del ticket sobre main integrado: npx vitest run tests/estado-publico-web.test.ts tests/fase-en-vivo-feature-ticket.test.ts tests/inicio-decisiones.test.ts tests/interfaz-ejecutable.test.ts tests/menu-grupos.test.ts tests/tema-tokens.test.ts tests/trabajo-features.test.ts tests/vista-corrida.test.ts -> 8 archivos -> Test Files 8 passed (8)  Tests 183 passed (183) . Suite completa npx vitest run: 322 archivos, 5866 pruebas en verde. tsc --build limpio. E2E de la feature en .valmen/features/corrida-eficiente/e2e/e2e-20261101.txt",
+    "reference": "worktree:sha256:ea063e56b0679d4e3d88c55dc55227de0d85fd4660f7d73a88c4a5a7f3a650ee",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/web/index.html",
+      "tests/fase-en-vivo-feature-ticket.test.ts"
+    ]
   }
 ]
 ```
@@ -187,7 +238,19 @@ Manuales (C17–C20, sin marcar): `valmen serve` desde el worktree con el proyec
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-02",
+    "technical_summary": "El ticket muestra la franja Agente en vivo y cada fila del tablero de la feature su fase, con sondeo de /api/corrida/agentes cada 5 s.",
+    "functional_summary": "Desde la feature y el ticket se ve en qué está el agente, sin ir a Agentes.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Recompilar y reiniciar valmen serve."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -208,6 +271,36 @@ Manuales (C17–C20, sin marcar): `valmen serve` desde el worktree con el proyec
     "source": "manual:subagente-implementacion-claude-sonnet-5-5",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a48354b6023b63207",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a48354b6023b63207, leído de su transcripción. claude-opus-5-5: entrada 152, escritura de caché 165593, lectura de caché 10520319, salida 44045. El total incluye la caché leída.",
+    "input_tokens": 165745,
+    "output_tokens": 44045,
+    "total_tokens": 10730109,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a48354b6023b63207",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a8ca62e5e35642326",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a8ca62e5e35642326, leído de su transcripción. claude-sonnet-5-5: entrada 62, escritura de caché 149280, lectura de caché 3453201, salida 24231. El total incluye la caché leída.",
+    "input_tokens": 149342,
+    "output_tokens": 24231,
+    "total_tokens": 3626774,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a8ca62e5e35642326",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -336,6 +429,114 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":532,\"borradas\":3,\"total\":535,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:17.040Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:08:19.486Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:07.887Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:10:08.497Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:11:50.542Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"EVENT-006\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:49.796Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:50.039Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:50.296Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:50.493Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:50.684Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:50.880Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:15:51.083Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
