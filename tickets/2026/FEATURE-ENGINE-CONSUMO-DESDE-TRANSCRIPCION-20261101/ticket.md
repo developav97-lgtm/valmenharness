@@ -361,6 +361,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-005\",\"pregunta\":\"¿Cómo queda C16 si la foto del cierre nunca escribe una entrada de Codex porque esas sesiones llegan sin modelo?\",\"eleccion\":\"No aplica: se verificó la misma fórmula con opencode; dar modelo a Codex queda fuera del alcance del ticket\",\"alternativas\":[\"Dar modelo a las sesiones de Codex en este ticket\",\"Dejar C16 abierto\"],\"criterio\":\"R-CON-002 pide que total_tokens cuente igual en todas las rutas que registran; la de Codex no registra nada, así que no hay total que comparar\",\"fuente\":\"DEL-20261101-001; packages/server/src/timeline.ts (guardarFotoEnTicket); tests/consumo-transcripcion.test.ts -t C16:\",\"reversion\":\"Volver C16 a sin marcar y dar modelo a Codex en un ticket propio\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:10:50.075Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":873,\"borradas\":25,\"total\":898,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\"}"
   }
 ]
 ```
