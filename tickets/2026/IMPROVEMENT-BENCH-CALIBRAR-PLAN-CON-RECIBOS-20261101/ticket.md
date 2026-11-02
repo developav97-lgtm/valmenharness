@@ -150,7 +150,7 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1. (R-CMP-004) Con los seis vectores reales sin hueco del fixture, la decisión de `plan` es `approve`.
+- [ ] C1. (R-CMP-004) Con los seis vectores reales sin hueco del fixture, la decisión de `plan` es `approve`. — no aplica: el sexto vector (plan-1 de IMPROVEMENT-INVENTARIO-SINCRONIZACION-PANTALLA-20261027) no se puede reconstruir por su stateHash; con los cinco reconstruibles la decisión es approve y la prueba exige al menos cinco (D-003)
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C1 " -->
 - [x] C2. (R-CMP-004) Con los diez vectores BLOCK de la semana, la decisión sigue en `block` aunque todos sus criterios tengan paso con prueba.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C2 " -->
