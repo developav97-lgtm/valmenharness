@@ -16,6 +16,7 @@ import { ordenDelGrafo } from "./delegation.js";
 import { autonomousConfig, findTicket, zonaDelProyecto } from "./discovery.js";
 import {
   jornadaDelDia,
+  jornadaParaPlanDelDia,
   jornadaVigente,
   ticketsPendientesDeJornada,
 } from "./journey-advance.js";
@@ -164,8 +165,10 @@ export function armarJornada(request: ArmarJornadaRequest): JornadaArmada {
   // La jornada de un día nuevo hereda los pendientes de la vigente anterior, antes que los pedidos;
   // revisar la del día no hereda nada. El tope aplica a la lista combinada.
   const ahora = request.ahora?.() ?? new Date();
-  const journeyId = jornadaDelDia(ahora, zonaDelProyecto(project.root));
-  const revisada = readJourneys(project).some((jornada) => jornada.journeyId === journeyId);
+  const { journeyId, revisada } = jornadaParaPlanDelDia(
+    readJourneys(project),
+    jornadaDelDia(ahora, zonaDelProyecto(project.root)),
+  );
   let heredados: HeredadosDelPlan | null = null;
   if (!revisada) {
     const anteriorId = jornadaVigente(project, ahora);

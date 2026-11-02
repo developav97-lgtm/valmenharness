@@ -91,6 +91,41 @@ export function jornadaDelDia(fecha: Date, zona = "UTC"): string {
 }
 
 /**
+ * Las jornadas de un día, en el orden en que se crearon: `JOR-<día>` y, si esa se cerró y se armó
+ * otra el mismo día, `JOR-<día>-2`, `JOR-<día>-3`…
+ */
+export function jornadasDelDia<T extends { readonly journeyId: string }>(
+  jornadas: readonly T[],
+  delDia: string,
+): readonly T[] {
+  return jornadas.filter(
+    (jornada) =>
+      jornada.journeyId === delDia ||
+      (jornada.journeyId.startsWith(`${delDia}-`) &&
+        /^\d+$/.test(jornada.journeyId.slice(delDia.length + 1))),
+  );
+}
+
+/**
+ * La jornada que arma el plan del día: la última del día si sigue abierta (se revisa), o la
+ * siguiente si se cerró. Una jornada cerrada no se reabre: la corrida nueva tiene su propio id,
+ * su reporte y su parte.
+ */
+export function jornadaParaPlanDelDia(
+  jornadas: readonly {
+    readonly journeyId: string;
+    readonly closedAt?: string | undefined;
+  }[],
+  delDia: string,
+): { readonly journeyId: string; readonly revisada: boolean } {
+  const delMismoDia = jornadasDelDia(jornadas, delDia);
+  const ultima = delMismoDia.at(-1);
+  if (ultima === undefined) return { journeyId: delDia, revisada: false };
+  if (ultima.closedAt === undefined) return { journeyId: ultima.journeyId, revisada: true };
+  return { journeyId: `${delDia}-${delMismoDia.length + 1}`, revisada: false };
+}
+
+/**
  * Los tickets de una jornada que existen en el registro y no están cerrados.
  *
  * Un ticket que ya no existe no cuenta como pendiente: no hay nada que avanzar en él.
@@ -117,7 +152,8 @@ export function ticketsPendientesDeJornada(
 export function jornadaVigente(project: AuthorizedProject, ahora: Date): string | null {
   const jornadas = readJourneys(project);
   const delDia = jornadaDelDia(ahora, zonaDelProyecto(project.root));
-  if (jornadas.some((jornada) => jornada.journeyId === delDia)) return delDia;
+  const ultimaDelDia = jornadasDelDia(jornadas, delDia).at(-1);
+  if (ultimaDelDia !== undefined) return ultimaDelDia.journeyId;
   // Una jornada cerrada no deja de ser la vigente hasta que haya otra (R-LIM-001).
   const ultimaCreada = jornadas.at(-1);
   if (ultimaCreada?.closedAt !== undefined) return ultimaCreada.journeyId;
