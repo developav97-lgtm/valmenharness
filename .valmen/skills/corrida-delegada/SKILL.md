@@ -47,6 +47,7 @@ Cuando todos los tickets del grafo estén cerrados:
 
 1. `valmen feature verify <slug>`: escribe `verify.md` desde el registro.
 2. `valmen feature advance <slug> --to complete` (pasa por `in_progress`). Con tickets que esperan al PO, `--pendientes-del-po` los acepta y los deja anotados como suyos.
-3. Entrega un resumen corto con lo pendiente del PO: pruebas manuales, migraciones, despliegue.
+3. `valmen delegation finish`: cierra la delegación con los cerrados y los que quedan.
+4. Entrega un resumen corto con lo pendiente del PO: pruebas manuales, migraciones, despliegue.
 
 Mantén un resumen vivo de lo hecho y lo que falta en la memoria del proyecto: si se compacta el contexto, la corrida se retoma con `valmen delegation status`.
