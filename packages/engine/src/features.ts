@@ -40,11 +40,10 @@ import {
   parseTicket,
   previewTicketsYaml,
   renderTicketsYaml,
-  today,
   validateFeatureFields,
 } from "@valmen/core";
 
-import { type RegistryPaths, findTicket } from "./discovery.js";
+import { type RegistryPaths, fechaLocal, findTicket } from "./discovery.js";
 import { readSpecs } from "./spec.js";
 
 /** El directorio de features, relativo a la raíz del proyecto. */
@@ -209,7 +208,7 @@ export interface CreateFeatureRequest {
  */
 export function createFeature(request: CreateFeatureRequest): string {
   const { root, id } = request;
-  const date = today(request.now?.() ?? new Date());
+  const date = fechaLocal(root, request.now?.() ?? new Date());
   const title = request.title.trim();
 
   validateFeatureFields({ id, title, state: "draft", created: date, updated: date });
@@ -288,7 +287,7 @@ export function advanceFeature(request: AdvanceFeatureRequest): FeatureRow {
   }
 
   const camino = featureTransitionPath(leida.row.state, to);
-  const date = today(request.now?.() ?? new Date());
+  const date = fechaLocal(root, request.now?.() ?? new Date());
 
   // Una sola escritura con el estado final. Recorrer los pasos intermedios
   // escribiendo cada uno dejaría el registro con estados por los que la feature

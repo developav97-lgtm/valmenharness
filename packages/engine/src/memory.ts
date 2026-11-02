@@ -26,7 +26,7 @@
 import { appendFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { configList, type RegistryPaths } from "./discovery.js";
+import { configList, fechaLocal, type RegistryPaths } from "./discovery.js";
 
 /** De qué clase es una entrada de la memoria. */
 export type MemoryKind = "decision" | "error" | "patron" | "aprendizaje" | "otro";
@@ -394,7 +394,7 @@ export function saveLearning(
   paths: RegistryPaths,
   aprendizaje: NewLearning,
 ): { readonly path: string; readonly id: string } {
-  const fecha = (aprendizaje.now?.() ?? new Date()).toISOString().slice(0, 10);
+  const fecha = fechaLocal(paths.root, aprendizaje.now?.() ?? new Date());
   const directorio = join(paths.root, ".valmen", "memory");
   const archivo = join(directorio, "aprendizajes.md");
   const relativa = join(".valmen", "memory", "aprendizajes.md");

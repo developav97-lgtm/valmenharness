@@ -18,7 +18,11 @@ import { dirname, join } from "node:path";
 
 import { EXIT_INVARIANT, EXIT_SCHEMA, fail } from "@valmen/core";
 
-import { approvalAuthorizationSources } from "./discovery.js";
+import {
+  approvalAuthorizationSources,
+  fechaLocal,
+  fechaLocalCompacta,
+} from "./discovery.js";
 import { UNATTENDED_ENV } from "./plan-approval.js";
 
 /** Los tipos que una autorización de aprobación puede cubrir: nunca SECURITY. */
@@ -286,7 +290,7 @@ export function crearAutorizacionDeAprobacion(
   const base = {
     kind: "approval-authorization-created" as const,
     version: 1 as const,
-    id: `APA-${ahora.toISOString().slice(0, 10).replaceAll("-", "")}-${randomBytes(3).toString("hex")}`,
+    id: `APA-${fechaLocalCompacta(request.root, ahora)}-${randomBytes(3).toString("hex")}`,
     types,
     modules,
     maxRisk: request.maxRisk,
@@ -557,15 +561,16 @@ export function hayUsoDeCupoDeAprobacion(
   );
 }
 
-/** Cuántas aprobaciones le quedan hoy (UTC) a la autorización. */
+/** Cuántas aprobaciones le quedan hoy (día del proyecto) a la autorización. */
 export function cupoRestanteDeAprobacion(
   root: string,
   autorizacion: ApprovalAuthorization,
   ahora: Date = new Date(),
 ): number {
-  const dia = ahora.toISOString().slice(0, 10);
+  const dia = fechaLocal(root, ahora);
   const usados = leerUsos(root).filter(
-    (u) => u.authorizationId === autorizacion.id && u.usedAt.startsWith(dia),
+    (u) =>
+      u.authorizationId === autorizacion.id && fechaLocal(root, new Date(u.usedAt)) === dia,
   ).length;
   return Math.max(0, autorizacion.dailyQuota - usados);
 }

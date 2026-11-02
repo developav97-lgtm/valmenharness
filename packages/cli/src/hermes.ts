@@ -97,6 +97,7 @@ import {
   listarAprobacionesAutomaticas,
   mintApproval,
   pendingApprovals,
+  fechaLocal,
   readReceipts,
   readAutonomousStops,
   renderBrief,
@@ -1423,9 +1424,10 @@ export interface BriefRequest {
  */
 export function armarParte(request: BriefRequest): BriefInput {
   const dias = request.dias ?? 7;
-  const desde = new Date(request.now.getTime() - dias * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
+  const desde = fechaLocal(
+    request.paths.root,
+    new Date(request.now.getTime() - dias * 86_400_000),
+  );
 
   // Los gates que esperan, con su código si sigue vivo. Se listan **todos** los
   // que esperan una decisión, se hayan avisado o no: el parte es el panorama, y
@@ -1480,10 +1482,13 @@ export function armarParte(request: BriefRequest): BriefInput {
   const nombre = config === null ? "" : readString(parseConfig(config), "name", "");
 
   // La jornada del día (R-JORN-008): solo si el proyecto la usa; sin ella el parte es el de siempre.
-  const hoy = request.now.toISOString().slice(0, 10);
-  const sesiones = leerFases(request.paths.root).filter((f) =>
-    f.registradoEn.startsWith(hoy),
-  );
+  const hoy = fechaLocal(request.paths.root, request.now);
+  const sesiones = leerFases(request.paths.root).filter((f) => {
+    const instante = new Date(f.registradoEn);
+    return (
+      !Number.isNaN(instante.getTime()) && fechaLocal(request.paths.root, instante) === hoy
+    );
+  });
   const paradas = paradasActivas(request.paths);
   const usaJornadas =
     existsSync(join(request.paths.root, ".valmen", "journeys", "events.jsonl")) ||
@@ -1527,7 +1532,7 @@ export function armarParte(request: BriefRequest): BriefInput {
   // Las aprobaciones del día, tolerando el fallo: el parte no puede caerse por un ticket ilegible.
   let aprobaciones: BriefInput["aprobaciones"];
   try {
-    const dia = request.now.toISOString().slice(0, 10);
+    const dia = fechaLocal(request.paths.root, request.now);
     const cuenta = contarAprobacionesDelDia(request.paths, dia);
     if (cuenta.automaticas > 0 || cuenta.humanas > 0) {
       aprobaciones = {
@@ -1549,7 +1554,7 @@ export function armarParte(request: BriefRequest): BriefInput {
     ...(jornada === undefined ? {} : { jornada }),
     ...(aprobaciones === undefined ? {} : { aprobaciones }),
     proyecto: nombre === "" ? basenameSeguro(request.paths.root) : nombre,
-    fecha: request.now.toISOString().slice(0, 10),
+    fecha: fechaLocal(request.paths.root, request.now),
     gates,
     corridas: waitingRuns(request.paths.root).map((corrida) => ({
       processId: corrida.processId,

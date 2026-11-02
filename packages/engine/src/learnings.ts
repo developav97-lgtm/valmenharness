@@ -27,7 +27,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { type RegistryPaths } from "./discovery.js";
+import { type RegistryPaths, fechaLocal } from "./discovery.js";
 import { parseMemory } from "./memory.js";
 import { type AreaEstandar, proposeStandard } from "./standards.js";
 
@@ -179,7 +179,7 @@ export function classifyLearning(
   const texto = readFileSync(aprendizajesPath(paths), "utf8");
   const lineas = texto.split("\n");
   const desde = lineas.findIndex((linea) => linea.startsWith(`### [${id}]`));
-  const fecha = (opciones.now?.() ?? new Date()).toISOString().slice(0, 10);
+  const fecha = fechaLocal(paths.root, opciones.now?.() ?? new Date());
   for (let i = desde; i < lineas.length; i += 1) {
     if (i > desde && /^###\s+\[AP-/.test(lineas[i] as string)) break;
     if (/^-\s+\*\*Estado:\*\*/.test(lineas[i] as string)) {

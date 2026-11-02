@@ -4,7 +4,7 @@ id: BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101
 title: Fechas de día del registro con el time-zone del proyecto
 type: BUGFIX
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -78,45 +78,45 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1 (R-FEC-001): `fechaLocal` devuelve `2026-11-01` para `2026-11-02T01:30:00Z` en un proyecto con `time-zone: America/Bogota`
+- [x] C1 (R-FEC-001): `fechaLocal` devuelve `2026-11-01` para `2026-11-02T01:30:00Z` en un proyecto con `time-zone: America/Bogota`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C2 (R-FEC-001): `fechaLocal` devuelve `2026-11-02` para el mismo instante en un proyecto sin `time-zone`
+- [x] C2 (R-FEC-001): `fechaLocal` devuelve `2026-11-02` para el mismo instante en un proyecto sin `time-zone`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C3 (R-FEC-001): el evento que deja una transición de ticket a esa hora lleva `date` `2026-11-01`
+- [x] C3 (R-FEC-001): el evento que deja una transición de ticket a esa hora lleva `date` `2026-11-01`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C4 (R-FEC-001): la entrada de evidencia anexada a esa hora lleva `date` `2026-11-01`
+- [x] C4 (R-FEC-001): la entrada de evidencia anexada a esa hora lleva `date` `2026-11-01`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C5 (R-FEC-001): un ticket creado a esa hora lleva `created` `2026-11-01`
+- [x] C5 (R-FEC-001): un ticket creado a esa hora lleva `created` `2026-11-01`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C6 (R-FEC-001): el recibo de una compuerta corrida a esa hora lleva un id que empieza por `GR-20261101-`
+- [x] C6 (R-FEC-001): el recibo de una compuerta corrida a esa hora lleva un id que empieza por `GR-20261101-`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C7 (R-FEC-001): una autorización de aprobación creada a esa hora lleva un id que empieza por `APA-20261101-`
+- [x] C7 (R-FEC-001): una autorización de aprobación creada a esa hora lleva un id que empieza por `APA-20261101-`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C8 (R-FEC-001): una autorización de QA creada a esa hora lleva un id que empieza por `QAA-20261101-`
+- [x] C8 (R-FEC-001): una autorización de QA creada a esa hora lleva un id que empieza por `QAA-20261101-`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C9 (R-FEC-001): el cupo de aprobación consultado a `2026-11-02T01:30:00Z` descuenta un uso registrado a `2026-11-01T23:00:00Z`
+- [x] C9 (R-FEC-001): el cupo de aprobación consultado a `2026-11-02T01:30:00Z` descuenta un uso registrado a `2026-11-01T23:00:00Z`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C10 (R-FEC-001): el cupo de QA consultado a `2026-11-02T01:30:00Z` descuenta un uso registrado a `2026-11-01T23:00:00Z`
+- [x] C10 (R-FEC-001): el cupo de QA consultado a `2026-11-02T01:30:00Z` descuenta un uso registrado a `2026-11-01T23:00:00Z`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C11 (R-FEC-001): un aprendizaje guardado a esa hora lleva fecha `2026-11-01`
+- [x] C11 (R-FEC-001): un aprendizaje guardado a esa hora lleva fecha `2026-11-01`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C12 (R-FEC-001): una propuesta de estándar hecha a esa hora lleva fecha `2026-11-01`
+- [x] C12 (R-FEC-001): una propuesta de estándar hecha a esa hora lleva fecha `2026-11-01`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C13 (R-FEC-001): una delegación abierta a esa hora lleva el id `DEL-20261101-001`
+- [x] C13 (R-FEC-001): una delegación abierta a esa hora lleva el id `DEL-20261101-001`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C14 (R-FEC-001): el estado de una delegación cerrada a esa hora dice «terminada el 2026-11-01»
+- [x] C14 (R-FEC-001): el estado de una delegación cerrada a esa hora dice «terminada el 2026-11-01»
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C15 (R-FEC-002): el `at` del evento de esa transición es `2026-11-02T01:30:00.000Z`
+- [x] C15 (R-FEC-002): el `at` del evento de esa transición es `2026-11-02T01:30:00.000Z`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C16 (R-FEC-002): el `at` del cierre de esa delegación es `2026-11-02T01:30:00.000Z`
+- [x] C16 (R-FEC-002): el `at` del cierre de esa delegación es `2026-11-02T01:30:00.000Z`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C17 (R-FEC-001): sin `time-zone`, el evento de una transición a esa hora lleva `date` `2026-11-02`
+- [x] C17 (R-FEC-001): sin `time-zone`, el evento de una transición a esa hora lleva `date` `2026-11-02`
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C18 (R-FEC-001): ningún archivo de `packages/*/src` calcula una fecha de día con `toISOString().slice(0, 10)` fuera de la lista de lectores declarada
+- [x] C18 (R-FEC-001): ningún archivo de `packages/*/src` calcula una fecha de día con `toISOString().slice(0, 10)` fuera de la lista de lectores declarada
       <!-- test: npx vitest run tests/fechas-dia-zona-proyecto.test.ts -->
-- [ ] C19: las suites existentes de los comandos tocados siguen en verde
+- [x] C19: las suites existentes de los comandos tocados siguen en verde
       <!-- test: npx vitest run tests/transitions.test.ts tests/receipt-identity.test.ts tests/autorizacion-aprobacion.test.ts tests/autorizacion-qa.test.ts tests/aprendizajes.test.ts tests/memory.test.ts tests/estandares.test.ts tests/delegation.test.ts tests/delegation-fase.test.ts tests/hermes.test.ts tests/report-delivery.test.ts tests/feature-assets.test.ts tests/jornada-fecha-local-heredados.test.ts tests/reglas-integracion.test.ts -->
-- [ ] C20: los paquetes compilan sin errores de tipos
+- [x] C20: los paquetes compilan sin errores de tipos
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -127,11 +127,28 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado, en el orden de sus pasos. Tamaño: unas 200 líneas de producción tocadas en 25 archivos y 300 de pruebas.
+
+- Pruebas primero: `tests/fechas-dia-zona-proyecto.test.ts` se escribió y se corrió antes de tocar código (16 de 18 en rojo; C15 y C16, que fijan que los instantes no cambian, ya pasaban y son su guarda de regresión).
+- `packages/core/src/edit.ts`: `fechaDelDia(ahora, zona = "UTC")` y `fechaCompacta` con `Intl.DateTimeFormat("en-CA")`; `today(now, zona?)` delega en ella cuando recibe zona y sin zona conserva la de la máquina; `newEvent(..., momento, zona?)` la pasa.
+- `packages/engine/src/discovery.ts`: `fechaLocal(root, ahora)` y `fechaLocalCompacta(root, ahora)` sobre `zonaDelProyecto`; `journey-advance.ts` `jornadaDelDia` usa `fechaCompacta` (una sola fórmula).
+- Eventos y bloques: `mutate.ts`, `append.ts`, `transition.ts`, `create.ts`, `release.ts`. Ids y recibos: `gate.ts` (`defaultReceiptId`), `approval-authorization.ts`, `qa-authorization.ts`, `delegation.ts`, `manuales-auditar.ts` (opción `zona` en `OpcionesReciboAuditoria`, que pasa `valmen manuales-auditar`). Cupos diarios: `cupoRestanteDeAprobacion` y `cupoRestante` comparan el día local del `usedAt` con el día local de `ahora`; los `usedAt` escritos no cambian.
+- Memoria, estándares y features: `memory.ts`, `learnings.ts`, `standards.ts`, `features.ts`, `feature-verify.ts`, `feature-assets.ts`.
+- Delegación y CLI: el texto «terminó/terminada el …» y la fecha de la delegación se muestran con `fechaLocal` del instante `at`, que se sigue escribiendo con `toISOString()`; `deliver-manifest` (`released-at` por defecto) y el parte de Hermes (rango, sesiones del día por día local del instante, aprobaciones del día, fecha del parte).
+- Reporte y rama: `defaultReportRange(now, zona = "UTC")` calcula `hasta` con `fechaDelDia`, y `valmen report` y `GET /api/report` le pasan `zonaDelProyecto(root)`; `resolveWorkBranch(workBranch, fecha, zona = "UTC")` y la validación de `readIntegrationConfig` le pasan la `time-zone` del mismo documento (una zona inválida se ignora ahí: la rechaza quien lee `time-zone`).
+- Guarda estructural (C18): la prueba falla si `packages/*/src` calcula una fecha de día con `toISOString().slice(0, 10)` fuera de dos lectores: `packages/engine/src/budget.ts` (ventana de instantes, ya listado en el Diagnóstico) y `packages/server/src/server.ts` (la validación de que un texto `AAAA-MM-DD` sea una fecha real, que no lee el reloj; no estaba en la lista del Diagnóstico y se agrega aquí).
+- Sin cambios de alcance: no se tocó ningún instante, ningún dato registrado ni `zonaDelProyecto`.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (`/Users/juanandrade/Desktop/ValmenHarness`, o su worktree `.claude/worktrees/ticket-fechas-dia-zona-proyecto`). Requisitos de ambiente: Node 24, `npm ci` hecho; sin red ni servicios. La prueba fija la zona de la máquina en `Pacific/Auckland` para que ningún reloj coincida por casualidad con el de Bogotá o UTC.
+
+1. `npx vitest run tests/fechas-dia-zona-proyecto.test.ts` — esperado: 18 pruebas en verde (C1–C18). Primera corrida, antes de implementar: 16 en rojo y 2 en verde (C15, C16).
+2. `npx vitest run tests/transitions.test.ts tests/receipt-identity.test.ts tests/autorizacion-aprobacion.test.ts tests/autorizacion-qa.test.ts tests/aprendizajes.test.ts tests/memory.test.ts tests/estandares.test.ts tests/delegation.test.ts tests/delegation-fase.test.ts tests/hermes.test.ts tests/report-delivery.test.ts tests/feature-assets.test.ts tests/jornada-fecha-local-heredados.test.ts tests/reglas-integracion.test.ts` — esperado: las suites existentes en verde, sin editar ninguna (C19). Resultado en la implementación: 15 archivos, 291 pruebas en verde con la nueva.
+3. `npx tsc --build tsconfig.build.json` — esperado: sin errores de tipos (C20). Resultado: sin salida.
+4. Barrido adicional de los módulos tocados: `npx vitest run manuales feature report server release crear jornada journey integracion qa- plantilla referencia` — 60 archivos, 925 pruebas en verde.
+
+Validaciones manuales: ninguna; todo lo pedido es observable por prueba. Limitación declarada: `npx tsc --noEmit -p tsconfig.json` (que usa `npm run typecheck`) sigue reportando errores en `tests/ajustes-proveedores.test.ts` y `tests/portafolio-vista.test.ts`, ajenos a este ticket y a los archivos tocados.
 
 ## QA
 
@@ -160,7 +177,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": "claude-sonnet-5-5",
+    "reasoning_effort": "high",
+    "notes": "Fase de implementación en un subagente de la corrida orquestada; la sesión no expone sus números de tokens ni su costo, y el gasto completo queda en la sesión del orquestador.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-corrida-orquestada",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -233,6 +266,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:56:44.736Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:03:39.510Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:03:40.263Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

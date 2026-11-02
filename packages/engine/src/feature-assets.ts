@@ -36,9 +36,9 @@ import {
   assertWriteAllowed,
   atomicWrite,
   fail,
-  today,
 } from "@valmen/core";
 
+import { fechaLocal } from "./discovery.js";
 import { featuresDir, readFeature } from "./features.js";
 
 /** Un adjunto anotado en el manifiesto. */
@@ -272,7 +272,7 @@ export function attachFeatureAsset(request: AttachFeatureAssetRequest): Attached
       kind: TIPOS[extname(nombre).toLowerCase()] ?? "otro",
       description: descripcion,
       originUrl: origen ?? null,
-      added: today(request.now?.() ?? new Date()),
+      added: fechaLocal(root, request.now?.() ?? new Date()),
     };
     atomicWrite(assetManifestPath(root, slug), serializar([...actuales, asset]));
     return { asset, alreadyPresent: false };

@@ -35,18 +35,18 @@ import {
   atomicWrite,
   ensureSecurePath,
   fail,
+  fechaDelDia,
   newEvent,
   parseTicket,
   replaceBlock,
   replaceFrontmatterField,
-  today,
   validateDocument,
   validateRequest,
   validateText,
   validateTitle,
 } from "@valmen/core";
 
-import { type RegistryPaths, ticketsPath } from "./discovery.js";
+import { type RegistryPaths, ticketsPath, zonaDelProyecto } from "./discovery.js";
 import { allDocuments, refreshIndex } from "./mutate.js";
 
 /** Lo que hace falta para crear un ticket. */
@@ -145,7 +145,8 @@ export function createTicket(request: CreateRequest): string {
 
   const plantilla = ticketTemplate(paths.root);
   const momento = request.now?.() ?? new Date();
-  const date = today(momento);
+  const zona = zonaDelProyecto(paths.root);
+  const date = fechaDelDia(momento, zona);
 
   // El texto se monta entero en memoria y se valida antes del lock: si la
   // plantilla no produce un ticket válido, no se toma el lock siquiera.
@@ -180,7 +181,14 @@ export function createTicket(request: CreateRequest): string {
   }
   texto = texto.replace(TEMPLATE_REQUEST_MARKER, solicitud);
   texto = replaceBlock(texto, "Eventos", [
-    newEvent([], "created", "Ticket creado sin sobrescribir historial.", "cli", momento),
+    newEvent(
+      [],
+      "created",
+      "Ticket creado sin sobrescribir historial.",
+      "cli",
+      momento,
+      zona,
+    ),
   ]);
 
   const destino = ticketPathFor(paths, id);

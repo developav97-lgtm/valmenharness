@@ -13,6 +13,8 @@ import { join, relative, sep } from "node:path";
 
 import {
   EXIT_SCHEMA,
+  fechaCompacta,
+  fechaDelDia,
   type YamlMap,
   type YamlValue,
   fail,
@@ -314,6 +316,21 @@ export function zonaDelProyecto(root: string): string {
     );
   }
   return zona;
+}
+
+/**
+ * El día de `ahora` en la zona del proyecto, como `AAAA-MM-DD` (R-FEC-001).
+ *
+ * Es lo que escribe el registro cuando anota una fecha de día: eventos, `created`, aprendizajes,
+ * estándares. Los instantes (`at`, `usedAt`…) no pasan por acá: siguen en ISO UTC (R-FEC-002).
+ */
+export function fechaLocal(root: string, ahora: Date): string {
+  return fechaDelDia(ahora, zonaDelProyecto(root));
+}
+
+/** Lo mismo que {@link fechaLocal}, como `AAAAMMDD`: la forma que llevan los ids. */
+export function fechaLocalCompacta(root: string, ahora: Date): string {
+  return fechaCompacta(ahora, zonaDelProyecto(root));
 }
 
 /** Política declarada para ejecutores autónomos, apagada si falta la sección. */

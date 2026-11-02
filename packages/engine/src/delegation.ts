@@ -33,12 +33,11 @@ import {
   fail,
   impactIdsInFields,
   parseTicket,
-  today,
 } from "@valmen/core";
 
 import { ticketPathFor } from "./create.js";
 import { dependenciasDelTicket, evaluarDependenciaDelRegistro } from "./dependencias.js";
-import { type RegistryPaths } from "./discovery.js";
+import { type RegistryPaths, fechaLocal, fechaLocalCompacta } from "./discovery.js";
 import { readDecomposition } from "./materialize.js";
 import { ramaBaseDelProyecto } from "./rama-base.js";
 
@@ -126,8 +125,7 @@ export function grantDelegation(request: GrantDelegationRequest): Delegation {
     }
   }
 
-  const fecha = today(request.now?.() ?? new Date());
-  const compacta = fecha.replaceAll("-", "");
+  const compacta = fechaLocalCompacta(paths.root, request.now?.() ?? new Date());
   mkdirSync(delegationsDir(paths.root), { recursive: true });
   const previas = readdirSync(delegationsDir(paths.root)).filter((n) =>
     n.startsWith(`DEL-${compacta}-`),
@@ -252,7 +250,7 @@ export function finishDelegation(
   const previo = delegationFinish(paths.root, delegation.id);
   if (previo !== null) {
     fail(
-      `La delegación ${delegation.id} ya terminó el ${previo.at.slice(0, 10)}.`,
+      `La delegación ${delegation.id} ya terminó el ${fechaLocal(paths.root, new Date(previo.at))}.`,
       EXIT_INVARIANT,
     );
   }

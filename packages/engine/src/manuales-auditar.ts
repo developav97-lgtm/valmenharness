@@ -75,6 +75,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 
+import { fechaCompacta } from "@valmen/core";
 import {
   type EvaluatedProposition,
   type GateDecision,
@@ -213,6 +214,8 @@ export interface OpcionesAuditoria {
 export interface OpcionesReciboAuditoria {
   /** Id del recibo; por defecto, uno derivado de la fecha y el sujeto. */
   readonly id?: string;
+  /** Zona del proyecto (`time-zone`) con la que se fecha el id por defecto; UTC si falta. */
+  readonly zona?: string;
 }
 
 /** Un manual leído de disco, con su texto crudo para el hash. */
@@ -846,7 +849,7 @@ export function reciboDeAuditoria(
   return buildReceipt({
     id:
       opciones.id ??
-      `GR-${resultado.fecha.slice(0, 10).replace(/-/g, "")}-${GATE_MANUALES}`,
+      `GR-${fechaCompacta(new Date(resultado.fecha), opciones.zona)}-${GATE_MANUALES}`,
     gate: GATE_MANUALES,
     propositions: [],
     policy: DEFAULT_POLICY,

@@ -16,6 +16,7 @@ import {
   TICKET_TYPES,
   type YamlValue,
   fail,
+  fechaCompacta,
   parseYamlSubset,
 } from "@valmen/core";
 
@@ -1091,12 +1092,12 @@ export interface IntegrationConfig {
 
 const WORK_BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/<>-]*$/;
 
-/** Reemplaza `<AAAAMMDD>` de una plantilla de rama por la fecha. */
-export function resolveWorkBranch(workBranch: string, fecha: Date): string {
-  return workBranch.replaceAll(
-    "<AAAAMMDD>",
-    fecha.toISOString().slice(0, 10).replaceAll("-", ""),
-  );
+/**
+ * Reemplaza `<AAAAMMDD>` de una plantilla de rama por la fecha, el día de `fecha` en `zona`
+ * (la `time-zone` del proyecto; UTC si no se da).
+ */
+export function resolveWorkBranch(workBranch: string, fecha: Date, zona = "UTC"): string {
+  return workBranch.replaceAll("<AAAAMMDD>", fechaCompacta(fecha, zona));
 }
 
 /**
@@ -1128,7 +1129,17 @@ export function readIntegrationConfig(config: ConfigMap): IntegrationConfig {
   }
   // Se compara la plantilla y también la rama resuelta de hoy: `main-<AAAAMMDD>` no es
   // protegida, pero una plantilla que se resuelve a `main` sí.
-  const resueltaHoy = resolveWorkBranch(workBranch, new Date());
+  const zonaBruta = config["time-zone"];
+  let zona = "UTC";
+  if (typeof zonaBruta === "string" && zonaBruta.trim() !== "") {
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: zonaBruta.trim() }).format(0);
+      zona = zonaBruta.trim();
+    } catch {
+      // Una zona inválida la rechaza quien lee `time-zone`; acá solo se resuelve la plantilla.
+    }
+  }
+  const resueltaHoy = resolveWorkBranch(workBranch, new Date(), zona);
   const lista = new Set(protectedBranches);
   if (lista.has(workBranch) || lista.has(resueltaHoy)) {
     fail(
