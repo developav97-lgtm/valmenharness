@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CIERRE-DELEGACION-FIN-CORRIDA-20261101
 title: La corrida cierra su delegación al terminar
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -84,41 +84,41 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-CRT-002). `valmen delegation finish` anexa al `.jsonl` de la delegación una línea con `kind: "finish"`.
+- [x] C1 (R-CRT-002). `valmen delegation finish` anexa al `.jsonl` de la delegación una línea con `kind: "finish"`.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C1:" -->
-- [ ] C2 (R-CRT-002). El evento de cierre lista en `closed` los tickets del alcance que están en `closed`.
+- [x] C2 (R-CRT-002). El evento de cierre lista en `closed` los tickets del alcance que están en `closed`.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C2:" -->
-- [ ] C3 (R-CRT-002). El evento de cierre lista en `remaining` cada ticket del alcance sin cerrar, con su estado.
+- [x] C3 (R-CRT-002). El evento de cierre lista en `remaining` cada ticket del alcance sin cerrar, con su estado.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C3:" -->
-- [ ] C4 (R-CRT-002). La salida de `delegation finish` dice cuántos tickets se cerraron de cuántos.
+- [x] C4 (R-CRT-002). La salida de `delegation finish` dice cuántos tickets se cerraron de cuántos.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C4:" -->
-- [ ] C5 (R-CRT-002). La salida de `delegation finish` nombra cada ticket que queda.
+- [x] C5 (R-CRT-002). La salida de `delegation finish` nombra cada ticket que queda.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C5:" -->
-- [ ] C6 (R-CRT-002, escenario «Corrida terminada»). Con todos sus tickets cerrados y tras `delegation finish`, `delegation status` muestra «Estado: terminada».
+- [x] C6 (R-CRT-002, escenario «Corrida terminada»). Con todos sus tickets cerrados y tras `delegation finish`, `delegation status` muestra «Estado: terminada».
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C6:" -->
-- [ ] C7 (R-CRT-002). `delegation status` de una delegación terminada muestra la cuenta de cerrados que guardó su evento de cierre.
+- [x] C7 (R-CRT-002). `delegation status` de una delegación terminada muestra la cuenta de cerrados que guardó su evento de cierre.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C7:" -->
-- [ ] C8 (R-CRT-002). `delegation status` de una delegación sin evento de cierre muestra «Estado: abierta».
+- [x] C8 (R-CRT-002). `delegation status` de una delegación sin evento de cierre muestra «Estado: abierta».
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C8:" -->
-- [ ] C9 (D-002). Un segundo `delegation finish` sobre la misma delegación sale con el código `EXIT_INVARIANT`.
+- [x] C9 (D-002). Un segundo `delegation finish` sobre la misma delegación sale con el código `EXIT_INVARIANT`.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C9:" -->
-- [ ] C10 (D-002). El segundo `delegation finish` rechazado no anexa líneas al `.jsonl`.
+- [x] C10 (D-002). El segundo `delegation finish` rechazado no anexa líneas al `.jsonl`.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C10:" -->
-- [ ] C11 (R-CRT-002). `delegation finish --delegation <DEL-…>` deja el evento de cierre solo en la delegación indicada.
+- [x] C11 (R-CRT-002). `delegation finish --delegation <DEL-…>` deja el evento de cierre solo en la delegación indicada.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C11:" -->
-- [ ] C12 (R-CRT-002). La herramienta MCP `ver_delegacion` muestra «Estado: terminada» para una delegación terminada.
+- [x] C12 (R-CRT-002). La herramienta MCP `ver_delegacion` muestra «Estado: terminada» para una delegación terminada.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C12:" -->
-- [ ] C13 (R-CRT-002). `valmen delegation finish --inventada` sale con código 2 nombrando `--inventada`.
+- [x] C13 (R-CRT-002). `valmen delegation finish --inventada` sale con código 2 nombrando `--inventada`.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C13:" -->
-- [ ] C14 (R-CRT-002). `referencias/cierre.md` de la skill `corrida-orquestada` manda `valmen delegation finish --delegation <DEL-…>` después de `valmen journey handoff --id <JORNADA>`.
+- [x] C14 (R-CRT-002). `referencias/cierre.md` de la skill `corrida-orquestada` manda `valmen delegation finish --delegation <DEL-…>` después de `valmen journey handoff --id <JORNADA>`.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C14:" -->
-- [ ] C15 (R-CRT-002). La sección «Cerrar la feature» de la skill `corrida-delegada` manda `valmen delegation finish`.
+- [x] C15 (R-CRT-002). La sección «Cerrar la feature» de la skill `corrida-delegada` manda `valmen delegation finish`.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C15:" -->
-- [ ] C16 (regresión de `delegation status`). `delegation status` conserva las líneas de cerrados, de los que esperan al PO, de la que sigue y de eventos registrados.
+- [x] C16 (regresión de `delegation status`). `delegation status` conserva las líneas de cerrados, de los que esperan al PO, de la que sigue y de eventos registrados.
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -t "C16:" -->
-- [ ] C17 (regresión). Las pruebas existentes que lista el paso 6 pasan sin editarse.
+- [x] C17 (regresión). Las pruebas existentes que lista el paso 6 pasan sin editarse.
       <!-- test: npx vitest run tests/delegation.test.ts tests/delegation-mcp.test.ts tests/cli-tabla-comandos.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-catalogo-tope.test.ts -->
-- [ ] C18. El monorepo compila sin errores de tipos.
+- [x] C18. El monorepo compila sin errores de tipos.
       <!-- test: npx tsc -b tsconfig.build.json -->
 
 ## Puntos
@@ -129,11 +129,24 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho el plan aprobado, sin desvíos:
+
+- Pruebas primero: `tests/delegacion-cierre-corrida.test.ts` (16 casos, C1–C16 menos C17/C18 que son comandos); se vieron en rojo 14 de 16 antes del código (C10 se reforzó para exigir que el primer `finish` salga con 0; C16 es la regresión y pasaba).
+- Motor, `packages/engine/src/delegation.ts`: `DelegationEvent.kind` suma `"finish"` con `closed?` y `remaining?`; `delegationFinish(root, id)` y `finishDelegation(paths, delegation, now?)` (rechaza el segundo cierre con `EXIT_INVARIANT` sin escribir).
+- CLI, `packages/cli/src/delegation.ts`: `finishDelegated`, rama `finish` en `runDelegation`, línea `Estado:` en `delegation status` (la hereda `ver_delegacion`); `command-table.ts` declara `finish` con `--delegation`; `USAGE` en `main.ts` lo documenta.
+- Skills, en el catálogo y en `.valmen/skills/`: `corrida-orquestada/referencias/cierre.md` y `corrida-delegada/SKILL.md`; `valmen sync` ejecutado.
+- Regresión (sin editar): `tests/delegation.test.ts`, `tests/delegation-mcp.test.ts`, `tests/cli-tabla-comandos.test.ts`, `tests/skill-corrida-orquestada.test.ts`, `tests/skills-catalogo-tope.test.ts`: 233 pasan.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (el worktree de la rama `valmen/ticket-cierre-delegacion-fin-corrida`). Requisitos de ambiente: Node 24 y `npm install`; no hace falta git, red ni servicios.
+
+- `npx vitest run tests/delegacion-cierre-corrida.test.ts` — esperado: 16 pruebas en verde (C1–C16).
+- `npx vitest run tests/delegation.test.ts tests/delegation-mcp.test.ts tests/cli-tabla-comandos.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-catalogo-tope.test.ts` — esperado: 5 archivos, 233 pruebas en verde (regresión, sin editarlas).
+- `npx tsc -b tsconfig.build.json` — esperado: sin salida y código 0.
+- `npx prettier --check` sobre los archivos tocados — esperado: sin avisos.
+
+Validación manual (opcional): en un registro con una delegación, `node packages/cli/dist/main.js delegation status` muestra `Estado: abierta`; `delegation finish` dice «N de M tickets cerrados» y los que quedan; `delegation status` pasa a `Estado: terminada el <fecha> — …`; un segundo `finish` sale con código 3 (invariante) sin escribir.
 
 ## QA
 
@@ -162,7 +175,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación sonnet, sin números expuestos",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -253,6 +282,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:23:37.414Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:26:37.690Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:26:38.487Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

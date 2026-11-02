@@ -25,7 +25,9 @@ import {
   assertInScope,
   codeReviewExigida,
   delegationEvents,
+  delegationFinish,
   delegationProgress,
+  finishDelegation,
   grantDelegation,
   hardGateStop,
   markManualCriteria,
@@ -433,6 +435,30 @@ export async function closeDelegated(
   );
 }
 
+/** `delegation finish`: la corrida terminó; anota los tickets cerrados y los que quedan. */
+export function finishDelegated(
+  paths: RegistryPaths,
+  delegation: Delegation,
+): CommandResult {
+  const evento = finishDelegation(paths, delegation);
+  const cerrados = evento.closed?.length ?? 0;
+  const quedan = evento.remaining ?? [];
+  return ok(
+    `${delegation.id} terminada: ${cerrados} de ${cerrados + quedan.length} tickets cerrados.\n` +
+      (quedan.length === 0
+        ? "Quedan: —\n"
+        : `Quedan (${quedan.length}): ${quedan.map((r) => `${r.id} (${r.state})`).join(", ")}\n`),
+  );
+}
+
+/** La línea `Estado:` de `delegation status`: abierta, o terminada con lo que guardó el cierre. */
+function estadoDeLaDelegacion(root: string, id: string): string {
+  const fin = delegationFinish(root, id);
+  return fin === null
+    ? "Estado: abierta"
+    : `Estado: terminada el ${fin.at.slice(0, 10)} — ${fin.detail}`;
+}
+
 /** `delegation status` / `next`: dónde va la delegación. */
 export function statusDelegated(
   paths: RegistryPaths,
@@ -455,6 +481,7 @@ export function statusDelegated(
   const lineas = [
     `${delegation.id} — ${alcance}`,
     `PO ${delegation.actor}, ${delegation.at.slice(0, 10)}: «${delegation.quote}»`,
+    estadoDeLaDelegacion(paths.root, delegation.id),
     `Cerrados (${p.closed.length}): ${p.closed.join(", ") || "—"}`,
     `Esperan al PO (${p.waitingPo.length}): ${p.waitingPo.join(", ") || "—"}`,
     `Sigue: ${p.next === null ? "—" : `${p.next.id} (${p.next.state})`}`,
@@ -490,6 +517,7 @@ export async function runDelegation(
     const delegation = resolveDelegation(paths.root, texto(flags, "delegation"));
     if (sub === "status") return statusDelegated(paths, delegation, false);
     if (sub === "next") return statusDelegated(paths, delegation, true);
+    if (sub === "finish") return finishDelegated(paths, delegation);
 
     const id = texto(flags, "id");
     if ((sub === "advance" || sub === "close") && id === undefined) {
@@ -531,7 +559,7 @@ export async function runDelegation(
       );
     }
     return error(
-      "delegation requiere un subcomando: grant, status, next, advance o close.",
+      "delegation requiere un subcomando: grant, status, next, advance, close o finish.",
       EXIT_SCHEMA,
     );
   } catch (caught) {

@@ -486,6 +486,9 @@ Comandos:
                             en cada decisión que el agente toma en su nombre.
   delegation status|next [--delegation <DEL-…>]
                             Dónde va la delegación; next dice el ticket que sigue.
+  delegation finish [--delegation <DEL-…>]
+                            Cierra la delegación al terminar la corrida: anota cuántos tickets
+                            se cerraron y cuáles quedan.
   delegation advance --id <ID> [--reason <por qué>] [--evaluator cascade]
                             Del análisis a in_progress: corre las compuertas, aprueba una
                             REVIEW solo con --reason y se detiene ante BLOCK o un gate

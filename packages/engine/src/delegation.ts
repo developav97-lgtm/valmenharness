@@ -59,10 +59,15 @@ export interface Delegation {
 
 /** Un hecho posterior al `grant`: una decisión, una parada o un cierre. */
 export interface DelegationEvent {
-  readonly kind: "decision" | "stop" | "close" | "note";
+  readonly kind: "decision" | "stop" | "close" | "note" | "finish";
+  /** El ticket del hecho; en el cierre de la delegación (`finish`), el id de la delegación. */
   readonly ticketId: string;
   readonly at: string;
   readonly detail: string;
+  /** Solo en `finish`: los tickets del alcance que estaban cerrados al terminar. */
+  readonly closed?: readonly string[];
+  /** Solo en `finish`: los que no, con su estado de entonces. */
+  readonly remaining?: readonly { id: string; state: string }[];
 }
 
 /** Dónde viven las delegaciones, relativo a la raíz del proyecto. */
@@ -202,6 +207,12 @@ export function delegationEvents(root: string, id: string): DelegationEvent[] {
   return (lines(root, id) ?? []).slice(1).map((l) => l as unknown as DelegationEvent);
 }
 
+/** El evento que terminó la delegación, o `null` si sigue abierta. */
+export function delegationFinish(root: string, id: string): DelegationEvent | null {
+  const linea = (lines(root, id) ?? []).slice(1).find((l) => l["kind"] === "finish");
+  return linea === undefined ? null : (linea as unknown as DelegationEvent);
+}
+
 /** Anexa un hecho a la delegación. */
 export function appendDelegationEvent(
   root: string,
@@ -224,6 +235,52 @@ export function delegatedTickets(
     return delegation.scope.tickets.map((id) => ({ id, dependsOn: [] }));
   }
   return ordenDelGrafo(paths, delegation.scope.feature);
+}
+
+/**
+ * Termina la delegación: anota cuántos tickets del alcance se cerraron y cuáles quedan.
+ *
+ * Es el cierre de la corrida entera, no de un ticket. El archivo solo recibe líneas, así que una
+ * delegación terminada no se reabre ni se termina dos veces: el segundo intento falla sin escribir.
+ */
+export function finishDelegation(
+  paths: RegistryPaths,
+  delegation: Delegation,
+  now: Date = new Date(),
+): DelegationEvent {
+  assertWriteAllowed("cerrar una delegación");
+  const previo = delegationFinish(paths.root, delegation.id);
+  if (previo !== null) {
+    fail(
+      `La delegación ${delegation.id} ya terminó el ${previo.at.slice(0, 10)}.`,
+      EXIT_INVARIANT,
+    );
+  }
+  const closed: string[] = [];
+  const remaining: { id: string; state: string }[] = [];
+  const del = delegatedTickets(paths, delegation);
+  for (const { id } of del) {
+    const ruta = ticketPathFor(paths, id);
+    const state = existsSync(ruta)
+      ? parseTicket(readFileSync(ruta, "utf8")).fields.workflow_status
+      : "missing";
+    if (state === "closed") closed.push(id);
+    else remaining.push({ id, state });
+  }
+  const quedan =
+    remaining.length === 0
+      ? "ninguno"
+      : remaining.map((r) => `${r.id} (${r.state})`).join(", ");
+  const evento = {
+    kind: "finish" as const,
+    ticketId: delegation.id,
+    at: now.toISOString(),
+    detail: `${closed.length} de ${del.length} tickets cerrados; quedan: ${quedan}`,
+    closed,
+    remaining,
+  };
+  appendDelegationEvent(paths.root, delegation.id, evento);
+  return evento;
 }
 
 /**
