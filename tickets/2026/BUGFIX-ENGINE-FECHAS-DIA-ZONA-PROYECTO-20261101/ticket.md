@@ -4,7 +4,7 @@ id: BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101
 title: Fechas de día del registro con el time-zone del proyecto
 type: BUGFIX
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -206,6 +206,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:56:19.716Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"si es necesario que un agente verifique y tome la decision de los analisis, review o planes para que yo no los tenga que tomar en cada punto esta bien y ya al final si hay decisiones tomadas por el agente antes de poder cerrar el ticket yo los apruebo\",\"planHash\":\"sha256:f75521afceaf5acb9149f0721b104a2049f5c6669becfa79e5419da404e46033\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a\",\"stage\":\"plan\",\"receiptId\":\"GR-20261102-BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101-plan-1\",\"receiptStateHash\":\"sha256:e8fab5fb33bee0581c599fb4f1854da21dcf6bedd41f0d8158739f4559dbae09\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:56:20.152Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a), plan sha256:f75521afceaf5acb9149f0721b104a2049f5c6669becfa79e5419da404e46033."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:56:20.152Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
