@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101
 title: Política por defecto versionada que cubre todos los tipos salvo SECURITY
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -74,27 +74,23 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: compuerta `plan` con el evaluador `cascade`; la aprobación es **del PO**, no de `approve-by-authorization`: el ticket amplía la autorización que aprobaría su propio plan, y crear o ampliar una autorización de aprobación es de una persona (AGENTS.md, «Acciones que nunca se automatizan»; un gate no amplía su propia autoridad).
+- Alcance y exclusiones: se tocan `packages/engine/src/approval-authorization.ts`, `packages/engine/src/approval-eligibility.ts`, `packages/server/src/approval-autorizaciones.ts`, la prueba nueva `tests/politica-por-defecto-versiones.test.ts` y una aserción de `tests/pantalla-autorizaciones.test.ts`. No se toca `.valmen/approval/authorizations.jsonl`, ni el formato de los eventos de aprobación, ni las autorizaciones de QA (`TIPOS_AUTORIZABLES`), ni los umbrales de las compuertas. Las fechas de día (`APA-AAAAMMDD`, el día del cupo) son del ticket hermano BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101 y no se tocan aquí.
+- Decisiones del agente (para ratificar con `valmen ratify`): D-001, la versión que aprueba algo nuevo es la más reciente con `validFrom <= ahora`, y las anteriores solo verifican lo que ya aprobaron; D-002, `TIPOS_APROBABLES` se amplía (no solo la política), y por eso la aserción de siete tipos de `tests/pantalla-autorizaciones.test.ts:130` cambia a propósito.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/politica-por-defecto-versiones.test.ts` con un `it` por criterio, nombrado «C1:» … «C12:», sobre un registro temporal (`mkdtempSync`, `writeFixtureTicket` de `tests/helpers/fixtures.ts`, recibo con `buildReceipt`/`appendReceipt` como en `tests/politica-por-defecto.test.ts`) y `AHORA = 2026-11-02T15:00:00.000Z`. Correrla y verla en rojo: C1, C2, C3, C4, C6 y C9 fallan hoy por el tipo, el motivo o el hash; C7, C8, C10, C11 y C12 pasan hoy y se escriben igual, porque fijan lo que el cambio de los pasos 3 a 6 podría romper. (C1–C12)
+  2. `packages/engine/src/approval-authorization.ts`, `TIPOS_APROBABLES`: añadir `"DOCS"` y `"CLAUDIO"` al final; sigue sin SECURITY. Esto abre también `crearAutorizacionDeAprobacion` a esos tipos. (C1, C3, C6)
+  3. Mismo archivo: congelar la versión del 2026-10-13 como `POLITICA_POR_DEFECTO_20261013`, con sus campos literales —la lista de siete tipos escrita a mano, no `[...TIPOS_APROBABLES]`— para que su hash siga siendo `sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a`. (C7)
+  4. Mismo archivo: `POLITICA_POR_DEFECTO` pasa a ser la versión del 2026-11-01: mismo id, `types: [...TIPOS_APROBABLES]`, mismos módulo, riesgo, impactos, etapas, modo y cupo; `validFrom` y `createdAt` `2026-11-01T00:00:00.000Z`; `actor` «Juan Andrade», `source` `politica-por-defecto` y `quote` con la frase literal «Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos». Exportar `VERSIONES_DE_POLITICA_POR_DEFECTO = [POLITICA_POR_DEFECTO_20261013, POLITICA_POR_DEFECTO]`, de la más antigua a la más nueva. (C1, C9)
+  5. Mismo archivo: nueva `politicaPorDefectoEn(ahora)`, la última versión con `validFrom <= ahora` o `undefined`; y nueva `politicaPorDefectoVigente(root, ahora)`, esa versión con su estado (`conEstado`). `autorizacionesQueRespaldan` agrega **todas** las versiones (no solo la vigente) cuando el registro no trae una entrada con ese id, para que `autorizacionQueRespalda` encuentre por id y hash la que firmó una aprobación anterior. `autorizacionDeAprobacionQueCubre` filtra sobre el registro más solo `politicaPorDefectoEn(ahora)`, para que una aprobación nueva nunca cite una versión reemplazada. La revocación sigue por id en `conEstado` y alcanza a todas. (C8, C9, C11, C12)
+  6. `packages/engine/src/approval-eligibility.ts`: en `elegibilidadDeAprobacion` (`:230`) la lista de vigentes usa `politicaPorDefectoVigente` en vez del hash fijo; el motivo de SECURITY (`:241`) pasa a «un ticket SECURITY no admite autorización: lo aprueba una persona»; en `listarAprobacionesAutomaticas` (`:560`) se agregan todas las `VERSIONES_DE_POLITICA_POR_DEFECTO`, para que una aprobación de la versión anterior no salga como `hash-no-coincide`. (C4, C10)
+  7. `packages/server/src/approval-autorizaciones.ts`, `estadoPorDefecto` (`:44`): consultar `politicaPorDefectoVigente(root, ahora)` en vez de `POLITICA_POR_DEFECTO.hash`, así Mission Control informa el estado de la versión vigente. (C13)
+  8. `tests/pantalla-autorizaciones.test.ts:130`, «C8 a C12 las constantes del motor»: la lista esperada de `approval.types` pasa de siete a nueve tipos, con `DOCS` y `CLAUDIO` al final. Es el único cambio a una prueba existente, porque el pedido cambia a propósito esa constante (D-002); cualquier otra prueba existente que se ponga en rojo detiene la implementación y se reporta en el ticket. (C5)
+  9. Correr `npx vitest run tests/politica-por-defecto-versiones.test.ts` hasta verde, luego la regresión de C13 y `npx tsc --build tsconfig.build.json` (C14). Refactorizar con las pruebas en verde.
+- Impactos declarados: ninguno. El ticket no declara sincronización, migración ni contenedores; no hay datos persistidos nuevos ni registros reescritos.
+- Tamaño previsto: unas 340 líneas (80 de producción, 260 de pruebas), 14 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): `git revert` del commit de implementación. Ojo: si para entonces hay aprobaciones registradas con el hash de la versión del 2026-11-01, revertir del todo las deja sin respaldo («no existe en el registro con ese hash») y vuelven a una persona; para revertir sin eso, se quitan `DOCS` y `CLAUDIO` de la versión vigente agregando una tercera versión y se conserva la del 2026-11-01 en `VERSIONES_DE_POLITICA_POR_DEFECTO`. Para apagar la política sin tocar código: `valmen approval-authorize revoke --id POLITICA-POR-DEFECTO --actor <tú> --reason "<motivo>"`.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -103,9 +99,34 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-POL-001: La política por defecto DEBE cubrir todo tipo de ticket salvo SECURITY
-- [ ] R-POL-002: Ampliar la política NO DEBE anular las aprobaciones registradas con su versión anterior
-- [ ] R-POL-003: Revocar la política DEBE revocar todas sus versiones
+- [ ] C1 (R-POL-001): un plan DOCS de riesgo `normal`, sin impactos y con la compuerta `plan` en APPROVE sale elegible por `POLITICA-POR-DEFECTO`.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C1:" -->
+- [ ] C2 (R-POL-001): ese plan DOCS, aprobado por la política, deja el ticket en `approved`.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C2:" -->
+- [ ] C3 (R-POL-001): un plan CLAUDIO de riesgo `normal`, sin impactos y con la compuerta en APPROVE sale elegible por `POLITICA-POR-DEFECTO`.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C3:" -->
+- [ ] C4 (R-POL-001): un plan SECURITY con la compuerta en APPROVE no sale elegible, con un motivo que dice que lo aprueba una persona.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C4:" -->
+- [ ] C5 (R-POL-001): las opciones de la pantalla de autorizaciones ofrecen los nueve tipos de `TICKET_TYPES` salvo SECURITY.
+      <!-- test: npx vitest run tests/pantalla-autorizaciones.test.ts -t "C8 a C12" -->
+- [ ] C6 (R-POL-001): una persona puede crear una autorización de aprobación con el tipo DOCS.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C6:" -->
+- [ ] C7 (R-POL-002): la versión del 2026-10-13 conserva el hash `sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a`.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C7:" -->
+- [ ] C8 (R-POL-002): un ticket `approved` por la versión del 2026-10-13 pasa a `in_progress` después de la ampliación.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C8:" -->
+- [ ] C9 (R-POL-002): una aprobación nueva por la política cita el hash de la versión del 2026-11-01.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C9:" -->
+- [ ] C10 (R-POL-002): la lista de aprobaciones automáticas muestra una aprobación de la versión del 2026-10-13 con estado `vigente`.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C10:" -->
+- [ ] C11 (R-POL-003): con `POLITICA-POR-DEFECTO` revocada, ni un plan BUGFIX ni uno DOCS salen elegibles.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C11:" -->
+- [ ] C12 (R-POL-003): con `POLITICA-POR-DEFECTO` revocada, una aprobación registrada por la versión del 2026-10-13 deja de valer.
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -t "C12:" -->
+- [ ] C13 (regresión): las pruebas existentes de autorización, elegibilidad, política por defecto, revisor, ratificación y Mission Control siguen en verde.
+      <!-- test: npx vitest run tests/politica-por-defecto.test.ts tests/autorizacion-aprobacion.test.ts tests/autorizacion-aprobacion-canales.test.ts tests/elegibilidad-aprobacion.test.ts tests/agente-revisor.test.ts tests/decisiones-del-agente.test.ts tests/jornada-reporte.test.ts tests/proyecto-ajustes-servidor.test.ts tests/vista-proyecto-ajustes.test.ts tests/revocar-autorizacion-pantalla.test.ts tests/pantalla-autorizaciones.test.ts -->
+- [ ] C14 (regresión): la compilación de producción pasa sin errores.
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -176,6 +197,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:44:15.420Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Qué versión de la política por defecto aprueba algo nuevo, y cuáles solo verifican?\",\"eleccion\":\"La más reciente con validFrom <= ahora aprueba; las anteriores solo verifican por id y hash lo que ya aprobaron\",\"alternativas\":[\"Siempre la última versión, sin mirar la fecha\",\"La versión nueva con el validFrom de la anterior (2026-10-13)\"],\"criterio\":\"Cumple R-POL-002 sin reescribir el registro, no fecha la frase del PO del 2026-11-01 antes de que la dijera y conserva el comportamiento de las pruebas con AHORA fijo del 2026-10-13\",\"fuente\":\".valmen/features/hallazgos-corrida-eficiente/design.md:3 (D1, opción B); packages/engine/src/approval-authorization.ts:497; tests/politica-por-defecto.test.ts:44\",\"reversion\":\"Cambiar politicaPorDefectoEn para que devuelva siempre la última versión de VERSIONES_DE_POLITICA_POR_DEFECTO\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:44:15.844Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Se amplía TIPOS_APROBABLES o solo los tipos de la política por defecto?\",\"eleccion\":\"Se amplía TIPOS_APROBABLES con DOCS y CLAUDIO, y la aserción de siete tipos de tests/pantalla-autorizaciones.test.ts:130 cambia a propósito\",\"alternativas\":[\"Dejar TIPOS_APROBABLES igual y ampliar solo la política, sin tocar la prueba existente\"],\"criterio\":\"La spec de R-POL-001 dice que DOCS y CLAUDIO entran en los tipos aprobables; con solo la política, el motivo de elegibilidad seguiría diciendo que una autorización no puede cubrir DOCS y una persona no podría crear una para DOCS\",\"fuente\":\".valmen/features/hallazgos-corrida-eficiente/spec/h1-politica/spec.md:9; packages/engine/src/approval-eligibility.ts:307; packages/engine/src/approval-authorization.ts:217\",\"reversion\":\"Quitar DOCS y CLAUDIO de TIPOS_APROBABLES y poner la lista de nueve tipos solo en la versión vigente de la política\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:44:24.639Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
