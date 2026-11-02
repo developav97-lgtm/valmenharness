@@ -42,3 +42,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-GATE-DECIDE-MOTIVO-POR-PROPOSICION-20261101","stage":"plan","usedAt":"2026-11-01T23:40:37.152Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-WEB-FASE-EN-VIVO-FEATURE-Y-TICKET-20261101","stage":"plan","usedAt":"2026-11-02T00:22:58.559Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CIERRE-DELEGACION-FIN-CORRIDA-20261101","stage":"plan","usedAt":"2026-11-02T00:23:19.080Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-WEB-PROGRESO-FEATURE-ENTREGADO-20261101","stage":"plan","usedAt":"2026-11-02T00:53:34.678Z"}
