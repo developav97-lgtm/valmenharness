@@ -399,6 +399,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:04:42.150Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":750,\"borradas\":9,\"total\":759,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/gate.ts\",\"packages/engine/src/revision-previa.ts\",\"packages/gate/src/decide.ts\",\"packages/gate/src/definitions.ts\",\"scripts/vectores-plan-de-recibos.mjs\",\"tests/fixtures/recibos-plan-semana-20261026.jsonl\",\"tests/gate-plan-calibrado-recibos.test.ts\"]}"
   }
 ]
 ```
