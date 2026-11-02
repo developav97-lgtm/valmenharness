@@ -67,6 +67,13 @@ export interface FeatureListRow {
    * verdad del estado.
    */
   readonly closedTickets: number;
+  /**
+   * Cuántos de sus tickets del grafo están entregados y esperan pruebas o QA
+   * (`awaiting_user_tests`, `in_qa` o `qa_approved`): ni cerrados ni por empezar.
+   * Sin esto una feature entera entregada se ve «sin avance» hasta que se cierra
+   * el último ticket, que es la peor hora para enterarse de que ya casi está.
+   */
+  readonly deliveredTickets: number;
   /** `null` si la feature es válida; el mensaje si no lo es. */
   readonly invalid: string | null;
   /** Ruta relativa del brief, para el enlace al archivo. */
@@ -232,6 +239,13 @@ function ticketsExistentes(root: string): Map<string, string> {
   return encontrados;
 }
 
+/** Los estados de un ticket entregado que todavía no está cerrado. */
+const ESTADOS_ENTREGADOS: readonly string[] = [
+  "awaiting_user_tests",
+  "in_qa",
+  "qa_approved",
+];
+
 /** Una fila a partir de la del motor, completando lo que la lista necesita. */
 function toRow(
   root: string,
@@ -242,6 +256,7 @@ function toRow(
   let tickets = 0;
   let gaps = 0;
   let cerrados = 0;
+  let entregados = 0;
 
   if (fila.invalid === null) {
     try {
@@ -260,6 +275,9 @@ function toRow(
           // cerrado —no existe— y por eso no se cuenta tampoco como abierto.
           cerrados = delGrafo.filter(
             (ticket) => estadoDeTickets.get(ticket.id) === "closed",
+          ).length;
+          entregados = delGrafo.filter((ticket) =>
+            ESTADOS_ENTREGADOS.includes(estadoDeTickets.get(ticket.id) ?? ""),
           ).length;
         }
       }
@@ -284,6 +302,7 @@ function toRow(
     tickets,
     gaps,
     closedTickets: cerrados,
+    deliveredTickets: entregados,
     invalid: fila.invalid,
     path: `.valmen/features/${fila.id}/feature.md`,
   };

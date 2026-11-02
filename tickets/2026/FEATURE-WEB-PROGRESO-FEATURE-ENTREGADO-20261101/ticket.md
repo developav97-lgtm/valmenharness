@@ -4,7 +4,7 @@ id: FEATURE-WEB-PROGRESO-FEATURE-ENTREGADO-20261101
 title: El progreso de la feature separa lo entregado en pruebas de lo cerrado
 type: FEATURE
 module: WEB
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -79,39 +79,39 @@ Memoria consultada (`buscar_memoria` «progreso de la feature cuenta solo ticket
 
 ## Criterios de aceptación
 
-- [ ] C1: `listFeatureRows` devuelve `deliveredTickets: 3` para un grafo con tickets awaiting_user_tests, in_qa, qa_approved.
+- [x] C1: `listFeatureRows` devuelve `deliveredTickets: 3` para un grafo con tickets awaiting_user_tests, in_qa, qa_approved.
       <!-- test: npx vitest run tests/features-view.test.ts -t "C1:" -->
-- [ ] C2: `listFeatureRows` devuelve `closedTickets: 1` para ese grafo, sin contar el qa_approved como cerrado.
+- [x] C2: `listFeatureRows` devuelve `closedTickets: 1` para ese grafo, sin contar el qa_approved como cerrado.
       <!-- test: npx vitest run tests/features-view.test.ts -t "C2:" -->
-- [ ] C3: La tarjeta de la lista más la cabecera del tablero dicen «3 en pruebas».
+- [x] C3: La tarjeta de la lista más la cabecera del tablero dicen «3 en pruebas».
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C3:" -->
-- [ ] C4: La tarjeta de la lista más la cabecera del tablero dicen «falta 33 %».
+- [x] C4: La tarjeta de la lista más la cabecera del tablero dicen «falta 33 %».
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C4:" -->
-- [ ] C5: La tarjeta de la lista más la cabecera del tablero muestran «1/6» de tickets cerrados.
+- [x] C5: La tarjeta de la lista más la cabecera del tablero muestran «1/6» de tickets cerrados.
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C5:" -->
-- [ ] C6: Las barras de avance de la tarjeta más del tablero miden «17%» en el tramo de cerrados, «50%» en el tramo en pruebas.
+- [x] C6: Las barras de avance de la tarjeta más del tablero miden «17%» en el tramo de cerrados, «50%» en el tramo en pruebas.
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C6:" -->
-- [ ] C7: Las barras de avance de la tarjeta más del tablero llevan el rótulo accesible «Cerrados: 1. En pruebas: 3. Falta: 33 %.».
+- [x] C7: Las barras de avance de la tarjeta más del tablero llevan el rótulo accesible «Cerrados: 1. En pruebas: 3. Falta: 33 %.».
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C7:" -->
-- [ ] C8: Una feature sin descomposición no pinta barra de avance en ningún lugar.
+- [x] C8: Una feature sin descomposición no pinta barra de avance en ningún lugar.
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C8:" -->
-- [ ] C9: La cabecera del sprint S1 dice «1/3 · 2 en pruebas».
+- [x] C9: La cabecera del sprint S1 dice «1/3 · 2 en pruebas».
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C9:" -->
-- [ ] C10: La cabecera del sprint S2 dice «0/3 · 1 en pruebas», sin contar el qa_approved como cerrado.
+- [x] C10: La cabecera del sprint S2 dice «0/3 · 1 en pruebas», sin contar el qa_approved como cerrado.
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C10:" -->
-- [ ] C11: Un ticket en cualquiera de los tres estados de prueba se rotula «en pruebas».
+- [x] C11: Un ticket en cualquiera de los tres estados de prueba se rotula «en pruebas».
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C11:" -->
-- [ ] C12: Un ticket que depende de uno qa_approved se rotula «listo para empezar».
+- [x] C12: Un ticket que depende de uno qa_approved se rotula «listo para empezar».
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C12:" -->
-- [ ] C13: El pie del tablero nombra el estado «en pruebas».
+- [x] C13: El pie del tablero nombra el estado «en pruebas».
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C13:" -->
-- [ ] C14: Las reglas CSS del avance usan solo variables del tema, sin colores hexadecimales.
+- [x] C14: Las reglas CSS del avance usan solo variables del tema, sin colores hexadecimales.
       <!-- test: npx vitest run tests/progreso-feature-entregado.test.ts -t "C14:" -->
-- [ ] C15: Las pruebas existentes de Trabajo › Features siguen en verde.
+- [x] C15: Las pruebas existentes de Trabajo › Features siguen en verde.
       <!-- test: npx vitest run tests/trabajo-features.test.ts -->
-- [ ] C16: Las pruebas existentes de la fase en vivo del tablero siguen en verde.
+- [x] C16: Las pruebas existentes de la fase en vivo del tablero siguen en verde.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -->
-- [ ] C17: Las pruebas existentes de la proyección de features siguen en verde.
+- [x] C17: Las pruebas existentes de la proyección de features siguen en verde.
       <!-- test: npx vitest run tests/features-view.test.ts -->
 - [ ] C18: En tema claro las barras de avance muestran el tramo de cerrados distinto del tramo en pruebas.
       <!-- verify: manual -->
@@ -128,11 +128,29 @@ Memoria consultada (`buscar_memoria` «progreso de la feature cuenta solo ticket
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado, paso por paso.
+
+- Prueba primero. En rojo de partida: C1 (servidor) y C3, C4, C6, C7, C9, C10, C11, C13, C14 más C5 (la parte de la tarjeta; la del tablero ya se cumplía). Verdes de partida, que describen lo que ya se cumplía y se conserva: C2, C8, C12.
+- `packages/server/src/features.ts`: `FeatureListRow.deliveredTickets` y su cuenta en `toRow` (constante `ESTADOS_ENTREGADOS`: `awaiting_user_tests`, `in_qa`, `qa_approved`); `closedTickets` no cambia.
+- `packages/server/web/index.html`: `FEATURES_EN_PRUEBAS`, `featuresAvance`, `featuresBarraAvance`; tarjeta de la lista y cabecera del tablero con «N/M cerrados · K en pruebas · falta P %» y la barra; `featuresEstadoTicket` rotula «en pruebas» (glifo ◑) antes del caso cerrado y `awaiting_user_tests` e `in_qa` salen de «en curso»; la cuenta del sprint cuenta solo `closed` y añade «· M en pruebas»; el pie nombra «en pruebas»; CSS solo con variables del tema. `featuresTicketCerrado` no cambia (D-002), así que un ticket que depende de uno `qa_approved` sigue «listo para empezar».
+- Ajuste de pruebas de servidor: `listFeatureRows` cruza el grafo con `listTickets`, que lee tickets completos; el helper `escribirTicket` (solo `workflow_status`) no sirve ahí. Las pruebas C1 y C2 crean tickets reales con `createTicket` y después les cambian el estado (crear uno nuevo con un hermano ya cerrado sin recibo falla). Es un helper nuevo dentro de `describe("listFeatureRows")`; no se tocó ninguna prueba existente.
+- `revisar_presentacion` (`valmen estandar revisar`): sin colores fijos. `npx prettier --check` limpio sobre lo tocado. Ninguna prueba existente se puso en rojo.
+
+Qué mirar en el navegador (lo verifica el orquestador, C18 a C20): en `#/features` con corrida-eficiente elegida, servida desde este worktree, la tarjeta y la cabecera del tablero muestran la barra con el tramo de cerrados (`--hecho`) distinto del tramo en pruebas (verde atenuado) sobre el fondo `--borde`, en tema claro y en oscuro; a 390 px la tarjeta y la cabecera (barra de 140 px alineada a la derecha) no desbordan ni desplazan en horizontal, y la cabecera del sprint con «· M en pruebas» no se parte fea.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del worktree (o del repositorio tras integrar). Requisitos de ambiente: Node 24 y `npm install` hecho; para ver la interfaz, `npm run build` y servir con el servidor del proyecto.
+
+- `npx vitest run tests/features-view.test.ts` — esperado: 27 pruebas en verde (C1, C2 y C17).
+- `npx vitest run tests/progreso-feature-entregado.test.ts` — esperado: 12 pruebas en verde (C3 a C14).
+- `npx vitest run tests/trabajo-features.test.ts` — esperado: en verde (C15).
+- `npx vitest run tests/fase-en-vivo-feature-ticket.test.ts` — esperado: en verde (C16).
+- `npx vitest run tests/tablero-feature.test.ts` — sin criterio propio; esperado: en verde («Por estado» no se toca).
+
+Resultado de la corrida de los cinco archivos: 75 pruebas en verde.
+
+Validaciones manuales (C18, C19, C20): abrir `#/features` con corrida-eficiente elegida en tema claro (C18), en oscuro (C19) y a 390 px de ancho (C20); comprobar el tramo de cerrados distinto del tramo en pruebas y que no haya desplazamiento horizontal.
 
 ## QA
 
@@ -161,7 +179,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación sonnet, sin números de la sesión",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -270,6 +304,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:54:03.380Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:57:50.141Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:57:53.451Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
