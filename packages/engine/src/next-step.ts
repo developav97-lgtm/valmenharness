@@ -100,7 +100,8 @@ const SKILLS_PUBLICADAS = new Set([
 
 /** Lo que no se hace mientras el ticket no esté aprobado. */
 const NO_CODIGO_SIN_APROBAR =
-  "editar el código de la aplicación, crear migraciones, hacer commit o push: el ticket " +
+  "editar el código de la aplicación, crear migraciones, hacer commit —salvo el WIP del " +
+  "ticket y sus recibos en la rama del worktree— o push: el ticket " +
   "todavía no está aprobado, y en esta fase solo se escribe el ticket. Un diagnóstico o un " +
   "plan que se queda en la conversación no existe para el registro";
 
@@ -196,7 +197,10 @@ export function computeNextStep(
   // La aprobación sin una persona (política por defecto del 2026-10-13): si el código dice que el
   // análisis o el plan es elegible, el agente la registra y sigue; si la compuerta quedó en review
   // y la autorización lo permite, decide el revisor. Lo demás sigue siendo de una persona.
-  const porAutorizacion = (etapa: "analysis" | "plan", destino: string): NextStep | null => {
+  const porAutorizacion = (
+    etapa: "analysis" | "plan",
+    destino: string,
+  ): NextStep | null => {
     let e;
     try {
       e = elegibilidadDeAprobacion({ paths, ticketId: id, etapa });

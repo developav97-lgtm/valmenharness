@@ -18,6 +18,8 @@ export interface EntregaMedida {
   readonly añadidas: number;
   readonly borradas: number;
   readonly total: number;
+  /** Las rutas que cuentan para el tamaño, ordenadas y sin repetir (R-E2V-001). */
+  readonly rutas: readonly string[];
 }
 
 export interface EntregaRegistrada extends EntregaMedida {
@@ -36,6 +38,7 @@ export function medirEntrega(salidaNumstatZ: string): EntregaMedida {
   const campos = salidaNumstatZ.split("\0");
   let añadidas = 0;
   let borradas = 0;
+  const rutas = new Set<string>();
   for (let i = 0; i < campos.length; i++) {
     const campo = campos[i]!;
     if (campo === "") continue;
@@ -46,10 +49,11 @@ export function medirEntrega(salidaNumstatZ: string): EntregaMedida {
       ruta = campos[i] ?? "";
     }
     if (noCuenta(ruta)) continue;
+    rutas.add(ruta);
     añadidas += a === "-" ? 0 : Number.parseInt(a, 10) || 0;
     borradas += b === "-" ? 0 : Number.parseInt(b, 10) || 0;
   }
-  return { añadidas, borradas, total: añadidas + borradas };
+  return { añadidas, borradas, total: añadidas + borradas, rutas: [...rutas].sort() };
 }
 
 /**
@@ -107,10 +111,35 @@ export function entregaDeLosEventos(
           total: v["total"],
           tope: v["tope"],
           pasaElTope: v["pasaElTope"] === true,
+          // Los eventos anteriores a R-E2V-001 no traen rutas.
+          rutas: Array.isArray(v["rutas"])
+            ? v["rutas"].filter((r): r is string => typeof r === "string")
+            : [],
           via: String(v["via"] ?? ""),
         };
     } catch {
       // un evento ilegible no tumba el parte
+    }
+  }
+  return null;
+}
+
+/**
+ * Las `rutas` del evento `delivery-size` más reciente que las trae, o `null` si ninguno las trae
+ * (los eventos escritos antes de R-E2V-001 no las tienen).
+ */
+export function rutasDeLaEntrega(
+  eventos: readonly { readonly action?: unknown; readonly details?: unknown }[],
+): readonly string[] | null {
+  for (let i = eventos.length - 1; i >= 0; i--) {
+    const e = eventos[i]!;
+    if (e.action !== "delivery-size" || typeof e.details !== "string") continue;
+    try {
+      const rutas = (JSON.parse(e.details) as Record<string, unknown>)["rutas"];
+      if (Array.isArray(rutas) && rutas.every((r) => typeof r === "string"))
+        return rutas as string[];
+    } catch {
+      // un evento ilegible no tumba la lectura
     }
   }
   return null;
@@ -128,5 +157,6 @@ export function textoDelEvento(
     tope: entrega.tope,
     pasaElTope: entrega.pasaElTope,
     via,
+    rutas: entrega.rutas,
   });
 }

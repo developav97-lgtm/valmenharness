@@ -26,7 +26,11 @@ export const ESTADOS_LANZABLES = [
 ] as const;
 
 /** Los estados de la fase de implementación: el brief lleva el plan y los criterios (D-003). */
-const ESTADOS_CON_TRASPASO: readonly string[] = ["approved", "in_progress", "changes_requested"];
+const ESTADOS_CON_TRASPASO: readonly string[] = [
+  "approved",
+  "in_progress",
+  "changes_requested",
+];
 
 export interface CompuertaDelBrief {
   readonly fase: string;
@@ -38,6 +42,8 @@ export interface CompuertaDelBrief {
   }[];
   /** Por qué esta fase no lleva compuertas para el subagente, si no las lleva. */
   readonly nota: string | null;
+  /** El comando que cierra la fase entera en un paso, o `null` si la fase no lo tiene. */
+  readonly pasoCompuesto: string | null;
 }
 
 export interface BriefDeSubagente {
@@ -205,6 +211,8 @@ export function renderBriefDeSubagente(brief: BriefDeSubagente): string {
   for (const compuerta of brief.compuertas) {
     const marca = compuerta.estados.includes(brief.estado) ? "→" : "-";
     lineas.push(`${marca} ${compuerta.fase} (${compuerta.estados.join(", ")}):`);
+    if (compuerta.pasoCompuesto !== null)
+      lineas.push(`    en un paso: ${compuerta.pasoCompuesto}`);
     if (compuerta.comandos.length === 0)
       lineas.push(`    ${compuerta.nota ?? "sin compuertas para el subagente"}`);
     for (const comando of compuerta.comandos) {
@@ -267,6 +275,7 @@ function compuertasPorFase(
         },
       ],
       nota: null,
+      pasoCompuesto: `valmen delegation advance --id ${ticketId} --phase analysis --evaluator cascade`,
     },
     {
       fase: "plan",
@@ -284,6 +293,7 @@ function compuertasPorFase(
         },
       ],
       nota: null,
+      pasoCompuesto: `valmen delegation advance --id ${ticketId} --phase plan --evaluator cascade`,
     },
     {
       fase: "implementación",
@@ -312,12 +322,14 @@ function compuertasPorFase(
         },
       ],
       nota: null,
+      pasoCompuesto: null,
     },
     {
       fase: "verificación",
       estados: ["awaiting_user_tests", "in_qa"],
       comandos: [],
       nota: "sin compuertas para el subagente: la verificación es del responsable.",
+      pasoCompuesto: null,
     },
   ];
 }
@@ -329,6 +341,7 @@ function contratoDeEntrega(ticketId: string): string[] {
     "Los criterios de aceptación que verificaste quedan marcados con `- [x]`; el que no pudiste verificar queda sin marcar y lo dices.",
     `Registra el consumo de IA del ticket antes de pasar a awaiting_user_tests (\`registrar_consumo_ia\` o \`valmen add-ai-usage --id ${ticketId}\`), con los números de la sesión o \`manual:\` sin números si no los expone.`,
     "Corre `valmen secrets` antes de commitear.",
+    "Al terminar análisis, plan e implementación haz un commit WIP en la rama del worktree con el ticket y sus recibos (`valmen delegation advance --phase` imprime el comando de las dos primeras fases), sin `tickets/index.md`: lo regenera el orquestador al integrar.",
     "Commit solo en la rama del worktree, con `git add` explícito de los archivos del ticket; nunca `git add -A`. Sin push ni merge: integrar es del orquestador.",
     "Informe final de forma fija, de 8 líneas y 900 caracteres como máximo, una por campo: estado, commit (hash), archivos tocados, pruebas (comando y resultado) y decisión (qué decide una persona).",
     "No pegues en el informe salidas de comandos ni recibos completos: quedan en el ticket y en `.valmen/receipts/`; el informe los cita.",

@@ -313,7 +313,13 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
       next: { conValor: ["--delegation"] },
       finish: { conValor: ["--delegation"] },
       advance: {
-        conValor: ["--delegation", "--id", "--reason", ...DE_LA_COMPUERTA.conValor],
+        conValor: [
+          "--delegation",
+          "--id",
+          "--reason",
+          "--phase",
+          ...DE_LA_COMPUERTA.conValor,
+        ],
         booleanas: DE_LA_COMPUERTA.booleanas,
       },
       close: {
