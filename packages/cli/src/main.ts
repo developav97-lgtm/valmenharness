@@ -422,7 +422,7 @@ Comandos:
                             --not-covered: lo que quedó sin cubrir, uno por línea;
                             --all-covered: no quedó nada sin cubrir.
   add-evidence --id <ID> --kind <k> --description <d>
-                            Anexa evidencia. --reference y --point-id opcionales.
+                            Anexa evidencia. --reference, --point-id y --files a,b opcionales.
   add-retest --id <ID> --point-id <P> --result <r>
                             Anexa un retest y mueve el punto según el resultado.
   close-attempt --id <ID> --technical-summary <t> --functional-summary <f>
@@ -1144,6 +1144,15 @@ export function runAppend(
           description: obligatoria("description"),
           reference: flag(flags, "reference"),
           pointId: flag(flags, "point-id"),
+          // Sin puntos, los archivos de la evidencia son de donde sale la referencia `worktree`.
+          ...(flag(flags, "files") === undefined
+            ? {}
+            : {
+                affectedFiles: (flag(flags, "files") as string)
+                  .split(",")
+                  .map((ruta) => ruta.trim())
+                  .filter((ruta) => ruta !== ""),
+              }),
         });
         break;
 

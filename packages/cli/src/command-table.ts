@@ -477,7 +477,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
     booleanas: ["--all-covered"],
   },
   "add-evidence": {
-    conValor: ["--id", "--kind", "--description", "--reference", "--point-id"],
+    conValor: ["--id", "--kind", "--description", "--reference", "--point-id", "--files"],
     booleanas: [],
   },
   "add-retest": {
