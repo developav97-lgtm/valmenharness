@@ -2,7 +2,7 @@
 schema_version: 2
 id: hallazgos-corrida-eficiente
 title: Los hallazgos de la corrida eficiente: política para todos, fechas locales, enmienda de plan y tipos en verde
-state: decomposed
+state: complete
 created: 2026-11-01
 updated: 2026-11-01
 ---

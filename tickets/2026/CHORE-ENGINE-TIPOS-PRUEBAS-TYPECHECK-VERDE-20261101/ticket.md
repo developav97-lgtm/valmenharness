@@ -4,8 +4,8 @@ id: CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101
 title: Errores de tipos de las pruebas corregidos sin tocar aserciones
 type: CHORE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -123,16 +123,62 @@ Resultado observado en esta sesión: los cuatro en verde (typecheck salida 0; C2
 
 Validación manual: ninguna. Rollback: `git revert` del commit del ticket.
 
+- Resultado del PO: Ratificar y cerrar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npm run typecheck (salida 0, antes 54 error TS); npx vitest run de los 7 archivos de pruebas (102 en verde); guardias C2 y C4 (salida 0); suite completa en main f3009f69 (327 archivos, 5920 en verde, 49 omitidas); E2E de la feature (.valmen/features/hallazgos-corrida-eficiente/e2e/e2e-20261101.txt)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-01",
+    "build_reference": "commit:f3009f69fa65a4185b1916b9010c2197c560acaf",
+    "environment": "local, main f3009f69, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-01",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar y cerrar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-01",
+    "kind": "x-e2e",
+    "description": ".valmen/features/hallazgos-corrida-eficiente/e2e/e2e-20261101.txt: E2E de la feature en una copia de main f3009f69 (política DOCS elegible y SECURITY no, validación de 271 y 447 tickets, fechas locales a las 22:26 de Bogotá, plan-amend y su rechazo de entrega, typecheck en 0 y suite de 5920 en verde)",
+    "reference": "commit:f3009f69fa65a4185b1916b9010c2197c560acaf",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-01",
+    "kind": "automated-test",
+    "description": "npm run typecheck (salida 0, antes 54 error TS); npx vitest run de los 7 archivos de pruebas (102 en verde); guardias C2 y C4 (salida 0); suite completa en main f3009f69 (327 archivos, 5920 en verde, 49 omitidas); E2E de la feature (.valmen/features/hallazgos-corrida-eficiente/e2e/e2e-20261101.txt)",
+    "reference": "worktree:sha256:355fc9bdb57812010524fb13c9dfc760cac1592f2625376f556d84648119b940",
+    "point_id": null,
+    "affected_files": [
+      "scripts/verificar-interfaz.d.mts",
+      "tests/ajustes-proveedores.test.ts",
+      "tests/portafolio-vista.test.ts",
+      "tests/procesos-vista.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -144,7 +190,19 @@ Validación manual: ninguna. Rollback: `git revert` del commit del ticket.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-01",
+    "technical_summary": "scripts/verificar-interfaz.d.mts declara el nodo real (attrs, className, style, type y location); las pruebas solo suman anotaciones y ! que TypeScript borra",
+    "functional_summary": "npm run typecheck vuelve a pasar sin cambiar lo que comprueban las pruebas",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno en tiempo de ejecución: solo tipos de pruebas y una declaración"
+  }
+]
 ```
 
 ## Consumo de IA
@@ -165,6 +223,36 @@ Validación manual: ninguna. Rollback: `git revert` del commit del ticket.
     "source": "manual:subagente-implementacion-sonnet-sin-numeros",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-af04559ff0adbbee9",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-af04559ff0adbbee9, leído de su transcripción. claude-opus-5-5: entrada 102, escritura de caché 110077, lectura de caché 5299077, salida 30672. El total incluye la caché leída.",
+    "input_tokens": 110179,
+    "output_tokens": 30672,
+    "total_tokens": 5439928,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-af04559ff0adbbee9",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a7883cae1f651f6c0",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a7883cae1f651f6c0, leído de su transcripción. claude-sonnet-5-5: entrada 34, escritura de caché 90189, lectura de caché 1219658, salida 7886. El total incluye la caché leída.",
+    "input_tokens": 90223,
+    "output_tokens": 7886,
+    "total_tokens": 1317767,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a7883cae1f651f6c0",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -275,6 +363,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":19,\"borradas\":10,\"total\":29,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"scripts/verificar-interfaz.d.mts\",\"tests/ajustes-proveedores.test.ts\",\"tests/portafolio-vista.test.ts\",\"tests/procesos-vista.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:28:13.503Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:28:14.062Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:28:29.837Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:14.418Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"EVENT-005\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:32.423Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:32.778Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:33.078Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:33.310Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:33.522Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:33.783Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:34.012Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

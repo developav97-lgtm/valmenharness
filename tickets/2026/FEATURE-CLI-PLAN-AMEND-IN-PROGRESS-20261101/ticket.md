@@ -4,8 +4,8 @@ id: FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101
 title: valmen plan-amend enmienda el plan en in_progress con compuerta y aprobación
 type: FEATURE
 module: CLI
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -175,16 +175,67 @@ Validación manual sugerida: en un ticket de prueba en `in_progress`, `valmen pl
 
 Limitación: el CLI global `valmen` apunta al `dist` del checkout principal; hasta integrar y compilar, `plan-amend` solo existe en este worktree (`node packages/cli/dist/main.js plan-amend …`).
 
+- Resultado del PO: Ratificar y cerrar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/plan-amend.test.ts (20 en verde, antes 20 en rojo); regresiones C15 a C18 (382 en verde); npm run build y tsc --noEmit; suite completa en main f3009f69 (327 archivos, 5920 en verde, 49 omitidas); npm run typecheck salida 0; E2E de la feature (.valmen/features/hallazgos-corrida-eficiente/e2e/e2e-20261101.txt); en el E2E, plan-amend anexó E-001 en in_progress, rechazó un ticket closed y la entrega sin aprobar la enmienda, y el revisor rechazó la enmienda de prueba
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-01",
+    "build_reference": "commit:f3009f69fa65a4185b1916b9010c2197c560acaf",
+    "environment": "local, main f3009f69, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-01",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar y cerrar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-01",
+    "kind": "x-e2e",
+    "description": ".valmen/features/hallazgos-corrida-eficiente/e2e/e2e-20261101.txt: E2E de la feature en una copia de main f3009f69 (política DOCS elegible y SECURITY no, validación de 271 y 447 tickets, fechas locales a las 22:26 de Bogotá, plan-amend y su rechazo de entrega, typecheck en 0 y suite de 5920 en verde)",
+    "reference": "commit:f3009f69fa65a4185b1916b9010c2197c560acaf",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-01",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/plan-amend.test.ts (20 en verde, antes 20 en rojo); regresiones C15 a C18 (382 en verde); npm run build y tsc --noEmit; suite completa en main f3009f69 (327 archivos, 5920 en verde, 49 omitidas); npm run typecheck salida 0; E2E de la feature (.valmen/features/hallazgos-corrida-eficiente/e2e/e2e-20261101.txt); en el E2E, plan-amend anexó E-001 en in_progress, rechazó un ticket closed y la entrega sin aprobar la enmienda, y el revisor rechazó la enmienda de prueba",
+    "reference": "worktree:sha256:8dd0b6a470e1e9b2c2aa62253d68f47f0869d03d9d28adc08ffe66818fe0d164",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/command-table.ts",
+      "packages/cli/src/commands.ts",
+      "packages/cli/src/main.ts",
+      "packages/engine/src/agent-decisions.ts",
+      "packages/engine/src/gate.ts",
+      "packages/engine/src/index.ts",
+      "packages/engine/src/plan-amendment.ts",
+      "packages/engine/src/transition.ts",
+      "tests/plan-amend.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -196,7 +247,19 @@ Limitación: el CLI global `valmen` apunta al `dist` del checkout principal; has
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-01",
+    "technical_summary": "valmen plan-amend anexa una enmienda E-00N al final de ## Plan con el evento plan-amended; la compuerta plan corre en in_progress solo con una enmienda pendiente; la entrega exige la aprobación vigente del plan enmendado; ratify lista la enmienda aprobada por el agente",
+    "functional_summary": "Un plan se enmienda durante la implementación con su compuerta y su aprobación, sin editar a mano el plan aprobado",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Comando nuevo; los tickets sin enmienda se comportan igual que antes"
+  }
+]
 ```
 
 ## Consumo de IA
@@ -217,6 +280,36 @@ Limitación: el CLI global `valmen` apunta al `dist` del checkout principal; has
     "source": "manual:subagente de implementación sonnet, sin números expuestos por la sesión",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a384bb1c224125413",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a384bb1c224125413, leído de su transcripción. claude-opus-5-5: entrada 146, escritura de caché 208929, lectura de caché 9966311, salida 46289. El total incluye la caché leída.",
+    "input_tokens": 209075,
+    "output_tokens": 46289,
+    "total_tokens": 10221675,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a384bb1c224125413",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a60f37887ab01e984",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a60f37887ab01e984, leído de su transcripción. claude-sonnet-5-5: entrada 100, escritura de caché 186255, lectura de caché 6699810, salida 38438. El total incluye la caché leída.",
+    "input_tokens": 186355,
+    "output_tokens": 38438,
+    "total_tokens": 6924603,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a60f37887ab01e984",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -345,6 +438,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":755,\"borradas\":39,\"total\":794,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/agent-decisions.ts\",\"packages/engine/src/gate.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/plan-amendment.ts\",\"packages/engine/src/transition.ts\",\"tests/plan-amend.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:28:14.597Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:28:15.135Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:28:30.293Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:14.940Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-007\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:58.421Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:58.780Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:59.161Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:59.400Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:59.627Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:59.839Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:33:00.051Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

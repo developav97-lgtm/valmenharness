@@ -1,1 +1,6 @@
 {"kind":"grant","id":"DEL-20261101-002","at":"2026-11-02T02:35:28.462Z","actor":"PO","quote":"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos","scope":{"feature":"hallazgos-corrida-eficiente","tickets":[]}}
+{"kind":"close","ticketId":"CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101","detail":"QA aprobado y ticket cerrado","at":"2026-11-02T03:32:34.211Z"}
+{"kind":"close","ticketId":"IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101","detail":"QA aprobado y ticket cerrado","at":"2026-11-02T03:32:55.710Z"}
+{"kind":"close","ticketId":"BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101","detail":"QA aprobado y ticket cerrado","at":"2026-11-02T03:32:58.222Z"}
+{"kind":"close","ticketId":"FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101","detail":"QA aprobado y ticket cerrado","at":"2026-11-02T03:33:00.245Z"}
+{"kind":"finish","ticketId":"DEL-20261101-002","at":"2026-11-02T03:33:09.380Z","detail":"4 de 4 tickets cerrados; quedan: ninguno","closed":["IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101","BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101","CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101","FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101"],"remaining":[]}

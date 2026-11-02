@@ -1,0 +1,75 @@
+== E2E hallazgos-corrida-eficiente · 2026-11-01 22:26:14 -0500 (UTC 2026-11-02 03:26) · main f3009f69 · copia /private/tmp/claude-501/-Users-juanandrade-Desktop-ValmenHarness/4ded9408-c2af-4689-b69a-d5d649c8b21b/scratchpad/e2e-h/clone
+
+== 1. Política: DOCS elegible, SECURITY no (R-POL-001)
+Elegibilidad para aprobar por autorización — DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101 (plan): ELEGIBLE
+  ✓ autorizacion: la autorización POLITICA-POR-DEFECTO (modo reviewer) cubre DOCS/ADAPTER, riesgo normal, impactos ninguno y etapa plan
+Elegibilidad para aprobar por autorización — SECURITY-CLI-CLEANUP-CONFIRM-SOLO-PERSONA-20261101 (plan): NO ELEGIBLE
+  ✗ tipo: el tipo SECURITY nunca se aprueba sin una persona, aunque una autorización lo listara
+
+== 2. Lo aprobado con la versión del 2026-10-13 sigue valiendo (R-POL-002)
+Tickets válidos: 271
+SaiOpenCloud: Tickets válidos: 447
+
+== 3. Fechas de día con America/Bogota a las 22:26 locales (R-FEC-001, R-FEC-002)
+Workflow: closed -> changes_requested. Reapertura por hallazgo: E2E: reabrir en la copia para probar plan-amend
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:26:17.107Z",
+
+== 4. plan-amend en in_progress (R-ENM-001)
+Workflow: changes_requested -> in_progress.
+  valmen approve-by-authorization --id IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101 --stage plan   (si da APPROVE)
+  valmen review-agent --id IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101 --stage plan --record      (si da REVIEW)
+92:### Enmienda E-001 (2026-11-01)
+93-
+94-- Motivo: E2E: una prueba existente cae y se declara
+95-
+7:workflow_status: in_progress
+
+== 5. Fuera de in_progress se rechaza (R-ENM-001)
+Error: Solo se enmienda el plan de un ticket en `in_progress`; DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101 está en `closed`. Antes de aprobar, el plan se corrige en `## Plan`; tras la QA, se pide el cambio con `changes_requested`.
+
+== 6. Entregar sin aprobar la enmienda se rechaza (R-ENM-002)
+Error: awaiting_user_tests requiere la aprobación vigente del plan enmendado (plan-cambiado).
+El plan cambió después de que autorización POLITICA-POR-DEFECTO lo aprobó (sha256:dc156e0f3fbe…): la aprobación dejó de valer y hay que registrar una nueva.
+
+== 7. Compuerta plan sobre el plan enmendado y aprobación nueva (R-ENM-002)
+Error: IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101 no se aprueba por autorización en plan; no se registró nada ni se consumió cupo:
+
+== 8. La ratificación lista la enmienda (R-ENM-003)
+
+== 9. Typecheck del proyecto (R-TIP-001)
+npm run typecheck en main f3009f69: salida 0. Suite completa: 327 archivos, 5920 pruebas en verde, 49 omitidas.
+
+== 7b. La compuerta sobre el plan enmendado dio REVIEW (plan-4): decide el revisor
+Razón: El plan respalda los criterios C1, C2, C4, C5, C11 y C20, y también la cobertura y la correspondencia con el diagnóstico. No respalda que el cambio no rompa lo que ya funcionaba. Sube a propósito el tope por defecto de 600 a 900, borra constantes ex
+Registrada como decisión del revisor en el recibo GR-20261101-IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101-plan-4 (autorización POLITICA-POR-DEFECTO).
+
+== 8b. Entrega tras la aprobación de la enmienda
+Error: awaiting_user_tests requiere la aprobación vigente del plan enmendado (plan-cambiado).
+El plan cambió después de que autorización POLITICA-POR-DEFECTO lo aprobó (sha256:dc156e0f3fbe…): la aprobación dejó de valer y hay que registrar una nueva.
+
+== 8c. La ratificación lista la enmienda (R-ENM-003)
+IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101 no tiene decisiones del agente por ratificar.
+
+== 8d. Nota: el revisor rechazó la enmienda (reject en plan-4), así que la entrega sigue rechazada, que es lo correcto. El camino aprobado (aprobación nueva con el hash enmendado, entrega y ratificación que lista E-001) lo cubren los casos de tests/plan-amend.test.ts, corridos en main:
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > C1: anexa al final de `## Plan` el bloque `### Enmienda E-001` con el texto dado
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > C1: --file lee el texto de un archivo y exige exactamente uno de --text o --file
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > C2: el texto del plan anterior a la enmienda queda igual
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > C3: el evento `plan-amended` guarda el motivo y los hashes del plan antes y después
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > C4: una segunda enmienda se numera E-002 y deja la primera intacta
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > anexa antes del comentario HTML que cierra `## Plan`
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > C5: un ticket en planned se rechaza sin escribir nada
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > C5: un ticket en approved se rechaza sin escribir nada
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > C6: un texto con un encabezado `## ` se rechaza sin escribir nada
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > C6: un texto con un encabezado `# ` se rechaza sin escribir nada
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > C7: un texto con la línea «Gate de plan y aprobación:» se rechaza sin escribir nada
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > sin motivo se rechaza sin escribir nada
+ ✓ tests/plan-amend.test.ts > R-ENM-001: el comando enmienda el plan sin tocar lo anterior > con el texto vacío se rechaza sin escribir nada
+ ✓ tests/plan-amend.test.ts > R-ENM-002: la compuerta y la entrega exigen la aprobación del plan enmendado > C8: la compuerta `plan` se evalúa en in_progress cuando hay una enmienda sin aprobación vigente
+ ✓ tests/plan-amend.test.ts > R-ENM-002: la compuerta y la entrega exigen la aprobación del plan enmendado > C9: sin enmienda pendiente, la compuerta `plan` en in_progress se rechaza como siempre
+ ✓ tests/plan-amend.test.ts > R-ENM-002: la compuerta y la entrega exigen la aprobación del plan enmendado > C10: con una enmienda sin aprobar, la entrega se rechaza nombrando `plan-cambiado` y los comandos
+ ✓ tests/plan-amend.test.ts > R-ENM-002: la compuerta y la entrega exigen la aprobación del plan enmendado > C11: con la compuerta en APPROVE, la política registra un `plan-approved` con el hash del plan enmendado
+ ✓ tests/plan-amend.test.ts > R-ENM-002: la compuerta y la entrega exigen la aprobación del plan enmendado > C12: con la enmienda aprobada por la política, la entrega procede
+ ✓ tests/plan-amend.test.ts > R-ENM-003: la aprobación de la enmienda por la política se ratifica > C13: `valmen ratify` lista la enmienda E-001 aprobada por la política con su motivo
+ ✓ tests/plan-amend.test.ts > R-ENM-003: la aprobación de la enmienda por la política se ratifica > C14: la línea nombra a la política por defecto como quien aprobó la enmienda
+      Tests  20 passed (20)

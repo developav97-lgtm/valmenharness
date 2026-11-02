@@ -4,8 +4,8 @@ id: IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101
 title: Política por defecto versionada que cubre todos los tipos salvo SECURITY
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -157,16 +157,63 @@ Directorio: raíz del repositorio (el worktree del ticket). Requisitos: Node 24 
 
 Validación manual: ninguna requerida. Tras integrar, el PO puede ver en Mission Control que la política por defecto lista nueve tipos y que las aprobaciones ya hechas con la versión del 2026-10-13 siguen `vigente`.
 
+- Resultado del PO: Ratificar y cerrar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/politica-por-defecto-versiones.test.ts (11 en verde, antes 7 en rojo); regresión C13 (11 archivos, 280 en verde); npx tsc --build tsconfig.build.json; suite completa en main f3009f69 (327 archivos, 5920 en verde, 49 omitidas); npm run typecheck salida 0; E2E de la feature (.valmen/features/hallazgos-corrida-eficiente/e2e/e2e-20261101.txt); en el E2E, el plan DOCS sale elegible y el SECURITY no, y validan 271 y 447 tickets
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-01",
+    "build_reference": "commit:f3009f69fa65a4185b1916b9010c2197c560acaf",
+    "environment": "local, main f3009f69, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-01",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar y cerrar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-01",
+    "kind": "x-e2e",
+    "description": ".valmen/features/hallazgos-corrida-eficiente/e2e/e2e-20261101.txt: E2E de la feature en una copia de main f3009f69 (política DOCS elegible y SECURITY no, validación de 271 y 447 tickets, fechas locales a las 22:26 de Bogotá, plan-amend y su rechazo de entrega, typecheck en 0 y suite de 5920 en verde)",
+    "reference": "commit:f3009f69fa65a4185b1916b9010c2197c560acaf",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-01",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/politica-por-defecto-versiones.test.ts (11 en verde, antes 7 en rojo); regresión C13 (11 archivos, 280 en verde); npx tsc --build tsconfig.build.json; suite completa en main f3009f69 (327 archivos, 5920 en verde, 49 omitidas); npm run typecheck salida 0; E2E de la feature (.valmen/features/hallazgos-corrida-eficiente/e2e/e2e-20261101.txt); en el E2E, el plan DOCS sale elegible y el SECURITY no, y validan 271 y 447 tickets",
+    "reference": "worktree:sha256:e0391af507f596fd984fd3c099e89ff9e1258ea0efb15734547cc20341dddae9",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/approval-authorization.ts",
+      "packages/engine/src/approval-eligibility.ts",
+      "packages/server/src/approval-autorizaciones.ts",
+      "tests/pantalla-autorizaciones.test.ts",
+      "tests/politica-por-defecto-versiones.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -178,7 +225,19 @@ Validación manual: ninguna requerida. Tras integrar, el PO puede ver en Mission
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-01",
+    "technical_summary": "La política por defecto queda versionada: la del 2026-10-13 congelada con su hash c1bb46dd y la del 2026-11-01, vigente, con DOCS y CLAUDIO en TIPOS_APROBABLES; las versiones anteriores solo verifican lo que ya aprobaron",
+    "functional_summary": "La política por defecto aprueba análisis y planes de todos los tipos salvo SECURITY, y lo ya aprobado con la versión anterior sigue valiendo",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Amplía lo que aprueba la política por defecto en los proyectos que usan el harness (SaiOpenCloud incluido); SECURITY sigue siendo de una persona"
+  }
+]
 ```
 
 ## Consumo de IA
@@ -199,6 +258,36 @@ Validación manual: ninguna requerida. Tras integrar, el PO puede ver en Mission
     "source": "manual:subagente-implementacion-sonnet-5-5-sin-numeros-expuestos",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ae5daa255043b1fd9",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ae5daa255043b1fd9, leído de su transcripción. claude-opus-5-5: entrada 104, escritura de caché 154144, lectura de caché 5655521, salida 34719. El total incluye la caché leída.",
+    "input_tokens": 154248,
+    "output_tokens": 34719,
+    "total_tokens": 5844488,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-ae5daa255043b1fd9",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-01",
+    "session_reference": "4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a4a3f5cad23311eee",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a4a3f5cad23311eee, leído de su transcripción. claude-sonnet-5-5: entrada 66, escritura de caché 128516, lectura de caché 3336051, salida 21209. El total incluye la caché leída.",
+    "input_tokens": 128582,
+    "output_tokens": 21209,
+    "total_tokens": 3485842,
+    "estimated_cost_usd": null,
+    "source": "claude:4ded9408-c2af-4689-b69a-d5d649c8b21b/agent-a4a3f5cad23311eee",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -327,6 +416,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":343,\"borradas\":25,\"total\":368,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/approval-authorization.ts\",\"packages/engine/src/approval-eligibility.ts\",\"packages/server/src/approval-autorizaciones.ts\",\"tests/pantalla-autorizaciones.test.ts\",\"tests/politica-por-defecto-versiones.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:28:11.304Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:28:11.814Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:28:29.004Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:13.308Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar y cerrar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:53.965Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:54.341Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:54.664Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:54.901Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:55.110Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:55.312Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:32:55.515Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
