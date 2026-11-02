@@ -252,6 +252,8 @@ Comandos:
                             (execution.base-branch, main si falta)
                             y los respaldos de sync vencidos (backup-retention-days, 30 por
                             defecto); sin --confirm no quita nada.
+                            --confirm se niega en una sesión de agente (CLAUDECODE o
+                            VALMEN_UNATTENDED): lo confirma la persona.
   adopt [--dry-run] [--machine-id <id>] [--codegraph]
                             Incorpora el harness a un proyecto existente. Ofrece
                             CodeGraph; con --codegraph lo indexa (init o sync), solo
