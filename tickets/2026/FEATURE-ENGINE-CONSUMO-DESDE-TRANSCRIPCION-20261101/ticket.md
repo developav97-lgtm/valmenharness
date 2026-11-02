@@ -134,7 +134,7 @@ Ninguno.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C14:" -->
 - [x] C15 (R-CON-002). La foto del cierre de una transcripción deja el mismo `total_tokens` que `add-ai-usage --transcript` sobre ella.
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C15:" -->
-- [ ] C16 (R-CON-002). La foto del cierre de una sesión de Codex escribe un `total_tokens` que incluye la caché leída.
+- [ ] C16 (R-CON-002). La foto del cierre de una sesión de Codex escribe un `total_tokens` que incluye la caché leída. — no aplica: la foto no escribe ninguna entrada de Codex porque esas sesiones llegan sin modelo (`guardarFotoEnTicket` las descarta); la misma fórmula se verificó con la base de opencode (prueba «C16:», 8150) (D-005)
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C16:" -->
 - [x] C17 (regresión de `add-ai-usage`). Sin `--transcript` ni `--subagent-id`, `add-ai-usage` sin `--source` sigue fallando con «add-ai-usage requiere --source.».
       <!-- test: npx vitest run tests/consumo-transcripcion.test.ts -t "C17:" -->
@@ -352,6 +352,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:10:48.939Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-005\",\"pregunta\":\"¿Cómo queda C16 si la foto del cierre nunca escribe una entrada de Codex porque esas sesiones llegan sin modelo?\",\"eleccion\":\"No aplica: se verificó la misma fórmula con opencode; dar modelo a Codex queda fuera del alcance del ticket\",\"alternativas\":[\"Dar modelo a las sesiones de Codex en este ticket\",\"Dejar C16 abierto\"],\"criterio\":\"R-CON-002 pide que total_tokens cuente igual en todas las rutas que registran; la de Codex no registra nada, así que no hay total que comparar\",\"fuente\":\"DEL-20261101-001; packages/server/src/timeline.ts (guardarFotoEnTicket); tests/consumo-transcripcion.test.ts -t C16:\",\"reversion\":\"Volver C16 a sin marcar y dar modelo a Codex en un ticket propio\"}"
   }
 ]
 ```
