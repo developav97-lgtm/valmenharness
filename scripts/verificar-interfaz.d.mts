@@ -15,7 +15,7 @@ export interface NodoFalso {
   readonly parentNode?: NodoFalso;
   /** El texto del nodo. Los de texto lo llevan; los elementos, no. */
   readonly _texto?: string;
-  readonly className?: string;
+  readonly className: string;
   /** El valor de un campo de texto: una prueba lo escribe antes de disparar `input`. */
   value?: string;
   readonly placeholder?: string;
@@ -24,11 +24,20 @@ export interface NodoFalso {
   /** Los oyentes que la interfaz registró, por tipo de evento. */
   readonly _oyentes?: Record<string, ((evento: unknown) => unknown)[]>;
   /** Los atributos que la interfaz fijó con `setAttribute`. */
-  readonly attrs?: Record<string, string>;
+  readonly attrs: Record<string, string>;
+  /** Los estilos que la interfaz fijó con `style`. */
+  readonly style: Record<string, string>;
+  /** El `type` del nodo: lo fija el constructor, vacío salvo en campos y botones. */
+  readonly type: string;
   /** Si un `<dialog>` está abierto (`showModal()` lo abre, `close()` lo cierra). */
   readonly open?: boolean;
   /** Si la interfaz lo ocultó con la propiedad `hidden`. */
   readonly hidden?: boolean;
+}
+
+/** El `location` que el verificador instala en `globalThis`. */
+declare global {
+  var location: { hash: string };
 }
 
 /** Lo que devuelve ejecutar la interfaz. */

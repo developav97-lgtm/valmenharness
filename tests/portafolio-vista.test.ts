@@ -105,7 +105,7 @@ function texto(nodo: NodoFalso): string {
   return partes.join(" ");
 }
 
-const conClase = (raiz: NodoFalso, clase: string): NodoFalso[] =>
+const conClase = (raiz: NodoFalso | undefined, clase: string): NodoFalso[] =>
   buscarNodos(raiz, (n: NodoFalso) => String(n.className ?? "").split(" ").includes(clase));
 
 /** Abre Portafolio y registra cada pedido con su método. */
@@ -139,7 +139,7 @@ describe("Portafolio por tarjetas (R-TRA-004)", () => {
   it("pinta cabecera, cifras, tarjetas, acciones y el aviso de totales parciales", async () => {
     const { contenido, fallos } = await abrir();
     expect(fallos).toEqual([]);
-    const todo = texto(contenido);
+    const todo = texto(contenido!);
     // C6
     expect(todo).toContain("Todos tus proyectos de un vistazo");
     expect(todo).toContain("Solo lectura. Para trabajar en uno, ábrelo: el menú cambia a ese proyecto.");

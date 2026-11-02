@@ -369,7 +369,7 @@ describe("Proveedores: las acciones de siempre", () => {
 
   it("C15: «Borrar clave» sigue llamando a DELETE /api/providers/:id/credential", async () => {
     const { vista, llamadas } = await pintar();
-    const global = globalThis as { confirm?: (m: string) => boolean };
+    const global = globalThis as { confirm?: ((m: string) => boolean) | undefined };
     const anterior = global.confirm;
     global.confirm = () => true;
     try {
