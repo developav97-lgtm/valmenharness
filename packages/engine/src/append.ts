@@ -46,7 +46,7 @@ import {
 import { markFromReceipt } from "./criteria-marks.js";
 import { assertSesionAtendida } from "./plan-approval.js";
 import { currentReceipts, readReceipts } from "./receipts.js";
-import { type RegistryPaths, findTicket } from "./discovery.js";
+import { type RegistryPaths, fechaLocal, findTicket } from "./discovery.js";
 import { documentsForReport, finalizeMutation, readAndValidate } from "./mutate.js";
 import {
   declaredFunctionalFiles,
@@ -93,7 +93,7 @@ function conTicket(
       fail("La ruta canónica solicitada no existe.", EXIT_SCHEMA);
     }
     const document = readAndValidate(paths, located);
-    const date = (now?.() ?? new Date()).toISOString().slice(0, 10);
+    const date = fechaLocal(paths.root, now?.() ?? new Date());
 
     const plan = cuerpo({
       paths,

@@ -24,12 +24,11 @@ import {
   atomicWrite,
   fail,
   parseTicket,
-  today,
 } from "@valmen/core";
 import { extractCriteriaSpecs } from "@valmen/gate";
 
 import { ticketPathFor } from "./create.js";
-import { type RegistryPaths } from "./discovery.js";
+import { type RegistryPaths, fechaLocal } from "./discovery.js";
 import { advanceFeature, featuresDir, readFeature } from "./features.js";
 import { readDecomposition } from "./materialize.js";
 
@@ -229,7 +228,7 @@ export function writeFeatureVerify(request: WriteFeatureVerifyRequest): string {
     slug,
     leida.row.title,
     featureTicketStatuses(paths, slug),
-    today(request.now?.() ?? new Date()),
+    fechaLocal(paths.root, request.now?.() ?? new Date()),
     anexosDeLaFeature(paths.root, slug),
   );
   atomicWrite(ruta, texto);

@@ -29,6 +29,7 @@ import {
   delegationEvents,
   delegationFinish,
   delegationProgress,
+  fechaLocal,
   finishDelegation,
   grantDelegation,
   hardGateStop,
@@ -224,7 +225,7 @@ export async function advanceDelegated(
         viaDelegacion: true,
         linea:
           `- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por ` +
-          `delegación ${delegation.id} del ${delegation.at.slice(0, 10)} («${delegation.quote.replaceAll("\n", " ")}»); ` +
+          `delegación ${delegation.id} del ${fechaLocal(paths.root, new Date(delegation.at))} («${delegation.quote.replaceAll("\n", " ")}»); ` +
           "compuerta `plan` decidida y registrada en su recibo.",
       });
       const fallo = mover("approved");
@@ -616,7 +617,7 @@ function estadoDeLaDelegacion(root: string, id: string): string {
   const fin = delegationFinish(root, id);
   return fin === null
     ? "Estado: abierta"
-    : `Estado: terminada el ${fin.at.slice(0, 10)} — ${fin.detail}`;
+    : `Estado: terminada el ${fechaLocal(root, new Date(fin.at))} — ${fin.detail}`;
 }
 
 /** `delegation status` / `next`: dónde va la delegación. */
@@ -640,7 +641,7 @@ export function statusDelegated(
       : `feature ${delegation.scope.feature}`;
   const lineas = [
     `${delegation.id} — ${alcance}`,
-    `PO ${delegation.actor}, ${delegation.at.slice(0, 10)}: «${delegation.quote}»`,
+    `PO ${delegation.actor}, ${fechaLocal(paths.root, new Date(delegation.at))}: «${delegation.quote}»`,
     estadoDeLaDelegacion(paths.root, delegation.id),
     `Cerrados (${p.closed.length}): ${p.closed.join(", ") || "—"}`,
     `Esperan al PO (${p.waitingPo.length}): ${p.waitingPo.join(", ") || "—"}`,

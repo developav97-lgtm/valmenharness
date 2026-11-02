@@ -36,7 +36,7 @@ import {
 } from "node:fs";
 import { join, relative } from "node:path";
 
-import { type RegistryPaths, ticketsPath } from "./discovery.js";
+import { type RegistryPaths, fechaLocal, ticketsPath } from "./discovery.js";
 
 /** Las áreas que un estándar puede tocar. */
 export const AREAS = ["presentacion", "backend", "datos", "proceso"] as const;
@@ -246,7 +246,7 @@ export function proposeStandard(
 
   const previas = listProposals(paths).length;
   const id = `EST-${String(previas + 1).padStart(3, "0")}`;
-  const fecha = (propuesta.now?.() ?? new Date()).toISOString().slice(0, 10);
+  const fecha = fechaLocal(paths.root, propuesta.now?.() ?? new Date());
   const tickets = propuesta.tickets ?? [];
 
   appendFileSync(
@@ -314,7 +314,7 @@ export function decideProposal(
   } = {},
 ): DecisionDeEstandar {
   const instruccion = (opciones.instruccion ?? "").trim();
-  const fecha = (opciones.now?.() ?? new Date()).toISOString().slice(0, 10);
+  const fecha = fechaLocal(paths.root, opciones.now?.() ?? new Date());
   const propuesta = listProposals(paths).find((candidata) => candidata.id === id);
   if (propuesta === undefined) {
     throw new Error(

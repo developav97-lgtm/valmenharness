@@ -30,11 +30,11 @@ import {
   SCHEMA_VERSION,
   atomicWrite,
   fail,
+  fechaDelDia,
   newEvent,
   parseTicket,
   replaceBlock,
   replaceFrontmatterField,
-  today,
   validateDocument,
 } from "@valmen/core";
 
@@ -44,6 +44,7 @@ import {
   findAllTickets,
   findTicket,
   indexPath,
+  zonaDelProyecto,
 } from "./discovery.js";
 import { renderIndex } from "./index-file.js";
 
@@ -195,7 +196,8 @@ export interface MutationResult {
 export function finalizeMutation(request: MutationRequest): MutationResult {
   const { paths, located, document, text, action, details } = request;
   const momento = request.now?.() ?? new Date();
-  const date = today(momento);
+  const zona = zonaDelProyecto(paths.root);
+  const date = fechaDelDia(momento, zona);
 
   // 1. El registro entero tiene que estar sano antes de escribir nada.
   allDocuments(paths);
@@ -204,9 +206,9 @@ export function finalizeMutation(request: MutationRequest): MutationResult {
   //    identificador es el siguiente de la serie sin tener que buscarlo.
   const eventos = [...(document.blocks.Eventos ?? [])] as JsonObject[];
   for (const previo of request.eventosPrevios ?? []) {
-    eventos.push(newEvent(eventos, previo.action, previo.details, ACTOR, momento));
+    eventos.push(newEvent(eventos, previo.action, previo.details, ACTOR, momento, zona));
   }
-  eventos.push(newEvent(eventos, action, details, ACTOR, momento));
+  eventos.push(newEvent(eventos, action, details, ACTOR, momento, zona));
 
   // 3 y 4. El bloque y la fecha, y la revalidación completa del resultado.
   let nuevo = replaceBlock(text, "Eventos", eventos);

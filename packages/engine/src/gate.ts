@@ -65,6 +65,7 @@ import type { RunnerResult } from "./result.js";
 import {
   type RegistryPaths,
   configList,
+  fechaLocalCompacta,
   findTicket,
   gateThresholds,
   playwrightConfig,
@@ -433,7 +434,7 @@ export function defaultReceiptId(
   gateId: string,
   now: () => Date,
 ): string {
-  const fecha = now().toISOString().slice(0, 10).replace(/-/g, "");
+  const fecha = fechaLocalCompacta(paths.root, now());
   const prefijo = `GR-${fecha}-${ticketId}-${gateId}`;
   const patron = new RegExp(`^${prefijo}-(\\d+)$`);
   let mayor = 0;

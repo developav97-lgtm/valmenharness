@@ -40,6 +40,7 @@ import {
   sistemaDescomposicion,
   topeDeEntrega,
   defaultReportRange,
+  zonaDelProyecto,
   filterReport,
   CAMPOS_ORDENABLES,
   decideProposal,
@@ -1268,7 +1269,7 @@ export async function handleApi(
   // de la interfaz: si el botón y el comando compusieran el texto por su cuenta,
   // el reporte que se pega en un correo podría no ser el que dice el CLI.
   if (method === "GET" && path === "/api/report") {
-    const porDefecto = defaultReportRange();
+    const porDefecto = defaultReportRange(new Date(), zonaDelProyecto(paths.root));
     const desde = valorDeQuery(query, "desde") ?? porDefecto.desde;
     const hasta = valorDeQuery(query, "hasta") ?? porDefecto.hasta;
     const type = valorDeQuery(query, "type");

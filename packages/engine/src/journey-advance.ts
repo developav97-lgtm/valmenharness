@@ -6,7 +6,7 @@
  * identidad estable —la jornada— para que correr la preparación dos veces seguidas no duplique
  * el trabajo, la jornada vigente y los avisos de parada.
  */
-import { parseTicket } from "@valmen/core";
+import { fechaCompacta, parseTicket } from "@valmen/core";
 
 import { appendApproval } from "./approval.js";
 import { type AutonomousStopReceipt } from "./autonomous-stops.js";
@@ -87,14 +87,7 @@ function avisarParada(
  * que se arma a las 21:55 en Colombia sea la misma que después se busca como «la del día».
  */
 export function jornadaDelDia(fecha: Date, zona = "UTC"): string {
-  const partes = new Intl.DateTimeFormat("en-CA", {
-    timeZone: zona,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(fecha);
-  const parte = (tipo: string): string => partes.find((p) => p.type === tipo)?.value ?? "";
-  return `JOR-${parte("year")}${parte("month")}${parte("day")}`;
+  return `JOR-${fechaCompacta(fecha, zona)}`;
 }
 
 /**

@@ -40,16 +40,16 @@ import {
   assertWriteAllowed,
   atomicWrite,
   fail,
+  fechaDelDia,
   newEvent,
   parseTicket,
   replaceBlock,
   replaceFrontmatterField,
-  today,
   validateDocument,
   validateText,
 } from "@valmen/core";
 
-import { type RegistryPaths, findTicket } from "./discovery.js";
+import { type RegistryPaths, findTicket, zonaDelProyecto } from "./discovery.js";
 import { allDocuments, refreshIndex } from "./mutate.js";
 
 /** Ejecuta git y devuelve su salida, o falla con el código de referencia. */
@@ -174,7 +174,8 @@ export function releasePublish(request: ReleasePublishRequest): string {
   }
   const identifiers = releaseTicketIds(request.tickets);
   const momento = request.now?.() ?? new Date();
-  const date = today(momento);
+  const zona = zonaDelProyecto(paths.root);
+  const date = fechaDelDia(momento, zona);
 
   return MutationLock.run(paths.root, () => {
     const releaseCommit = releaseTagCommit(paths.root, version);
@@ -226,6 +227,7 @@ export function releasePublish(request: ReleasePublishRequest): string {
           "Release: unreleased -> planned.",
           "cli",
           momento,
+          zona,
         ),
       );
       eventos.push(
@@ -235,6 +237,7 @@ export function releasePublish(request: ReleasePublishRequest): string {
           "Release: planned -> released.",
           "cli",
           momento,
+          zona,
         ),
       );
 

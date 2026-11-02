@@ -154,11 +154,12 @@ export function newEvent(
   details: string,
   actor: string,
   momento: Date,
+  zona?: string,
 ): JsonObject {
   return {
     kind: "ticket-event",
     id: nextId(entries, "EVENT"),
-    date: today(momento),
+    date: today(momento, zona),
     at: momento.toISOString(),
     action,
     actor,
@@ -166,8 +167,37 @@ export function newEvent(
   };
 }
 
-/** Fecha local en `YYYY-MM-DD`, el formato que exige el contrato. */
-export function today(now: Date = new Date()): string {
+/**
+ * El día de `ahora` en `zona` (IANA), como `AAAA-MM-DD`.
+ *
+ * Es la única fórmula de una fecha de día del registro: el proyecto declara su zona
+ * (`time-zone` de `.valmen/config.yaml`) y quien la lee se la pasa, porque `core` no toca el
+ * disco. Sin zona, UTC. Una zona que `Intl` no reconoce lanza `RangeError`.
+ */
+export function fechaDelDia(ahora: Date, zona = "UTC"): string {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: zona,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(ahora);
+  const parte = (tipo: string): string => partes.find((p) => p.type === tipo)?.value ?? "";
+  return `${parte("year")}-${parte("month")}-${parte("day")}`;
+}
+
+/** El día de `ahora` en `zona` como `AAAAMMDD`, la forma que llevan los ids. */
+export function fechaCompacta(ahora: Date, zona = "UTC"): string {
+  return fechaDelDia(ahora, zona).replaceAll("-", "");
+}
+
+/**
+ * Fecha en `YYYY-MM-DD`, el formato que exige el contrato.
+ *
+ * Con `zona` es el día del proyecto; sin ella conserva la zona de la máquina, para quien la
+ * llame sin zona.
+ */
+export function today(now: Date = new Date(), zona?: string): string {
+  if (zona !== undefined) return fechaDelDia(now, zona);
   const year = String(now.getFullYear()).padStart(4, "0");
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");

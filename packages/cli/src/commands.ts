@@ -122,6 +122,7 @@ import {
   readJourneys,
   rutasPropiasDeLaJornada,
   jornadaDelDia,
+  fechaLocal,
   zonaDelProyecto,
   jornadaVigente,
   registrarPasada,
@@ -1684,7 +1685,7 @@ export function reportClosed(
   now: Date = new Date(),
 ): CommandResult {
   try {
-    const porDefecto = defaultReportRange(now);
+    const porDefecto = defaultReportRange(now, zonaDelProyecto(paths.root));
     const rawDesde = flags["desde"];
     const rawHasta = flags["hasta"];
     const desde =
@@ -1758,7 +1759,7 @@ export function deliverManifest(
   try {
     const rawFecha = flags["released-at"];
     const releasedAt =
-      typeof rawFecha === "string" ? rawFecha : now.toISOString().slice(0, 10);
+      typeof rawFecha === "string" ? rawFecha : fechaLocal(paths.root, now);
 
     const resultado = buildManifest({
       paths,
@@ -2886,7 +2887,7 @@ export function manualesAuditarCommand(
   try {
     const paths = choosePaths(root);
     const resultado = auditarManuales(paths, { manualesDir });
-    const recibo = reciboDeAuditoria(resultado, {});
+    const recibo = reciboDeAuditoria(resultado, { zona: zonaDelProyecto(root) });
     const ruta = appendReceipt(paths, SUJETO_MANUALES, recibo);
 
     const texto = [renderAuditoria(resultado), `Recibo: ${relative(root, ruta)}\n`].join(

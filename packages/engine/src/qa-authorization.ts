@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 
 import { EXIT_INVARIANT, EXIT_SCHEMA, fail } from "@valmen/core";
 
-import { qaAuthorizationSources } from "./discovery.js";
+import { fechaLocal, fechaLocalCompacta, qaAuthorizationSources } from "./discovery.js";
 import { UNATTENDED_ENV } from "./plan-approval.js";
 
 /** Los tipos que una autorización puede cubrir: nunca SECURITY, SYNC, INTEGRATION ni AGENT. */
@@ -211,7 +211,7 @@ export function crearAutorizacion(request: CrearAutorizacionRequest): QaAuthoriz
   const base = {
     kind: "qa-authorization-created" as const,
     version: 1 as const,
-    id: `QAA-${ahora.toISOString().slice(0, 10).replaceAll("-", "")}-${randomBytes(3).toString("hex")}`,
+    id: `QAA-${fechaLocalCompacta(request.root, ahora)}-${randomBytes(3).toString("hex")}`,
     types,
     modules,
     maxRisk: request.maxRisk,
@@ -373,15 +373,16 @@ export function registrarUsoDeCupo(request: {
   return uso;
 }
 
-/** Cuántos cierres por política le quedan hoy (UTC) a la autorización. */
+/** Cuántos cierres por política le quedan hoy (día del proyecto) a la autorización. */
 export function cupoRestante(
   root: string,
   autorizacion: QaAuthorization,
   ahora: Date = new Date(),
 ): number {
-  const dia = ahora.toISOString().slice(0, 10);
+  const dia = fechaLocal(root, ahora);
   const usados = leerUsos(root).filter(
-    (u) => u.authorizationId === autorizacion.id && u.usedAt.startsWith(dia),
+    (u) =>
+      u.authorizationId === autorizacion.id && fechaLocal(root, new Date(u.usedAt)) === dia,
   ).length;
   return Math.max(0, autorizacion.dailyQuota - usados);
 }

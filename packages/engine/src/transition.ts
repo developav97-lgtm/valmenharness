@@ -54,9 +54,17 @@ import {
   unmarkedCriteria,
   unmarkedMessage,
 } from "./criteria-marks.js";
-import { type RegistryPaths, codeReviewExigida, findTicket } from "./discovery.js";
+import {
+  type RegistryPaths,
+  codeReviewExigida,
+  fechaLocal,
+  findTicket,
+} from "./discovery.js";
 import { dependenciasEnGrafos } from "./materialize.js";
-import { decisionesPorRatificar, mensajeDeRatificacionPendiente } from "./agent-decisions.js";
+import {
+  decisionesPorRatificar,
+  mensajeDeRatificacionPendiente,
+} from "./agent-decisions.js";
 import { motivoDeAprobacionPorAutorizacionInvalida } from "./approval-eligibility.js";
 import {
   FUENTE_AUTORIZACION,
@@ -137,7 +145,7 @@ export function transition(request: TransitionRequest): TransitionOutcome {
     }
 
     const document = readAndValidate(paths, located);
-    const date = new Date(request.now?.() ?? new Date()).toISOString().slice(0, 10);
+    const date = fechaLocal(paths.root, new Date(request.now?.() ?? new Date()));
 
     const plan =
       entity === "ticket"
@@ -639,7 +647,10 @@ function applyTicket(
     }
     const porRatificar = decisionesPorRatificar(document);
     if (porRatificar.length > 0) {
-      fail(mensajeDeRatificacionPendiente(document.fields.id, porRatificar), EXIT_INVARIANT);
+      fail(
+        mensajeDeRatificacionPendiente(document.fields.id, porRatificar),
+        EXIT_INVARIANT,
+      );
     }
   }
 

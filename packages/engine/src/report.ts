@@ -27,7 +27,7 @@
  */
 import { existsSync } from "node:fs";
 
-import { type ParsedTicket, EXIT_SCHEMA, fail } from "@valmen/core";
+import { type ParsedTicket, EXIT_SCHEMA, fail, fechaDelDia } from "@valmen/core";
 
 import { documentsForReport } from "./mutate.js";
 import { type RegistryPaths, ticketsPath } from "./discovery.js";
@@ -304,16 +304,24 @@ export function parseReportDate(valor: string, bandera: string): string {
   return valor;
 }
 
-/** El rango por defecto del visor: los últimos treinta días, hoy incluido. */
-export function defaultReportRange(now: Date = new Date()): {
+/**
+ * El rango por defecto del visor: los últimos treinta días, hoy incluido.
+ *
+ * «Hoy» es el día de `now` en `zona` (la `time-zone` del proyecto; UTC si no se da), la misma
+ * fórmula que fecha el resto del registro.
+ */
+export function defaultReportRange(
+  now: Date = new Date(),
+  zona = "UTC",
+): {
   desde: string;
   hasta: string;
 } {
-  const hasta = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-  const desde = new Date(hasta);
-  desde.setUTCDate(desde.getUTCDate() - 29);
-  const iso = (fecha: Date): string => fecha.toISOString().slice(0, 10);
-  return { desde: iso(desde), hasta: iso(hasta) };
+  const hasta = fechaDelDia(now, zona);
+  // 29 días atrás sobre el calendario: se resta al mediodía UTC de ese día para no cruzar un borde.
+  const base = new Date(`${hasta}T12:00:00.000Z`);
+  base.setUTCDate(base.getUTCDate() - 29);
+  return { desde: fechaDelDia(base, "UTC"), hasta };
 }
 
 /** Filtra por rango de cierre, tipo y texto libre. */
