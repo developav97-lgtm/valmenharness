@@ -1,0 +1,65 @@
+feature: hallazgos-corrida-eficiente
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "La política por defecto versionada cubre todo salvo SECURITY, las fechas de día salen con la zona del proyecto y npm run typecheck pasa en verde"
+    tickets:
+      - id: IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101
+        title: Política por defecto versionada que cubre todos los tipos salvo SECURITY
+        depends_on: []
+        estimated_lines: 450
+        estimated_criteria: 10
+      - id: BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101
+        title: Fechas de día del registro con el time-zone del proyecto
+        depends_on: []
+        estimated_lines: 550
+        estimated_criteria: 12
+      - id: CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101
+        title: Errores de tipos de las pruebas corregidos sin tocar aserciones
+        depends_on: []
+        estimated_lines: 300
+        estimated_criteria: 5
+  - id: S2
+    goal: "Un plan se enmienda en in_progress con compuerta plan, aprobación propia y aparece en la ratificación"
+    tickets:
+      - id: FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101
+        title: valmen plan-amend enmienda el plan en in_progress con compuerta y aprobación
+        depends_on:
+          - IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101
+          - BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101
+        estimated_lines: 680
+        estimated_criteria: 15
+coverage:
+  - requirement: R-POL-001
+    covered_by:
+      - IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101
+  - requirement: R-POL-002
+    covered_by:
+      - IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101
+  - requirement: R-POL-003
+    covered_by:
+      - IMPROVEMENT-ENGINE-POLITICA-VERSIONADA-TODOS-TIPOS-20261101
+  - requirement: R-FEC-001
+    covered_by:
+      - BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101
+  - requirement: R-FEC-002
+    covered_by:
+      - BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101
+  - requirement: R-ENM-001
+    covered_by:
+      - FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101
+  - requirement: R-ENM-002
+    covered_by:
+      - FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101
+  - requirement: R-ENM-003
+    covered_by:
+      - FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101
+  - requirement: R-TIP-001
+    covered_by:
+      - CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101
+  - requirement: R-TIP-002
+    covered_by:
+      - CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101
+gaps: []
