@@ -4,7 +4,7 @@ id: FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101
 title: valmen plan-amend enmienda el plan en in_progress con compuerta y aprobación
 type: FEATURE
 module: CLI
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -245,6 +245,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:17:07.027Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"quote\":\"El artefacto respalda las cuatro proposiciones. Cada hueco del diagnóstico tiene un paso del plan. Cada criterio C1–C19 tiene prueba o regresión. Los cambios que podrían romper lo existente se limitan a tickets con un evento `plan-amended`, y las regresiones se corren sin editarlas.\",\"planHash\":\"sha256:ca97cdbf825b298c32cb86d49fab7a7740749ba1fea309eeef180f9ab11dfe5c\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"reviewerModel\":\"claude-sonnet-5-5\",\"stage\":\"plan\",\"receiptId\":\"GR-20261101-FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101-plan-1\",\"receiptStateHash\":\"sha256:b581728e4531286bf7e8822d2b469220926b03481562e44eab442e712abbc761\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:17:15.216Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO) (fuente revisor, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:ca97cdbf825b298c32cb86d49fab7a7740749ba1fea309eeef180f9ab11dfe5c."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:17:15.216Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
