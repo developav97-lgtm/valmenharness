@@ -1,7 +1,7 @@
 ---
 name: corrida-orquestada
 description: Usar cuando el PO pide ejecutar la jornada de hoy o una feature repartiendo los tickets en subagentes simultáneos, cada uno en su worktree —«ejecuta la jornada», «ejecuta el feature X de corrido»—, o cuando haya que retomar esa corrida. Para tickets uno tras otro sin subagentes, ver corrida-delegada.
-version: 1.5.0
+version: 1.6.0
 origen: valmen
 ---
 
@@ -11,19 +11,19 @@ La sesión que el PO abre es el **orquestador**: reparte los tickets de la jorna
 
 ## Empezar
 
-Antes de la primera ola, con la frase literal del PO que pidió la corrida: `valmen delegation grant --feature <slug> --quote "<frase literal del PO>"` (o `--tickets A,B`). Cada `valmen agent-decision` de la corrida cita ese `DEL-…` en su `--source`. Lo que es de una persona (SECURITY, `sync_impact`, `migration_impact`, `docker_impact`, riesgo alto) va en una sola AskUserQuestion al empezar y otra al final; mientras espera, siguen los tickets que no dependen de ella. Lo demás lo decides tú sin preguntar (`referencias/decisiones-e-ids.md`, también modelo por fase y `main`). Si un comando falta, no lo reemplazas con git a mano: te detienes y lo dices al PO.
+Antes de la primera ola, con la frase literal del PO que pidió la corrida: `valmen delegation grant --feature <slug> --quote "<frase literal del PO>"` (o `--tickets A,B`). Cada `valmen agent-decision` de la corrida cita ese `DEL-…` en su `--source`. Lo que es de una persona (SECURITY, `sync_impact`, `migration_impact`, `docker_impact`, riesgo alto) va en una sola AskUserQuestion al empezar y otra al final; mientras espera, siguen los tickets que no dependen de ella. Lo demás lo decides tú sin preguntar, y los ids `AP-…` y `ADR-…` los asigna el orquestador (`referencias/decisiones-e-ids.md`).
 
 ## Pedir la ola
 
-`valmen journey next --wave [--concurrency N]` lista los tickets listos de la jornada, contando los que ya están en curso. Son **3 simultáneos por defecto**; el PO los cambia al pedir la corrida («de a 5») o con `--concurrency N`. Sin jornada: `valmen journey plan --project <id> --feature <slug>` (o `--tickets a,b,c`, y `--max <n>` si el PO fija cuántos). No lances más de lo que devuelve la ola.
+`valmen journey next --wave [--concurrency N]` lista los tickets listos de la jornada, contando los que ya están en curso. Son **3 simultáneos por defecto**; el PO los cambia al pedir la corrida o con `--concurrency N`. Sin jornada: `valmen journey plan --project <id> --feature <slug>` (o `--tickets a,b,c`, y `--max <n>` si el PO fija cuántos). No lances más de lo que devuelve la ola.
 
 ## Lanzar los subagentes
 
 Un subagente por ticket, **en segundo plano** y en su **propio worktree**:
 
 1. `valmen journey worktree create --id <ID>` o `isolation: worktree`.
-2. `valmen journey brief --id <ID>` con `--out <ruta>` escribe el brief en un archivo, sin pegarlo en la conversación. Su texto es el **único contexto** del subagente: dale solo la ruta y la orden de leerlo entero, sin resumirlo ni añadirle permisos.
-3. Al lanzarlo, el subagente deja sus aprendizajes y decisiones en su ticket y no escribe `aprendizajes.md` ni `decisions.md`. El orquestador, no el subagente, asigna los ids `AP-…` y `ADR-…` de la corrida.
+2. `valmen journey brief --id <ID>` con `--out <ruta>` escribe el brief en un archivo. Su texto es el **único contexto** del subagente: dale solo la ruta y la orden de leerlo entero, sin resumirlo ni añadirle permisos.
+3. Con el plan aprobado, la implementación va en un subagente nuevo, con `valmen journey brief --id <ID>` de implementación y el alias que declara. Nunca retomes con `SendMessage` al subagente del análisis para implementar (`referencias/subagentes-por-fase.md`).
 
 El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>` en él; se detiene en el primer alto: plan por aprobar o ticket en `awaiting_user_tests`. Al terminar, lee su informe (8 líneas) y vuelve a pedir la ola.
 
@@ -32,9 +32,9 @@ El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>`
 Con los planes de la ola listos, antes de pedirle nada al PO y en sesión atendida (una desatendida la niega):
 
 1. `valmen journey approve-eligible --journey <id>` aprueba por autorización los planes elegibles —atribuidos a la autorización, nunca al modelo— y los deja en `approved`. `valmen approval-authorize list` muestra las autorizaciones vigentes; `valmen approval-eligibility`, la de un plan (`--id <ID> --stage plan`).
-2. Un plan en REVIEW lo decide el revisor (otro modelo) con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope, renovar una aprobación o correr una prueba van con `valmen agent-decision`, sin preguntar. Lo decidido por el agente lo ratifica el PO al cerrar (`valmen ratify`).
-3. Lo que la política no cubre va en lote al PO, en la pregunta del inicio o del final, con AskUserQuestion: resume cada pendiente en dos líneas. El PO aprueba con `valmen plan-approve --code <código> --actor <nombre> --quote "<su frase>"` o, por ticket, con `valmen approve-plan --id <ID> --actor <nombre> --quote "<su frase>"`. Sin frase literal no hay aprobación.
-4. **SECURITY, despliegue y un `block` nunca se aprueban solos**: la orden los deja pendientes para una persona; tampoco migraciones ni riesgo alto.
+2. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope, renovar una aprobación o correr una prueba van con `valmen agent-decision`, sin preguntar.
+3. Lo que la política no cubre va en lote al PO, en la pregunta del inicio o del final, con AskUserQuestion: resume cada pendiente en dos líneas. El PO aprueba, por ticket, con `valmen approve-plan --id <ID> --actor <nombre> --quote "<su frase>"` (por código, `referencias/decisiones-e-ids.md`). Sin frase literal no hay aprobación.
+4. **SECURITY, despliegue y un `block` nunca se aprueban solos**: quedan pendientes para una persona.
 
 ## Integrar
 
@@ -46,23 +46,31 @@ Solo el orquestador, **de a uno** y en el orden en que los subagentes entregaron
 
 ## Suite completa, una sola vez
 
-Los subagentes corren solo las de su ticket. **Tras integrar la ola**, el orquestador corre `npx vitest run` **una sola vez** en el principal: dos suites a la vez se cuelgan. Un rojo se devuelve al subagente del ticket que lo causó; no se sigue con la ola siguiente sobre un rojo.
+Los subagentes corren solo las de su ticket. **Tras integrar la ola**, el orquestador corre `npx vitest run` **una sola vez** en el principal: dos suites a la vez se cuelgan.
 
 ## Contexto del orquestador
 
-De la suite muestra solo las líneas `Test Files` y `Tests` y los fallos. No pegues salidas largas de comandos: cita el comando y el resultado. Del subagente no pidas más detalle que el ticket.
+De la suite muestra solo las líneas `Test Files` y `Tests` y los fallos. No pegues salidas largas de comandos.
+
+## Relevo y sesión por feature
+
+Tras dos olas, o con unos 300 k de contexto, el orquestador escribe el archivo de estado y una sesión nueva arranca por él y por `valmen journey next --wave`. Cada feature se ejecuta en una sesión nueva, no en la sesión madre (`referencias/relevo-y-retomar.md`).
+
+## Retomar una corrida cortada
+
+En este orden: `valmen delegation status`, el archivo de estado, `valmen resume --id <ID>` en cada worktree abierto, commitear e integrar lo que haya, alinear el registro y pedir la ola (`referencias/relevo-y-retomar.md`).
 
 ## Reglas duras
 
 - **Solo el orquestador toca el checkout principal.** Los subagentes escriben en su worktree y rama; un solo escritor por archivo.
-- Nunca `git push`, force, `--no-verify` ni tags. Publicar lo decide el PO.
+- Nunca `git push`, force, `--no-verify` ni tags.
 - Un **BLOCK**, una compuerta humana dura (SECURITY, despliegue, migraciones) y lo **fuera del alcance** del ticket se detienen: se reportan al PO, no se fuerzan ni se esquivan.
 - El estado vive en el registro: ante la duda, `valmen resume --id <ID> --quiet`.
 
 ## QA por comandos
 
-Un ticket entregado cuyos criterios se verifican todos por comando se cierra aquí mismo con su ciclo de QA, citando la frase del PO que lo autoriza; con QA por agente vigente y promovida, la hace el agente. Lo de pantalla, de un entorno que no tienes o `verify: manual` queda en `awaiting_user_tests` y va al parte con cómo probarlo. Un SECURITY solo se cierra con la frase del PO. No marques `[x]` un criterio manual que no verificaste. Un ticket de una feature no se cierra antes del E2E de esa feature (`referencias/cierre.md`).
+Un ticket entregado cuyos criterios se verifican todos por comando se cierra aquí mismo con su ciclo de QA, citando la frase del PO que lo autoriza; lo de pantalla, de un entorno que no tienes o `verify: manual` queda en `awaiting_user_tests` y va al parte con cómo probarlo. Un SECURITY solo se cierra con la frase del PO.
 
 ## Cerrar
 
-Con la ola agotada, sigue `referencias/cierre.md`: el E2E, el cierre de la feature, `valmen journey report --id <JORNADA>` tal cual, `valmen journey handoff --id <JORNADA>` y `valmen cleanup` en vista previa.
+Con la ola agotada, sigue `referencias/cierre.md`: el E2E (la verificación en el navegador la hace un subagente Sonnet con un brief de verificación), el cierre de la feature, `valmen journey report --id <JORNADA>` tal cual, `valmen journey handoff --id <JORNADA>` y `valmen cleanup` en vista previa.

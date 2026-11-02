@@ -31,4 +31,8 @@ Con el grafo cerrado y los tickets verificados: `valmen feature verify <slug>` y
 
 ## Después
 
-Al PO se le entrega además lo detenido y por qué: planes sin frase, BLOCK, conflictos, ramas sin integrar. Un REVIEW lo decide un revisor distinto de quien produjo el artefacto. Cada corrida nueva abre una sesión nueva del orquestador. Nunca `git push` ni tags: publicar lo decide el PO.
+Un rojo de la suite completa se devuelve al subagente del ticket que lo causó; no se sigue con la ola siguiente sobre un rojo. Al PO se le entrega además lo detenido y por qué: planes sin frase, BLOCK, conflictos, ramas sin integrar. Un REVIEW lo decide un revisor distinto de quien produjo el artefacto. Cada corrida nueva abre una sesión nueva del orquestador. Nunca `git push` ni tags: publicar lo decide el PO.
+
+## QA por comandos
+
+Con QA por agente vigente y promovida, el ciclo de QA de un ticket verificable por comandos lo hace el agente. Un ticket de una feature no se cierra antes del E2E de esa feature (§1). No marques `[x]` un criterio manual que no verificaste.

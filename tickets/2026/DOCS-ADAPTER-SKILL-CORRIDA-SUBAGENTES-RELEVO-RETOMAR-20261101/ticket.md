@@ -4,7 +4,7 @@ id: DOCS-ADAPTER-SKILL-CORRIDA-SUBAGENTES-RELEVO-RETOMAR-20261101
 title: Skill de corrida con subagente por fase, relevo, sesión por feature y retomar
 type: DOCS
 module: ADAPTER
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -117,45 +117,45 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: El cuerpo de `SKILL.md` manda que, con el plan aprobado, la implementación corra en un subagente nuevo con el alias que declara su brief de implementación (R-SUB-001)
+- [x] C1: El cuerpo de `SKILL.md` manda que, con el plan aprobado, la implementación corra en un subagente nuevo con el alias que declara su brief de implementación (R-SUB-001)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C1:" -->
-- [ ] C2: El cuerpo de `SKILL.md` prohíbe retomar con `SendMessage` al subagente del análisis para implementar (R-SUB-001)
+- [x] C2: El cuerpo de `SKILL.md` prohíbe retomar con `SendMessage` al subagente del análisis para implementar (R-SUB-001)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C2:" -->
-- [ ] C3: La receta de implementación pasa `--cliente <c>` a `valmen journey brief --id <ID>` para que el brief declare el alias (R-SUB-001)
+- [x] C3: La receta de implementación pasa `--cliente <c>` a `valmen journey brief --id <ID>` para que el brief declare el alias (R-SUB-001)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C3:" -->
-- [ ] C4: El recorrido cita `valmen delegation advance --id <ID> --phase` como el cierre de fase del subagente (R-SUB-001)
+- [x] C4: El recorrido cita `valmen delegation advance --id <ID> --phase` como el cierre de fase del subagente (R-SUB-001)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C4:" -->
-- [ ] C5: El recorrido manda leer el plan con `valmen show <ID> --section Plan` (R-SUB-001)
+- [x] C5: El recorrido manda leer el plan con `valmen show <ID> --section Plan` (R-SUB-001)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C5:" -->
-- [ ] C6: El cuerpo de `SKILL.md` manda que la verificación en el navegador la haga un subagente Sonnet con un brief de verificación (R-SUB-004)
+- [x] C6: El cuerpo de `SKILL.md` manda que la verificación en el navegador la haga un subagente Sonnet con un brief de verificación (R-SUB-004)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C6:" -->
-- [ ] C7: El recorrido dice que el orquestador lee solo el informe del subagente de verificación con la ruta de la evidencia (R-SUB-004)
+- [x] C7: El recorrido dice que el orquestador lee solo el informe del subagente de verificación con la ruta de la evidencia (R-SUB-004)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C7:" -->
-- [ ] C8: El recorrido manda que `valmen add-evidence` de la verificación lo corra el orquestador (D-002)
+- [x] C8: El recorrido manda que `valmen add-evidence` de la verificación lo corra el orquestador (D-002)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C8:" -->
-- [ ] C9: El cuerpo de `SKILL.md` manda el relevo del orquestador con sus dos disparadores, «tras dos olas» junto a «unos 300 k de contexto» (R-ORQ-001)
+- [x] C9: El cuerpo de `SKILL.md` manda el relevo del orquestador con sus dos disparadores, «tras dos olas» junto a «unos 300 k de contexto» (R-ORQ-001)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C9:" -->
-- [ ] C10: El recorrido nombra el contenido del archivo de estado: jornada, delegación, tickets por fase, worktrees, decisiones pendientes (R-ORQ-001)
+- [x] C10: El recorrido nombra el contenido del archivo de estado: jornada, delegación, tickets por fase, worktrees, decisiones pendientes (R-ORQ-001)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C10:" -->
-- [ ] C11: El recorrido nombra la ruta del archivo de estado `~/.valmen/corridas/<proyecto>-<JORNADA>.md` (D-001)
+- [x] C11: El recorrido nombra la ruta del archivo de estado `~/.valmen/corridas/<proyecto>-<JORNADA>.md` (D-001)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C11:" -->
-- [ ] C12: La receta del relevo pone la lectura del archivo de estado antes de `valmen journey next --wave` (R-ORQ-001)
+- [x] C12: La receta del relevo pone la lectura del archivo de estado antes de `valmen journey next --wave` (R-ORQ-001)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C12:" -->
-- [ ] C13: El cuerpo de `SKILL.md` manda ejecutar cada feature en una sesión nueva, no en la sesión madre (R-ORQ-002)
+- [x] C13: El cuerpo de `SKILL.md` manda ejecutar cada feature en una sesión nueva, no en la sesión madre (R-ORQ-002)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C13:" -->
-- [ ] C14: El cuerpo de `SKILL.md` tiene la sección `## Retomar una corrida cortada` (R-CRT-003)
+- [x] C14: El cuerpo de `SKILL.md` tiene la sección `## Retomar una corrida cortada` (R-CRT-003)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C14:" -->
-- [ ] C15: Esa sección nombra en este orden: `valmen delegation status`, «el archivo de estado», `valmen resume --id <ID>`, «commitear e integrar», «alinear el registro», «pedir la ola» (R-CRT-003)
+- [x] C15: Esa sección nombra en este orden: `valmen delegation status`, «el archivo de estado», `valmen resume --id <ID>`, «commitear e integrar», «alinear el registro», «pedir la ola» (R-CRT-003)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C15:" -->
-- [ ] C16: El recorrido manda que un worktree en `in_progress` se commitee WIP en su rama sin integrarse a medias (D-003)
+- [x] C16: El recorrido manda que un worktree en `in_progress` se commitee WIP en su rama sin integrarse a medias (D-003)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C16:" -->
-- [ ] C17: `valmen sync` con `skill-budget: 6500` no avisa que `corrida-orquestada` pasa del presupuesto
+- [x] C17: `valmen sync` con `skill-budget: 6500` no avisa que `corrida-orquestada` pasa del presupuesto
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C17:" -->
-- [ ] C18: La skill declara `version: 1.6.0` (D-004)
+- [x] C18: La skill declara `version: 1.6.0` (D-004)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C18:" -->
-- [ ] C19: La copia de `.valmen/skills/corrida-orquestada/` es idéntica al catálogo, referencias incluidas
+- [x] C19: La copia de `.valmen/skills/corrida-orquestada/` es idéntica al catálogo, referencias incluidas
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -t "C19:" -->
-- [ ] C20: Las pruebas existentes de la skill siguen en verde (regresión de la skill `corrida-orquestada`)
+- [x] C20: Las pruebas existentes de la skill siguen en verde (regresión de la skill `corrida-orquestada`)
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts tests/contexto-orquestador.test.ts tests/cli-mensajes-coherencia.test.ts tests/skill-corrida-e2e-visual.test.ts tests/delegacion-cierre-corrida.test.ts tests/skills-catalogo-tope.test.ts tests/skill-presupuesto.test.ts tests/plantillas-compactas.test.ts -->
 
 
@@ -167,11 +167,24 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho en el worktree `valmen/ticket-skill-corrida-subagentes-relevo-retomar`, sin tocar `packages/` ni `.valmen/config.yaml`:
+
+- `skills/corrida-orquestada/SKILL.md` (1.6.0): punto 3 de «Lanzar los subagentes» (implementación en subagente nuevo, sin `SendMessage` al del análisis), la verificación en el navegador en «Cerrar», y las secciones «Relevo y sesión por feature» y «Retomar una corrida cortada». Para caber en 6500 B salieron del cuerpo, hacia las referencias, los ids `AP-…`/`ADR-…`, la variante `plan-approve --code`, lo de QA por agente y `[x]`, la frase del rojo de la suite y la línea de «un comando falta».
+- Referencias nuevas `subagentes-por-fase.md` y `relevo-y-retomar.md`; ampliadas `decisiones-e-ids.md` y `cierre.md`.
+- Copia byte a byte en `.valmen/skills/corrida-orquestada/` (`diff -r` sin salida).
+- Prueba nueva `tests/skill-corrida-relevo-retomar.test.ts` (C1–C19); `tests/skill-corrida-orquestada.test.ts:57` pasa de `1.5.0` a `1.6.0` a propósito (D-004).
+- Observado en rojo antes de implementar: C1–C16, C18, C19 y la línea 57 (19 fallos); C17 pasaba con 6489 B y se vio en rojo al crecer el cuerpo (6357 B) antes de recortar. Cuerpo final: 6330 B (la proyección queda bajo 6500).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (o de su worktree). Requisitos: Node 24 y `npm install` hecho; sin ambiente adicional.
+
+- Pruebas del ticket: `npx vitest run tests/skill-corrida-relevo-retomar.test.ts` — esperado: 19 pruebas en verde (C1–C19).
+- Regresión de la skill: `npx vitest run tests/skill-corrida-orquestada.test.ts tests/contexto-orquestador.test.ts tests/cli-mensajes-coherencia.test.ts tests/skill-corrida-e2e-visual.test.ts tests/delegacion-cierre-corrida.test.ts tests/skills-catalogo-tope.test.ts tests/skill-presupuesto.test.ts tests/plantillas-compactas.test.ts` — esperado: todo en verde.
+- Resultado de la sesión: los nueve archivos juntos, `Test Files 9 passed`, `Tests 311 passed`.
+- Copia: `diff -r skills/corrida-orquestada .valmen/skills/corrida-orquestada` — esperado: sin salida.
+- Validación manual (opcional): leer `skills/corrida-orquestada/referencias/relevo-y-retomar.md` y confirmar que el orden de retomar es el que el PO quiere.
+- Nota: `valmen sync --check` en el worktree reporta proyecciones (`.claude/`, `.codex/`, `.agents/`, `.opencode/`) «falta» tanto en la base como con el cambio; no es del ticket.
 
 ## QA
 
@@ -200,7 +213,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación (sonnet), sesión sin números expuestos",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -300,6 +329,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:54:53.470Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:58:46.817Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:59:46.509Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
