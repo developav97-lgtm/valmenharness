@@ -598,15 +598,29 @@ export function proposicionesSinMotivo(
   reason: string,
 ): readonly EvaluatedProposition[] {
   if (receipt.outcome !== "review") return [];
-  return receipt.propositions.filter((proposicion) => {
-    if (proposicion.verdict === false) return false;
-    const sinAprobar =
-      proposicion.inBand === true ||
-      (proposicion.effect !== null && proposicion.effect.outcome !== "approve");
-    if (!sinAprobar) return false;
-    const escapado = proposicion.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return !new RegExp(`(^|[^A-Za-z0-9_])${escapado}($|[^A-Za-z0-9_])`).test(reason);
-  });
+  const nombra = (texto: string, id: string): boolean => {
+    const escapado = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(^|[^A-Za-z0-9_])${escapado}($|[^A-Za-z0-9_])`).test(texto);
+  };
+  const sinAprobar = receipt.propositions.filter(
+    (proposicion) =>
+      proposicion.verdict !== false &&
+      (proposicion.inBand === true ||
+        (proposicion.effect !== null && proposicion.effect.outcome !== "approve")),
+  );
+  // El motivo del REVIEW nombra las proposiciones en banda que lo causaron; una que sigue
+  // `inBand` sin aparecer ahí es una cuya banda resolvió un chequeo de código (`decide`), y no
+  // pide motivo. Si el motivo no nombra ninguna, se exigen todas, como antes.
+  const causantes = sinAprobar.filter((p) => nombra(receipt.reason, p.id));
+  return sinAprobar.filter(
+    (proposicion) =>
+      !(
+        causantes.length > 0 &&
+        proposicion.kind === "noul" &&
+        proposicion.inBand === true &&
+        !causantes.includes(proposicion)
+      ) && !nombra(reason, proposicion.id),
+  );
 }
 
 /** Línea compacta del recibo, para el registro de actividad. */

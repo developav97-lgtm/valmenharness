@@ -663,7 +663,7 @@ export function recordHumanDecision(
   if (input.exigirMotivoPorProposicion === true && input.decision === "approve") {
     const sinMotivo = proposicionesSinMotivo(vigente, input.reason);
     if (sinMotivo.length > 0) {
-      const detalle = sinMotivo.map((p) => `${p.id}=${p.value}`).join(", ");
+      const detalle = sinMotivo.map((p) => p.label).join(", ");
       return {
         ok: false,
         error:
