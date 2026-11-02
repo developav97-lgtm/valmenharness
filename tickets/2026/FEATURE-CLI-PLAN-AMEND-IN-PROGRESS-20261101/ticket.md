@@ -336,6 +336,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-02T03:25:16.905Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":755,\"borradas\":39,\"total\":794,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/agent-decisions.ts\",\"packages/engine/src/gate.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/plan-amendment.ts\",\"packages/engine/src/transition.ts\",\"tests/plan-amend.test.ts\"]}"
   }
 ]
 ```
