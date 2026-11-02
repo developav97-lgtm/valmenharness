@@ -4,7 +4,7 @@ id: FEATURE-CLI-PASO-COMPUESTO-FASE-CON-WIP-20261101
 title: Paso compuesto que cierra la fase del subagente con commit WIP y salida corta
 type: FEATURE
 module: CLI
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -110,45 +110,45 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: `delegation advance --phase analysis` sobre un ticket en `intake` cuya compuerta `analysis` aprueba lo deja en `analyzed` (R-CLI-003)
+- [x] C1: `delegation advance --phase analysis` sobre un ticket en `intake` cuya compuerta `analysis` aprueba lo deja en `analyzed` (R-CLI-003)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C1:" -->
-- [ ] C2: La salida de ese paso tiene a lo sumo diez líneas (R-CLI-003)
+- [x] C2: La salida de ese paso tiene a lo sumo diez líneas (R-CLI-003)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C2:" -->
-- [ ] C3: La salida de ese paso nombra el id del recibo de la compuerta `analysis` (R-CLI-003)
+- [x] C3: La salida de ese paso nombra el id del recibo de la compuerta `analysis` (R-CLI-003)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C3:" -->
-- [ ] C4: Con la compuerta `analysis` en REVIEW, el ticket sigue en `analyzed` (R-CLI-003)
+- [x] C4: Con la compuerta `analysis` en REVIEW, el ticket sigue en `analyzed` (R-CLI-003)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C4:" -->
-- [ ] C5: Con la compuerta `analysis` en REVIEW, la salida contiene la línea de decisión que calcula `computeNextStep` para el mismo ticket (R-CLI-003)
+- [x] C5: Con la compuerta `analysis` en REVIEW, la salida contiene la línea de decisión que calcula `computeNextStep` para el mismo ticket (R-CLI-003)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C5:" -->
-- [ ] C6: Con la compuerta `analysis` en REVIEW, el paso sale con código 3 (R-CLI-003)
+- [x] C6: Con la compuerta `analysis` en REVIEW, el paso sale con código 3 (R-CLI-003)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C6:" -->
-- [ ] C7: Un análisis con hallazgos de la revisión previa deja el ticket en `intake` (D-001)
+- [x] C7: Un análisis con hallazgos de la revisión previa deja el ticket en `intake` (D-001)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C7:" -->
-- [ ] C8: `delegation advance --phase plan` sobre un ticket en `analyzed` cuya compuerta `plan` aprueba lo deja en `planned` (R-CLI-003)
+- [x] C8: `delegation advance --phase plan` sobre un ticket en `analyzed` cuya compuerta `plan` aprueba lo deja en `planned` (R-CLI-003)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C8:" -->
-- [ ] C9: `--phase plan` no escribe el evento `plan-approved` en el ticket (D-001)
+- [x] C9: `--phase plan` no escribe el evento `plan-approved` en el ticket (D-001)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C9:" -->
-- [ ] C10: `--phase analysis` funciona en un registro sin ninguna delegación (D-001)
+- [x] C10: `--phase analysis` funciona en un registro sin ninguna delegación (D-001)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C10:" -->
-- [ ] C11: `--phase analysis` no anexa líneas al archivo de la delegación vigente (D-001)
+- [x] C11: `--phase analysis` no anexa líneas al archivo de la delegación vigente (D-001)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C11:" -->
-- [ ] C12: La línea WIP de la salida nombra solo el `ticket.md` del ticket junto a su `.valmen/receipts/<ID>.jsonl`, sin `tickets/index.md` (R-CRT-001)
+- [x] C12: La línea WIP de la salida nombra solo el `ticket.md` del ticket junto a su `.valmen/receipts/<ID>.jsonl`, sin `tickets/index.md` (R-CRT-001)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C12:" -->
-- [ ] C13: `valmen delegation advance --id <ID> --phase otra` sale con código 2 con un mensaje que nombra `analysis|plan` (R-CLI-003)
+- [x] C13: `valmen delegation advance --id <ID> --phase otra` sale con código 2 con un mensaje que nombra `analysis|plan` (R-CLI-003)
       <!-- test: npx vitest run tests/delegation-fase.test.ts -t "C13:" -->
-- [ ] C14: El brief de un ticket en `intake` nombra `valmen delegation advance --id <ID> --phase analysis --evaluator cascade` (R-CLI-003)
+- [x] C14: El brief de un ticket en `intake` nombra `valmen delegation advance --id <ID> --phase analysis --evaluator cascade` (R-CLI-003)
       <!-- test: npx vitest run tests/journey-brief-wip.test.ts -t "C14:" -->
-- [ ] C15: El brief de un ticket en `analyzed` nombra `valmen delegation advance --id <ID> --phase plan --evaluator cascade` (R-CLI-003)
+- [x] C15: El brief de un ticket en `analyzed` nombra `valmen delegation advance --id <ID> --phase plan --evaluator cascade` (R-CLI-003)
       <!-- test: npx vitest run tests/journey-brief-wip.test.ts -t "C15:" -->
-- [ ] C16: El contrato de entrega del brief manda el commit WIP al cierre de cada fase del subagente: análisis, plan, implementación (R-CRT-001)
+- [x] C16: El contrato de entrega del brief manda el commit WIP al cierre de cada fase del subagente: análisis, plan, implementación (R-CRT-001)
       <!-- test: npx vitest run tests/journey-brief-wip.test.ts -t "C16:" -->
-- [ ] C17: El «No hagas» del siguiente paso de un ticket en `intake` exceptúa el commit WIP en la rama del worktree (R-CRT-001)
+- [x] C17: El «No hagas» del siguiente paso de un ticket en `intake` exceptúa el commit WIP en la rama del worktree (R-CRT-001)
       <!-- test: npx vitest run tests/next-step-wip.test.ts -t "C17:" -->
-- [ ] C18: `delegation advance` sin `--phase` sigue llevando un ticket de `intake` a `in_progress` (regresión de `delegation advance`)
+- [x] C18: `delegation advance` sin `--phase` sigue llevando un ticket de `intake` a `in_progress` (regresión de `delegation advance`)
       <!-- test: npx vitest run tests/delegation.test.ts -->
-- [ ] C19: El brief sigue listando las cuatro secuencias de comandos por fase en orden (regresión de `journey brief`)
+- [x] C19: El brief sigue listando las cuatro secuencias de comandos por fase en orden (regresión de `journey brief`)
       <!-- test: npx vitest run tests/journey-brief-comandos.test.ts tests/journey-brief.test.ts tests/contexto-orquestador.test.ts -->
-- [ ] C20: El siguiente paso de `valmen resume` conserva su «No hagas» de código sin aprobar (regresión de `resume`)
+- [x] C20: El siguiente paso de `valmen resume` conserva su «No hagas» de código sin aprobar (regresión de `resume`)
       <!-- test: npx vitest run tests/next-step.test.ts -->
 
 ## Puntos
@@ -159,11 +159,23 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/cli/src/delegation.ts`: `DelegationDeps.precheck?` opcional (por defecto `reviewBeforeGate`), `cerrarFase` (revisión previa antes de mover, `validateOne`, `transition`, compuerta, salida de cuatro líneas con `computeNextStep` y línea WIP) y el despacho de `advance --phase analysis|plan` antes de `resolveDelegation`. `REAL_GIT.dirty` ya no deja pasar el `fatal:` de git a la terminal fuera de un repositorio.
+- `packages/cli/src/command-table.ts` (`--phase` en `advance`) y `packages/cli/src/main.ts` (ayuda).
+- `packages/engine/src/journey-brief.ts`: `pasoCompuesto` por fase, impreso como `en un paso:`, y la línea WIP del contrato de entrega.
+- `packages/engine/src/next-step.ts`: `NO_CODIGO_SIN_APROBAR` exceptúa el WIP del ticket y sus recibos en la rama del worktree.
+- Pruebas nuevas: `tests/delegation-fase.test.ts` (C1–C13), `tests/journey-brief-wip.test.ts` (C14–C16), `tests/next-step-wip.test.ts` (C17). Vistas en rojo antes de implementar y en verde después.
+- Hallazgo ajeno al ticket: `npx tsc --noEmit -p tsconfig.json` falla en `tests/vista-tickets-turno.test.ts`, `tests/portafolio-vista.test.ts`, `tests/procesos-vista.test.ts` y `tests/ajustes-proveedores.test.ts` (tipos `NodoFalso` con `exactOptionalPropertyTypes`); ningún archivo del ticket aparece en los errores y no se tocaron.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: la raíz del worktree (o del repositorio tras integrar). Ambiente: Node 24, `npm install` hecho; sin red ni servicios.
+
+- Criterios C1–C13: `npx vitest run tests/delegation-fase.test.ts` — esperado: 14 pruebas en verde.
+- Criterios C14–C16: `npx vitest run tests/journey-brief-wip.test.ts` — esperado: 3 pruebas en verde.
+- Criterio C17: `npx vitest run tests/next-step-wip.test.ts` — esperado: 1 prueba en verde.
+- Regresión C18–C20: `npx vitest run tests/delegation.test.ts tests/journey-brief-comandos.test.ts tests/journey-brief.test.ts tests/contexto-orquestador.test.ts tests/next-step.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/code-review-exigida.test.ts tests/cli-mensajes-coherencia.test.ts tests/cli-tabla-comandos.test.ts` — esperado: todo en verde (la última pareja comprueba que los comandos que el brief cita existen en la tabla).
+- Compilación: `npm run build` sin errores.
+- Validación manual: ninguna; el paso compuesto se ejercita con las pruebas sobre un registro temporal con git.
 
 ## QA
 
@@ -192,7 +204,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente sonnet de implementación, sin números de la sesión",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -274,6 +302,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:27:35.169Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:32:48.436Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:32:49.169Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
