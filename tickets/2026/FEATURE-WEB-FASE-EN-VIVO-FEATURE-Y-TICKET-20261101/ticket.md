@@ -4,7 +4,7 @@ id: FEATURE-WEB-FASE-EN-VIVO-FEATURE-Y-TICKET-20261101
 title: La feature y el ticket muestran la fase en vivo del agente como la vista Agentes
 type: FEATURE
 module: WEB
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -76,37 +76,37 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: La vista del ticket muestra la fase confirmada del agente vivo de ese ticket con el mismo texto que la columna Fase de la vista Agentes.
+- [x] C1: La vista del ticket muestra la fase confirmada del agente vivo de ese ticket con el mismo texto que la columna Fase de la vista Agentes.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C1:" -->
-- [ ] C2: Con solo fase inferida, la franja en vivo del ticket rotula la fase como «inferida».
+- [x] C2: Con solo fase inferida, la franja en vivo del ticket rotula la fase como «inferida».
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C2:" -->
-- [ ] C3: La franja en vivo del ticket muestra el estado del ticket en el worktree del agente cuando el servidor trae `ticketEstado`.
+- [x] C3: La franja en vivo del ticket muestra el estado del ticket en el worktree del agente cuando el servidor trae `ticketEstado`.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C3:" -->
-- [ ] C4: Sin un agente vivo de ese ticket, la vista del ticket no pinta la franja en vivo.
+- [x] C4: Sin un agente vivo de ese ticket, la vista del ticket no pinta la franja en vivo.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C4:" -->
-- [ ] C5: Sin proyecto elegido, la vista del ticket no consulta `/api/corrida/agentes`.
+- [x] C5: Sin proyecto elegido, la vista del ticket no consulta `/api/corrida/agentes`.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C5:" -->
-- [ ] C6: Con la vista del ticket abierta, la franja en vivo muestra la fase nueva a los 5 s.
+- [x] C6: Con la vista del ticket abierta, la franja en vivo muestra la fase nueva a los 5 s.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C6:" -->
-- [ ] C7: El refresco de 5 s de la vista del ticket no vuelve a pedir `/api/tickets/<ID>`.
+- [x] C7: El refresco de 5 s de la vista del ticket no vuelve a pedir `/api/tickets/<ID>`.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C7:" -->
-- [ ] C8: Al salir de la vista del ticket deja de consultarse `/api/corrida/agentes` cada 5 s.
+- [x] C8: Al salir de la vista del ticket deja de consultarse `/api/corrida/agentes` cada 5 s.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C8:" -->
-- [ ] C9: Un fallo de `/api/corrida/agentes` deja la vista del ticket pintada sin errores.
+- [x] C9: Un fallo de `/api/corrida/agentes` deja la vista del ticket pintada sin errores.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C9:" -->
-- [ ] C10: En el tablero de la feature, la fila de un ticket con agente vivo muestra la fase del agente.
+- [x] C10: En el tablero de la feature, la fila de un ticket con agente vivo muestra la fase del agente.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C10:" -->
-- [ ] C11: En el tablero de la feature, la fila de un ticket con agente vivo se marca «en curso» aunque el registro principal lo tenga en `intake`.
+- [x] C11: En el tablero de la feature, la fila de un ticket con agente vivo se marca «en curso» aunque el registro principal lo tenga en `intake`.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C11:" -->
-- [ ] C12: Con el tablero de la feature abierto, la fase de la fila cambia a los 5 s.
+- [x] C12: Con el tablero de la feature abierto, la fase de la fila cambia a los 5 s.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C12:" -->
-- [ ] C13: Al salir del tablero de la feature deja de consultarse `/api/corrida/agentes` cada 5 s.
+- [x] C13: Al salir del tablero de la feature deja de consultarse `/api/corrida/agentes` cada 5 s.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C13:" -->
-- [ ] C14: Un fallo de `/api/corrida/agentes` deja el tablero de la feature pintado sin errores.
+- [x] C14: Un fallo de `/api/corrida/agentes` deja el tablero de la feature pintado sin errores.
       <!-- test: npx vitest run tests/fase-en-vivo-feature-ticket.test.ts -t "C14:" -->
-- [ ] C15: `packages/server/web/index.html` sigue sin colores fijos fuera de los tokens del tema.
+- [x] C15: `packages/server/web/index.html` sigue sin colores fijos fuera de los tokens del tema.
       <!-- test: npx vitest run tests/tema-tokens.test.ts -->
-- [ ] C16: Las pruebas existentes de las vistas que el cambio toca siguen en verde.
+- [x] C16: Las pruebas existentes de las vistas que el cambio toca siguen en verde.
       <!-- test: npx vitest run tests/trabajo-features.test.ts tests/interfaz-ejecutable.test.ts tests/estado-publico-web.test.ts tests/vista-corrida.test.ts tests/menu-grupos.test.ts tests/inicio-decisiones.test.ts -->
 - [ ] C17: La franja en vivo del ticket se lee con contraste suficiente en tema claro.
       <!-- verify: manual -->
@@ -125,11 +125,37 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Modo: flujo completo (ticket aprobado por la política, delegación DEL-20261101-001). Solo se tocaron `packages/server/web/index.html` y la prueba nueva `tests/fase-en-vivo-feature-ticket.test.ts`; el servidor, `featuresEstadoTicket`, `cicloDelTicket` y `vistaCorrida` quedan intactos.
+
+Prueba primero: las 14 pruebas C1–C14 se escribieron antes y se vieron en rojo (9 fallaban por la causa esperada; C4, C5, C8, C13 y C14 son negativas —sin franja, sin consulta, sin errores— y pasan antes de implementar porque describen lo que ya era cierto y que el cambio no debe romper).
+
+Cambios en `packages/server/web/index.html`:
+- `agenteVivoDelTicket` y `franjaDeFaseEnVivo`, junto a `fraseDeFase`: `section.fase-en-vivo` (`aria-label="Agente en vivo"`, `aria-live="polite"`) con la fase en `span.corrida-fase`, «inferida» en `span.corrida-inferida`, «worktree: <ticketEstado>» y el enlace «Ver agentes →». Todo por `textContent`.
+- `montarFaseEnVivo(pintar)` con `faseEnVivoActual` y `refrescoDeFaseEnVivo`: pide `/api/corrida/agentes` una vez y cada `REFRESCO_DE_CORRIDA_MS`; no consulta sin proyecto; descarta la respuesta si la vista vigente cambió o `puedeRefrescar()` da falso; se salta la pestaña oculta; un fallo no pinta ni rechaza.
+- `vistaTicket`: `div.fase-en-vivo-zona` tras `cicloDelTicket`; el tick solo reemplaza la zona, no vuelve a pedir el ticket.
+- `featuresTablero` guarda por ticket existente `{ fila, icono, fase, base }` y añade `span.feat-tk-fase`; `featuresPagina` monta el sondeo con `featuresPintarFases` (clase `feat-tk-en-curso`, glifo «◐», `aria-label`/`title` «en curso: <fase>»; sin agente vivo restaura `base`, D-002). Si el tablero no tiene filas con ticket, corta el sondeo vigente.
+- `navegar` corta `faseEnVivoActual` y su temporizador.
+- CSS: `.fase-en-vivo*` y `.feat-tk-fase` solo con tokens (`--modelo`, `--modelo-suave`, `--texto`, `--tenue`, `--acento`); `flex-wrap`, `min-width: 0` y `overflow-wrap: anywhere`.
+
+Evidencia: `valmen estandar revisar` sin colores fijos; `valmen ux review` anexó EVIDENCE-001 (0 colores fijos).
+
+Qué mirar en el navegador (C17–C20, los verifica el orquestador con `valmen serve` del worktree y un agente vivo real o simulado para el ticket):
+- `#/ticket/<ID>` en tema claro y en oscuro: la franja «Agente en vivo» (borde y fondo violeta tenue) se lee, la fase aparece como píldora y «inferida» sale rotulada cuando la fase no está confirmada; el enlace «Ver agentes →» queda a la derecha.
+- `#/feature/<slug>`: la fila del ticket con agente muestra «◐», la clase de en curso y la fase debajo del título; al terminar el agente vuelve a lo que dice el registro.
+- A 390 px, ambas vistas sin scroll horizontal: la franja envuelve en varias líneas y la fase de la fila (columna 2 de la rejilla) rompe palabras largas.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: `/Users/juanandrade/Desktop/ValmenHarness/.claude/worktrees/ticket-fase-en-vivo-feature-y-ticket` (o la raíz tras integrar). Requisito: Node 24 y `npm run build` hecho (copia la interfaz a `packages/cli/dist/web`, que `tests/interfaz-ejecutable.test.ts` compara con la fuente).
+
+Automáticas (todas en verde):
+- `npx vitest run tests/fase-en-vivo-feature-ticket.test.ts` — 14 pruebas, C1–C14.
+- `npx vitest run tests/tema-tokens.test.ts` — C15, 53 pruebas.
+- `npx vitest run tests/trabajo-features.test.ts tests/interfaz-ejecutable.test.ts tests/estado-publico-web.test.ts tests/vista-corrida.test.ts tests/menu-grupos.test.ts tests/inicio-decisiones.test.ts` — C16, 115 pruebas, sin editar ninguna existente.
+- `valmen gate qa-mechanical --id FEATURE-WEB-FASE-EN-VIVO-FEATURE-Y-TICKET-20261101 --evaluator command` — APPROVE.
+- `npx prettier --check tests/fase-en-vivo-feature-ticket.test.ts packages/server/web/index.html` — limpio.
+
+Manuales (C17–C20, sin marcar): `valmen serve` desde el worktree con el proyecto elegido y un agente vivo de un ticket que pertenezca a una feature; abrir `#/ticket/<ID>` y `#/feature/<slug>` en tema claro, oscuro y a 390 px; esperar 5 s para ver el cambio de fase.
 
 ## QA
 
@@ -140,7 +166,16 @@ Pendiente de ejecución.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-02",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -158,7 +193,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-claude-sonnet-5-5",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -240,6 +291,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:23:15.556Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:25:34.125Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:26:20.936Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:26:48.352Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
