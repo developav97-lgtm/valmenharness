@@ -149,6 +149,7 @@ import {
   approvalEligibilityCommand,
   agentDecisionCommand,
   approveByAuthorizationCommand,
+  planAmendCommand,
   ratifyCommand,
   precheckCommand,
   precisionCommand,
@@ -312,6 +313,10 @@ Comandos:
   ratify --id <ID> [--actor <nombre> --quote "<frase>"]
                             Sin --actor lista lo que el agente decidió o aprobó y falta ratificar; con
                             --actor y --quote lo ratifica. closed lo exige. Sesión atendida.
+  plan-amend --id <ID> --reason "<motivo>" (--text "<texto>" | --file <ruta>)
+                            Enmienda el plan de un ticket en in_progress: anexa un bloque
+                            «### Enmienda E-00N» al final de ## Plan, deja el evento plan-amended y
+                            exige la compuerta plan y su aprobación antes de entregar.
   review-agent --id <ID> --stage analysis|plan [--producer <modelo>] [--dry-run] [--record] [--json]
                             El revisor de un review (R-APRO-003), de solo lectura: toma el
                             último recibo en review, elige el modelo del rol reviewer solo si
@@ -2126,6 +2131,8 @@ export async function run(argv: readonly string[]): Promise<number> {
       result = agentDecisionCommand(resolvePaths(options), options.flags);
     } else if (command === "ratify") {
       result = ratifyCommand(resolvePaths(options), options.flags);
+    } else if (command === "plan-amend") {
+      result = planAmendCommand(resolvePaths(options), options.flags);
     } else if (command === "approve-by-authorization") {
       result = approveByAuthorizationCommand(resolvePaths(options), options.flags);
     } else if (command === "qa-eligibility") {

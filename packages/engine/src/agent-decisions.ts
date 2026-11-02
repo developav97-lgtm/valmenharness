@@ -16,6 +16,7 @@ import { EXIT_INVARIANT, EXIT_SCHEMA, type ParsedTicket, fail } from "@valmen/co
 import { POLITICA_POR_DEFECTO_ID } from "./approval-authorization.js";
 import { type RegistryPaths, findTicket } from "./discovery.js";
 import { appendEvent, readAndValidate } from "./mutate.js";
+import { PLAN_AMENDED_ACTION } from "./plan-amendment.js";
 import { assertSesionAtendida } from "./plan-approval.js";
 
 export const AGENT_DECISION_ACTION = "agent-decision";
@@ -121,8 +122,17 @@ export function decisionesPorRatificar(documento: ParsedTicket): PorRatificar[] 
     if (e["action"] === AGENT_DECISIONS_RATIFIED_ACTION) desde = i + 1;
   });
   const pendientes: PorRatificar[] = [];
+  // La última enmienda del plan que aún no tiene una aprobación posterior: la aprobación de la
+  // política o del revisor que sigue es la de esa enmienda (D-003).
+  let enmienda: Record<string, unknown> | undefined;
   for (const e of eventos.slice(desde)) {
     const id = String(e["id"] ?? "");
+    if (e["action"] === PLAN_AMENDED_ACTION) {
+      enmienda = detalles(e);
+      continue;
+    }
+    const enmiendaQueCubre = e["action"] === "plan-approved" ? enmienda : undefined;
+    if (e["action"] === "plan-approved") enmienda = undefined;
     if (e["action"] === AGENT_DECISION_ACTION) {
       const d = detalles(e);
       pendientes.push({
@@ -134,10 +144,15 @@ export function decisionesPorRatificar(documento: ParsedTicket): PorRatificar[] 
       const etapa = e["action"] === "plan-approved" ? "el plan" : "el análisis";
       const d = detalles(e);
       const quien = d["source"] === "revisor" ? "el revisor" : "la política por defecto";
+      const recibo = String(d["receiptId"] ?? "sin recibo");
       pendientes.push({
         evento: id,
         tipo: "aprobacion",
-        resumen: `${id}: ${quien} aprobó ${etapa} (recibo ${String(d["receiptId"] ?? "sin recibo")})`,
+        resumen:
+          enmiendaQueCubre === undefined
+            ? `${id}: ${quien} aprobó ${etapa} (recibo ${recibo})`
+            : `${id}: ${quien} aprobó la enmienda ${String(enmiendaQueCubre["id"])} del plan ` +
+              `(motivo: ${String(enmiendaQueCubre["motivo"])}; recibo ${recibo})`,
       });
     }
   }

@@ -78,6 +78,7 @@ import {
   rutasQueCambiaron,
 } from "./arbol-probado.js";
 import { runCodeReview } from "./code-review.js";
+import { enmiendaPendiente } from "./plan-amendment.js";
 import { buildGateState, runMechanicalChecks } from "./state.js";
 import { appendReceipt, currentReceipts, readReceipts } from "./receipts.js";
 import { interfazDelTicket } from "./interfaz.js";
@@ -556,14 +557,23 @@ export async function runGate(
     return { stdout: "", stderr: failure.message, exitCode: failure.exitCode };
   }
 
-  if (!definition.appliesTo.includes(workflow)) {
+  // Excepción: la compuerta `plan` se evalúa en `in_progress` cuando el plan se enmendó y la
+  // enmienda no tiene aprobación vigente (`valmen plan-amend`). `appliesTo` no cambia.
+  const esEnmiendaPendiente =
+    definition.id === "plan" &&
+    workflow === "in_progress" &&
+    enmiendaPendiente(parseTicket(ticket.text));
+  if (!esEnmiendaPendiente && !definition.appliesTo.includes(workflow)) {
     return {
       stdout: "",
       stderr:
         `El gate ${definition.id} protege la transición ${definition.transition} y solo ` +
         `aplica a un ticket en ${definition.appliesTo.map((estado) => `\`${estado}\``).join(" o ")}. ` +
         `El ticket ${options.ticketId} está en \`${workflow}\`. ` +
-        "Evaluarlo aquí produciría un veredicto sin significado.",
+        "Evaluarlo aquí produciría un veredicto sin significado." +
+        (definition.id === "plan" && workflow === "in_progress"
+          ? " En `in_progress` se evalúa solo tras enmendar el plan con `valmen plan-amend`."
+          : ""),
       exitCode: EXIT_INVARIANT,
     };
   }

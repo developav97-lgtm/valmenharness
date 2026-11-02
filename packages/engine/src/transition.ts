@@ -66,7 +66,9 @@ import {
   mensajeDeRatificacionPendiente,
 } from "./agent-decisions.js";
 import { motivoDeAprobacionPorAutorizacionInvalida } from "./approval-eligibility.js";
+import { PLAN_AMENDED_ACTION } from "./plan-amendment.js";
 import {
+  type AprobacionDePlan,
   FUENTE_AUTORIZACION,
   FUENTE_REVISOR,
   aprobacionDePlanVigente,
@@ -395,6 +397,86 @@ function exigirDecisionDeCompuerta(
 
 // ── Ticket ──────────────────────────────────────────────────────────────────
 
+/**
+ * Por qué la fuente de una aprobación del plan no vale, o `null` si vale.
+ *
+ * Una aprobación de fuente `revisor` o `autorizacion` se re-verifica contra el registro: el
+ * evento solo dice que la hubo. La usan `approved` y la entrega de un ticket enmendado.
+ */
+function motivoDeFuenteDeAprobacionInvalida(
+  paths: RegistryPaths,
+  document: ParsedTicket,
+  aprobacion: AprobacionDePlan,
+  ahora: Date,
+): string | null {
+  if (aprobacion.source === FUENTE_REVISOR) {
+    // La fuente `revisor` solo vale con la decisión del revisor en el recibo de plan vigente.
+    const veredictoPlan = veredictoDeCompuerta(
+      readReceipts(paths, document.fields.id),
+      "plan",
+    );
+    return veredictoPlan.tipo === "sin-recibo"
+      ? "El ticket no tiene recibo de la compuerta plan que respalde la decisión del revisor."
+      : motivoDeDecisionDelRevisorInvalida(
+          paths.root,
+          document,
+          veredictoPlan.recibo as ReciboConRevisor,
+          "plan",
+          ahora,
+        );
+  }
+  if (aprobacion.source === FUENTE_AUTORIZACION) {
+    return motivoDeAprobacionPorAutorizacionInvalida(
+      paths.root,
+      document,
+      aprobacion,
+      ahora,
+    );
+  }
+  return null;
+}
+
+/**
+ * Un ticket con el plan enmendado (`valmen plan-amend`) no se entrega sin la aprobación vigente
+ * del plan enmendado: la enmienda cambió el hash y la aprobación anterior dejó de valer.
+ * Un ticket sin enmienda no pasa por aquí.
+ */
+function exigirAprobacionDeLaEnmienda(
+  document: ParsedTicket,
+  paths: RegistryPaths,
+  ahora: Date,
+): void {
+  const enmendado = (document.blocks.Eventos ?? []).some(
+    (evento) => evento["action"] === PLAN_AMENDED_ACTION,
+  );
+  if (!enmendado) return;
+  const id = document.fields.id;
+  const aprobacion = aprobacionDePlanVigente(document);
+  if (aprobacion.estado !== "vigente") {
+    fail(
+      `awaiting_user_tests requiere la aprobación vigente del plan enmendado (${aprobacion.estado}).\n` +
+        `${aprobacion.motivo}\n` +
+        "Evalúa la compuerta del plan enmendado y apruébala:\n" +
+        `  valmen gate plan --id ${id} --evaluator cascade\n` +
+        `  valmen approve-by-authorization --id ${id} --stage plan   (si da APPROVE)\n` +
+        `  valmen review-agent --id ${id} --stage plan --record      (si da REVIEW)`,
+      EXIT_INVARIANT,
+    );
+  }
+  const motivo = motivoDeFuenteDeAprobacionInvalida(
+    paths,
+    document,
+    aprobacion.aprobacion,
+    ahora,
+  );
+  if (motivo !== null) {
+    fail(
+      `awaiting_user_tests requiere la aprobación vigente del plan enmendado.\n${motivo}`,
+      EXIT_INVARIANT,
+    );
+  }
+}
+
 function applyTicket(
   document: ParsedTicket,
   request: TransitionRequest,
@@ -473,45 +555,19 @@ function applyTicket(
     // Una aprobación atribuida a una autorización se re-verifica contra el registro: el evento solo
     // dice que la hubo, y una revocación posterior la anula (R-APRO-002).
     const porRevisor = aprobacion.aprobacion.source === FUENTE_REVISOR;
-    const ahoraDeLaTransicion = new Date(request.now?.() ?? new Date());
-    if (porRevisor) {
-      // La fuente `revisor` solo vale con la decisión del revisor en el recibo de plan vigente.
-      const veredictoPlan = veredictoDeCompuerta(
-        readReceipts(request.paths, document.fields.id),
-        "plan",
-      );
-      const motivo =
-        veredictoPlan.tipo === "sin-recibo"
-          ? "El ticket no tiene recibo de la compuerta plan que respalde la decisión del revisor."
-          : motivoDeDecisionDelRevisorInvalida(
-              request.paths.root,
-              document,
-              veredictoPlan.recibo as ReciboConRevisor,
-              "plan",
-              ahoraDeLaTransicion,
-            );
-      if (motivo !== null) {
-        fail(
-          `approved requiere la aprobación del plan vigente.\n${motivo}`,
-          EXIT_INVARIANT,
-        );
-      }
-    }
     const porAutorizacion =
       aprobacion.aprobacion.source === FUENTE_AUTORIZACION || porRevisor;
-    if (porAutorizacion && !porRevisor) {
-      const motivo = motivoDeAprobacionPorAutorizacionInvalida(
-        request.paths.root,
-        document,
-        aprobacion.aprobacion,
-        new Date(request.now?.() ?? new Date()),
+    const motivoDeFuente = motivoDeFuenteDeAprobacionInvalida(
+      request.paths,
+      document,
+      aprobacion.aprobacion,
+      new Date(request.now?.() ?? new Date()),
+    );
+    if (motivoDeFuente !== null) {
+      fail(
+        `approved requiere la aprobación del plan vigente.\n${motivoDeFuente}`,
+        EXIT_INVARIANT,
       );
-      if (motivo !== null) {
-        fail(
-          `approved requiere la aprobación del plan vigente.\n${motivo}`,
-          EXIT_INVARIANT,
-        );
-      }
     }
     eventosPrevios = [
       ...eventosPrevios,
@@ -526,6 +582,11 @@ function applyTicket(
     ];
   }
   if (to === "awaiting_user_tests") {
+    exigirAprobacionDeLaEnmienda(
+      document,
+      request.paths,
+      new Date(request.now?.() ?? new Date()),
+    );
     exigirVerificacionMecanica(document, request.paths);
     if (codeReviewExigida(request.paths.root)) {
       exigirRevisionDeCodigo(document, request.paths);

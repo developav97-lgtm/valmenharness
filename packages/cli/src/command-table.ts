@@ -389,6 +389,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
     booleanas: [],
   },
   ratify: { conValor: ["--id", "--actor", "--quote"], booleanas: [] },
+  "plan-amend": { conValor: ["--id", "--reason", "--text", "--file"], booleanas: [] },
   "qa-eligibility": { conValor: ["--id", "--base"], booleanas: [] },
   ux: {
     conValor: [],

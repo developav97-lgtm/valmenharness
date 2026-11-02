@@ -86,6 +86,7 @@ import {
   decisionesPorRatificar,
   productoresDelTicket,
   ratificarDecisiones,
+  enmendarPlan,
   registrarFase,
   registrarDecisionDelAgente,
   elegibilidadDeAprobacion,
@@ -4060,6 +4061,57 @@ export function agentDecisionCommand(
     });
     return {
       stdout: `Decisión ${r.id} registrada en ${id}; la persona la ratifica antes de cerrar.\n`,
+      stderr: "",
+      exitCode: EXIT_OK,
+    };
+  } catch (caught) {
+    const failure = toFailure(caught);
+    return error(failure.message, failure.exitCode);
+  }
+}
+
+/**
+ * `valmen plan-amend`: enmienda el plan de un ticket en `in_progress` con un motivo y un texto
+ * (`--text` o `--file`, exactamente uno). No mueve el ticket: dice que sigue en `in_progress` y
+ * los comandos de la compuerta y la aprobación del plan enmendado.
+ */
+export function planAmendCommand(
+  paths: RegistryPaths,
+  flags: Readonly<Record<string, string | true>>,
+): CommandResult {
+  const texto = (clave: string): string | undefined =>
+    typeof flags[clave] === "string" ? (flags[clave] as string) : undefined;
+  const id = texto("id") ?? "";
+  if (id === "") return error("plan-amend requiere --id <TICKET-ID>.", EXIT_SCHEMA);
+  const motivo = texto("reason") ?? "";
+  if (motivo.trim() === "")
+    return error('plan-amend requiere --reason "<motivo de la enmienda>".', EXIT_SCHEMA);
+  const enLinea = texto("text");
+  const archivo = texto("file");
+  if ((enLinea === undefined) === (archivo === undefined)) {
+    return error(
+      'plan-amend requiere exactamente uno de --text "<texto>" o --file <ruta>.',
+      EXIT_SCHEMA,
+    );
+  }
+  try {
+    let cuerpo = enLinea ?? "";
+    if (archivo !== undefined) {
+      try {
+        cuerpo = readFileSync(archivo, "utf8");
+      } catch {
+        return error(`plan-amend no pudo leer el archivo ${archivo}.`, EXIT_SCHEMA);
+      }
+    }
+    const r = enmendarPlan({ paths, ticketId: id, motivo, texto: cuerpo });
+    return {
+      stdout:
+        `Enmienda ${r.id} anexada al plan de ${id}. El ticket sigue en in_progress; la aprobación ` +
+        "anterior dejó de valer.\n" +
+        "Siguiente:\n" +
+        `  valmen gate plan --id ${id} --evaluator cascade\n` +
+        `  valmen approve-by-authorization --id ${id} --stage plan   (si da APPROVE)\n` +
+        `  valmen review-agent --id ${id} --stage plan --record      (si da REVIEW)\n`,
       stderr: "",
       exitCode: EXIT_OK,
     };
