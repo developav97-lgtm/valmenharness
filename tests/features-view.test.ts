@@ -13,12 +13,20 @@
  * 3. **Una feature que no valida no se oculta**, igual que un ticket.
  * 4. **La proyección no inventa**: todo sale del brief, de la spec o del grafo.
  */
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { createTicket, ticketPathFor } from "../packages/engine/src/create.js";
 import {
   listFeatureRows,
   readFeatureDetail,
@@ -205,6 +213,71 @@ describe("listFeatureRows", () => {
     const [fila] = listFeatureRows(lab);
     expect(fila!.invalid).toMatch(/en-progreso/);
     expect(summarizeFeatures(listFeatureRows(lab)).invalid).toBe(1);
+  });
+
+  /**
+   * Los tickets del registro, con la forma real y el estado pedido.
+   *
+   * `listFeatureRows` cruza el grafo con `listTickets`, que lee cada ticket
+   * completo; el `escribirTicket` de arriba, que solo escribe `workflow_status`,
+   * no sirve ahí. Se crean todos en `intake` y después se les cambia el estado:
+   * crear uno nuevo con un hermano ya cerrado sin recibo de compuerta falla.
+   */
+  function escribirTicketsReales(estados: Record<string, string>): void {
+    const paths = { root: lab, ticketsDir: "tickets" };
+    for (const id of Object.keys(estados)) {
+      createTicket({
+        paths,
+        id,
+        title: `Ticket ${id}`,
+        type: "FEATURE",
+        module: "ENT",
+        request: "Un ticket del laboratorio de entrega.",
+      });
+    }
+    for (const [id, workflow] of Object.entries(estados)) {
+      const ruta = ticketPathFor(paths, id);
+      writeFileSync(
+        ruta,
+        readFileSync(ruta, "utf8").replace(
+          /^workflow_status:.*$/m,
+          `workflow_status: ${workflow}`,
+        ),
+      );
+    }
+  }
+
+  /** Un grafo de cuatro tickets, uno por estado, y su registro. */
+  function grafoEntrega(): void {
+    escribirFeature("entrega");
+    escribirGrafo("entrega", {
+      sprints: sprint("S1", "Base", [
+        ...ticket("FEATURE-ENT-CERRADO-20261101", "Cerrado"),
+        ...ticket("FEATURE-ENT-PRUEBAS-20261101", "En pruebas"),
+        ...ticket("FEATURE-ENT-QA-20261101", "En QA"),
+        ...ticket("FEATURE-ENT-APROBADO-20261101", "QA aprobada"),
+      ]),
+      coverage: [],
+    });
+    escribirTicketsReales({
+      "FEATURE-ENT-CERRADO-20261101": "closed",
+      "FEATURE-ENT-PRUEBAS-20261101": "awaiting_user_tests",
+      "FEATURE-ENT-QA-20261101": "in_qa",
+      "FEATURE-ENT-APROBADO-20261101": "qa_approved",
+    });
+  }
+
+  it("C1: deliveredTickets cuenta los tickets awaiting_user_tests, in_qa y qa_approved", () => {
+    grafoEntrega();
+    const [fila] = listFeatureRows(lab);
+    expect(fila!.tickets).toBe(4);
+    expect(fila!.deliveredTickets).toBe(3);
+  });
+
+  it("C2: closedTickets cuenta solo los closed, sin el qa_approved", () => {
+    grafoEntrega();
+    const [fila] = listFeatureRows(lab);
+    expect(fila!.closedTickets).toBe(1);
   });
 });
 

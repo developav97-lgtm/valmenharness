@@ -2056,6 +2056,15 @@
       .feat-fecha, .feat-slug { font-family: var(--mono); font-size: 12px; color: var(--tenue); }
       .feat-slug { overflow-wrap: anywhere; }
       .feat-tarjeta-titulo { font-weight: 600; font-size: 15.5px; line-height: 1.3; }
+      .feat-tarjeta-avance, .feat-cuenta-avance { font-size: 13px; color: var(--tenue); }
+      .feat-avance {
+        display: flex; height: 6px; border-radius: 999px; overflow: hidden;
+        background: var(--borde); width: 100%;
+      }
+      .feat-cuenta-avance + .feat-avance { width: 140px; max-width: 100%; margin-left: auto; }
+      .feat-avance-cerrado { background: var(--hecho); }
+      .feat-avance-pruebas { background: color-mix(in srgb, var(--ok) 45%, var(--borde)); }
+      .feat-sprint-pruebas { font-family: var(--mono); font-size: 12px; color: var(--tenue); white-space: nowrap; }
       .feat-tono-ok { color: var(--ok); }
       .feat-tono-alerta { color: var(--alerta); }
       .feat-tono-acento { color: var(--acento); }
@@ -2126,7 +2135,7 @@
         font-family: var(--fuente-titulo); font-size: 17px; min-width: 0;
         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       }
-      .feat-sprint-cuenta { font-family: var(--mono); font-size: 12px; color: var(--tenue); white-space: nowrap; }
+      .feat-sprint-cuenta { font-family: var(--mono); font-size: 12px; color: var(--tenue); white-space: nowrap; margin-left: auto; }
       .feat-sprint-cuenta.feat-tono-ok { color: var(--ok); }
       .feat-tk {
         display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start;
@@ -2149,6 +2158,7 @@
       .feat-tk-icono { font-weight: 700; text-align: center; line-height: 1.4; }
       .feat-tk-cerrado .feat-tk-icono { color: var(--ok); }
       .feat-tk-en-curso .feat-tk-icono { color: var(--acento); }
+      .feat-tk-en-pruebas .feat-tk-icono { color: var(--ok); }
       .feat-tk-listo .feat-tk-icono { color: var(--modelo); }
       .feat-tk-espera .feat-tk-icono { color: var(--alerta); }
       .feat-tk-bloqueado .feat-tk-icono { color: var(--error); }
@@ -6493,12 +6503,44 @@
         return t !== undefined && (t.state === "closed" || t.state === "qa_approved");
       }
 
+      /** Los estados de un ticket entregado que espera pruebas o QA: ni en curso ni cerrado. */
+      const FEATURES_EN_PRUEBAS = ["awaiting_user_tests", "in_qa", "qa_approved"];
+
+      /**
+       * El avance de una feature: cerrados, entregados en pruebas y lo que falta.
+       * Lo entregado en pruebas no cuenta como cerrado ni como faltante.
+       */
+      function featuresAvance(f) {
+        const total = f.tickets;
+        const cerrados = f.closedTickets;
+        const enPruebas = f.deliveredTickets ?? 0;
+        const falta = Math.max(0, total - cerrados - enPruebas);
+        return { total, cerrados, enPruebas, falta, faltaPct: Math.round((falta * 100) / total) };
+      }
+
+      /** La barra de avance: el tramo cerrado y el tramo en pruebas, con su rótulo accesible. */
+      function featuresBarraAvance(avance) {
+        const barra = el("div", undefined, "feat-avance");
+        barra.setAttribute("role", "img");
+        barra.setAttribute(
+          "aria-label",
+          `Cerrados: ${avance.cerrados}. En pruebas: ${avance.enPruebas}. Falta: ${avance.faltaPct} %.`,
+        );
+        const cerrado = el("span", undefined, "feat-avance-cerrado");
+        cerrado.style.width = `${Math.round((avance.cerrados * 100) / avance.total)}%`;
+        const pruebas = el("span", undefined, "feat-avance-pruebas");
+        pruebas.style.width = `${Math.round((avance.enPruebas * 100) / avance.total)}%`;
+        barra.append(cerrado, pruebas);
+        return barra;
+      }
+
       /** El estado de trabajo de un ticket del grafo: [clave, rótulo, glifo]. */
       function featuresEstadoTicket(t, porId) {
         if (!t.exists) return ["sin-crear", "sin crear", "·"];
+        if (FEATURES_EN_PRUEBAS.includes(t.state)) return ["en-pruebas", "en pruebas", "◑"];
         if (featuresTicketCerrado(t)) return ["cerrado", "cerrado", "✓"];
         if (t.state === "blocked") return ["bloqueado", "bloqueado", "!"];
-        if (["in_progress", "changes_requested", "awaiting_user_tests", "in_qa"].includes(t.state))
+        if (["in_progress", "changes_requested"].includes(t.state))
           return ["en-curso", "en curso", "◐"];
         if (t.dependsOn.some((id) => !featuresTicketCerrado(porId.get(id))))
           return ["espera", "esperando a otro", "…"];
@@ -6712,6 +6754,17 @@
             el("span", f.title, "feat-tarjeta-titulo"),
             el("span", f.id, "feat-slug"),
           );
+          if (f.hasDecomposition && f.tickets > 0) {
+            const avance = featuresAvance(f);
+            tarjeta.append(
+              el(
+                "span",
+                `${avance.cerrados}/${avance.total} cerrados · ${avance.enPruebas} en pruebas · falta ${avance.faltaPct} %`,
+                "feat-tarjeta-avance",
+              ),
+              featuresBarraAvance(avance),
+            );
+          }
           rejilla.append(tarjeta);
         }
         cont.append(rejilla);
@@ -6918,6 +6971,17 @@
           ),
           el("div", "tickets cerrados", "feat-cuenta-rotulo"),
         );
+        if (f.hasDecomposition && f.tickets > 0) {
+          const avance = featuresAvance(f);
+          cuenta.append(
+            el(
+              "div",
+              `${avance.enPruebas} en pruebas · falta ${avance.faltaPct} %`,
+              "feat-cuenta-avance",
+            ),
+            featuresBarraAvance(avance),
+          );
+        }
         cabecera.append(nombre, cuenta);
         seccion.append(cabecera);
 
@@ -7019,7 +7083,10 @@
           const rejilla = el("div", undefined, "feat-sprints");
           for (const sprint of sprints) {
             const columna = el("div", undefined, "feat-sprint");
-            const cerrados = sprint.tickets.filter(featuresTicketCerrado).length;
+            const cerrados = sprint.tickets.filter((t) => t.state === "closed").length;
+            const enPruebas = sprint.tickets.filter((t) =>
+              FEATURES_EN_PRUEBAS.includes(t.state),
+            ).length;
             const cabeza = el("div", undefined, "feat-sprint-cabecera");
             const meta = el("b", `${sprint.id} · ${sprint.goal}`);
             meta.title = sprint.goal;
@@ -7031,6 +7098,7 @@
                 cerrados === sprint.tickets.length ? "feat-sprint-cuenta feat-tono-ok" : "feat-sprint-cuenta",
               ),
             );
+            if (enPruebas > 0) cabeza.append(el("span", `· ${enPruebas} en pruebas`, "feat-sprint-pruebas"));
             columna.append(cabeza);
             for (const t of sprint.tickets) {
               const base = featuresEstadoTicket(t, porId);
@@ -7060,7 +7128,7 @@
         pie.append(
           el(
             "span",
-            "Cada ticket muestra con color si está listo para empezar, en curso, esperando a otro o cerrado. ",
+            "Cada ticket muestra con color si está listo para empezar, en curso, esperando a otro, en pruebas o cerrado. ",
           ),
           el("span", featuresAdjuntos(f.assets ?? [])),
         );
