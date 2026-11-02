@@ -3,12 +3,13 @@ import { type ParsedTicket } from "@valmen/core";
 
 import { razonesDePolitica } from "./autonomous-run.js";
 import { autonomousConfig } from "./discovery.js";
-import { dependenciasEnGrafos } from "./materialize.js";
+import { dependenciasDelTicket, evaluarDependenciaDelRegistro } from "./dependencias.js";
 import { readJourneyAuthorization } from "./journey-authorization.js";
 import { evaluateJourneyWindow } from "./journey-windows.js";
 import { readJourneys, type JourneyTicketInput } from "./journeys.js";
 import { allDocuments } from "./mutate.js";
 import { type AuthorizedProject } from "./project-resolution.js";
+import { ramaBaseDelProyecto } from "./rama-base.js";
 
 export const JOURNEY_SELECTION_REASONS = [
   "dependency",
@@ -176,17 +177,21 @@ function baseReasons(
   const workflow = workflowReason(document.fields.workflow_status);
   if (workflow !== null) reasons.push(workflow);
   // Una dependencia bloquea esté o no en la jornada: se suman las del grafo de la feature, que
-  // armar la jornada descarta cuando no van en ella. Un ticket ausente del registro no está cerrado.
-  const dependencies = new Set([
-    ...ticket.dependsOn,
-    ...dependenciasEnGrafos(paths, ticket.ticketId),
-  ]);
-  if (
-    [...dependencies].some(
-      (dependency) => tickets.get(dependency)?.fields.workflow_status !== "closed",
-    )
-  ) {
-    reasons.push("dependency");
+  // armar la jornada descarta cuando no van en ella. La regla es la de `dependencias.ts`: entregada
+  // e integrada en la rama base; un ticket ausente del registro no cumple.
+  const dependencies = dependenciasDelTicket(paths, ticket.ticketId, ticket.dependsOn);
+  if (dependencies.length > 0) {
+    const ramaBase = ramaBaseDelProyecto(paths.root);
+    const sinCumplir = dependencies.some(
+      (dependency) =>
+        !evaluarDependenciaDelRegistro({
+          raiz: paths.root,
+          ramaBase,
+          ticketId: dependency,
+          estadoPrincipal: tickets.get(dependency)?.fields.workflow_status ?? null,
+        }).cumplida,
+    );
+    if (sinCumplir) reasons.push("dependency");
   }
 
   reasons.push(...razonesDeVentana(ticket, windows, at));

@@ -55,6 +55,7 @@ import {
   unmarkedMessage,
 } from "./criteria-marks.js";
 import { type RegistryPaths, codeReviewExigida, findTicket } from "./discovery.js";
+import { dependenciasEnGrafos } from "./materialize.js";
 import { decisionesPorRatificar, mensajeDeRatificacionPendiente } from "./agent-decisions.js";
 import { motivoDeAprobacionPorAutorizacionInvalida } from "./approval-eligibility.js";
 import {
@@ -585,6 +586,19 @@ function applyTicket(
   }
 
   if (to === "closed") {
+    // Un dependiente no se cierra antes que su dependencia (R-DEP-002): el grafo de la feature
+    // manda y una dependencia ausente del registro tampoco cuenta como cerrada.
+    const dependenciasAbiertas = dependenciasEnGrafos(request.paths, request.ticketId)
+      .map((id) => ({ id, estado: estadoEnRegistro(request.paths, id) }))
+      .filter(({ estado }) => estado !== "closed");
+    if (dependenciasAbiertas.length > 0) {
+      fail(
+        `closed requiere que sus dependencias estén cerradas: ${dependenciasAbiertas
+          .map(({ id, estado }) => `${id} (${estado})`)
+          .join(", ")}.`,
+        EXIT_INVARIANT,
+      );
+    }
     const qaStatus = document.fields.qa_status;
     if (qaStatus !== "approved" && qaStatus !== "waived") {
       fail("closed requiere QA aprobada o eximida.", EXIT_INVARIANT);
@@ -765,4 +779,12 @@ function applyPoint(document: ParsedTicket, request: TransitionRequest): Plan {
   punto.status = to;
   const text = replaceBlock(document.text, "Puntos", puntos);
   return { text, details: `${pointId}: ${current} -> ${to}.` };
+}
+
+/** El `workflow_status` de un ticket del registro, o `ausente` si no existe o no lo declara. */
+function estadoEnRegistro(paths: RegistryPaths, ticketId: string): string {
+  const texto = findTicket(paths, ticketId)?.text;
+  if (texto === undefined) return "ausente";
+  const encabezado = texto.split(/\r?\n---\r?\n/)[0] ?? "";
+  return /^workflow_status:\s*(\S+)/m.exec(encabezado)?.[1] ?? "ausente";
 }

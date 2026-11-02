@@ -13,26 +13,27 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 
+import {
+  ESTADOS_ENTREGADOS,
+  type FaltaDeDependencia,
+  dependenciasDelTicket,
+  evaluarDependenciaDelRegistro,
+  slugDeTicket,
+} from "./dependencias.js";
 import { readExecutionEvents } from "./execution-events.js";
 import { paradasActivas } from "./autonomous-stops.js";
 import { jornadaVigente } from "./journey-advance.js";
 import { faseDelTicket } from "./journey-roadmap.js";
 import { compareTicket, razonesDeVentana } from "./journey-selection.js";
 import { readJourneys, type JourneyTicketInput } from "./journeys.js";
-import { dependenciasEnGrafos } from "./materialize.js";
 import { allDocuments } from "./mutate.js";
 import { type AuthorizedProject } from "./project-resolution.js";
+import { ramaBaseDelProyecto } from "./rama-base.js";
 
 /** Cuántos subagentes trabajan a la vez si la persona no pide otro número. */
 export const OLA_CONCURRENCIA_POR_DEFECTO = 3;
 
-/** Estados que cuentan como entregados: el trabajo ya salió del implementador. */
-export const ESTADOS_ENTREGADOS = [
-  "awaiting_user_tests",
-  "in_qa",
-  "qa_approved",
-  "closed",
-] as const;
+export { ESTADOS_ENTREGADOS, slugDeTicket };
 
 /** Un worktree de git, tal como lo lista `git worktree list --porcelain`. */
 export interface WorktreeDeGit {
@@ -78,6 +79,8 @@ export interface OlaDependencia {
   readonly ticketId: string;
   /** El estado en el registro, o `ausente` si el ticket no existe. */
   readonly estado: string;
+  /** Qué le falta para estar cumplida: entregarla o integrarla en la rama base. */
+  readonly falta: FaltaDeDependencia;
 }
 
 export interface OlaEnEspera {
@@ -111,15 +114,6 @@ export interface CalcularOlaRequest {
   readonly ahora?: (() => Date) | undefined;
   /** Worktrees ya leídos; sin ellos se pregunta a git. */
   readonly worktrees?: readonly WorktreeDeGit[] | undefined;
-}
-
-/**
- * El nombre corto de un ticket: el id sin el tipo, el módulo ni la fecha final.
- * `FEATURE-ENGINE-JORNADA-OLA-20261008` da `jornada-ola`. Un id que no tiene esa forma se usa entero.
- */
-export function slugDeTicket(ticketId: string): string {
-  const coincide = /^[A-Z]+-[A-Z0-9]+-(.+)-\d{8}$/.exec(ticketId);
-  return (coincide?.[1] ?? ticketId).toLowerCase();
 }
 
 /** La rama y la ruta de worktree que se sugieren para un ticket. */
@@ -256,6 +250,20 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
     );
   };
 
+  // La rama base se lee del `config.yaml` solo si algún ticket tiene dependencias.
+  let ramaBaseLeida: string | null = null;
+  const ramaBase = (): string => (ramaBaseLeida ??= ramaBaseDelProyecto(project.root));
+
+  // El registro del worktree de una dependencia dice si ya la entregó aunque el principal no la vea.
+  const estadoEnWorktreeDeLaDependencia = (dependencia: string): string | null => {
+    const worktree = worktrees.find((item) =>
+      esWorktreeDelTicket(item, project.root, dependencia),
+    );
+    return worktree === undefined
+      ? null
+      : estadoDelTicketEnWorktree(worktree.path, project.paths.ticketsDir, dependencia);
+  };
+
   for (const ticket of [...journey.tickets].sort(
     (left, right) => left.order - right.order,
   )) {
@@ -326,26 +334,35 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
       continue;
     }
 
-    const dependencias = new Set([
-      ...ticket.dependsOn,
-      ...dependenciasEnGrafos(project.paths, ticket.ticketId),
-    ]);
-    const sinEntregar = [...dependencias]
-      .map((dependencia): OlaDependencia => ({
-        ticketId: dependencia,
-        estado: estados.get(dependencia) ?? "ausente",
-      }))
-      .filter(
-        (dependencia) =>
-          !(ESTADOS_ENTREGADOS as readonly string[]).includes(dependencia.estado),
-      );
-    if (sinEntregar.length > 0) {
+    const sinCumplir: OlaDependencia[] = dependenciasDelTicket(
+      project.paths,
+      ticket.ticketId,
+      ticket.dependsOn,
+    )
+      .map((dependencia) =>
+        evaluarDependenciaDelRegistro({
+          raiz: project.root,
+          ramaBase: ramaBase(),
+          ticketId: dependencia,
+          estadoPrincipal: estados.get(dependencia) ?? null,
+          estadoEnWorktree: estadoEnWorktreeDeLaDependencia(dependencia),
+        }),
+      )
+      .filter((evaluada) => !evaluada.cumplida)
+      .map(({ ticketId, estado, falta }) => ({ ticketId, estado, falta }));
+    if (sinCumplir.length > 0) {
       espera(
         ticket.ticketId,
         estado,
         "dependencia",
-        `Espera a ${sinEntregar.map((dependencia) => `${dependencia.ticketId} (${dependencia.estado})`).join(", ")}.`,
-        sinEntregar,
+        `Espera a ${sinCumplir
+          .map((dependencia) =>
+            dependencia.falta === "integrar"
+              ? `${dependencia.ticketId} (${dependencia.estado}) — falta integrar en ${ramaBase()}`
+              : `${dependencia.ticketId} (${dependencia.estado})`,
+          )
+          .join(", ")}.`,
+        sinCumplir,
       );
       continue;
     }

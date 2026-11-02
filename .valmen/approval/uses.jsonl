@@ -33,6 +33,9 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-REPORTE-FINAL-CORRIDA-20261023","stage":"plan","usedAt":"2026-10-23T23:59:30.059Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"BUGFIX-SERVER-VISTA-CORRIDA-JORNADA-VIGENTE-20261023","stage":"plan","usedAt":"2026-10-24T00:28:10.225Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-ADAPTER-SKILL-CORRIDA-RECORRIDO-COMPLETO-20261023","stage":"plan","usedAt":"2026-10-24T00:53:43.938Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"BUGFIX-ENGINE-REGLA-DEPENDENCIA-UNICA-20261101","stage":"analysis","usedAt":"2026-11-01T23:02:30.151Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"BUGFIX-ENGINE-REGLA-DEPENDENCIA-UNICA-20261101","stage":"plan","usedAt":"2026-11-01T23:16:15.016Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-CORE-TOPE-TAMANO-UNICO-20261101","stage":"plan","usedAt":"2026-11-01T23:14:17.525Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"BUGFIX-ADAPTER-CLAUDE-MD-SIN-IMPORT-DUPLICADO-20261101","stage":"plan","usedAt":"2026-11-01T23:01:24.968Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CLI-SHOW-SECCION-Y-BRIEF-CON-COMANDOS-20261101","stage":"plan","usedAt":"2026-11-01T23:15:34.156Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-GATE-DECIDE-MOTIVO-POR-PROPOSICION-20261101","stage":"plan","usedAt":"2026-11-01T23:40:37.152Z"}

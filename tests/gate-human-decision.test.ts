@@ -199,7 +199,7 @@ describe("el canal de la decisión", () => {
       receipt: ID,
       decision: "approve",
       actor: "Juan Andrade",
-      reason: "decidido desde la terminal",
+      reason: "cubre_todos_los_criterios: decidido desde la terminal",
     });
     expect(r.exitCode).toBe(0);
 
