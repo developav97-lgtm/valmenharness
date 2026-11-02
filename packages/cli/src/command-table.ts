@@ -502,6 +502,8 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
       "--total-tokens",
       "--estimated-cost-usd",
       "--notes",
+      "--transcript",
+      "--subagent-id",
     ],
     booleanas: [],
   },

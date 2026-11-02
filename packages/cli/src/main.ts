@@ -429,7 +429,11 @@ Comandos:
                 --qa-status <approved|waived> --release-impact <r>
                             Anexa un intento de cierre. No cierra el ticket.
   add-ai-usage --id <ID> --source <s> --confidence <high|medium|low>
+  add-ai-usage --id <ID> --confidence <c> --transcript <ruta> | --subagent-id <id>
                             Anexa consumo de IA. El resto de campos son opcionales.
+                            Con --transcript —la ruta de un subagente de Claude
+                            Code— o --subagent-id los números salen de su
+                            transcripción: no se pasan --source ni los números.
                             La fuente es <origen>:<referencia>, con origen
                             opencode —la ruta de opencode.db—, hermes —la de su
                             base—, codex o claude —el id de la sesión— o manual
@@ -1169,11 +1173,18 @@ export function runAppend(
         break;
       }
 
-      case "add-ai-usage":
+      case "add-ai-usage": {
+        // Con la transcripción de un subagente la fuente se deriva de ella: `--source`
+        // solo es obligatoria cuando los números se escriben a mano.
+        const transcript = flag(flags, "transcript");
+        const subagentId = flag(flags, "subagent-id");
+        const deTranscripcion = transcript !== undefined || subagentId !== undefined;
         salida = addAiUsage({
           paths,
           ticketId: identificador(),
-          source: obligatoria("source"),
+          source: deTranscripcion ? flag(flags, "source") : obligatoria("source"),
+          transcript,
+          subagentId,
           confidence: obligatoria("confidence"),
           sessionReference: flag(flags, "session-reference"),
           model: flag(flags, "model"),
@@ -1185,6 +1196,7 @@ export function runAppend(
           notes: flag(flags, "notes"),
         });
         break;
+      }
 
       default:
         return {

@@ -31,6 +31,7 @@ import {
   findTicket,
   sessionNumbersAnywhere,
   sessionNumbersOwner,
+  totalTokens,
 } from "@valmen/engine";
 
 import { leerSesionesDeClaude, type SesionDeClaude } from "./claude.js";
@@ -1297,9 +1298,9 @@ export function renderDesglose(desglose: DesgloseDeTrabajo, totalUsd: number): s
  * Lo que hay que saber para leer los tokens de una sesión de Claude Code.
  *
  * Sus números no se parecen a los de otros agentes y el registro los compara: la
- * entrada incluye la creación de caché y la salida incluye el razonamiento, y la
- * caché leída queda fuera del total porque es el mismo contexto repetido en cada
- * turno. Si hubo varios modelos o subagentes se dice, porque el campo `model` solo
+ * entrada incluye la creación de caché y la salida incluye el razonamiento, y el
+ * total incluye la caché leída, como el de todos los orígenes (R-CON-002). Si hubo
+ * varios modelos o subagentes se dice, porque el campo `model` solo
  * puede llevar uno.
  */
 function detalleDeTokensDeClaude(sesion: SesionDeAgente): string {
@@ -1312,6 +1313,7 @@ function detalleDeTokensDeClaude(sesion: SesionDeAgente): string {
   return (
     deSubagente +
     "La entrada incluye la creación de caché y la salida incluye el razonamiento. " +
+    "El total incluye la caché leída. " +
     `Caché leída ${sesion.cacheReadTokens} tokens. ` +
     (modelos.length > 1
       ? `Modelos: ${modelos.map((m) => `${m.model} (${m.mensajes} mensajes)`).join(", ")}; ` +
@@ -1321,6 +1323,21 @@ function detalleDeTokensDeClaude(sesion: SesionDeAgente): string {
       ? `Incluye el gasto de ${sesion.subagentes} subagente(s). `
       : "")
   );
+}
+
+/**
+ * El total de tokens de una sesión, con la única fórmula del harness. La entrada de una
+ * sesión ya trae la escritura de caché dentro (la de Claude la suma; la de Codex y la de
+ * opencode no la separan), así que `cacheWrite` va en cero.
+ */
+function totalDeLaSesion(sesion: SesionDeAgente): number {
+  return totalTokens({
+    input: sesion.inputTokens,
+    cacheWrite: 0,
+    cacheRead: sesion.cacheReadTokens,
+    output: sesion.outputTokens,
+    reasoning: sesion.reasoningTokens,
+  });
 }
 
 /** Lo que se escribió en el ticket al guardar la foto. */
@@ -1421,9 +1438,7 @@ export function guardarFotoEnTicket(
                   : `${sesion.provider}/${sesion.model}`,
               inputTokens: String(sesion.inputTokens),
               outputTokens: String(sesion.outputTokens),
-              totalTokens: String(
-                sesion.inputTokens + sesion.outputTokens + sesion.reasoningTokens,
-              ),
+              totalTokens: String(totalDeLaSesion(sesion)),
               // Un proveedor por suscripción no tiene coste por token: el campo se
               // deja fuera y la nota lo dice, en vez de escribir un cero que se
               // leería como «gratis».
@@ -1465,7 +1480,7 @@ export function guardarFotoEnTicket(
                   (sesion.costUsd === null
                     ? "no declarado por el proveedor"
                     : `$${sesion.costUsd.toFixed(6)}`) +
-                  `, ${sesion.inputTokens + sesion.outputTokens + sesion.reasoningTokens} tokens` +
+                  `, ${totalDeLaSesion(sesion)} tokens` +
                   (sesion.source === "claude"
                     ? " (sin los subagentes con ticket propio)"
                     : "") +
