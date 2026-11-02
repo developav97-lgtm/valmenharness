@@ -44,6 +44,10 @@ export const PLAN_GATE: GateDefinition = {
   // o cerrado pasó por aquí, y volver a evaluarlo mide otra cosa.
   appliesTo: ["planned"],
   policy: DEFAULT_POLICY,
+  // La banda 0,80–0,90 de un criterio la resuelve el código cuando un paso del plan lo cita y
+  // nombra el archivo de su prueba (R-CMP-004). Medido contra los recibos de la semana del
+  // 2026-10-26: los REVIEW sin hueco eran solo esa banda. SECURITY queda fuera: es de una persona.
+  respaldoDeCriterios: { desde: 0.8, excluyeTipos: ["SECURITY"] },
   mechanicalChecks: [
     {
       id: "criterios_presentes",

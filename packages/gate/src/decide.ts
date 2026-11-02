@@ -287,6 +287,19 @@ export interface GateDefinition {
    */
   readonly respaldoMecanico?: readonly RespaldoMecanico[];
   /**
+   * Respaldo de código para la banda de revisión de los criterios (`criterio_NN`) del gate.
+   *
+   * Lo que el código comprueba por cada criterio —que un paso del plan lo cita y nombra el
+   * archivo de su prueba— lo calcula el motor (`respaldosDeCriterios`) y llega a `decide` como
+   * un respaldo por criterio. `desde` es el valor mínimo desde el que ese respaldo resuelve la
+   * banda: bajo `desde`, la puntuación sigue exigiendo revisión. `excluyeTipos` son los tipos
+   * de ticket donde no se aplica nunca (SECURITY es siempre de una persona).
+   *
+   * Es un campo aparte de `respaldoMecanico`, que nombra un chequeo fijo del gate: este se
+   * decide por criterio y por ticket (R-CMP-004).
+   */
+  readonly respaldoDeCriterios?: RespaldoDeCriterios;
+  /**
    * Comandos que responden proposiciones de forma determinista.
    *
    * Las proposiciones que aparecen aquí se resuelven ejecutando un comando y
@@ -301,6 +314,36 @@ export interface GateDefinition {
 export interface RespaldoMecanico {
   readonly propositionId: string;
   readonly checkId: string;
+  /**
+   * El valor mínimo desde el que el respaldo resuelve la banda. Sin él resuelve toda la banda,
+   * como siempre; con él, una puntuación bajo `desde` sigue exigiendo revisión.
+   */
+  readonly desde?: number;
+}
+
+/** La regla de un gate para respaldar la banda de sus criterios con lo que el código comprobó. */
+interface RespaldoDeCriterios {
+  /** El valor mínimo de `criterio_NN` desde el que el respaldo resuelve la banda. */
+  readonly desde: number;
+  /** Los tipos de ticket donde el respaldo no se aplica. */
+  readonly excluyeTipos: readonly string[];
+}
+
+/**
+ * El respaldo que resuelve la banda de una proposición evaluada, si lo hay: la proposición está
+ * en banda, tiene un respaldo comprobado y su valor llega a `desde`. Es lo que `decide` aplica y
+ * lo que el recibo cita en sus notas, así que las dos cuentas no pueden separarse.
+ */
+export function respaldoQueResuelve(
+  respaldadas: readonly RespaldoMecanico[],
+  item: Pick<EvaluatedProposition, "id" | "inBand" | "value">,
+): RespaldoMecanico | undefined {
+  if (!item.inBand) return undefined;
+  return respaldadas.find(
+    (respaldo) =>
+      respaldo.propositionId === item.id &&
+      item.value >= (respaldo.desde ?? Number.NEGATIVE_INFINITY),
+  );
 }
 
 /**
@@ -586,7 +629,7 @@ export function decide(
   // Una proposición en banda que un chequeo de código ya respaldó no exige revisión (R-CMP-001).
   // Se separa **después** del veto del `block`, así que no levanta ningún bloqueo.
   const respaldo = (item: EvaluatedProposition): RespaldoMecanico | undefined =>
-    item.inBand ? respaldadas.find((r) => r.propositionId === item.id) : undefined;
+    respaldoQueResuelve(respaldadas, item);
   const respaldadasEnBanda = evaluated.filter((item) => decides(item) && respaldo(item));
   const inBand = evaluated.filter(
     (item) => decides(item) && item.inBand && respaldo(item) === undefined,

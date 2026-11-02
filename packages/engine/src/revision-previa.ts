@@ -257,7 +257,9 @@ function rutaEnElProyecto(root: string, ruta: string): string | null {
   let carpetas: string[];
   try {
     carpetas = readdirSync(root, { withFileTypes: true })
-      .filter((e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules")
+      .filter(
+        (e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules",
+      )
       .map((e) => e.name);
   } catch {
     return null;
@@ -556,13 +558,39 @@ export function decidirCriterioEnCodigo(
   }
   if (!criterio.manual && esCriterioDePrueba(criterio)) {
     const textoDelPlan = lineasDe(plan).join("\n");
-    const archivo = (criterio.command ?? "")
-      .split(/\s+/)
-      .map((token) => token.replace(/^["'`]|["'`]$/g, ""))
-      .find((token) => pareceRuta(token));
+    const archivo = archivoDelComando(criterio.command);
     if (archivo !== undefined && !textoDelPlan.includes(archivo)) {
       return { valor: 0, motivo: `el plan no nombra \`${archivo}\`` };
     }
   }
   return { valor: CUMPLE, motivo: `C${indice} citado por un paso del plan` };
+}
+
+/** El primer archivo con directorio que nombra el comando de un criterio, o `undefined`. */
+function archivoDelComando(comando: string | null): string | undefined {
+  return (comando ?? "")
+    .split(/\s+/)
+    .map((token) => token.replace(/^["'`]|["'`]$/g, ""))
+    .find((token) => pareceRuta(token));
+}
+
+/**
+ * ¿Tiene el criterio su paso y su prueba? (R-CMP-004)
+ *
+ * Es lo que el código puede comprobar de un criterio que el modelo puntuó en banda: declara un
+ * comando (un `verify: manual` o un `http:` no lo tiene), un paso numerado del plan lo cita como
+ * «Cn», y el plan nombra el archivo de ese comando cuando el comando lo tiene. Es solo una
+ * comprobación de forma —no dice que el paso sea bueno—, y por eso resuelve la banda y nunca
+ * levanta un bloqueo. `indice` es el `NN` del criterio, 1-based.
+ */
+export function criterioConPasoYPrueba(
+  indice: number,
+  criterio: CriterionSpec,
+  ticketText: string,
+): boolean {
+  if (criterio.command === null) return false;
+  const plan = secciones(ticketText)["Plan"] ?? "";
+  if (!criteriosCitados(plan).has(indice)) return false;
+  const archivo = archivoDelComando(criterio.command);
+  return archivo === undefined || lineasDe(plan).join("\n").includes(archivo);
 }

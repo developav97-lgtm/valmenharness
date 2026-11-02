@@ -4,7 +4,7 @@ id: IMPROVEMENT-BENCH-CALIBRAR-PLAN-CON-RECIBOS-20261101
 title: Compuerta plan calibrada contra los recibos reales de la semana
 type: IMPROVEMENT
 module: BENCH
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -152,37 +152,37 @@ Ninguno.
 
 - [ ] C1. (R-CMP-004) Con los seis vectores reales sin hueco del fixture, la decisión de `plan` es `approve`.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C1 " -->
-- [ ] C2. (R-CMP-004) Con los diez vectores BLOCK de la semana, la decisión sigue en `block` aunque todos sus criterios tengan paso con prueba.
+- [x] C2. (R-CMP-004) Con los diez vectores BLOCK de la semana, la decisión sigue en `block` aunque todos sus criterios tengan paso con prueba.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C2 " -->
-- [ ] C3. Con un vector real en banda cuyo «Cn» ningún paso cita, la decisión sigue en `review`.
+- [x] C3. Con un vector real en banda cuyo «Cn» ningún paso cita, la decisión sigue en `review`.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C3 " -->
-- [ ] C4. Con un criterio en banda cuyo archivo de prueba el plan no nombra, la decisión sigue en `review`.
+- [x] C4. Con un criterio en banda cuyo archivo de prueba el plan no nombra, la decisión sigue en `review`.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C4 " -->
-- [ ] C5. Con un criterio en banda que solo declara `http:`, la decisión sigue en `review`.
+- [x] C5. Con un criterio en banda que solo declara `http:`, la decisión sigue en `review`.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C5 " -->
-- [ ] C6. Con `criterio_06=0.44` del vector real de INTEGRATION-INVENTARIO-CANARIO-PILOTO-20261015 plan-5, la decisión sigue en `review`.
+- [x] C6. Con `criterio_06=0.44` del vector real de INTEGRATION-INVENTARIO-CANARIO-PILOTO-20261015 plan-5, la decisión sigue en `review`.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C6 " -->
-- [ ] C7. Con el vector real de SECURITY-SYNC-SETTINGS-SMTP-20261026 plan-1, la decisión sigue en `review`.
+- [x] C7. Con el vector real de SECURITY-SYNC-SETTINGS-SMTP-20261026 plan-1, la decisión sigue en `review`.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C7 " -->
-- [ ] C8. Con `sync_impact_clientes_desactualizados` en banda junto a criterios respaldados, la decisión sigue en `review`.
+- [x] C8. Con `sync_impact_clientes_desactualizados` en banda junto a criterios respaldados, la decisión sigue en `review`.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C8 " -->
-- [ ] C9. Los vectores reales `approve` del fixture conservan su veredicto.
+- [x] C9. Los vectores reales `approve` del fixture conservan su veredicto.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C9 " -->
-- [ ] C10. Con un criterio en 0,85 que un paso cita con su archivo de prueba, `valmen gate plan` escribe un recibo `approve`.
+- [x] C10. Con un criterio en 0,85 que un paso cita con su archivo de prueba, `valmen gate plan` escribe un recibo `approve`.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C10 " -->
-- [ ] C11. Con esa banda resuelta, el motivo del recibo nombra `paso_y_prueba_C1=pass`.
+- [x] C11. Con esa banda resuelta, el motivo del recibo nombra `paso_y_prueba_C1=pass`.
       <!-- test: npx vitest run tests/gate-plan-calibrado-recibos.test.ts -t "C11 " -->
-- [ ] C12. Las pruebas de `tests/gate-sin-review-espurio.test.ts` pasan.
+- [x] C12. Las pruebas de `tests/gate-sin-review-espurio.test.ts` pasan.
       <!-- test: npx vitest run tests/gate-sin-review-espurio.test.ts -->
-- [ ] C13. Las pruebas de `tests/umbrales-por-evaluador.test.ts` pasan.
+- [x] C13. Las pruebas de `tests/umbrales-por-evaluador.test.ts` pasan.
       <!-- test: npx vitest run tests/umbrales-por-evaluador.test.ts -->
-- [ ] C14. Las pruebas de `tests/gate-banda-revision.test.ts` pasan.
+- [x] C14. Las pruebas de `tests/gate-banda-revision.test.ts` pasan.
       <!-- test: npx vitest run tests/gate-banda-revision.test.ts -->
-- [ ] C15. Las pruebas de `tests/gate-plan-aviso.test.ts` pasan.
+- [x] C15. Las pruebas de `tests/gate-plan-aviso.test.ts` pasan.
       <!-- test: npx vitest run tests/gate-plan-aviso.test.ts -->
-- [ ] C16. El monorepo compila sin errores de tipos.
+- [x] C16. El monorepo compila sin errores de tipos.
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C17. El fixture `tests/fixtures/recibos-plan-semana-20261026.jsonl` sale de `scripts/vectores-plan-de-recibos.mjs` sin edición a mano.
+- [x] C17. El fixture `tests/fixtures/recibos-plan-semana-20261026.jsonl` sale de `scripts/vectores-plan-de-recibos.mjs` sin edición a mano.
       <!-- verify: manual -->
 
 ## Puntos
@@ -193,11 +193,41 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho en el orden del plan, pruebas primero (las 11 en rojo antes del paso 3).
+
+- Paso 1: `scripts/vectores-plan-de-recibos.mjs` escribe `tests/fixtures/recibos-plan-semana-20261026.jsonl` (19 vectores, uno por línea) desde los recibos `plan` del 2026-10-26 al 2026-11-01. Reconstruye el texto probando las versiones de `git log --all` hasta coincidir en `stateHash`; **9 de los 10 vectores con texto coinciden**. Los 10 BLOCK van sin texto.
+- Paso 2: `tests/gate-plan-calibrado-recibos.test.ts` (C1–C11), en rojo con `respaldosDeCriterios is not a function` y con el recibo `review` de C10.
+- Paso 3: `packages/gate/src/decide.ts`, `RespaldoMecanico.desde` y `respaldoQueResuelve` (la banda se resuelve solo si `value >= desde`; el veto del `block` se aplica antes, sin cambio).
+- Paso 4: `GateDefinition.respaldoDeCriterios` y `PLAN_GATE.respaldoDeCriterios = { desde: 0.8, excluyeTipos: ["SECURITY"] }` en `packages/gate/src/definitions.ts`. `respaldoMecanico` de `PLAN_GATE` sigue sin definir.
+- Paso 5: `packages/engine/src/revision-previa.ts`, `archivoDelComando` extraído sin cambiar `decidirCriterioEnCodigo` y `criterioConPasoYPrueba`.
+- Paso 6: `packages/engine/src/gate.ts`, `respaldosDeCriterios` exportada y unida a los respaldos de `decide`; la nota del recibo usa el mismo `respaldoQueResuelve` que la decisión.
+- Paso 7: regresión de `gate-sin-review-espurio`, `umbrales-por-evaluador`, `gate-banda-revision`, `gate-plan-aviso` y `tsc --build`: sin pruebas existentes en rojo.
+
+### Desviación del plan (D-003, para ratificar)
+
+El recibo `IMPROVEMENT-INVENTARIO-SINCRONIZACION-PANTALLA-20261027-plan-1` (`.valmen/receipts/IMPROVEMENT-INVENTARIO-SINCRONIZACION-PANTALLA-20261027.jsonl:3`) **no se puede reconstruir**: ninguna de las 6 versiones de `docs/tickets/2026/<ID>/ticket.md` en `git log --all` (ni los 129 commits colgantes, ni quitar hasta dos líneas de una sección) da su `stateHash`; el texto que se evaluó nunca se commiteó. Sin el texto no hay vector, y ningún otro REVIEW de la semana sin hueco se reconstruye. El fixture lleva **5** vectores REVIEW sin hueco (no 6) y la prueba C1 los exige con `toBeGreaterThanOrEqual(5)`. El script lo omite y lo avisa por stderr. C1 queda sin marcar: su texto dice «seis».
+
+### Otros hallazgos
+
+- C6 con el vector real no aísla `desde`: el plan real no nombra `.valmen/scripts/go-test.sh`, así que criterio_06 queda sin respaldo por otra razón. La prueba le suma un paso que cita C6 con su prueba, y así lo único que lo deja en review es 0,44 < 0,80.
+- La suite completa no se corrió (es del orquestador); sí los 20 archivos de gates vecinos (316 pruebas en verde).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claude/worktrees/ticket-calibrar-plan-con-recibos`, o la raíz del repositorio tras integrar). Node 24; sin red ni ambiente: el fixture está commiteado y las pruebas no leen SaiOpenCloud.
+
+| Comando | Resultado esperado |
+|---|---|
+| `npx vitest run tests/gate-plan-calibrado-recibos.test.ts` | 11 pruebas en verde (C1–C11) |
+| `npx vitest run tests/gate-sin-review-espurio.test.ts` | 16 en verde (C12) |
+| `npx vitest run tests/umbrales-por-evaluador.test.ts` | 12 en verde (C13) |
+| `npx vitest run tests/gate-banda-revision.test.ts` | 26 en verde (C14) |
+| `npx vitest run tests/gate-plan-aviso.test.ts` | 7 en verde (C15) |
+| `npx tsc --build tsconfig.build.json` | sin salida, código 0 (C16) |
+
+Validación manual (C17): `node scripts/vectores-plan-de-recibos.mjs /Users/juanandrade/Desktop/ValMenTech/10-Proyectos/SaiOpenCloud` escribe el fixture; `git diff --stat tests/fixtures/recibos-plan-semana-20261026.jsonl` no muestra cambios (es determinista) y avisa por stderr del vector omitido (D-003). Requisito: el repositorio de SaiOpenCloud con su historial de git.
+
+Cobertura honesta: sin `respaldoDeCriterios` en `PLAN_GATE` fallan C1, C2, C3, C5, C8, C10 y C11; con `desde: 0` y sin `excluyeTipos` fallan C6 y C7.
 
 ## QA
 
@@ -226,7 +256,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-02",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-sonnet-implementacion-sin-cifras-expuestas",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -317,6 +363,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-01",
+    "at": "2026-11-02T00:54:17.924Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:03:06.627Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"El recibo plan-1 de IMPROVEMENT-INVENTARIO-SINCRONIZACION-PANTALLA-20261027 no se puede reconstruir (ninguna versión de git log --all coincide en stateHash): ¿qué vectores sin hueco lleva el fixture?\",\"eleccion\":\"El fixture lleva 5 vectores REVIEW sin hueco en vez de 6; el script omite y avisa el que no coincide, y la prueba C1 exige al menos 5\",\"alternativas\":[\"Incluirlo con la versión más cercana (87add33e) sin coincidencia de hash\",\"Sustituirlo por otro REVIEW de la semana (ninguno otro se reconstruye)\",\"Detener el ticket\"],\"criterio\":\"Un texto que no es el que se evaluó calibraría otra cosa; no hay sustituto reconstruible; omitir es conservador y el script lo avisa\",\"fuente\":\"scripts/vectores-plan-de-recibos.mjs: reconstruir(); recibo .valmen/receipts/IMPROVEMENT-INVENTARIO-SINCRONIZACION-PANTALLA-20261027.jsonl:3\",\"reversion\":\"Si aparece la versión del ticket que coincide, correr de nuevo node scripts/vectores-plan-de-recibos.mjs <raíz-SaiOpenCloud>: el vector entra solo y la prueba C1 lo cubre sin tocar\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:04:03.701Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-01",
+    "at": "2026-11-02T01:04:10.082Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

@@ -31,9 +31,11 @@ import {
   type CommandCheckSpec,
   type CriterionSpec,
   type GateDecision,
+  type GateDefinition,
   type GatePolicy,
   type MechanicalCheck,
   type PropositionAnswer,
+  type RespaldoMecanico,
   type FormaDeCriterio,
   analizarFormaDeCriterios,
   buildReceipt,
@@ -42,6 +44,7 @@ import {
   criterioDeclarado,
   decide,
   respaldadasPorChequeos,
+  respaldoQueResuelve,
   extractCriteriaSpecs,
   gateById,
   gateFor,
@@ -82,6 +85,7 @@ import { runTestSetup } from "./test-setup.js";
 import {
   type CitaComprobada,
   citedFiles,
+  criterioConPasoYPrueba,
   decideInCode,
   decidirCriterioEnCodigo,
   renderPreReview,
@@ -468,6 +472,35 @@ function describirArbol(arbol: TestedTreeRecord | undefined): string {
   return `${arbol.hash.slice(0, 23)}…  ${arbol.files} archivo(s), ${origen}`;
 }
 
+/**
+ * Los respaldos de código de la banda de los criterios de una compuerta (R-CMP-004).
+ *
+ * Devuelve, para cada criterio con su paso y su prueba (`criterioConPasoYPrueba`), el respaldo
+ * `{ propositionId: "criterio_NN", checkId: "paso_y_prueba_C<n>", desde }` que `decide` aplica a
+ * su banda de revisión. La lista es vacía si la compuerta no declara `respaldoDeCriterios` o si
+ * el tipo del ticket está en `excluyeTipos`. Es pura: no toca el disco ni llama a ningún modelo.
+ */
+export function respaldosDeCriterios(
+  definition: Pick<GateDefinition, "respaldoDeCriterios">,
+  criteria: readonly CriterionSpec[],
+  ticketText: string,
+  tipo: string,
+): RespaldoMecanico[] {
+  const regla = definition.respaldoDeCriterios;
+  if (regla === undefined || regla.excluyeTipos.includes(tipo)) return [];
+  const respaldos: RespaldoMecanico[] = [];
+  criteria.forEach((criterio, i) => {
+    const indice = i + 1;
+    if (!criterioConPasoYPrueba(indice, criterio, ticketText)) return;
+    respaldos.push({
+      propositionId: criterionPropositionId(indice),
+      checkId: `paso_y_prueba_C${indice}`,
+      desde: regla.desde,
+    });
+  });
+  return respaldos;
+}
+
 /** La nota del recibo cuando los comandos de la compuerta dejaron el árbol distinto del que se probó. */
 function notaDeArbolCambiado(rutas: readonly string[]): string {
   const nombradas = rutas.slice(0, RUTAS_EN_LA_NOTA).join(", ");
@@ -819,6 +852,8 @@ export async function runGate(
   let umbrales: ThresholdOutcome = { propositions: [], applied: [], ignored: [] };
   // La banda de revisión firmada que rigió esta corrida y las notas de por qué no rigió.
   let bandaDeEstaCorrida: BandaFirmada | null = null;
+  // Los respaldos de la banda de los criterios que el código comprobó en esta corrida (R-CMP-004).
+  let respaldosDeLosCriterios: RespaldoMecanico[] = [];
   const notasDeBanda: string[] = [];
 
   if (preparacion !== null && preparacion.failure !== null) {
@@ -926,7 +961,16 @@ export async function runGate(
       if (firmada.nota !== null) notasDeBanda.push(firmada.nota);
       bandaDeEstaCorrida = firmada.band;
       // Los chequeos de código que respaldan la banda de una proposición (R-CMP-001).
-      const respaldadas = respaldadasPorChequeos(definition, checks);
+      respaldosDeLosCriterios = respaldosDeCriterios(
+        definition,
+        criteria,
+        ticket.text,
+        camposDelTicket.type,
+      );
+      const respaldadas = [
+        ...respaldadasPorChequeos(definition, checks),
+        ...respaldosDeLosCriterios,
+      ];
       decision = decide(
         umbrales.propositions,
         evaluation.answers,
@@ -1023,9 +1067,13 @@ export async function runGate(
     ...notasDeCodigo,
     ...notasDeBanda,
     // Una banda resuelta por un chequeo de código no es «el modelo aprobó»: el recibo lo dice.
-    ...respaldadasPorChequeos(definition, checks)
+    ...[...respaldadasPorChequeos(definition, checks), ...respaldosDeLosCriterios]
       .filter((respaldo) =>
-        decision.propositions.some((p) => p.id === respaldo.propositionId && p.inBand),
+        decision.propositions.some(
+          (p) =>
+            p.id === respaldo.propositionId &&
+            respaldoQueResuelve([respaldo], p) !== undefined,
+        ),
       )
       .map(
         (respaldo) =>
