@@ -4,7 +4,7 @@ id: CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101
 title: Errores de tipos de las pruebas corregidos sin tocar aserciones
 type: CHORE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -186,6 +186,24 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"si es necesario que un agente verifique y tome la decision de los analisis, review o planes para que yo no los tenga que tomar en cada punto esta bien y ya al final si hay decisiones tomadas por el agente antes de poder cerrar el ticket yo los apruebo\",\"planHash\":\"sha256:f24a2f420135c09173b93d0dde1f9179992a8654415e4ea5604739ac6cc6cc04\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a\",\"stage\":\"plan\",\"receiptId\":\"GR-20261102-CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101-plan-1\",\"receiptStateHash\":\"sha256:7a0b0f1be59e898612d4a95b1b33d5477e32b23931b7068598ce9cd671bf69a6\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:46:47.870Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a), plan sha256:f24a2f420135c09173b93d0dde1f9179992a8654415e4ea5604739ac6cc6cc04."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-01",
+    "at": "2026-11-02T02:46:47.870Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
