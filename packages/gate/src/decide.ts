@@ -763,6 +763,25 @@ function procedencia(evaluated: readonly EvaluatedProposition[]): string {
   );
 }
 
+/**
+ * El valor con dos decimales, o con los que hagan falta para no redondearlo al otro lado de un
+ * umbral: 0,895 bajo `approveAt` 0,9 se muestra «0.895», no «0.90».
+ */
+function formatoJuntoAlUmbral(value: number, policy: GatePolicy): string {
+  const cruza = (texto: string): boolean => {
+    const mostrado = Number(texto);
+    return (
+      (value < policy.approveAt && mostrado >= policy.approveAt) ||
+      (value > policy.blockAt && mostrado <= policy.blockAt)
+    );
+  };
+  for (let decimales = 2; decimales < 6; decimales += 1) {
+    const texto = value.toFixed(decimales);
+    if (!cruza(texto)) return texto;
+  }
+  return String(value);
+}
+
 /** Evalúa una proposición booleana contra los umbrales. */
 function evaluateNoul(
   proposition: NoulProposition,
@@ -780,7 +799,7 @@ function evaluateNoul(
   }
 
   const weight = proposition.weight ?? 1;
-  const formatted = value.toFixed(2);
+  const formatted = formatoJuntoAlUmbral(value, effectivePolicy);
 
   if (value <= effectivePolicy.blockAt) {
     return {
