@@ -146,6 +146,14 @@ Directorio: raíz del worktree (o del repositorio tras integrar). Entorno: Node 
     "description": ".valmen/features/pruebas-por-nivel/e2e/e2e-sprint-S1-20261109.md: E2E del sprint S1 en una copia de main con el CLI compilado (un comando repetido corre una vez, ng-test agrupa globs en {g1,g2}, el recibo guarda reuseKey y testedTree, verify e2e-ambiente se lee sin comando, doctor muestra la suite completa por defecto y declarada)",
     "reference": "commit:ca7c28087ff346d52be392add0a720362271cc73",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-09",
+    "kind": "x-e2e",
+    "description": ".valmen/features/pruebas-por-nivel/e2e/e2e-feature-20261109.md: E2E final de la feature en una copia de main con el CLI compilado, de punta a punta en una feature de prueba de dos sprints (comando único y globs de ng-test agrupados, reuseKey y reusedFrom con --force-reason, E2E por ticket declarado, suite de sprint en rojo con punto al causante y en verde que destraba, validaciones de --result, brief con pruebas puntuales, doctor con la suite completa y E2E final sin e2e-sprint); de abb6f2d6 a HEAD solo cambió tests/skill-corrida-relevo-retomar.test.ts",
+    "reference": "commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
+    "point_id": null
   }
 ]
 ```
@@ -335,6 +343,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:24:37.737Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```

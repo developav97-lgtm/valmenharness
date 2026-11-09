@@ -184,6 +184,14 @@ Directorio: la raíz del worktree (o del repositorio tras integrar). Sin requisi
     "description": "npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-orquestada.test.ts tests/brief-pruebas-puntuales.test.ts: 61/61; C18 estaba en rojo en la suite del sprint S3 (abb6f2d6)",
     "reference": "commit:1da6a9f7bcf862dd5ca0874d918f490e123c7825",
     "point_id": "POINT-001"
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-09",
+    "kind": "x-e2e",
+    "description": ".valmen/features/pruebas-por-nivel/e2e/e2e-feature-20261109.md: E2E final de la feature en una copia de main con el CLI compilado, de punta a punta en una feature de prueba de dos sprints (comando único y globs de ng-test agrupados, reuseKey y reusedFrom con --force-reason, E2E por ticket declarado, suite de sprint en rojo con punto al causante y en verde que destraba, validaciones de --result, brief con pruebas puntuales, doctor con la suite completa y E2E final sin e2e-sprint); de abb6f2d6 a HEAD solo cambió tests/skill-corrida-relevo-retomar.test.ts",
+    "reference": "commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
+    "point_id": null
   }
 ]
 ```
@@ -400,6 +408,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":2,\"borradas\":2,\"total\":4,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"tests/skill-corrida-relevo-retomar.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:24:39.823Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```

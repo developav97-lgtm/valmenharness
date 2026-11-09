@@ -190,6 +190,14 @@ Validaciones manuales: ninguna.
     "description": "Suite del sprint S3 de pruebas-por-nivel en rojo: `npx vitest run`",
     "reference": "commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-09",
+    "kind": "x-e2e",
+    "description": ".valmen/features/pruebas-por-nivel/e2e/e2e-feature-20261109.md: E2E final de la feature en una copia de main con el CLI compilado, de punta a punta en una feature de prueba de dos sprints (comando único y globs de ng-test agrupados, reuseKey y reusedFrom con --force-reason, E2E por ticket declarado, suite de sprint en rojo con punto al causante y en verde que destraba, validaciones de --result, brief con pruebas puntuales, doctor con la suite completa y E2E final sin e2e-sprint); de abb6f2d6 a HEAD solo cambió tests/skill-corrida-relevo-retomar.test.ts",
+    "reference": "commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
+    "point_id": null
   }
 ]
 ```
@@ -370,6 +378,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:24:39.413Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
