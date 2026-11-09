@@ -4,7 +4,7 @@ id: FEATURE-CORE-CRITERIO-VERIFY-E2E-AMBIENTE-20261109
 title: Un criterio puede declarar verify e2e-ambiente y los tickets viejos se siguen leyendo
 type: FEATURE
 module: CORE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -87,19 +87,19 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: Un criterio anotado con `verify: e2e-ambiente` se lee como `{ command: null, manual: true, dev: false, e2eAmbiente: true }` (R-E2N-002)
+- [x] C1: Un criterio anotado con `verify: e2e-ambiente` se lee como `{ command: null, manual: true, dev: false, e2eAmbiente: true }` (R-E2N-002)
       <!-- test: npx vitest run tests/criterio-verify-e2e-ambiente.test.ts -t "C1:" -->
-- [ ] C2: `criterioDeclarado` devuelve `true` para un criterio `verify: e2e-ambiente` (R-E2N-002)
+- [x] C2: `criterioDeclarado` devuelve `true` para un criterio `verify: e2e-ambiente` (R-E2N-002)
       <!-- test: npx vitest run tests/criterio-verify-e2e-ambiente.test.ts -t "C2:" -->
-- [ ] C3: `qa-mechanical` sobre un ticket con un criterio `test:` más uno `verify: e2e-ambiente` corre solo el comando del criterio `test:` (R-E2N-002)
+- [x] C3: `qa-mechanical` sobre un ticket con un criterio `test:` más uno `verify: e2e-ambiente` corre solo el comando del criterio `test:` (R-E2N-002)
       <!-- test: npx vitest run tests/criterio-verify-e2e-ambiente.test.ts -t "C3:" -->
-- [ ] C4: Ningún criterio `test:`, `http:`, `verify: manual` ni `verify: dev` lleva la clave `e2eAmbiente` al leerse (D-002)
+- [x] C4: Ningún criterio `test:`, `http:`, `verify: manual` ni `verify: dev` lleva la clave `e2eAmbiente` al leerse (D-002)
       <!-- test: npx vitest run tests/criterio-verify-e2e-ambiente.test.ts -t "C4:" -->
-- [ ] C5: Los criterios de los tickets registrados antes del 2026-11-09 se leen solo con las claves `text`, `command`, `manual`, `dev` más `http` (D-002)
+- [x] C5: Los criterios de los tickets registrados antes del 2026-11-09 se leen solo con las claves `text`, `command`, `manual`, `dev` más `http` (D-002)
       <!-- test: npx vitest run tests/criterio-verify-e2e-ambiente.test.ts -t "C5:" -->
-- [ ] C6: Las pruebas existentes del lector de criterios pasan sin editarse
+- [x] C6: Las pruebas existentes del lector de criterios pasan sin editarse
       <!-- test: npx vitest run tests/criterio-http.test.ts tests/gate-verify-dev.test.ts tests/gate-lector-criterios.test.ts tests/elegibilidad-qa.test.ts tests/gate-mecanico.test.ts -->
-- [ ] C7: El monorepo compila
+- [x] C7: El monorepo compila
       <!-- test: npx tsc --build tsconfig.build.json -->
 - [ ] C8: `docs/03-GATES.md` describe la anotación `verify: e2e-ambiente` a continuación de `verify: dev`
       <!-- verify: manual -->
@@ -112,11 +112,14 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado, en modo harness completo. `packages/gate/src/dynamic.ts`: `CriterionSpec.e2eAmbiente?: true`, `Candidato.e2eAmbiente` y la salida solo lo agrega cuando se declara. `tests/criterio-verify-e2e-ambiente.test.ts` (C1 visto en rojo antes; C2-C5 de regresión). `docs/03-GATES.md`: párrafo tras `verify: dev`. Ninguna prueba existente se editó.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (o del worktree). Ambiente: Node 24, sin servicios.
+- `npx vitest run tests/criterio-verify-e2e-ambiente.test.ts tests/criterio-http.test.ts tests/gate-verify-dev.test.ts tests/gate-lector-criterios.test.ts tests/elegibilidad-qa.test.ts tests/gate-mecanico.test.ts` — esperado: 6 archivos, 87 pruebas en verde (resultado del agente: verde).
+- `npx tsc --build tsconfig.build.json` — esperado: sin errores (resultado del agente: limpio).
+- Manual (C8): leer el párrafo de `verify: e2e-ambiente` en `docs/03-GATES.md`, después de `verify: dev`.
 
 ## QA
 
@@ -145,7 +148,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-09",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-sonnet-implementacion",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -227,6 +246,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:19:44.627Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:20:56.428Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:21:15.062Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

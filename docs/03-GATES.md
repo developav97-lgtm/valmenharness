@@ -822,6 +822,12 @@ un modelo. El resultado del PO debe identificar que la prueba fue en dev —por 
 una validación humana para el gate mecánico y queda fuera de la integración autónoma cuando
 R-S5-006 la implemente; esta declaración no integra, despliega ni comprueba salud del ambiente.
 
+**`verify: e2e-ambiente` declara que el criterio necesita el ambiente real** (el agente o EC2).
+Para `qa-mechanical` es una verificación humana: no corre nada y cuenta como declarado. El
+criterio se lee con `manual: true` y la marca `e2eAmbiente: true`, que solo aparece cuando se
+declara; el siguiente paso la usa para pedir el E2E del ticket desde
+FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109.
+
 **La capacidad se declara en una sección propia, y su ausencia la apaga.** El verbo no se
 resuelve contra `test-commands` —esa lista autoriza comandos arbitrarios del ticket— sino
 contra `playwright:` en `.valmen/config.yaml`:

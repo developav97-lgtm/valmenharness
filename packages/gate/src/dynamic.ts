@@ -60,6 +60,8 @@ export function extractCriteria(section: string): string[] {
  *       <!-- verify: manual -->
  * - [ ] La pantalla conserva el flujo de pago en desarrollo
  *       <!-- verify: dev -->
+ * - [ ] El flujo completo funciona en el ambiente real
+ *       <!-- verify: e2e-ambiente -->
  * ```
  *
  * Sin la segunda anotación, un criterio que nadie puede automatizar queda
@@ -77,6 +79,11 @@ export interface CriterionSpec {
   readonly manual: boolean;
   /** `true` si la verificación humana se hace en el ambiente dev declarado. */
   readonly dev?: boolean;
+  /**
+   * `true` si declara `verify: e2e-ambiente`: pide el E2E del ticket en el ambiente real (el
+   * agente o EC2). Sigue siendo `manual`: el gate mecánico no corre nada por él.
+   */
+  readonly e2eAmbiente?: true;
   /**
    * La petición HTTP declarada con `<!-- http: MÉTODO ruta expect: … -->`, sin interpretar
    * (R-QAAG-007). Del ticket solo viajan método, ruta y expectativas: el host y la credencial
@@ -121,6 +128,7 @@ interface Candidato {
   command: string | null;
   manual: boolean;
   dev: boolean;
+  e2eAmbiente: boolean;
   http: string | null;
 }
 
@@ -162,6 +170,7 @@ export function extractCriteriaSpecs(section: string): CriterionSpec[] {
       else {
         candidato.manual = true;
         candidato.dev = anotacion.valor.toLowerCase() === "dev";
+        candidato.e2eAmbiente = anotacion.valor.toLowerCase() === "e2e-ambiente";
       }
     }
   };
@@ -184,6 +193,7 @@ export function extractCriteriaSpecs(section: string): CriterionSpec[] {
         command: null,
         manual: false,
         dev: false,
+        e2eAmbiente: false,
         http: null,
       };
       anotar(candidato, linea);
@@ -202,11 +212,13 @@ export function extractCriteriaSpecs(section: string): CriterionSpec[] {
 
   return candidatos
     .filter((candidato) => candidato.text.length >= 12)
-    .map(({ text, command, manual, dev, http }) => ({
+    .map(({ text, command, manual, dev, e2eAmbiente, http }) => ({
       text,
       command,
       manual,
       dev,
+      // Solo si lo declara, como `http`: los demás criterios conservan su forma.
+      ...(e2eAmbiente ? { e2eAmbiente: true as const } : {}),
       // Solo si lo declara: los criterios sin `http:` conservan exactamente su forma de siempre.
       ...(http === null ? {} : { http }),
     }));
