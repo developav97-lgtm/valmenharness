@@ -121,7 +121,26 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "La suite del sprint S3 quedó en rojo",
+    "status": "open",
+    "severity": "normal",
+    "actual": "La suite completa del sprint S3 falló sobre commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
+    "expected": "La suite completa del sprint S3 en verde",
+    "evidence": [
+      "EVIDENCE-001"
+    ],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -148,7 +167,16 @@ Directorio: la raíz del worktree (o del repositorio tras integrar). Sin requisi
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-09",
+    "kind": "x-suite",
+    "description": "Suite del sprint S3 de pruebas-por-nivel en rojo: `npx vitest run`",
+    "reference": "commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
+    "point_id": "POINT-001"
+  }
+]
 ```
 
 ## Retests
@@ -318,6 +346,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":208,\"borradas\":13,\"total\":221,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/journey-brief.ts\",\"skills/corrida-orquestada/SKILL.md\",\"skills/pruebas-unitarias/SKILL.md\",\"tests/brief-pruebas-puntuales.test.ts\",\"tests/skill-corrida-orquestada.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:20:21.856Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:20:22.086Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

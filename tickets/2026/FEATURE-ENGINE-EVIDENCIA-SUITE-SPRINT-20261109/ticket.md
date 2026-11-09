@@ -182,7 +182,16 @@ Validaciones manuales: ninguna.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-09",
+    "kind": "x-suite",
+    "description": "Suite del sprint S3 de pruebas-por-nivel en rojo: `npx vitest run`",
+    "reference": "commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -352,6 +361,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":588,\"borradas\":22,\"total\":610,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/journey-next-step.ts\",\"packages/engine/src/sprint-cierre.ts\",\"packages/engine/src/suite-sprint.ts\",\"tests/evidencia-suite-sprint.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:20:21.619Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
