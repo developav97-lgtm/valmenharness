@@ -175,7 +175,9 @@ Ninguno.
     "severity": "low",
     "actual": "Con dos o más sprints el texto del paso suite empieza por «Cerrón los sprints S1, S2»",
     "expected": "Con dos o más sprints dice «Cerraron los sprints S1, S2»; con uno, «Cerró el sprint S1»",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-001"
+    ],
     "affected_files": [
       "packages/engine/src/journey-next-step.ts"
     ],
@@ -212,7 +214,16 @@ Resultado local: 135 pruebas en verde en los siete archivos; tsc sin errores. Va
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-09",
+    "kind": "test",
+    "description": "npx vitest run tests/cadencia-suite-sprint.test.ts tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/journey-wave.test.ts: 88/88; la prueba POINT-001 en rojo sin el arreglo (AssertionError)",
+    "reference": "commit:cd5f1109e5103995112ee8b0d1641481e6c1841d",
+    "point_id": "POINT-001"
+  }
+]
 ```
 
 ## Retests
@@ -400,6 +411,15 @@ Sin publicar todavía.
     "action": "point-added",
     "actor": "cli",
     "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:57:02.298Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
