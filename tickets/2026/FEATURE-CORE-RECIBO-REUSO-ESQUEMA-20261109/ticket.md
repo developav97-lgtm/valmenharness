@@ -4,7 +4,7 @@ id: FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109
 title: El recibo guarda el árbol de código y el recibo del que se reutiliza
 type: FEATURE
 module: CORE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -155,31 +155,31 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: `hashReuseKey` devuelve la misma huella para el mismo conjunto de comandos dado en otro orden, con duplicados o con otro `propositionId` (R-QAG-003)
+- [x] C1: `hashReuseKey` devuelve la misma huella para el mismo conjunto de comandos dado en otro orden, con duplicados o con otro `propositionId` (R-QAG-003)
       <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
-- [ ] C2: `hashReuseKey` devuelve otra huella cuando cambia el árbol de código (R-QAG-003)
+- [x] C2: `hashReuseKey` devuelve otra huella cuando cambia el árbol de código (R-QAG-003)
       <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
-- [ ] C3: `hashReuseKey` devuelve otra huella cuando cambia el argumento, el directorio o el código de salida esperado de un comando (R-QAG-003)
+- [x] C3: `hashReuseKey` devuelve otra huella cuando cambia el argumento, el directorio o el código de salida esperado de un comando (R-QAG-003)
       <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
-- [ ] C4: `hashReuseKey` devuelve otra huella cuando cambian los comandos de la preparación del ambiente (R-QAG-003)
+- [x] C4: `hashReuseKey` devuelve otra huella cuando cambian los comandos de la preparación del ambiente (R-QAG-003)
       <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
-- [ ] C5: `buildReceipt` con `reuseKey` más `reusedFrom` devuelve un recibo que guarda los dos campos tal como entraron (R-QAG-003)
+- [x] C5: `buildReceipt` con `reuseKey` más `reusedFrom` devuelve un recibo que guarda los dos campos tal como entraron (R-QAG-003)
       <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
-- [ ] C6: `buildReceipt` sin `reuseKey` ni `reusedFrom` devuelve un recibo cuyo JSON no tiene esas claves
+- [x] C6: `buildReceipt` sin `reuseKey` ni `reusedFrom` devuelve un recibo cuyo JSON no tiene esas claves
       <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
-- [ ] C7: `esReutilizable` devuelve `true` para un recibo `qa-mechanical` en `approve` que trae `reuseKey` (R-QAG-003)
+- [x] C7: `esReutilizable` devuelve `true` para un recibo `qa-mechanical` en `approve` que trae `reuseKey` (R-QAG-003)
       <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
-- [ ] C8: `esReutilizable` devuelve `false` para un recibo `qa-mechanical` en `review`, en `block`, con `noAplica`, con decisión humana o de otra compuerta (R-QAG-003)
+- [x] C8: `esReutilizable` devuelve `false` para un recibo `qa-mechanical` en `review`, en `block`, con `noAplica`, con decisión humana o de otra compuerta (R-QAG-003)
       <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
-- [ ] C9: Un recibo `qa-mechanical` en `approve` escrito sin `reuseKey`, leído con `readReceipts`, da `false` en `esReutilizable` (R-QAG-003)
+- [x] C9: Un recibo `qa-mechanical` en `approve` escrito sin `reuseKey`, leído con `readReceipts`, da `false` en `esReutilizable` (R-QAG-003)
       <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
-- [ ] C10: `summarizeReceipt` de un recibo con `reusedFrom` contiene «reutilizado de <recibo>, árbol <huella>» (R-QAG-003)
+- [x] C10: `summarizeReceipt` de un recibo con `reusedFrom` contiene «reutilizado de <recibo>, árbol <huella>» (R-QAG-003)
       <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
-- [ ] C11: `summarizeReceipt` de un recibo sin `reusedFrom` conserva su línea (prueba existente de `tests/gate-decide.test.ts`, sin editar)
+- [x] C11: `summarizeReceipt` de un recibo sin `reusedFrom` conserva su línea (prueba existente de `tests/gate-decide.test.ts`, sin editar)
       <!-- test: npx vitest run tests/gate-decide.test.ts -->
-- [ ] C12: Los recibos de formato viejo se siguen leyendo con `readReceipts` y `currentReceipts` (prueba existente de `tests/receipts-compat.test.ts`, sin editar)
+- [x] C12: Los recibos de formato viejo se siguen leyendo con `readReceipts` y `currentReceipts` (prueba existente de `tests/receipts-compat.test.ts`, sin editar)
       <!-- test: npx vitest run tests/receipts-compat.test.ts -->
-- [ ] C13: El monorepo compila con los tipos nuevos del recibo
+- [x] C13: El monorepo compila con los tipos nuevos del recibo
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -190,11 +190,17 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Según el plan: tipos `ReuseCommand`, `ReuseKeyInput`, `ReusedFromRecord`; campos opcionales `reuseKey` y `reusedFrom` en `GateReceipt`/`ReceiptInput`/`buildReceipt`; funciones `hashReuseKey`, `esReutilizable`, `describirReuso`; frase en `summarizeReceipt`. Solo `packages/gate/src/receipt.ts` y `tests/recibo-reuso-esquema.test.ts`. Pruebas en rojo observadas antes (9 de 11 fallaron).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (worktree o checkout). Ambiente: Node 24, `npm ci` hecho; sin servicios.
+
+- `npx vitest run tests/recibo-reuso-esquema.test.ts` → 11 pruebas verdes (C1 a C10 y ausencia de frase en C11).
+- `npx vitest run tests/recibo-reuso-esquema.test.ts tests/receipts-compat.test.ts tests/gate-decide.test.ts tests/receipt-identity.test.ts tests/arbol-probado.test.ts` → 5 archivos, 84 pruebas verdes, sin editar ninguna existente.
+- `npx tsc --build tsconfig.build.json` → sin errores.
+- Validación manual: ninguna.
+- Limitación: nada consume todavía los campos; eso es de FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109.
 
 ## QA
 
@@ -223,7 +229,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-09",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-sonnet-implementacion",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -305,6 +327,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:15:53.941Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:17:18.891Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:17:41.883Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
