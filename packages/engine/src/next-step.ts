@@ -51,6 +51,7 @@ import { motivoDeArbolNoVigente } from "./arbol-probado.js";
 import { POLITICA_POR_DEFECTO_ID } from "./approval-authorization.js";
 import { elegibilidadDeAprobacion } from "./approval-eligibility.js";
 import { type RegistryPaths, codeReviewExigida } from "./discovery.js";
+import { e2ePropioPendiente, textoDelPasoE2EPropio } from "./e2e-ticket.js";
 import { aprobacionDePlanVigente } from "./plan-approval.js";
 import { currentReceipts, veredictoDeCompuerta } from "./receipts.js";
 import { revisionPendiente } from "./revision-exigida.js";
@@ -185,6 +186,12 @@ export function computeNextStep(
     alto: opciones.alto ?? null,
     noHacer: opciones.noHacer ?? [],
   });
+
+  // R-E2N-002: el E2E propio se pide solo si un criterio declara `verify: e2e-ambiente`.
+  const pasoE2EPropio = (): string[] => {
+    const pendiente = e2ePropioPendiente(paths, ticket);
+    return pendiente === null ? [] : [textoDelPasoE2EPropio(id, pendiente)];
+  };
 
   const evaluar = (compuerta: string, extra = ""): string =>
     `Evalúa la compuerta \`${compuerta}\`${extra} (\`evaluar_compuerta\` o ` +
@@ -524,7 +531,10 @@ export function computeNextStep(
     case "awaiting_user_tests":
       return paso(
         "pruebas del responsable",
-        ["Entrégale a la persona un resumen de lo hecho, la evidencia y cómo probarlo."],
+        [
+          ...pasoE2EPropio(),
+          "Entrégale a la persona un resumen de lo hecho, la evidencia y cómo probarlo.",
+        ],
         {
           alto:
             "las pruebas y el QA son de una persona. Espera su resultado; no muevas el ticket " +
@@ -533,7 +543,7 @@ export function computeNextStep(
       );
 
     case "in_qa":
-      return paso("QA", [], {
+      return paso("QA", [...pasoE2EPropio()], {
         alto:
           "el QA está en manos de una persona (`iniciar_qa`, `anotar_retest`, `cerrar_qa`). " +
           "Espera su resultado.",
@@ -559,11 +569,14 @@ export function computeNextStep(
       );
     }
 
-    case "qa_approved":
+    case "qa_approved": {
+      const e2eAnexado = pasoE2EPropio().length > 0;
       return paso(
         "cierre",
         [
-          "Registra el intento de cierre (`preparar_cierre`) y el consumo de IA " +
+          ...pasoE2EPropio(),
+          "Registra el intento de cierre (`preparar_cierre`)" +
+            `${e2eAnexado ? " con el E2E anexado" : ""} y el consumo de IA ` +
             `(\`registrar_consumo_ia\`), y ${mover("closed")}.`,
         ],
         {
@@ -572,6 +585,7 @@ export function computeNextStep(
           ],
         },
       );
+    }
 
     case "closed":
       return paso("cerrado", ["No hay nada que continuar en este ticket."], {

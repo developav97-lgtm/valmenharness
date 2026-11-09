@@ -51,6 +51,8 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CORE-CRITERIO-VERIFY-E2E-AMBIENTE-20261109","stage":"plan","usedAt":"2026-11-09T05:19:13.011Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109","stage":"plan","usedAt":"2026-11-09T05:19:30.236Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109","stage":"plan","usedAt":"2026-11-09T05:15:24.357Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109","stage":"plan","usedAt":"2026-11-09T05:34:30.226Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CORE-SUITE-PROYECTO-20261109","stage":"analysis","usedAt":"2026-11-09T05:25:30.139Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CORE-SUITE-PROYECTO-20261109","stage":"plan","usedAt":"2026-11-09T05:28:03.915Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109","stage":"plan","usedAt":"2026-11-09T05:48:20.268Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109","stage":"plan","usedAt":"2026-11-09T05:29:40.551Z"}
