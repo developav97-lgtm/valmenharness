@@ -300,6 +300,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:17:16.462Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿Se acepta el cambio de tests/skill-corrida-orquestada.test.ts:57 (versión esperada 1.6.0 → 1.7.0) que el plan aprobado no declaraba?\",\"eleccion\":\"Aceptarlo y dejarlo a ratificar: es consecuencia directa de D-003 (subir la versión de la skill) y la aserción conserva su sentido\",\"alternativas\":[\"Revertir la subida de versión de la skill; devolver el ticket a changes_requested para declararlo en el plan\"],\"criterio\":\"La prueba comprueba la versión vigente de la skill; D-003 del plan aprobado sube esa versión a 1.7.0, así que la línea :57 cambia a propósito con ella. plan-amend no aplica: el ticket ya está en awaiting_user_tests\",\"fuente\":\"DEL-20261109-001; tests/skill-corrida-orquestada.test.ts:57; skills/corrida-orquestada/SKILL.md\",\"reversion\":\"Devolver el ticket a changes_requested y revertir la versión a 1.6.0 junto con la línea :57\"}"
   }
 ]
 ```
