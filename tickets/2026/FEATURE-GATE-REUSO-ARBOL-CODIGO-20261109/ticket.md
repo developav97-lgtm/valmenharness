@@ -4,7 +4,7 @@ id: FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109
 title: El gate reutiliza un qa-mechanical aprobado sobre el mismo árbol y comandos
 type: FEATURE
 module: GATE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -161,27 +161,22 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código y su veredicto cierra la transición `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar, junto con las decisiones del agente D-001 a D-004 registradas con `valmen agent-decision`.
+- Alcance y exclusiones: `packages/engine/src/gate.ts` (solo el camino de `qa-mechanical` dentro de `runGate` y su informe), un módulo nuevo `packages/engine/src/reuso-arbol.ts` y un archivo de pruebas nuevo `tests/gate-reuso-arbol.test.ts`. No se toca `packages/gate/src/receipt.ts` (el esquema ya está integrado), ni `packages/gate-command/`, ni `code-review.ts`, ni las compuertas `analysis` y `plan`, ni `transition.ts`, ni `RECEIPT_VERSION`, ni la CLI ni el MCP (heredan el cambio por `runGate`), ni ninguna prueba existente.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/gate-reuso-arbol.test.ts` con un laboratorio git como el de `tests/arbol-probado.test.ts:53-128` (ticket en `in_progress`, `.valmen/config.yaml` con `test-commands: [node]`) y criterios `node -e "…"` que anexan una línea a `.valmen/invocaciones.log` —`.valmen/` no entra en el árbol, así que contar invocaciones no cambia la huella— y leen `.valmen/modo` para pasar, fallar o agotar `test-timeout`. Un `describe` «R-QAG-003: se reutiliza» con los casos de C1 a C5, C10 y C13, y un `it.each` «R-QAG-003: se vuelve a correr» con la tabla de C6, C7, C8, C9, C11 y C15; C12 y C14 como casos propios. Correr `npx vitest run tests/gate-reuso-arbol.test.ts` y observar el rojo. (C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15)
+  2. Crear `packages/engine/src/reuso-arbol.ts` con `huellaDeReuso(arbol: string, comandos: readonly CommandCheckSpec[], preparacion: readonly string[]): string`, que llama a `hashReuseKey` de `@valmen/gate`, y `buscarReciboReutilizable(paths: RegistryPaths, huella: string): GateReceipt | undefined`, que recorre `.valmen/receipts/*.jsonl` con `readdirSync`, descarta por texto el archivo que no contiene la huella, parsea el resto con `readReceipts` (`packages/engine/src/receipts.ts:44`), colapsa con `currentReceipts` (`:70`), filtra con `esReutilizable` y la huella igual, y devuelve el de `decidedAt` más reciente (D-004). (C1, C5, C6, C7, C8, C9)
+  3. En `runGate` (`packages/engine/src/gate.ts`), justo después de `arbolAntes` (`:849`): calcular `huella` solo si `definition.commandPropositions === true`, `!soloManual`, `options.checks === undefined`, `arbolAntes.arbol !== null` y la preparación de `testSetupConfig` no está rechazada por `testSetupRefusal` con `allowedSchemas` (D-003); con la huella, `candidato = buscarReciboReutilizable(paths, huella)` y `origen = candidato` solo si `motivoDeForzado === ""`. (C1, C5, C6, C7, C8, C9, C11, C15)
+  4. En el mismo archivo, `preparacion` (`:855-858`) no corre `runTestSetup` cuando hay `origen`. (C10)
+  5. En la rama de evaluación (`:912-1007`), cuando hay `origen` no se llama a `evaluateGate`: `evaluation = { evaluator: "command", answers: comandos.map((c) => ({ id: c.propositionId, kind: "noul", value: 1 })), model: null, usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 }, latencyMs: 0 }`, sin `commandResults` (D-001), y sigue igual por umbrales y `decide` (`:985`). (C1, C4, C5)
+  6. En las notas del árbol (`:1042-1067`), guardar si el árbol cambió durante los comandos o no se pudo recalcular; en `buildReceipt` (`:1109-1161`) pasar `reuseKey: huella` solo si hay huella y el árbol no cambió (D-002), y `reusedFrom: { receiptId: origen.id, ticketId: origen.subject.id, reuseKey: huella, treeHash: arbolAntes.arbol.registro.hash }` solo si hay `origen`, más una nota «resultado reutilizado de <id> (<ticket>): mismo árbol y mismos comandos; no se corrió ningún comando ni la preparación del ambiente». Con `motivoDeForzado` y `candidato`, `forced: { reason, receiptId: candidato.id }` si `forzado` (`:665`) no vino ya de la repetición. (C2, C12, C13, C14)
+  7. En el informe (`:1281-1290`), si el recibo trae `reusedFrom`, una línea con `describirReuso(receipt.reusedFrom)` en la sección de evaluación; `summarizeReceipt` ya la agrega a la línea del recibo (`packages/gate/src/receipt.ts:708`). (C3)
+  8. Verde y regresión, sin editar ninguna prueba existente: `npx vitest run tests/gate-reuso-arbol.test.ts`, luego `npx vitest run tests/arbol-probado.test.ts tests/gate-mecanico.test.ts tests/preparacion-ambiente.test.ts tests/compuerta-repetida.test.ts tests/comando-unico-ngtest.test.ts tests/recibo-reuso-esquema.test.ts`, `npx vitest run tests/code-review.test.ts tests/code-review-exigida.test.ts tests/code-review-exigida-entregas.test.ts tests/delegation.test.ts tests/next-step.test.ts` y `npx tsc --build tsconfig.build.json`. Si una prueba existente se pone en rojo, se detiene y se reporta en el ticket. (C16, C17, C18)
+  9. Entrega: `valmen gate qa-mechanical --id FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109 --evaluator command`, contrato en `## Pruebas`, criterios marcados, `valmen add-ai-usage`, `valmen secrets` y commit WIP en la rama del worktree con `git add` explícito de `packages/engine/src/gate.ts`, `packages/engine/src/reuso-arbol.ts`, `tests/gate-reuso-arbol.test.ts`, el ticket y sus recibos (sin `tickets/index.md`).
+- Impactos declarados: ninguno. `sync_impact`, `migration_impact` y `docker_impact` están en falso: no hay datos sincronizados ni clientes por actualizar, no hay orden de migración ni reversión de esquema, y no hay imagen que publicar; los recibos ya escritos en `.valmen/receipts/` no se reescriben y, sin `reuseKey`, nunca se reutilizan.
+- Tamaño previsto: unas 520 líneas (130 de producción, 390 de pruebas), 18 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): revertir el commit del ticket (`packages/engine/src/gate.ts`, `packages/engine/src/reuso-arbol.ts` y la prueba nueva). La compuerta vuelve a correr siempre los comandos; los recibos que ya guardaron `reuseKey` o `reusedFrom` siguen siendo válidos (campos opcionales del esquema) y no hay datos que deshacer.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -190,7 +185,42 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-QAG-003: El gate NO DEBE volver a correr comandos que ya aprobaron sobre el mismo árbol de código (solo la parte de «El gate reutiliza un qa-mechanical aprobado sobre el mismo árbol y comandos»; el resto lo cubre FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109)
+- [ ] C1: Tras un `approve` de `qa-mechanical` y un cambio solo en `ticket.md`, la segunda corrida no ejecuta ningún comando (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C2: El recibo de una corrida reutilizada cita en `reusedFrom` el recibo de origen (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C3: La salida de una corrida reutilizada contiene «reutilizado de <recibo>, árbol <huella>» (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C4: Con el recibo reutilizado como último de `qa-mechanical`, la transición a `awaiting_user_tests` se acepta (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C5: Un `approve` de `qa-mechanical` de otro ticket con la misma huella se reutiliza sin ejecutar comandos (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C6: Tras un recibo en `review` por falla del entorno sobre el mismo árbol, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C7: Tras un recibo en `block` sobre el mismo árbol, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C8: Con un archivo funcional editado después del `approve`, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C9: Con otro conjunto de comandos sobre el mismo árbol, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C10: Una corrida reutilizada no ejecuta la preparación del ambiente declarada en `.valmen/config.yaml` (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C11: Con `--force-reason`, la corrida ejecuta los comandos aunque haya un recibo reutilizable (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C12: Con `--force-reason`, el recibo guarda en `forced` el recibo que se pudo reutilizar (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C13: Un recibo de `qa-mechanical` que ejecutó comandos en un repositorio git sin cambiar el árbol guarda `reuseKey` (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C14: Un recibo de `qa-mechanical` cuyo árbol cambió mientras corrían los comandos no guarda `reuseKey` (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C15: En un proyecto sin git, una segunda corrida sobre el mismo código vuelve a ejecutar los comandos (R-QAG-003)
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C16: Las pruebas existentes de la compuerta mecánica siguen en verde sin editarse
+      <!-- test: npx vitest run tests/arbol-probado.test.ts tests/gate-mecanico.test.ts tests/preparacion-ambiente.test.ts tests/compuerta-repetida.test.ts tests/comando-unico-ngtest.test.ts tests/recibo-reuso-esquema.test.ts -->
+- [ ] C17: Las pruebas existentes de la entrega siguen en verde sin editarse
+      <!-- test: npx vitest run tests/code-review.test.ts tests/code-review-exigida.test.ts tests/code-review-exigida-entregas.test.ts tests/delegation.test.ts tests/next-step.test.ts -->
+- [ ] C18: El monorepo compila con los cambios del ticket
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -297,6 +327,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:30:38.237Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
