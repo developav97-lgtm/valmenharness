@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109
 title: El ticket corre su E2E solo si lo declara y no se repite sobre el mismo commit
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -226,6 +226,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:29:40.551Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:d9cfa629b1167cae80e966fa9531c795b153e77f41d701514bef7528526e029e\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261109-FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109-plan-1\",\"receiptStateHash\":\"sha256:2fabf255494576a11c0fb3080fcac993b390779c5504652a7227d51134d6f1cf\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:29:41.019Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:d9cfa629b1167cae80e966fa9531c795b153e77f41d701514bef7528526e029e."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:29:41.019Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
