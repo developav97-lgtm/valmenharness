@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109
 title: El gate qa-mechanical corre una vez cada comando y agrupa los globs de ng-test
 type: IMPROVEMENT
 module: GATE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -66,27 +66,33 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente; lo decide la política por defecto del PO (`valmen approve-by-authorization` si la compuerta da APPROVE) o el revisor (`valmen review-agent --record` si da REVIEW), no el subagente que planifica.
+- Alcance: solo `packages/gate-command/src/command.ts` y una prueba nueva, `tests/comando-unico-ngtest.test.ts`. Exclusiones: R-QAG-003 y el esquema del recibo (otros tickets del sprint), `classifyEnvironmentFailure`, `commandChecksFor` (`packages/gate/src/dynamic.ts:301`), el script `ng-test.sh` de SaiOpenCloud y los checks fijos de otras compuertas.
+- Decisiones del agente: D-001 (los globs viajan en un solo argumento entre llaves, `{g1,g2}`) y D-002 (qué cuenta como el mismo comando), registradas con `valmen agent-decision`; se ratifican antes de cerrar.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/comando-unico-ngtest.test.ts` con un `ng-test.sh` falso (anota `"$@"` en `invocaciones.log` y sale con 1 si un argumento dice «falla») y el `manage.py` falso de `tests/comando-corrida-agrupada.test.ts`, un `it` por criterio con el nombre que filtra su anotación («C1:» … «C12:»). Correr `npx vitest run tests/comando-unico-ngtest.test.ts` y ver en rojo C1–C6 y C8–C12 (C5 si el intento se cuenta más de una vez); C7 pasa desde el principio porque describe el comportamiento que se conserva (C1–C12).
+  2. Comando único (R-QAG-001), en `packages/gate-command/src/command.ts`: función nueva `claveDeIdentidad(check)` que devuelve `null` si el check no es de criterio (`esCriterio`, `:286`) y, si lo es, `JSON.stringify` de `cwd`, `command`, `args`, `expectExitCode`, `timeoutMs`, `artifactDirs`, `as`, `onSuccess` y `onFailure` (D-002). En `evaluateWithCommands` (`:443`), antes de armar los grupos, un mapa `representante` lleva cada check al primero con su misma clave; los grupos (`:468-483`) se arman solo con representantes, así `manage.py test X` repetido no viaja dos veces en `correrGrupo`. En el bucle (`:485-543`) el representante corre como hoy y su desenlace —resultado o `CommandError`— se guarda; cada duplicado lo copia con su `propositionId`, su `description` y `durationMs` 0, y su respuesta sale por el mismo camino de siempre (`:517-542`), en el orden de los checks; un `CommandError` del representante deja a cada duplicado en revisión, como hoy a un criterio suelto (C1, C2, C3, C4, C5, C6, C7).
+  3. Grupo de `ng-test.sh` (R-QAG-002), en el mismo archivo: `claveDeGrupo` (`:378`) pasa a devolver la clave y la posición de la etiqueta que varía. Para `manage.py test` y `pytest` la posición sigue siendo la última (`:383-387`). Para un check cuyo programa o argumento termina en `ng-test.sh`, la etiqueta es el argumento que sigue al script y entra en la clave lo que va antes y después (el proyecto); solo se agrupa un glob con comodín (`*`, `?` o `[`) y sin `{`, `}` ni `,`, así `todas` y una ruta sin comodín corren solos. `correrGrupo` (`:398`) arma la invocación conjunta con las etiquetas en esa posición: para `ng-test.sh` un solo argumento `{g1,g2}` (D-001); para los otros, como hoy. Si la corrida conjunta falla o no prueba, el respaldo individual de `:476-488` no cambia (C8, C9, C10, C11, C12).
+  4. Regresión: `npx vitest run tests/comando-corrida-agrupada.test.ts`, `npx vitest run tests/comando-fallo-entorno.test.ts` y `npx vitest run tests/evaluators.test.ts` en verde sin editarlas; si alguna se pone en rojo se detiene y se reporta en el ticket (C13, C14, C15).
+  5. Compilación: `npx tsc --build tsconfig.build.json` sin errores (C16).
+  6. Entrega: `## Pruebas` con los comandos de los pasos 1, 4 y 5 desde la raíz del worktree, y la validación manual C17 para el responsable: en SaiOpenCloud, un ticket con dos criterios `sh .valmen/scripts/ng-test.sh '<glob>'` distintos corre `valmen gate qa-mechanical` y el recibo muestra una sola invocación de Karma cuyo «Executed N of N» suma los specs de los dos globs (C17).
+- Pseudocódigo del paso 2:
+  ```text
+  representante = {}; vistos = {}
+  para cada check: k = claveDeIdentidad(check)
+    si k es null o k no está en vistos: vistos[k] = check; representante[check] = check
+    si no: representante[check] = vistos[k]
+  grupos <- solo checks con representante[check] == check
+  para cada check en orden:
+    rep = representante[check]
+    desenlace = cache[rep] ?? (agrupados[rep] ?? runCommandCheck(rep))   # se guarda resultado o CommandError
+    si rep != check: desenlace = copia con propositionId y description del check, durationMs 0
+    responder(check, desenlace)                                          # mismo camino de hoy
+  ```
+- Impactos declarados: ninguno de sincronización, migración ni contenedores; el ticket no los declara y el cambio no toca datos, esquemas ni imágenes.
+- Tamaño previsto: unas 330 líneas (80 de producción, 250 de pruebas), 17 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket con `git revert`; no hay datos ni recibos que migrar, y los recibos escritos con el cambio se siguen leyendo porque el esquema no cambia.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -95,8 +101,40 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-QAG-001: El gate DEBE correr una sola vez cada comando idéntico de un ticket
-- [ ] R-QAG-002: El gate DEBERÍA agrupar en una corrida los globs de ng-test.sh de un ticket
+- [ ] C1 (R-QAG-001): Con 17 criterios que declaran el mismo comando `ng-test.sh`, el comando corre una sola vez.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C1:" -->
+- [ ] C2 (R-QAG-001): Cada uno de los 17 criterios del comando repetido recibe su propio resultado en el recibo.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C2:" -->
+- [ ] C3 (R-QAG-001): La duración del comando repetido queda solo en el resultado del primer criterio.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C3:" -->
+- [ ] C4 (R-QAG-001): Un comando repetido que falla corre una sola vez y responde 0 en cada criterio que lo declara.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C4:" -->
+- [ ] C5 (R-QAG-001): Un comando repetido que no se puede ejecutar deja en revisión cada criterio que lo declara.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C5:" -->
+- [ ] C6 (R-QAG-001): Dos criterios `manage.py test` con la misma etiqueta corren en una invocación que la nombra una sola vez.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C6:" -->
+- [ ] C7 (R-QAG-001): Un check que no es de criterio corre una vez por check aunque repita el comando de otro.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C7:" -->
+- [ ] C8 (R-QAG-002): Dos criterios `ng-test.sh` con globs distintos corren en una sola invocación con los dos globs entre llaves.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C8:" -->
+- [ ] C9 (R-QAG-002): Si la corrida conjunta de `ng-test.sh` falla, cada glob vuelve a correr en su propia invocación.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C9:" -->
+- [ ] C10 (R-QAG-002): Tras una corrida conjunta fallida de `ng-test.sh`, solo el criterio del glob que falla responde 0.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C10:" -->
+- [ ] C11 (R-QAG-002): Criterios `ng-test.sh` que declaran proyectos distintos corren en invocaciones separadas.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C11:" -->
+- [ ] C12 (R-QAG-002): Un criterio `ng-test.sh` cuyo argumento no tiene comodín corre en su propia invocación.
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C12:" -->
+- [ ] C13: La corrida agrupada de `manage.py test` conserva el comportamiento que describe su prueba.
+      <!-- test: npx vitest run tests/comando-corrida-agrupada.test.ts -->
+- [ ] C14: La clasificación de fallas del entorno conserva el comportamiento que describe su prueba.
+      <!-- test: npx vitest run tests/comando-fallo-entorno.test.ts -->
+- [ ] C15: La elección y la división del trabajo del evaluador conservan el comportamiento que describe su prueba.
+      <!-- test: npx vitest run tests/evaluators.test.ts -->
+- [ ] C16: El monorepo compila sin errores de tipos.
+      <!-- test: npx tsc --build tsconfig.build.json -->
+- [ ] C17 (R-QAG-002): En SaiOpenCloud, una corrida conjunta de dos globs de `ng-test.sh` ejecuta en Karma los specs de ambos globs.
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -167,6 +205,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:15:15.781Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo se pasan varios globs de ng-test.sh en una sola invocación?\",\"eleccion\":\"Un solo argumento con los globs entre llaves, {g1,g2}, sin cambiar el script del proyecto\",\"alternativas\":[\"Varios globs posicionales y cambiar ng-test.sh en SaiOpenCloud\",\"Repetir --include desde el harness\"],\"criterio\":\"El script acepta un glob y un proyecto opcional; las llaves las expande glob 8.0.1, la biblioteca con la que Angular 14 resuelve --include, y no exige tocar otro repositorio\",\"fuente\":\"/Users/juanandrade/Desktop/ValMenTech/10-Proyectos/SaiOpenCloud/.valmen/scripts/ng-test.sh:4; find-tests.js:72 de @angular-devkit/build-angular 14.0.2\",\"reversion\":\"Revertir el commit del ticket: ng-test.sh vuelve a correr un Karma por criterio\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:15:16.343Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Qué checks cuentan como el mismo comando para correrlo una sola vez?\",\"eleccion\":\"Solo checks de criterios (criterio_NN) con igual programa, argumentos, directorio, código esperado, tope y directorios de evidencia\",\"alternativas\":[\"Solo programa y argumentos\",\"Incluir los checks fijos de otras compuertas\"],\"criterio\":\"Es la opción conservadora: cualquier diferencia que pueda cambiar el resultado o la evidencia separa los checks, y los checks fijos de otras compuertas conservan su comportamiento como ya lo hace la agrupación\",\"fuente\":\"packages/gate-command/src/command.ts:378-388 y :494\",\"reversion\":\"Revertir el commit del ticket: cada criterio vuelve a correr su comando\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:16:34.958Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
