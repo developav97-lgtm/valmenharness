@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109
 title: El brief y la skill piden solo las pruebas del ticket y no repetir sin editar
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -223,6 +223,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:13:31.824Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:cde24c0ce0c58f05d5736d13ade2d6149125663792146331721e42f182a8b828\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261109-IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109-plan-1\",\"receiptStateHash\":\"sha256:8b667ba7fcbbec6145050c9dc7306ba4aa742694e04df89d553d92612aa5dc6a\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:13:32.266Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:cde24c0ce0c58f05d5736d13ade2d6149125663792146331721e42f182a8b828."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:13:32.266Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
