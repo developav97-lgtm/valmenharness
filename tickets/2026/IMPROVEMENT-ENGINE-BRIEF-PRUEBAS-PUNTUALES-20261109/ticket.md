@@ -226,6 +226,36 @@ Directorio: la raíz del worktree (o del repositorio tras integrar). Sin requisi
     "source": "manual:subagente-implementacion-sonnet-5-5",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-09",
+    "session_reference": "5b9062fe-d636-4162-a3dd-9f2e52749377/agent-ac18ca6f87cd288b0",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 5b9062fe-d636-4162-a3dd-9f2e52749377/agent-ac18ca6f87cd288b0, leído de su transcripción. claude-opus-5-5: entrada 102, escritura de caché 116549, lectura de caché 5576418, salida 32674. El total incluye la caché leída. subagente opus de la fase analisis-plan en la corrida JOR-20261109",
+    "input_tokens": 116651,
+    "output_tokens": 32674,
+    "total_tokens": 5725743,
+    "estimated_cost_usd": null,
+    "source": "claude:5b9062fe-d636-4162-a3dd-9f2e52749377/agent-ac18ca6f87cd288b0",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-09",
+    "session_reference": "5b9062fe-d636-4162-a3dd-9f2e52749377/agent-a6442bd660bb9e6b2",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 5b9062fe-d636-4162-a3dd-9f2e52749377/agent-a6442bd660bb9e6b2, leído de su transcripción. claude-sonnet-5-5: entrada 62, escritura de caché 87572, lectura de caché 3078699, salida 16728. El total incluye la caché leída. subagente sonnet de la fase implementacion en la corrida JOR-20261109",
+    "input_tokens": 87634,
+    "output_tokens": 16728,
+    "total_tokens": 3183061,
+    "estimated_cost_usd": null,
+    "source": "claude:5b9062fe-d636-4162-a3dd-9f2e52749377/agent-a6442bd660bb9e6b2",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -417,6 +447,24 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:25:05.682Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:25:06.204Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
   }
 ]
 ```
