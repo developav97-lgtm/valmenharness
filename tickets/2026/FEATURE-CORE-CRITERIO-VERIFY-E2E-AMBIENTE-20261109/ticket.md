@@ -101,7 +101,7 @@ Ninguno.
       <!-- test: npx vitest run tests/criterio-http.test.ts tests/gate-verify-dev.test.ts tests/gate-lector-criterios.test.ts tests/elegibilidad-qa.test.ts tests/gate-mecanico.test.ts -->
 - [x] C7: El monorepo compila
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C8: `docs/03-GATES.md` describe la anotación `verify: e2e-ambiente` a continuación de `verify: dev`
+- [x] C8: `docs/03-GATES.md` describe la anotación `verify: e2e-ambiente` a continuación de `verify: dev`
       <!-- verify: manual -->
 
 ## Puntos
