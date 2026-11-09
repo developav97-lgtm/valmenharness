@@ -130,7 +130,8 @@ Ninguno.
     "actual": "La suite completa del sprint S3 falló sobre commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
     "expected": "La suite completa del sprint S3 en verde",
     "evidence": [
-      "EVIDENCE-001"
+      "EVIDENCE-001",
+      "EVIDENCE-002"
     ],
     "affected_files": [],
     "diagnosis": null,
@@ -174,6 +175,14 @@ Directorio: la raíz del worktree (o del repositorio tras integrar). Sin requisi
     "kind": "x-suite",
     "description": "Suite del sprint S3 de pruebas-por-nivel en rojo: `npx vitest run`",
     "reference": "commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
+    "point_id": "POINT-001"
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-09",
+    "kind": "test",
+    "description": "npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-orquestada.test.ts tests/brief-pruebas-puntuales.test.ts: 61/61; C18 estaba en rojo en la suite del sprint S3 (abb6f2d6)",
+    "reference": "commit:1da6a9f7bcf862dd5ca0874d918f490e123c7825",
     "point_id": "POINT-001"
   }
 ]
@@ -373,6 +382,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-005\",\"pregunta\":\"¿Cómo se corrige POINT-001 (suite de S3 en rojo: tests/skill-corrida-relevo-retomar.test.ts C18 espera version 1.6.0)?\",\"eleccion\":\"Actualizar la versión esperada de C18 a 1.7.0, igual que D-004: la subida de versión es D-003 del plan aprobado y la aserción conserva su sentido\",\"alternativas\":[\"Revertir la subida de versión de corrida-orquestada; devolver el ticket a changes_requested\"],\"criterio\":\"C18 comprueba la versión vigente de skills/corrida-orquestada/SKILL.md, que D-003 sube a 1.7.0 a propósito; la prueba estaba fuera del conjunto de regresión del subagente y solo la vio la suite del sprint\",\"fuente\":\"DEL-20261109-001; tests/skill-corrida-relevo-retomar.test.ts:191; skills/corrida-orquestada/SKILL.md:4\",\"reversion\":\"Revertir esta línea y la versión de la skill a 1.6.0, con D-004\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:21:08.875Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
