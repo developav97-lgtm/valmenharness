@@ -4,7 +4,7 @@ id: FEATURE-CORE-CRITERIO-VERIFY-E2E-AMBIENTE-20261109
 title: Un criterio puede declarar verify e2e-ambiente y los tickets viejos se siguen leyendo
 type: FEATURE
 module: CORE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -62,27 +62,23 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código y su veredicto cierra `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisiones del agente registradas: D-001 `verify: e2e-ambiente` conserva `manual: true` y gana la marca opcional `e2eAmbiente: true` (fuente `packages/gate/src/dynamic.ts:162-165`, `packages/engine/src/qa-eligibility.ts:159-166`); D-002 la marca solo aparece cuando se declara, como `http` (fuente `packages/gate/src/dynamic.ts:203-212`, `tests/criterio-http.test.ts:229-248`).
+- Alcance y exclusiones: `packages/gate/src/dynamic.ts` (`CriterionSpec`, `Candidato`, `anotar` y la salida de `extractCriteriaSpecs`), un archivo de prueba nuevo `tests/criterio-verify-e2e-ambiente.test.ts` y un párrafo en `docs/03-GATES.md`. No se toca el siguiente paso, la entrega, `packages/core/src/validate.ts:328` ni `packages/server/src/turno.ts:254`: pedir el E2E del ticket y listarlo en la entrega es de FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109. No se agrega un predicado nuevo: ese ticket filtra con `criterio.e2eAmbiente === true`.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero: `tests/criterio-verify-e2e-ambiente.test.ts` con `extractCriteriaSpecs` y `criterioDeclarado` de `packages/gate/src/index.js` (C1, C2, C4, C5) y un laboratorio de `qa-mechanical` como el de `tests/gate-mecanico.test.ts:40-60` (`writeFixtureTicket`, `test-commands` con `node`, `runGate`) con un criterio `<!-- test: node -e "process.exit(0)" -->` y uno `<!-- verify: e2e-ambiente -->` (C3). C5 recorre `tickets/2026/*/ticket.md` con id de fecha anterior a 20261109, lee su sección de criterios con `parseTicket` y comprueba que ningún criterio tenga claves fuera de `text`, `command`, `manual`, `dev` y `http`. Se corren y C1 se ve en rojo; C2–C5 son de regresión y pasan antes y después, porque fijan que la modalidad nueva no cambia lo que ya se leía. (C1–C5)
+  2. `packages/gate/src/dynamic.ts`: `CriterionSpec` (`:71-86`) gana `readonly e2eAmbiente?: true` con su JSDoc (pide el E2E del ticket en el ambiente real; sigue siendo `manual`); el ejemplo del JSDoc (`:56-63`) suma la línea `verify: e2e-ambiente`; `Candidato` (`:119-125`) gana `e2eAmbiente: boolean`, inicializado en `false` en `:182-188`; en `anotar` (`:162-165`) la rama `verify` agrega `candidato.e2eAmbiente = valor === "e2e-ambiente"` sobre el valor en minúsculas, sin tocar `manual` ni `dev`; la salida (`:203-212`) agrega `...(e2eAmbiente ? { e2eAmbiente: true } : {})`, de modo que un criterio sin la anotación conserva su forma exacta. `criterioDeclarado` (`:89-97`) no cambia: `manual` ya lo cubre. (C1–C5)
+  3. `docs/03-GATES.md` (`:809-822`, después del párrafo de `verify: dev`): un párrafo que dice que `verify: e2e-ambiente` declara que el criterio necesita el ambiente real (el agente o EC2), que el gate mecánico lo trata como una verificación humana sin correr nada y que el siguiente paso lo usa para pedir el E2E del ticket desde FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109. (C8)
+  4. Verde y regresión: `npx vitest run tests/criterio-verify-e2e-ambiente.test.ts tests/criterio-http.test.ts tests/gate-verify-dev.test.ts tests/gate-lector-criterios.test.ts tests/elegibilidad-qa.test.ts tests/gate-mecanico.test.ts` y `npx tsc --build tsconfig.build.json`. Una prueba existente en rojo no se edita: se detiene y se reporta en el ticket. (C6, C7)
+- Consumidores y pruebas existentes, cada uno con su paso o su regresión:
+  - `packages/engine/src/gate.ts:306-321` (`revisarCriteriosVerificables` vía `criterioDeclarado`): no cambia; regresión C2 y C3.
+  - `packages/gate/src/definitions.ts:360-398` (`QA_MECHANICAL_GATE`): no cambia; regresión C3.
+  - `packages/engine/src/qa-eligibility.ts:159-166`, `packages/gate/src/criteria.ts:153-155`, `packages/engine/src/revision-previa.ts:553`, `packages/engine/src/criteria-marks.ts:236`, `packages/cli/src/delegation.ts:417-421`, `packages/engine/src/feature-verify.ts:83`, `packages/server/src/gates.ts:304`: leen `manual`, que no cambia; regresión con `tests/elegibilidad-qa.test.ts` en el paso 4.
+  - `tests/criterio-http.test.ts:217-250` y `tests/gate-verify-dev.test.ts:43-52` (forma exacta del criterio): regresión C6.
+  - `tests/gate-lector-criterios.test.ts` (lector de comentarios y anotaciones): regresión C6.
+- Impactos declarados: ninguno; sin sincronización, migración ni contenedores.
+- Tamaño previsto: unas 150 líneas (15 de producción, 120 de pruebas, 15 de documentación), 8 criterios.
+- Si excede el tope: no excede el tope de 900 líneas de `delivery-budget`; 8 criterios con 8 afirmaciones.
+- Rollback (obligatorio): revertir el commit de la rama `valmen/ticket-criterio-verify-e2e-ambiente` (o no integrarla). No hay datos ni migraciones y la clave es opcional: al revertir, un criterio `verify: e2e-ambiente` vuelve a leerse como un manual sin marca, que es lo de hoy, y FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109 deja de tener de dónde leerla.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -91,7 +87,22 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-E2N-002: Un ticket DEBE correr su propio E2E solo si lo declara (solo la parte de «Un criterio puede declarar verify e2e-ambiente y los tickets viejos se siguen leyendo»; el resto lo cubre FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109)
+- [ ] C1: Un criterio anotado con `verify: e2e-ambiente` se lee como `{ command: null, manual: true, dev: false, e2eAmbiente: true }` (R-E2N-002)
+      <!-- test: npx vitest run tests/criterio-verify-e2e-ambiente.test.ts -t "C1:" -->
+- [ ] C2: `criterioDeclarado` devuelve `true` para un criterio `verify: e2e-ambiente` (R-E2N-002)
+      <!-- test: npx vitest run tests/criterio-verify-e2e-ambiente.test.ts -t "C2:" -->
+- [ ] C3: `qa-mechanical` sobre un ticket con un criterio `test:` más uno `verify: e2e-ambiente` corre solo el comando del criterio `test:` (R-E2N-002)
+      <!-- test: npx vitest run tests/criterio-verify-e2e-ambiente.test.ts -t "C3:" -->
+- [ ] C4: Ningún criterio `test:`, `http:`, `verify: manual` ni `verify: dev` lleva la clave `e2eAmbiente` al leerse (D-002)
+      <!-- test: npx vitest run tests/criterio-verify-e2e-ambiente.test.ts -t "C4:" -->
+- [ ] C5: Los criterios de los tickets registrados antes del 2026-11-09 se leen solo con las claves `text`, `command`, `manual`, `dev` más `http` (D-002)
+      <!-- test: npx vitest run tests/criterio-verify-e2e-ambiente.test.ts -t "C5:" -->
+- [ ] C6: Las pruebas existentes del lector de criterios pasan sin editarse
+      <!-- test: npx vitest run tests/criterio-http.test.ts tests/gate-verify-dev.test.ts tests/gate-lector-criterios.test.ts tests/elegibilidad-qa.test.ts tests/gate-mecanico.test.ts -->
+- [ ] C7: El monorepo compila
+      <!-- test: npx tsc --build tsconfig.build.json -->
+- [ ] C8: `docs/03-GATES.md` describe la anotación `verify: e2e-ambiente` a continuación de `verify: dev`
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -162,6 +173,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:16:16.730Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Un criterio verify: e2e-ambiente deja de ser manual o sigue contando como verificación humana?\",\"eleccion\":\"Sigue con manual: true y gana la marca opcional e2eAmbiente: true\",\"alternativas\":[\"Una modalidad nueva con manual: false, que obliga a revisar a mano los ocho consumidores de manual (qa-mechanical, elegibilidad de QA, marcas, delegación, gate de plan)\"],\"criterio\":\"Conservadora y reversible: es el comportamiento que esa anotación ya tiene hoy, ningún consumidor cambia, y el ticket con E2E de ambiente real no se vuelve elegible para QA por agente\",\"fuente\":\"packages/gate/src/dynamic.ts:162-165; packages/engine/src/qa-eligibility.ts:159-166; .valmen/features/pruebas-por-nivel/design.md:22-25\",\"reversion\":\"Revertir el commit del lector: la anotación vuelve a leerse como un manual sin marca\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:16:17.242Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿La marca e2eAmbiente va siempre en el criterio o solo cuando se declara?\",\"eleccion\":\"Solo cuando se declara, como http\",\"alternativas\":[\"Un booleano siempre presente como dev, que cambia la forma exacta de todos los criterios ya leídos\"],\"criterio\":\"Los tickets viejos se leen con exactamente la misma forma; las pruebas que comparan con toEqual no cambian\",\"fuente\":\"packages/gate/src/dynamic.ts:203-212; tests/criterio-http.test.ts:229-248\",\"reversion\":\"Revertir el commit del lector\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:17:11.632Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
