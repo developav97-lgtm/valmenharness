@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109
 title: El gate qa-mechanical corre una vez cada comando y agrupa los globs de ng-test
 type: IMPROVEMENT
 module: GATE
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -101,37 +101,37 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-QAG-001): Con 17 criterios que declaran el mismo comando `ng-test.sh`, el comando corre una sola vez.
+- [x] C1 (R-QAG-001): Con 17 criterios que declaran el mismo comando `ng-test.sh`, el comando corre una sola vez.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C1:" -->
-- [ ] C2 (R-QAG-001): Cada uno de los 17 criterios del comando repetido recibe su propio resultado en el recibo.
+- [x] C2 (R-QAG-001): Cada uno de los 17 criterios del comando repetido recibe su propio resultado en el recibo.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C2:" -->
-- [ ] C3 (R-QAG-001): La duración del comando repetido queda solo en el resultado del primer criterio.
+- [x] C3 (R-QAG-001): La duración del comando repetido queda solo en el resultado del primer criterio.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C3:" -->
-- [ ] C4 (R-QAG-001): Un comando repetido que falla corre una sola vez y responde 0 en cada criterio que lo declara.
+- [x] C4 (R-QAG-001): Un comando repetido que falla corre una sola vez y responde 0 en cada criterio que lo declara.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C4:" -->
-- [ ] C5 (R-QAG-001): Un comando repetido que no se puede ejecutar deja en revisión cada criterio que lo declara.
+- [x] C5 (R-QAG-001): Un comando repetido que no se puede ejecutar deja en revisión cada criterio que lo declara.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C5:" -->
-- [ ] C6 (R-QAG-001): Dos criterios `manage.py test` con la misma etiqueta corren en una invocación que la nombra una sola vez.
+- [x] C6 (R-QAG-001): Dos criterios `manage.py test` con la misma etiqueta corren en una invocación que la nombra una sola vez.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C6:" -->
-- [ ] C7 (R-QAG-001): Un check que no es de criterio corre una vez por check aunque repita el comando de otro.
+- [x] C7 (R-QAG-001): Un check que no es de criterio corre una vez por check aunque repita el comando de otro.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C7:" -->
-- [ ] C8 (R-QAG-002): Dos criterios `ng-test.sh` con globs distintos corren en una sola invocación con los dos globs entre llaves.
+- [x] C8 (R-QAG-002): Dos criterios `ng-test.sh` con globs distintos corren en una sola invocación con los dos globs entre llaves.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C8:" -->
-- [ ] C9 (R-QAG-002): Si la corrida conjunta de `ng-test.sh` falla, cada glob vuelve a correr en su propia invocación.
+- [x] C9 (R-QAG-002): Si la corrida conjunta de `ng-test.sh` falla, cada glob vuelve a correr en su propia invocación.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C9:" -->
-- [ ] C10 (R-QAG-002): Tras una corrida conjunta fallida de `ng-test.sh`, solo el criterio del glob que falla responde 0.
+- [x] C10 (R-QAG-002): Tras una corrida conjunta fallida de `ng-test.sh`, solo el criterio del glob que falla responde 0.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C10:" -->
-- [ ] C11 (R-QAG-002): Criterios `ng-test.sh` que declaran proyectos distintos corren en invocaciones separadas.
+- [x] C11 (R-QAG-002): Criterios `ng-test.sh` que declaran proyectos distintos corren en invocaciones separadas.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C11:" -->
-- [ ] C12 (R-QAG-002): Un criterio `ng-test.sh` cuyo argumento no tiene comodín corre en su propia invocación.
+- [x] C12 (R-QAG-002): Un criterio `ng-test.sh` cuyo argumento no tiene comodín corre en su propia invocación.
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts -t "C12:" -->
-- [ ] C13: La corrida agrupada de `manage.py test` conserva el comportamiento que describe su prueba.
+- [x] C13: La corrida agrupada de `manage.py test` conserva el comportamiento que describe su prueba.
       <!-- test: npx vitest run tests/comando-corrida-agrupada.test.ts -->
-- [ ] C14: La clasificación de fallas del entorno conserva el comportamiento que describe su prueba.
+- [x] C14: La clasificación de fallas del entorno conserva el comportamiento que describe su prueba.
       <!-- test: npx vitest run tests/comando-fallo-entorno.test.ts -->
-- [ ] C15: La elección y la división del trabajo del evaluador conservan el comportamiento que describe su prueba.
+- [x] C15: La elección y la división del trabajo del evaluador conservan el comportamiento que describe su prueba.
       <!-- test: npx vitest run tests/evaluators.test.ts -->
-- [ ] C16: El monorepo compila sin errores de tipos.
+- [x] C16: El monorepo compila sin errores de tipos.
       <!-- test: npx tsc --build tsconfig.build.json -->
 - [ ] C17 (R-QAG-002): En SaiOpenCloud, una corrida conjunta de dos globs de `ng-test.sh` ejecuta en Karma los specs de ambos globs.
       <!-- verify: manual -->
@@ -148,7 +148,14 @@ Pendiente.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree. Requisitos: Node 24, sin servicios.
+
+- `npx vitest run tests/comando-unico-ngtest.test.ts` → 12 pruebas en verde (C1-C12).
+- `npx vitest run tests/comando-corrida-agrupada.test.ts tests/comando-fallo-entorno.test.ts tests/evaluators.test.ts` → en verde sin editarlas (C13-C15).
+- `npx tsc --build tsconfig.build.json` → sin errores (C16).
+- Manual (C17): en SaiOpenCloud, ticket con dos criterios `sh .valmen/scripts/ng-test.sh '<glob>'` distintos; `valmen gate qa-mechanical`; el recibo muestra una sola invocación de Karma cuyo «Executed N of N» suma los specs de ambos globs.
+
+Observado en rojo antes del cambio: C1, C3, C4, C6, C8, C9, C12 (C2, C5, C7, C10, C11 describen comportamiento que se conserva).
 
 ## QA
 
@@ -177,7 +184,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-09",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-sonnet-implementacion",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -259,6 +282,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:20:38.091Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:21:15.845Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
   }
 ]
 ```
