@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109
 title: La jornada pide la suite y el E2E al cerrar el sprint y el E2E final de la feature
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -81,27 +81,44 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade`, porque el plan toca código y su veredicto cierra la transición `planned → approved`. La aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Las decisiones del agente están registradas con `valmen agent-decision`: D-001 (`x-e2e-sprint` para el E2E del sprint y `x-e2e` para el de la feature), D-002 (con el grafo completo se pide solo el E2E de la feature), D-003 (un solo paso `suite` por feature), D-004 (qué cubre la suite de la ola agotada) y D-005 (la ola espera solo detrás de un sprint cerrado sin pruebas).
+- Alcance y exclusiones: se crea `packages/engine/src/sprint-cierre.ts` con su `export *` en `packages/engine/src/index.ts`. Se tocan `packages/engine/src/journey-next-step.ts` y `packages/engine/src/journey-wave.ts`. Se crea un archivo de pruebas, `tests/cadencia-suite-sprint.test.ts`, y se adaptan los fixtures de cuatro pruebas existentes (paso 6). No se tocan la skill `corrida-orquestada` ni `journey-brief.ts` (IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109), `add-evidence` ni el reparto de `x-suite` (FEATURE-ENGINE-EVIDENCIA-SUITE-SPRINT-20261109), el E2E por ticket (FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109), `journey-report.ts` ni `suite-completa.ts`.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo. Se crea `tests/cadencia-suite-sprint.test.ts` sobre `crearEntornoOla`, `ticketEn`, `enJornada` y `crearJornada` de `tests/helpers/ola.ts`, con una feature `kardex` de dos sprints (S1: A, B; S2: C, que depende de B) escrita en `tickets.yaml` como en `tests/jornada-siguiente-paso.test.ts:70-109`. Un `describe` por requisito: «R-SPR-002: la suite al cerrar el sprint» (C1 a C8, C13 y C14), «R-E2N-001: el E2E por sprint y el final de la feature» (C9 a C12) y «config inválida» (C15, C16). Para C3, el repositorio git y la rama `valmen/ticket-<slug>` con un commit fuera de `main` se arman como en `tests/regla-dependencia.test.ts:48-70`. Se corre `npx vitest run tests/cadencia-suite-sprint.test.ts` y se observa el rojo: no existen los pasos `suite` ni `e2e-sprint` ni el motivo `sprint`. (C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16)
+  2. Se crea `packages/engine/src/sprint-cierre.ts` con:
+     - `export const KIND_SUITE = "x-suite"` y `export const KIND_E2E_SPRINT = "x-e2e-sprint"`.
+     - `export interface SprintDeFeature { slug; id; indice; tickets; cerrado; abiertos; sinSuite; sinE2ESprint }`.
+     - `export interface LecturaDeSprints { estado(id): string | null; ramaBase(): string; tipos(id): readonly string[] }`.
+     - `export function sprintsDeFeature(root, slug, lectura): SprintDeFeature[]`. Lee `tickets.yaml` con `previewTicketsYaml` y `decompositionTickets` de `@valmen/core`, igual que `packages/engine/src/provenance.ts:55-88`, en el orden de `decomposition.sprints`. Un sprint está `cerrado` si cada ticket da `cumplida` con `evaluarDependenciaDelRegistro` (`packages/engine/src/dependencias.ts:126-139`, es decir, entregado en el registro principal e integrado en la rama base). Si falta un ticket en el registro, el sprint no está cerrado. `abiertos` son los tickets que no están `closed`. `sinSuite` y `sinE2ESprint` son los abiertos sin evidencia `x-suite` o `x-e2e-sprint`.
+     - `export function grafoCerrado(sprints): boolean`.
+     Se agrega `export * from "./sprint-cierre.js";` en `packages/engine/src/index.ts`, junto a `./journey-next-step.js` (`:55`). (C2, C3, C6)
+  3. En `packages/engine/src/journey-next-step.ts`:
+     - `TipoDePasoDeJornada` (`:30-31`) suma `"suite"` y `"e2e-sprint"`. `ORDEN` (`:53-59`) queda `e2e-visual, suite, e2e-sprint, e2e, cerrar-feature, reporte, cerrada`. `PasoDeJornada` suma `readonly sprints: readonly string[]` (vacío si no aplica).
+     - Una sola `LecturaDeSprints` por llamada, con caché: el estado sale de `allDocuments(project.paths)` (`packages/engine/src/mutate.ts`), la rama base de `ramaBaseDelProyecto`, leída solo si hace falta, y los tipos de evidencia del `## Evidencia` de cada ticket.
+     - Dentro del bucle por feature (`:117-205`), después del E2E visual, se calcula `sprintsDeFeature`:
+       - Paso `suite`: uno por feature, si algún sprint cerrado tiene `sinSuite`. Nombra los sprints y los tickets, los comandos de `suiteCompletaDelProyecto(project.root)` (`packages/engine/src/suite-completa.ts:38`) entre comillas invertidas y unidos por « · », el aviso de correrla una sola vez en el checkout principal, `valmen add-evidence --id <ID> --kind x-suite --description "<comandos>: <resultado>" --reference <commit:…>` y que no se despacha el sprint siguiente hasta anexarla. Un comando en `noAutorizados` deja un aviso. Si `suiteCompletaDelProyecto` lanza, se captura y queda un aviso con su mensaje: no se emite el paso y el comando no se cae.
+       - Paso `e2e-sprint`: uno por cada sprint cerrado con `sinE2ESprint`, solo si `grafoCerrado` da falso (D-002). El texto pide una sola navegación sobre lo integrado por los flujos de sus tickets y `--kind x-e2e-sprint`.
+     - El paso `e2e` de la feature (`:164-180`) cambia de condición: ya no es `ids.every((id) => estados.has(id))`, sino `grafoCerrado(sprints)`. Nombra los tickets abiertos del grafo sin `x-e2e`. El texto no cambia.
+     - En la rama de jornada abierta (`:217-227`), con `olaAgotada(ola)`, se agrega un paso `suite` con `feature: null` para los tickets de `ola.entregados` que no están `closed`, no tienen `x-suite`, no los nombró ya un paso `suite` de sprint y no son de una feature omitida por `feature.md` inválido (D-004). El paso `reporte` queda solo si no hay ningún otro paso.
+     (C1, C2, C3, C4, C5, C6, C9, C10, C11, C12, C13, C14, C15, C16)
+  4. En `packages/engine/src/journey-wave.ts`:
+     - `MotivoDeEspera` (`:75-76`) suma `"sprint"`.
+     - En `calcularOlaDeJornada`, después del control de dependencias (`:337-368`) y antes de la ventana (`:370`), cada ticket con procedencia (`procedenciaDeTicket`) busca, con `sprintsDeFeature` en caché por slug, un sprint anterior de su feature (de índice menor) que esté cerrado y tenga `sinSuite` o `sinE2ESprint`. Si lo hay, queda en espera con motivo `sprint` y el detalle «Espera la suite completa y el E2E del sprint <S> de <slug>: faltan en <ids>.».
+     - La `LecturaDeSprints` reutiliza `estados` (`:221-226`) y `ramaBase` (`:255`).
+     (C7, C8)
+  5. Verde: `npx vitest run tests/cadencia-suite-sprint.test.ts`. (C1–C16)
+  6. Regresión, con la adaptación de fixtures que el pedido exige: el paso `suite` es comportamiento nuevo pedido por R-SPR-002, y estas pruebas fijan la lista exacta de pasos de un sprint cerrado o de una ola agotada. A cada una se le anexa `x-suite` en el fixture, para que siga probando lo mismo, sin cambiar ninguna aserción:
+     - `tests/jornada-siguiente-paso.test.ts:241-248` (C11–C12: `conEvidencia(SUELTO, "x-suite")`).
+     - `tests/jornada-siguiente-paso.test.ts:256-262` (C14: `conEvidencia(A, "x-suite")` y `conEvidencia(B, "x-suite")`).
+     - `tests/e2e-visual-por-ticket.test.ts:229-234` (C5: `conEvidencias` con `x-suite` en A y B).
+     - `tests/e2e-visual-por-ticket.test.ts:289-304` (C11: se suma `{ kind: "x-suite", … }` a las listas de `conEvidencias`).
+     Después se corre `npx vitest run tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/journey-wave.test.ts tests/journey-ola-cli.test.ts tests/regla-dependencia.test.ts tests/suite-proyecto.test.ts`. Si falla cualquier otra prueba existente, o una de estas por un motivo que no sea el paso `suite`, se detiene la implementación y se reporta en el ticket. (C17)
+  7. `npx tsc --build tsconfig.build.json`. (C18)
+  8. Entrega: el contrato va en `## Pruebas`, se marcan los criterios, se registra el consumo de IA, se corre `valmen secrets` y se hace el commit WIP en la rama del worktree con `git add` explícito de los cuatro archivos de código, las tres pruebas, el ticket y sus recibos, sin `tickets/index.md`.
+- Impactos declarados: ninguno. `sync_impact`, `migration_impact` y `docker_impact` están en falso: no hay datos sincronizados, orden de migración ni imagen que publicar. El cambio es una consulta de solo lectura del motor, y los registros ya escritos se leen igual.
+- Tamaño previsto: unas 680 líneas (280 de producción y 400 de pruebas, de ellas unas 20 de adaptación de fixtures), 18 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): se revierte el commit del ticket. No hay datos que deshacer: las evidencias `x-suite` y `x-e2e-sprint` que se hayan anexado siguen siendo entradas válidas de tipo propio y el motor anterior las ignora. Si ya se integraron FEATURE-ENGINE-EVIDENCIA-SUITE-SPRINT-20261109 o IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109, que dependen de este, se revierten primero.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -110,8 +127,42 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-SPR-002: La suite completa DEBE pedirse al cerrar cada sprint, no tras cada ola (solo la parte de «La jornada pide la suite y el E2E al cerrar el sprint y el E2E final de la feature»; el resto lo cubre IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109)
-- [ ] R-E2N-001: El E2E DEBE correr una vez por sprint sobre lo integrado y una vez al final de la feature
+- [ ] C1: Con solo parte de los tickets de un sprint entregados, el siguiente paso de la jornada no trae paso `suite` (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C2: Con todos los tickets de un sprint entregados e integrados, el siguiente paso trae un paso `suite` que nombra sus tickets abiertos (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C3: Un ticket entregado cuya rama `valmen/ticket-<slug>` no está integrada en la rama base deja su sprint sin paso `suite` (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C4: Con `full-suite-commands` declarada, el paso `suite` nombra esos comandos (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C5: Sin `full-suite-commands`, el paso `suite` nombra `npx vitest run` (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C6: Un ticket del sprint con evidencia `x-suite` no aparece en el paso `suite` (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C7: Con un sprint cerrado sin `x-suite` anexada, la ola deja en espera con motivo `sprint` al ticket listo del sprint siguiente de la feature (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C8: Con `x-suite` y `x-e2e-sprint` anexadas en los tickets abiertos del sprint cerrado, la ola ofrece como listo al ticket del sprint siguiente (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C9: Al cerrarse un sprint que no es el último del grafo, el siguiente paso trae un paso `e2e-sprint` con `--kind x-e2e-sprint` para sus tickets abiertos (R-E2N-001)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C10: Con los tickets de la feature que están en la jornada entregados y un sprint posterior del grafo sin entregar, el siguiente paso no trae paso `e2e` de la feature (R-E2N-001)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C11: Con todo el grafo entregado e integrado, el siguiente paso trae el paso `e2e` de la feature con `--kind x-e2e` (R-E2N-001)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C12: Con todo el grafo entregado e integrado, el siguiente paso no trae ningún paso `e2e-sprint` (R-E2N-001)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C13: En una jornada de tickets sueltos con la ola agotada, el siguiente paso trae un paso `suite` con los entregados sin `x-suite` en lugar del paso `reporte` (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C14: Con la suite de la ola agotada anexada en cada ticket entregado, el siguiente paso trae el paso `reporte` (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C15: Un `full-suite-commands` inválido deja en el siguiente paso un aviso que nombra la clave (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C16: Con un `full-suite-commands` inválido, `valmen journey next --wave` sale con código 0 (R-SPR-002)
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
+- [ ] C17: Las pruebas existentes de la jornada, la ola, la regla de dependencia y la suite del proyecto pasan con solo las cuatro adaptaciones de fixture declaradas en el paso 6
+      <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/journey-wave.test.ts tests/journey-ola-cli.test.ts tests/regla-dependencia.test.ts tests/suite-proyecto.test.ts -->
+- [ ] C18: El monorepo compila con los pasos y el motivo nuevos
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -182,6 +233,60 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:42:16.140Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Con qué tipo de evidencia se anexa el E2E de un sprint?\",\"eleccion\":\"x-e2e-sprint para el E2E del sprint; x-e2e queda para el E2E final de la feature\",\"alternativas\":[\"x-e2e para los dos, distinguidos por la descripción\",\"x-e2e para el sprint y x-e2e-feature para la feature\"],\"criterio\":\"Conserva lo que hoy significa x-e2e para el paso de la feature y para el reporte, sin reinterpretar evidencias ya escritas; el tipo propio ya lo acepta CUSTOM_EVIDENCE_KIND_RE\",\"fuente\":\"packages/engine/src/journey-next-step.ts:252-269; packages/engine/src/journey-report.ts:40; packages/core/src/contract.ts:253\",\"reversion\":\"Revertir el commit del ticket: ninguna evidencia escrita cambia de significado\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:42:16.934Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿El último sprint de la feature pide su E2E de sprint además del E2E de la feature?\",\"eleccion\":\"No: con todo el grafo entregado e integrado se pide solo el E2E de la feature (x-e2e), que recorre el pedido completo\",\"alternativas\":[\"Pedir los dos sobre el mismo commit\"],\"criterio\":\"El objetivo de la feature es que cada nivel pruebe una sola vez; el E2E del pedido completo cubre los flujos del último sprint\",\"fuente\":\".valmen/features/pruebas-por-nivel/feature.md:38-44; .valmen/features/pruebas-por-nivel/spec/p3-e2e/spec.md:6-10\",\"reversion\":\"Quitar la condición de grafo completo en el paso e2e-sprint\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:42:17.726Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Cuántos pasos de suite se piden si hay varios sprints cerrados sin suite en la misma feature?\",\"eleccion\":\"Un solo paso suite por feature que nombra los tickets de todos sus sprints cerrados sin x-suite\",\"alternativas\":[\"Un paso suite por sprint\"],\"criterio\":\"Una sola corrida en el checkout principal prueba todo lo integrado; dos suites a la vez se cuelgan\",\"fuente\":\"skills/corrida-orquestada/SKILL.md:47-49; .valmen/features/pruebas-por-nivel/feature.md:38-44\",\"reversion\":\"Emitir un paso por sprint en journey-next-step.ts\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:42:18.558Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿Qué tickets cubre la suite de la ola agotada?\",\"eleccion\":\"Los entregados y no cerrados de la jornada sin x-suite que no nombró ya un paso suite de sprint, vengan o no de una feature, salvo los de una feature omitida por feature.md inválido\",\"alternativas\":[\"Solo los tickets sueltos sin feature\",\"Ninguno fuera de los sueltos\"],\"criterio\":\"Ningún nivel pierde cobertura: un sprint con tickets fuera de la jornada no se cierra en ella y su código integrado quedaría sin suite\",\"fuente\":\".valmen/features/pruebas-por-nivel/feature.md:66; .valmen/features/pruebas-por-nivel/spec/p2-sprint/spec.md:23-26; packages/engine/src/journey-next-step.ts:120-127\",\"reversion\":\"Filtrar la suite de la ola agotada a los tickets sin procedencia\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:42:19.469Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-005\",\"pregunta\":\"¿Cuándo deja la ola en espera a un ticket por su sprint?\",\"eleccion\":\"Solo si un sprint anterior de la misma feature está cerrado (entregado e integrado) y le falta la suite o el E2E del sprint en algún ticket abierto; un sprint anterior abierto no frena\",\"alternativas\":[\"Esperar siempre a que el sprint anterior esté cerrado y probado\"],\"criterio\":\"Conservador con el despacho de hoy: la spec pide no despachar el sprint siguiente cuando el anterior cerró sin pruebas, y el orden entre sprints ya lo dan las dependencias del grafo\",\"fuente\":\".valmen/features/pruebas-por-nivel/spec/p2-sprint/spec.md:28-36; packages/engine/src/journey-wave.ts:337-380\",\"reversion\":\"Quitar el motivo sprint de calcularOlaDeJornada\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:45:14.550Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
