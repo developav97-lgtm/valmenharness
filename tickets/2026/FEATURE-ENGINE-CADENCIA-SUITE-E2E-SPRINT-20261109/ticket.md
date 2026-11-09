@@ -420,6 +420,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:57:03.141Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":17,\"borradas\":1,\"total\":18,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/journey-next-step.ts\",\"tests/cadencia-suite-sprint.test.ts\"]}"
   }
 ]
 ```
