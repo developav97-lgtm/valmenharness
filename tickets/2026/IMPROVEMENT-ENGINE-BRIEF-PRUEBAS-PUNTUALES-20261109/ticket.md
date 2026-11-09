@@ -364,6 +364,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:21:08.165Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-005\",\"pregunta\":\"¿Cómo se corrige POINT-001 (suite de S3 en rojo: tests/skill-corrida-relevo-retomar.test.ts C18 espera version 1.6.0)?\",\"eleccion\":\"Actualizar la versión esperada de C18 a 1.7.0, igual que D-004: la subida de versión es D-003 del plan aprobado y la aserción conserva su sentido\",\"alternativas\":[\"Revertir la subida de versión de corrida-orquestada; devolver el ticket a changes_requested\"],\"criterio\":\"C18 comprueba la versión vigente de skills/corrida-orquestada/SKILL.md, que D-003 sube a 1.7.0 a propósito; la prueba estaba fuera del conjunto de regresión del subagente y solo la vio la suite del sprint\",\"fuente\":\"DEL-20261109-001; tests/skill-corrida-relevo-retomar.test.ts:191; skills/corrida-orquestada/SKILL.md:4\",\"reversion\":\"Revertir esta línea y la versión de la skill a 1.6.0, con D-004\"}"
   }
 ]
 ```
