@@ -1,0 +1,104 @@
+feature: pruebas-por-nivel
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "El gate qa-mechanical corre una vez cada comando y agrupa los globs de ng-test.sh, y los esquemas del recibo, del criterio y de la configuración aceptan lo nuevo sin dejar de leer lo ya escrito"
+    tickets:
+      - id: IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109
+        title: El gate qa-mechanical corre una vez cada comando y agrupa los globs de ng-test
+        depends_on: []
+        estimated_lines: 450
+        estimated_criteria: 10
+      - id: FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109
+        title: El recibo guarda el árbol de código y el recibo del que se reutiliza
+        depends_on: []
+        estimated_lines: 280
+        estimated_criteria: 7
+      - id: FEATURE-CORE-CRITERIO-VERIFY-E2E-AMBIENTE-20261109
+        title: Un criterio puede declarar verify e2e-ambiente y los tickets viejos se siguen leyendo
+        depends_on: []
+        estimated_lines: 220
+        estimated_criteria: 6
+      - id: FEATURE-CORE-SUITE-PROYECTO-20261109
+        title: El proyecto declara los comandos de su suite completa
+        depends_on: []
+        estimated_lines: 260
+        estimated_criteria: 7
+  - id: S2
+    goal: "El gate reutiliza una corrida aprobada sobre el mismo árbol, la jornada pide la suite y el E2E al cerrar cada sprint y al final de la feature, y el E2E por ticket corre solo si se declara"
+    tickets:
+      - id: FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109
+        title: El gate reutiliza un qa-mechanical aprobado sobre el mismo árbol y comandos
+        depends_on:
+          - FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109
+          - IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109
+        estimated_lines: 620
+        estimated_criteria: 14
+      - id: FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109
+        title: La jornada pide la suite y el E2E al cerrar el sprint y el E2E final de la feature
+        depends_on:
+          - FEATURE-CORE-SUITE-PROYECTO-20261109
+        estimated_lines: 650
+        estimated_criteria: 15
+      - id: FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109
+        title: El ticket corre su E2E solo si lo declara y no se repite sobre el mismo commit
+        depends_on:
+          - FEATURE-CORE-CRITERIO-VERIFY-E2E-AMBIENTE-20261109
+        estimated_lines: 480
+        estimated_criteria: 11
+  - id: S3
+    goal: "La suite del sprint queda como evidencia en sus tickets y el brief y la skill piden solo las pruebas puntuales, sin repetir sin editar"
+    tickets:
+      - id: FEATURE-ENGINE-EVIDENCIA-SUITE-SPRINT-20261109
+        title: La suite del sprint queda como evidencia en cada ticket del sprint
+        depends_on:
+          - FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109
+        estimated_lines: 420
+        estimated_criteria: 9
+      - id: IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109
+        title: El brief y la skill piden solo las pruebas del ticket y no repetir sin editar
+        depends_on:
+          - FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109
+          - FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109
+        estimated_lines: 300
+        estimated_criteria: 8
+coverage:
+  - requirement: R-QAG-001
+    covered_by:
+      - IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109
+  - requirement: R-QAG-002
+    covered_by:
+      - IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109
+  - requirement: R-QAG-003
+    covered_by:
+      - FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109
+      - FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109
+  - requirement: R-SPR-001
+    covered_by:
+      - FEATURE-CORE-SUITE-PROYECTO-20261109
+  - requirement: R-SPR-002
+    covered_by:
+      - FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109
+      - IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109
+  - requirement: R-SPR-003
+    covered_by:
+      - FEATURE-ENGINE-EVIDENCIA-SUITE-SPRINT-20261109
+  - requirement: R-E2N-001
+    covered_by:
+      - FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109
+  - requirement: R-E2N-002
+    covered_by:
+      - FEATURE-CORE-CRITERIO-VERIFY-E2E-AMBIENTE-20261109
+      - FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109
+  - requirement: R-E2N-003
+    covered_by:
+      - FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109
+  - requirement: R-BRF-001
+    covered_by:
+      - IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109
+  - requirement: R-BRF-002
+    covered_by:
+      - IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109
+gaps: []
