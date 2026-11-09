@@ -230,6 +230,14 @@ Resultado local: 135 pruebas en verde en los siete archivos; tsc sin errores. Va
     "description": "npx vitest run (checkout principal, cierre de S1 y S2): 337 archivos, 6006 en verde, 49 omitidas, 2 en rojo previos y ajenos a la feature (tests/qa-agent.test.ts y tests/qa-por-politica.test.ts: autorización de prueba vencida por fecha, D-003 de IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109)",
     "reference": "commit:ca7c28087ff346d52be392add0a720362271cc73",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-09",
+    "kind": "x-e2e-sprint",
+    "description": ".valmen/features/pruebas-por-nivel/e2e/e2e-sprint-S2-20261109.md: E2E del sprint S2 en una copia de main con el CLI compilado (un segundo ticket reutiliza el qa-mechanical aprobado con reusedFrom y --force-reason vuelve a correr, la ola pide suite y E2E de sprint y deja S3 en espera por sprint, resume pide el E2E declarado y deja de pedirlo con x-e2e)",
+    "reference": "commit:ca7c28087ff346d52be392add0a720362271cc73",
+    "point_id": null
   }
 ]
 ```
@@ -446,6 +454,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:02:34.222Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```

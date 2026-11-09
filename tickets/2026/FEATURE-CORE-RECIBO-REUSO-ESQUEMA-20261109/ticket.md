@@ -219,6 +219,14 @@ Directorio: raíz del repositorio (worktree o checkout). Ambiente: Node 24, `npm
     "description": "npx vitest run (checkout principal, cierre de S1 y S2): 337 archivos, 6006 en verde, 49 omitidas, 2 en rojo previos y ajenos a la feature (tests/qa-agent.test.ts y tests/qa-por-politica.test.ts: autorización de prueba vencida por fecha, D-003 de IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109)",
     "reference": "commit:ca7c28087ff346d52be392add0a720362271cc73",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-09",
+    "kind": "x-e2e-sprint",
+    "description": ".valmen/features/pruebas-por-nivel/e2e/e2e-sprint-S1-20261109.md: E2E del sprint S1 en una copia de main con el CLI compilado (un comando repetido corre una vez, ng-test agrupa globs en {g1,g2}, el recibo guarda reuseKey y testedTree, verify e2e-ambiente se lee sin comando, doctor muestra la suite completa por defecto y declarada)",
+    "reference": "commit:ca7c28087ff346d52be392add0a720362271cc73",
+    "point_id": null
   }
 ]
 ```
@@ -381,6 +389,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:02:32.552Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
