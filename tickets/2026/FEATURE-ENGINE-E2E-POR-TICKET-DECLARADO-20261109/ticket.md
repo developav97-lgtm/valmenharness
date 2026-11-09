@@ -140,7 +140,16 @@ Directorio: raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claud
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-09",
+    "kind": "x-suite",
+    "description": "npx vitest run (checkout principal, cierre de S1 y S2): 337 archivos, 6006 en verde, 49 omitidas, 2 en rojo previos y ajenos a la feature (tests/qa-agent.test.ts y tests/qa-por-politica.test.ts: autorización de prueba vencida por fecha, D-003 de IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109)",
+    "reference": "commit:ca7c28087ff346d52be392add0a720362271cc73",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -310,6 +319,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":444,\"borradas\":8,\"total\":452,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"docs/03-GATES.md\",\"packages/engine/src/e2e-ticket.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/journey-next-step.ts\",\"packages/engine/src/next-step.ts\",\"skills/corrida-orquestada/referencias/cierre.md\",\"tests/e2e-por-ticket-declarado.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:59:41.014Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

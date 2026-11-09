@@ -166,7 +166,16 @@ Observado en rojo antes del cambio: C1, C3, C4, C6, C8, C9, C12 (C2, C5, C7, C10
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-09",
+    "kind": "x-suite",
+    "description": "npx vitest run (checkout principal, cierre de S1 y S2): 337 archivos, 6006 en verde, 49 omitidas, 2 en rojo previos y ajenos a la feature (tests/qa-agent.test.ts y tests/qa-por-politica.test.ts: autorización de prueba vencida por fecha, D-003 de IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109)",
+    "reference": "commit:ca7c28087ff346d52be392add0a720362271cc73",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -327,6 +336,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Se detiene la corrida por los 2 rojos de la suite completa tras integrar S1 (qa-agent.test.ts y qa-por-politica.test.ts)?\",\"eleccion\":\"Seguir: son rojos previos y ajenos a la feature; no se editan y se reportan al PO como hallazgo\",\"alternativas\":[\"Detener la corrida hasta que se corrija la prueba; editar la prueba (prohibido por la regla de pruebas existentes)\"],\"criterio\":\"La autorización de la prueba se crea con ahora=2026-10-06 y validDays 30 (vence 2026-11-05), pero qaAgentCommand evalúa con la fecha real; ningún ticket de la feature tocó qa-agent ni autorizaciones (git diff 1f211be4..faa70be1 -- packages solo trae command.ts, dynamic.ts, receipt.ts)\",\"fuente\":\"DEL-20261109-001; tests/qa-agent.test.ts:31; tests/qa-agent.test.ts:108; tests/qa-por-politica.test.ts:31\",\"reversion\":\"Detener la corrida y abrir el BUGFIX de la prueba antes de seguir\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:59:38.298Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
