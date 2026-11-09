@@ -8,6 +8,7 @@ El E2E de la feature se corre en el ambiente de pruebas que declaran las reglas 
 
 - Un defecto que el E2E encuentre vuelve como punto al ticket que lo causó; se corrige en su rama, se integra y el E2E se repite.
 - Sin ambiente de pruebas declarado, el E2E queda para la persona: se dice por qué y el reporte lo nombra. No se inventa un ambiente ni se corre contra producción.
+- El ticket que declara `verify: e2e-ambiente` en un criterio corre su E2E propio cuando el «Siguiente paso de la jornada» lo nombra (`e2e-ticket`); se anexa con `--kind x-e2e --reference <commit:…>` y no se repite sobre un commit con el mismo código (sin contar `tickets/` ni `.valmen/`).
 
 ## 2. El E2E visual de cada ticket de pantalla
 

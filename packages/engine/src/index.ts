@@ -63,6 +63,7 @@ export * from "./execution-status.js";
 export * from "./diff.js";
 export * from "./rutas-tocadas.js";
 export { motivoDeArbolNoVigente } from "./arbol-probado.js";
+export { criteriosE2EAmbiente, evidenciaE2EVigente, e2ePropioPendiente } from "./e2e-ticket.js";
 export { revisionPendiente } from "./revision-exigida.js";
 export * from "./drift.js";
 export * from "./secrets.js";

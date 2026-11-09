@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109
 title: El ticket corre su E2E solo si lo declara y no se repite sobre el mismo commit
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -81,35 +81,35 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: En `awaiting_user_tests`, un ticket con un criterio `verify: e2e-ambiente` y sin evidencia `x-e2e` recibe un paso que pide su E2E con `--kind x-e2e` (R-E2N-002)
+- [x] C1: En `awaiting_user_tests`, un ticket con un criterio `verify: e2e-ambiente` y sin evidencia `x-e2e` recibe un paso que pide su E2E con `--kind x-e2e` (R-E2N-002)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C1:" -->
-- [ ] C2: El paso del E2E propio nombra por su etiqueta `Cn` el criterio que declara `verify: e2e-ambiente` (R-E2N-002)
+- [x] C2: El paso del E2E propio nombra por su etiqueta `Cn` el criterio que declara `verify: e2e-ambiente` (R-E2N-002)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C2:" -->
-- [ ] C3: En `qa_approved`, el paso del E2E propio pendiente va antes del paso de `preparar_cierre` (R-E2N-002)
+- [x] C3: En `qa_approved`, el paso del E2E propio pendiente va antes del paso de `preparar_cierre` (R-E2N-002)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C3:" -->
-- [ ] C4: Un ticket sin criterio `verify: e2e-ambiente` recibe en `awaiting_user_tests`, `in_qa` y `qa_approved` el mismo siguiente paso que antes del cambio (R-E2N-002)
+- [x] C4: Un ticket sin criterio `verify: e2e-ambiente` recibe en `awaiting_user_tests`, `in_qa` y `qa_approved` el mismo siguiente paso que antes del cambio (R-E2N-002)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C4:" -->
-- [ ] C5: Una evidencia `x-e2e` con `commit:<HEAD>` sobre un árbol sin cambios de código hace que el siguiente paso no pida el E2E propio (R-E2N-003)
+- [x] C5: Una evidencia `x-e2e` con `commit:<HEAD>` sobre un árbol sin cambios de código hace que el siguiente paso no pida el E2E propio (R-E2N-003)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C5:" -->
-- [ ] C6: Una evidencia `x-e2e` sobre un commit seguido solo de commits de `tickets/` y `.valmen/` hace que el siguiente paso no pida el E2E propio (R-E2N-003)
+- [x] C6: Una evidencia `x-e2e` sobre un commit seguido solo de commits de `tickets/` y `.valmen/` hace que el siguiente paso no pida el E2E propio (R-E2N-003)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C6:" -->
-- [ ] C7: Una evidencia `x-e2e` sobre un commit cuyo código difiere del árbol actual hace que el siguiente paso pida el E2E propio otra vez (D-001)
+- [x] C7: Una evidencia `x-e2e` sobre un commit cuyo código difiere del árbol actual hace que el siguiente paso pida el E2E propio otra vez (D-001)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C7:" -->
-- [ ] C8: Una evidencia `x-e2e` cuya referencia no es `commit:<sha>` no cuenta como vigente para el E2E propio (D-003)
+- [x] C8: Una evidencia `x-e2e` cuya referencia no es `commit:<sha>` no cuenta como vigente para el E2E propio (D-003)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C8:" -->
-- [ ] C9: `siguientePasoDeJornada` devuelve un paso `e2e-ticket` para un ticket entregado de la jornada con un criterio `verify: e2e-ambiente` y sin evidencia vigente (R-E2N-002)
+- [x] C9: `siguientePasoDeJornada` devuelve un paso `e2e-ticket` para un ticket entregado de la jornada con un criterio `verify: e2e-ambiente` y sin evidencia vigente (R-E2N-002)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C9:" -->
-- [ ] C10: `siguientePasoDeJornada` no devuelve un paso `e2e-ticket` para un ticket entregado sin criterio `verify: e2e-ambiente` (R-E2N-002)
+- [x] C10: `siguientePasoDeJornada` no devuelve un paso `e2e-ticket` para un ticket entregado sin criterio `verify: e2e-ambiente` (R-E2N-002)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C10:" -->
-- [ ] C11: Con un paso `e2e-ticket` pendiente, el siguiente paso de una jornada con la ola agotada no pide el reporte (R-E2N-002)
+- [x] C11: Con un paso `e2e-ticket` pendiente, el siguiente paso de una jornada con la ola agotada no pide el reporte (R-E2N-002)
       <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C11:" -->
-- [ ] C12: Las pruebas existentes del siguiente paso del ticket, de la jornada, del E2E visual y de la receta de cierre pasan sin editarse
+- [x] C12: Las pruebas existentes del siguiente paso del ticket, de la jornada, del E2E visual y de la receta de cierre pasan sin editarse
       <!-- test: npx vitest run tests/next-step.test.ts tests/next-step-wip.test.ts tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/skill-corrida-e2e-visual.test.ts tests/mcp-resumen-siguiente-paso.test.ts tests/criterio-verify-e2e-ambiente.test.ts -->
-- [ ] C13: El monorepo compila con `tsc --build`
+- [x] C13: El monorepo compila con `tsc --build`
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C14: `docs/03-GATES.md` describe cuándo el siguiente paso pide el E2E propio de un ticket
+- [x] C14: `docs/03-GATES.md` describe cuándo el siguiente paso pide el E2E propio de un ticket
       <!-- verify: manual -->
-- [ ] C15: La receta `corrida-orquestada/referencias/cierre.md` describe el E2E propio del ticket que declara `verify: e2e-ambiente`
+- [x] C15: La receta `corrida-orquestada/referencias/cierre.md` describe el E2E propio del ticket que declara `verify: e2e-ambiente`
       <!-- verify: manual -->
 
 ## Puntos
@@ -120,11 +120,16 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan: `packages/engine/src/e2e-ticket.ts` (nuevo), ramas de entrega de `next-step.ts`, bloque `e2e-ticket` en `journey-next-step.ts`, exportación en `index.ts`, `tests/e2e-por-ticket-declarado.test.ts`, párrafo en `docs/03-GATES.md` y viñeta en `cierre.md` (catálogo `skills/` y copia `.valmen/skills/`, proyectada con `valmen sync` ejecutado desde el worktree: `npx valmen` resuelve al checkout principal y su catálogo no trae el cambio). Rojo observado sin las ramas de `next-step.ts` y `journey-next-step.ts`: C1, C2, C3, C7, C8, C9 y C11 fallan; C4, C5, C6 y C10 pasan antes y después.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claude/worktrees/ticket-e2e-por-ticket-declarado`). Ambiente: Node 24, `git` en el PATH; sin red ni servicios.
+
+- `npx vitest run tests/e2e-por-ticket-declarado.test.ts` — esperado: 11 pruebas en verde (C1–C11).
+- `npx vitest run tests/next-step.test.ts tests/next-step-wip.test.ts tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/skill-corrida-e2e-visual.test.ts tests/mcp-resumen-siguiente-paso.test.ts tests/criterio-verify-e2e-ambiente.test.ts` — esperado: todo en verde sin editar pruebas existentes (C12). También en verde: `skill-corrida-orquestada`, `skill-corrida-relevo-retomar`, `skills-publicadas`, `skill-presupuesto`, `formato-prettier`.
+- `npx tsc --build tsconfig.build.json` — esperado: sin salida (C13).
+- Manual (C14, C15): leer el párrafo de `verify: e2e-ambiente` en `docs/03-GATES.md` y la viñeta nueva de `skills/corrida-orquestada/referencias/cierre.md` §1 (idéntica en `.valmen/skills/`, `valmen sync --check` en 0).
 
 ## QA
 
@@ -153,7 +158,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-09",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet-5-5",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -253,6 +274,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:29:52.494Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:34:41.458Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:34:42.223Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
