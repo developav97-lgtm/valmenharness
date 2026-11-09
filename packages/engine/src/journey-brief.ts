@@ -9,12 +9,15 @@ import { existsSync } from "node:fs";
 
 import { type ClienteDeSesion, type FaseDeSesion } from "@valmen/adapter";
 import { parseTicket } from "@valmen/core";
+import { extractCriteriaSpecs, partirComando } from "@valmen/gate";
 
 import { codeReviewExigida, findTicket, type RegistryPaths } from "./discovery.js";
+import { testCommands } from "./gate.js";
 import { renderNextStep } from "./next-step.js";
 import { type AuthorizedProject } from "./project-resolution.js";
 import { buildResumeContext, renderFases, type ResumeContext } from "./resume.js";
 import { worktreeDelTicket, type WorktreeSugerido } from "./journey-wave.js";
+import { suiteCompletaDelProyecto } from "./suite-completa.js";
 
 /** Estados desde los que un subagente puede arrancar. */
 export const ESTADOS_LANZABLES = [
@@ -46,6 +49,13 @@ export interface CompuertaDelBrief {
   readonly pasoCompuesto: string | null;
 }
 
+/** Las pruebas puntuales de un ticket: los comandos `test:` de sus criterios y lo que no se corre entero. */
+export interface PruebasPuntuales {
+  readonly comandos: readonly string[];
+  /** Las ampliaciones prohibidas (módulo o app entera de un comando del ticket). */
+  readonly ampliaciones: readonly string[];
+}
+
 export interface BriefDeSubagente {
   readonly ticketId: string;
   readonly titulo: string;
@@ -70,6 +80,8 @@ export interface BriefDeSubagente {
    * subagente no tenga que releerlos del ticket. `null` en las demás fases.
    */
   readonly traspaso: { readonly plan: string; readonly criterios: string } | null;
+  /** Los comandos `test:` de los criterios, una vez cada uno; `null` fuera de la fase de implementación. */
+  readonly pruebasPuntuales: PruebasPuntuales | null;
   readonly contratoDeEntrega: readonly string[];
   readonly prohibiciones: readonly string[];
   /** Solo en un ticket SECURITY: lo que queda para una persona. */
@@ -116,6 +128,11 @@ export function armarBriefDeSubagente(request: ArmarBriefRequest): BriefDeSubage
       })
     : null;
 
+  const pruebasPuntuales =
+    traspaso === null
+      ? null
+      : pruebasPuntualesDe(traspaso.criterios, testCommands(project.root));
+
   return Object.freeze({
     ticketId,
     titulo: ticket.fields.title,
@@ -137,8 +154,9 @@ export function armarBriefDeSubagente(request: ArmarBriefRequest): BriefDeSubage
     skills: resume.nextStep.skills,
     compuertas: compuertasPorFase(ticketId, codeReviewExigida(project.root)),
     traspaso,
+    pruebasPuntuales,
     contratoDeEntrega: contratoDeEntrega(ticketId),
-    prohibiciones: prohibiciones(project.root, worktree),
+    prohibiciones: prohibiciones(project.root, worktree, nombreDeLaSuite(project.root)),
     bloqueSecurity: esSecurity ? bloqueSecurity() : [],
   });
 }
@@ -198,6 +216,18 @@ export function renderBriefDeSubagente(brief: BriefDeSubagente): string {
       "Criterios de aceptación:",
       brief.traspaso.criterios,
     );
+    if (brief.pruebasPuntuales !== null) {
+      const { comandos, ampliaciones } = brief.pruebasPuntuales;
+      lineas.push("", "Pruebas puntuales del ticket (las de sus criterios, una vez cada una):");
+      if (comandos.length === 0) {
+        lineas.push("- Ningún criterio declara `test:`: no hay comando de prueba que correr.");
+      } else {
+        for (const comando of comandos) lineas.push(`- ${comando}`);
+        if (ampliaciones.length > 0) {
+          lineas.push(`No corras enteros: ${ampliaciones.map((a) => `\`${a}\``).join(", ")}.`);
+        }
+      }
+    }
   }
 
   lineas.push(
@@ -348,11 +378,57 @@ function contratoDeEntrega(ticketId: string): string[] {
   ];
 }
 
-function prohibiciones(raiz: string, worktree: WorktreeSugerido): string[] {
+/**
+ * Los comandos `test:` de los criterios, sin repetir y en orden, y las ampliaciones que no se
+ * corren: el prefijo de `test-commands` con el que empieza cada comando, sin argumentos, y, si el
+ * primer argumento es una etiqueta con puntos sin barra, ese prefijo más su primer segmento.
+ */
+export function pruebasPuntualesDe(
+  criterios: string,
+  permitidos: readonly string[],
+): PruebasPuntuales {
+  const comandos: string[] = [];
+  const ampliaciones: string[] = [];
+  const agregar = (lista: string[], valor: string): void => {
+    if (!lista.includes(valor)) lista.push(valor);
+  };
+  for (const spec of extractCriteriaSpecs(criterios)) {
+    if (spec.command === null) continue;
+    const comando = spec.command.trim();
+    agregar(comandos, comando);
+    const partes = partirComando(comando);
+    for (const permitido of permitidos) {
+      const prefijo = partirComando(permitido);
+      if (prefijo.length === 0 || prefijo.length > partes.length) continue;
+      if (!prefijo.every((p, i) => p === partes[i])) continue;
+      agregar(ampliaciones, prefijo.join(" "));
+      const etiqueta = partes[prefijo.length];
+      if (etiqueta !== undefined && etiqueta.includes(".") && !etiqueta.includes("/")) {
+        agregar(ampliaciones, `${prefijo.join(" ")} ${etiqueta.split(".")[0]}`);
+      }
+      break;
+    }
+  }
+  return Object.freeze({ comandos, ampliaciones });
+}
+
+/** La suite completa del proyecto nombrada; si su configuración es ilegible, de forma genérica. */
+function nombreDeLaSuite(raiz: string): string {
+  try {
+    return suiteCompletaDelProyecto(raiz)
+      .comandos.map((c) => `\`${c}\``)
+      .join(" y ");
+  } catch {
+    return "la suite completa del proyecto";
+  }
+}
+
+function prohibiciones(raiz: string, worktree: WorktreeSugerido, suite: string): string[] {
   return [
     "No apruebes nada que decida una persona: la aprobación del plan sin autorización vigente, la QA, el cierre, un release ni un despliegue. Si una compuerta da REVIEW o BLOCK, detente y reporta; no la fuerces.",
     `No toques el checkout principal (${raiz}) ni otros worktrees: trabajas solo en ${worktree.ruta}.`,
-    "No corras `npx vitest run` sin archivos: corre solo los archivos de prueba del ticket y los que tu cambio pueda romper. La suite completa la corre el orquestador al integrar.",
+    `No corras ${suite} sin archivos ni el módulo o la app entera de un comando del ticket: corre solo los archivos de prueba del ticket, los comandos de sus criterios. La suite completa es del sprint: la corre el orquestador al cerrar el sprint.`,
+    "No repitas un comando de prueba sin haber editado archivos desde su última corrida: no prueba nada nuevo, y `valmen gate qa-mechanical` reutiliza el recibo aprobado sobre el mismo árbol de código.",
     "No hagas push, merge, tag ni despliegue.",
     "No edites eventos, puntos, ciclos de QA, evidencia ni cierres ya registrados: son append-only.",
   ];

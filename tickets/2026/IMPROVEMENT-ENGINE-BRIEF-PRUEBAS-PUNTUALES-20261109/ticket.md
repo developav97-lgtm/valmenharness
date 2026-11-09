@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109
 title: El brief y la skill piden solo las pruebas del ticket y no repetir sin editar
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -87,35 +87,35 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-BRF-001): El brief de implementación lista cada comando `test:` de los criterios del ticket una sola vez.
+- [x] C1 (R-BRF-001): El brief de implementación lista cada comando `test:` de los criterios del ticket una sola vez.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C2 (R-BRF-001): Con un criterio `python manage.py test ModInventory.tests.test_x`, el brief prohíbe correr `python manage.py test ModInventory` entero.
+- [x] C2 (R-BRF-001): Con un criterio `python manage.py test ModInventory.tests.test_x`, el brief prohíbe correr `python manage.py test ModInventory` entero.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C3 (R-BRF-001): El brief prohíbe correr los comandos de `full-suite-commands` del proyecto.
+- [x] C3 (R-BRF-001): El brief prohíbe correr los comandos de `full-suite-commands` del proyecto.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C4 (R-BRF-002): El brief pide no volver a correr un comando de prueba sin haber editado archivos desde su última corrida.
+- [x] C4 (R-BRF-002): El brief pide no volver a correr un comando de prueba sin haber editado archivos desde su última corrida.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C5 (R-BRF-002): El brief dice que `qa-mechanical` reutiliza el recibo aprobado sobre el mismo árbol de código.
+- [x] C5 (R-BRF-002): El brief dice que `qa-mechanical` reutiliza el recibo aprobado sobre el mismo árbol de código.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C6 (R-BRF-002): En un proyecto cuyo `full-suite-commands` no es vitest, el brief de un ticket con criterios `ng-test.sh` no nombra `npx vitest run`.
+- [x] C6 (R-BRF-002): En un proyecto cuyo `full-suite-commands` no es vitest, el brief de un ticket con criterios `ng-test.sh` no nombra `npx vitest run`.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C7 (R-SPR-002): El brief dice que la suite completa la corre el orquestador al cerrar el sprint.
+- [x] C7 (R-SPR-002): El brief dice que la suite completa la corre el orquestador al cerrar el sprint.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C8 (R-SPR-002): La skill `corrida-orquestada` pide la suite completa al cerrar el sprint.
+- [x] C8 (R-SPR-002): La skill `corrida-orquestada` pide la suite completa al cerrar el sprint.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C9 (R-SPR-002): La skill `corrida-orquestada` ya no pide la suite tras integrar cada ola.
+- [x] C9 (R-SPR-002): La skill `corrida-orquestada` ya no pide la suite tras integrar cada ola.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C10 (R-BRF-001): La skill `pruebas-unitarias` pide correr solo las pruebas puntuales del ticket.
+- [x] C10 (R-BRF-001): La skill `pruebas-unitarias` pide correr solo las pruebas puntuales del ticket.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C11 (R-BRF-002): La skill `pruebas-unitarias` pide no repetir una prueba sin haber editado.
+- [x] C11 (R-BRF-002): La skill `pruebas-unitarias` pide no repetir una prueba sin haber editado.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C12 (D-002): Con un `full-suite-commands` ilegible, el brief se imprime nombrando la suite completa del proyecto de forma genérica.
+- [x] C12 (D-002): Con un `full-suite-commands` ilegible, el brief se imprime nombrando la suite completa del proyecto de forma genérica.
       <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
-- [ ] C13: Las siete pruebas existentes de regresión que leen el brief o el catálogo de skills siguen en verde.
+- [x] C13: Las siete pruebas existentes de regresión que leen el brief o el catálogo de skills siguen en verde.
       <!-- test: npx vitest run tests/journey-brief.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-publicadas.test.ts tests/skills-catalogo-tope.test.ts tests/plantillas-compactas.test.ts tests/skill-referencias.test.ts tests/skills.test.ts -->
-- [ ] C14: El monorepo compila sin errores de tipos.
+- [x] C14: El monorepo compila sin errores de tipos.
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C15: La copia de las dos skills en `.valmen/skills/` queda igual al catálogo (`valmen sync --check` sale en 0).
+- [x] C15: La copia de las dos skills en `.valmen/skills/` queda igual al catálogo (`valmen sync --check` sale en 0).
       <!-- verify: manual -->
 
 ## Puntos
@@ -126,11 +126,18 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan: `packages/engine/src/journey-brief.ts` (`pruebasPuntualesDe`, campo `pruebasPuntuales`, bloque «Pruebas puntuales del ticket», prohibiciones con la suite del proyecto y la línea de no repetir), `skills/pruebas-unitarias/SKILL.md` (1.3.0, sección «Qué se corre»), `skills/corrida-orquestada/SKILL.md` (1.7.0, suite al cerrar el sprint; recortados ~110 B de frases redundantes para no pasar `skill-budget`), copias proyectadas con `valmen sync`.
+
+Desviación a ratificar: `tests/skill-corrida-orquestada.test.ts` además de `:115` (declarado) cambia `:57` de `1\.6\.0` a `1\.7\.0`, consecuencia directa del bump de versión D-003.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: la raíz del worktree (o del repositorio tras integrar). Sin requisitos de ambiente.
+
+1. `npx vitest run tests/brief-pruebas-puntuales.test.ts` — esperado: 6 pruebas en verde (en rojo sin el cambio; observado antes de implementar).
+2. `npx vitest run tests/journey-brief.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-publicadas.test.ts tests/skills-catalogo-tope.test.ts tests/plantillas-compactas.test.ts tests/skill-referencias.test.ts tests/skills.test.ts` — esperado: 7 archivos en verde.
+3. `npx tsc --build tsconfig.build.json` — esperado: sin errores.
+4. `valmen sync --check` — esperado: salida 0.
 
 ## QA
 
@@ -250,6 +257,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:16:11.009Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```

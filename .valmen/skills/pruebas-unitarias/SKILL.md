@@ -1,7 +1,7 @@
 ---
 name: pruebas-unitarias
 description: Usar al cambiar comportamiento de backend o frontend, corregir una regresión o preparar las pruebas de un ticket, y al armar la entrega verificable para el responsable.
-version: 1.2.0
+version: 1.3.0
 origen: valmen
 ---
 
@@ -27,6 +27,10 @@ Cuando el comportamiento pedido admite una prueba ejecutable y determinista, se 
 - No se agregan otras: una prueba por regla pedida más una de regresión por comando tocado, y nada más. La caracterización previa solo cuando se mueve código sin cambiar comportamiento. Si no hay prueba ejecutable posible, el ticket dice por qué y se corren las verificaciones funcionales que apliquen.
 
 Una prueba que ya existía y se pone en rojo durante el cambio **no se edita, no se borra ni se omite** para que pase: se detiene la implementación y se reporta en el ticket la prueba, su salida y la hipótesis. Solo se modifica si el plan aprobado declara que el pedido cambia a propósito ese comportamiento, y el cambio se cita en el ticket.
+
+## Qué se corre
+
+Solo las pruebas puntuales del ticket: los comandos de sus criterios, no un módulo ni una app entera ni la suite completa, que es del sprint. No se repite un comando sin haber editado archivos desde su última corrida: no prueba nada nuevo.
 
 ## Diseño de pruebas
 

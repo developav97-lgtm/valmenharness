@@ -54,7 +54,7 @@ afterEach(() => {
 describe("la skill en el catálogo", () => {
   it("C1: declara nombre, versión y origen", () => {
     expect(texto).toMatch(/^name:\s*corrida-orquestada$/m);
-    expect(texto).toMatch(/^version:\s*1\.6\.0$/m);
+    expect(texto).toMatch(/^version:\s*1\.7\.0$/m);
     expect(texto).toMatch(/^origen:\s*valmen$/m);
   });
 
@@ -112,7 +112,7 @@ describe("lo que manda", () => {
   });
 
   it("C11: la suite completa corre una sola vez, tras integrar", () => {
-    expect(t).toMatch(/Tras integrar la ola/);
+    expect(t).toMatch(/Al cerrar el sprint/);
     expect(t).toContain("`npx vitest run`");
     expect(t).toMatch(/una sola vez/);
   });
