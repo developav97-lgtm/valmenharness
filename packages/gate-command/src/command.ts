@@ -368,23 +368,60 @@ export function runCommandCheck(
 /** Los runners que aceptan varias etiquetas de prueba en una sola invocación. */
 const RUNNERS_AGRUPABLES = /manage\.py\s+test\b|\bpytest\b/;
 
+/** Un programa o argumento que termina en `ng-test.sh` es el script de Karma de SaiOpenCloud. */
+const ES_NG_TEST = /(^|\/)ng-test\.sh$/;
+
+/** Solo se agrupa un glob con comodín y sin llaves ni comas: `todas` y una ruta fija corren solos. */
+function esGlobAgrupable(etiqueta: string): boolean {
+  return /[*?[]/.test(etiqueta) && !/[{},]/.test(etiqueta);
+}
+
 /**
- * La clave con la que se agrupan los checks de criterios que solo difieren en la
- * última etiqueta, o `null` si el check no se agrupa.
+ * La clave con la que se agrupan los checks de criterios que solo difieren en una
+ * etiqueta, y la posición de esa etiqueta en `[command, ...args]`; o `null` si el
+ * check no se agrupa.
  *
  * Solo se agrupan los de un runner que acepta varias etiquetas, que esperan salir
- * con 0, que no son elecciones y que no recolectan evidencia propia.
+ * con 0, que no son elecciones y que no recolectan evidencia propia. Para
+ * `manage.py test` y `pytest` la etiqueta es la última; para `ng-test.sh`, el
+ * argumento que sigue al script, y lo que va antes y después (el proyecto) entra
+ * en la clave.
  */
-function claveDeGrupo(check: CommandCheck): string | null {
+function claveDeGrupo(check: CommandCheck): { clave: string; pos: number } | null {
   const args = check.args ?? [];
   if (!esCriterio(check.propositionId) || args.length === 0) return null;
   if ((check.expectExitCode ?? 0) !== 0 || check.as === "choice") return null;
   if (check.artifactDirs !== undefined) return null;
+  const todo = [check.command, ...args];
+  const iScript = todo.findIndex((parte) => ES_NG_TEST.test(parte));
+  if (iScript !== -1) {
+    const pos = iScript + 1;
+    const etiqueta = todo[pos];
+    if (etiqueta === undefined || !esGlobAgrupable(etiqueta)) return null;
+    const resto = todo.filter((_, i) => i !== pos);
+    return { clave: JSON.stringify([check.cwd ?? "", "ng-test", resto]), pos };
+  }
   const prefijo = [check.command, ...args.slice(0, -1)].join(" ");
   if (!RUNNERS_AGRUPABLES.test(prefijo)) return null;
   const ultima = args[args.length - 1] ?? "";
   if (ultima.startsWith("-")) return null;
-  return JSON.stringify([check.cwd ?? "", prefijo]);
+  return { clave: JSON.stringify([check.cwd ?? "", prefijo]), pos: todo.length - 1 };
+}
+
+/** Lo que hace a dos checks de criterio «el mismo comando»; `null` si no es de criterio. */
+function claveDeIdentidad(check: CommandCheck): string | null {
+  if (!esCriterio(check.propositionId)) return null;
+  return JSON.stringify([
+    check.cwd ?? null,
+    check.command,
+    check.args ?? [],
+    check.expectExitCode ?? 0,
+    check.timeoutMs ?? null,
+    check.artifactDirs ?? null,
+    check.as ?? null,
+    check.onSuccess ?? null,
+    check.onFailure ?? null,
+  ]);
 }
 
 /**
@@ -397,17 +434,21 @@ function claveDeGrupo(check: CommandCheck): string | null {
  */
 function correrGrupo(
   grupo: readonly CommandCheck[],
+  pos: number,
   options: { readonly root: string },
 ): CommandCheckResult[] | null {
   const base = grupo[0];
   if (base === undefined) return null;
-  const etiquetas = grupo.map((check) => {
-    const args = check.args ?? [];
-    return args[args.length - 1] ?? "";
-  });
+  const etiquetaDe = (check: CommandCheck): string => [check.command, ...(check.args ?? [])][pos] ?? "";
+  const etiquetas = grupo.map(etiquetaDe);
+  const esNg = [base.command, ...(base.args ?? [])].some((parte) => ES_NG_TEST.test(parte));
+  // `ng-test.sh` recibe los globs en un solo argumento entre llaves.
+  const unidas = esNg ? [`{${etiquetas.join(",")}}`] : etiquetas;
+  const args = [...(base.args ?? [])];
+  args.splice(pos - 1, 1, ...unidas);
   const conjunto: CommandCheck = {
     ...base,
-    args: [...(base.args ?? []).slice(0, -1), ...etiquetas],
+    args,
     timeoutMs: grupo.reduce((total, check) => total + (check.timeoutMs ?? 30_000), 0),
   };
   let resultado: CommandCheckResult;
@@ -465,16 +506,34 @@ export function evaluateWithCommands(
     }
   }
 
-  const grupos = new Map<string, CommandCheck[]>();
+  // Un comando de criterio declarado por varios criterios corre una sola vez: el
+  // primero lo representa y los demás copian su desenlace.
+  const representante = new Map<CommandCheck, CommandCheck>();
+  const vistos = new Map<string, CommandCheck>();
   for (const check of checks) {
-    const grupoDelCheck = claveDeGrupo(check);
-    if (grupoDelCheck === null) continue;
-    grupos.set(grupoDelCheck, [...(grupos.get(grupoDelCheck) ?? []), check]);
+    const k = claveDeIdentidad(check);
+    const previo = k === null ? undefined : vistos.get(k);
+    if (k !== null && previo !== undefined) {
+      representante.set(check, previo);
+    } else {
+      if (k !== null) vistos.set(k, check);
+      representante.set(check, check);
+    }
+  }
+
+  const grupos = new Map<string, { pos: number; checks: CommandCheck[] }>();
+  for (const check of checks) {
+    if (representante.get(check) !== check) continue;
+    const g = claveDeGrupo(check);
+    if (g === null) continue;
+    const existente = grupos.get(g.clave);
+    if (existente === undefined) grupos.set(g.clave, { pos: g.pos, checks: [check] });
+    else existente.checks.push(check);
   }
   const agrupados = new Map<CommandCheck, CommandCheckResult>();
-  for (const grupo of grupos.values()) {
+  for (const { pos, checks: grupo } of grupos.values()) {
     if (grupo.length < 2) continue;
-    const resultados = correrGrupo(grupo, options);
+    const resultados = correrGrupo(grupo, pos, options);
     if (resultados === null) continue;
     grupo.forEach((check, i) => {
       const resultado = resultados[i];
@@ -482,11 +541,23 @@ export function evaluateWithCommands(
     });
   }
 
+  type Desenlace = { result: CommandCheckResult } | { error: unknown };
+  const desenlaces = new Map<CommandCheck, Desenlace>();
+
   for (const check of checks) {
+    const rep = representante.get(check) ?? check;
+    let desenlace = desenlaces.get(rep);
+    if (desenlace === undefined) {
+      try {
+        desenlace = { result: agrupados.get(rep) ?? runCommandCheck(rep, options) };
+      } catch (caught) {
+        desenlace = { error: caught };
+      }
+      desenlaces.set(rep, desenlace);
+    }
     let result: CommandCheckResult;
-    try {
-      result = agrupados.get(check) ?? runCommandCheck(check, options);
-    } catch (caught) {
+    if ("error" in desenlace) {
+      const caught = desenlace.error;
       const error = caught as Error;
       // Un comando de criterio que no existe o se agotó no probó nada: es una falla
       // del entorno y se revisa, no un error que detiene toda la compuerta. Los checks
@@ -513,6 +584,15 @@ export function evaluateWithCommands(
       });
       continue;
     }
+    result =
+      rep === check
+        ? desenlace.result
+        : {
+            ...desenlace.result,
+            propositionId: check.propositionId,
+            description: check.description,
+            durationMs: 0,
+          };
 
     results.push(result);
     if (result.environmentFailure !== undefined && esCriterio(check.propositionId)) {
