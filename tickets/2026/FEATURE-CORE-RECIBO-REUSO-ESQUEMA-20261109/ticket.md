@@ -4,7 +4,7 @@ id: FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109
 title: El recibo guarda el árbol de código y el recibo del que se reutiliza
 type: FEATURE
 module: CORE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -278,6 +278,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:15:24.357Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:647809887d0b036a9a6b3ad7a1bd9ef3ae4739aca9045ae1ae4e5047c7271735\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261109-FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109-plan-1\",\"receiptStateHash\":\"sha256:f88677bb81ee9807f903b0c73eb09090407b1071a9c92314bfca2087888613c1\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:15:27.448Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:647809887d0b036a9a6b3ad7a1bd9ef3ae4739aca9045ae1ae4e5047c7271735."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:15:27.448Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
