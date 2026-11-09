@@ -4,7 +4,7 @@ id: FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109
 title: El recibo guarda el árbol de código y el recibo del que se reutiliza
 type: FEATURE
 module: CORE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -132,27 +132,21 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código y su veredicto cierra la transición `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisiones del agente: D-001 (la huella usa `testedTree.hash`, no `git write-tree`) y D-002 (campos de cada comando que entran en la huella), registradas con `valmen agent-decision`.
+- Alcance y exclusiones: solo `packages/gate/src/receipt.ts` (tipos y funciones puras, exportados por `packages/gate/src/index.ts:14` con `export *`) y un archivo de pruebas nuevo, `tests/recibo-reuso-esquema.test.ts`. No se toca `packages/engine/src/gate.ts` ni `code-review.ts` (calcular la huella al correr, buscar el recibo en otros tickets, saltarse los comandos y escribir `reusedFrom` es de FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109), ni `@valmen/core`, ni `RECEIPT_VERSION`, ni los lectores de `packages/engine/src/receipts.ts`, ni ninguna prueba existente.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/recibo-reuso-esquema.test.ts` con un `describe` por regla —«R-QAG-003: la huella de reutilización», «R-QAG-003: el recibo guarda la huella y su origen», «R-QAG-003: qué recibo se puede reutilizar», «R-QAG-003: la frase del recibo reutilizado»— con los casos de C1 a C11; los recibos se arman con `buildReceipt` y `decide` como en `tests/gate-decide.test.ts`, y el recibo viejo de C9 se escribe como línea JSONL en un directorio temporal y se lee con `readReceipts` (patrón de `tests/receipts-compat.test.ts:33-68`). Correr `npx vitest run tests/recibo-reuso-esquema.test.ts` y observar el rojo (las funciones no existen). (C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11)
+  2. En `packages/gate/src/receipt.ts`, tipos nuevos: `ReuseCommand` (`Pick<CommandCheckSpec, "command" | "args" | "cwd" | "expectExitCode">`, importando `CommandCheckSpec` de `./decide.js`), `ReuseKeyInput` (`tree: string`, `commands: readonly ReuseCommand[]`, `setup: readonly string[]`) y `ReusedFromRecord` (`receiptId`, `ticketId`, `reuseKey`, `treeHash`, todos `string`). En `GateReceipt` (`:159-264`) y en `ReceiptInput` (`:437-472`) dos campos opcionales: `reuseKey?: string` y `reusedFrom?: ReusedFromRecord`, con comentario de que son aditivos y no suben `RECEIPT_VERSION`, como `testedTree`. (C5, C6)
+  3. En el mismo archivo, `hashReuseKey(input: ReuseKeyInput): string`: normaliza cada comando a `{ command, args: args ?? [], cwd: cwd ?? ".", expectExitCode: expectExitCode ?? 0 }`, los pasa por `stableStringify`, quita duplicados con un `Set`, ordena el resultado y devuelve `sha256:<hex>` de `stableStringify({ tree, commands, setup })`; `setup` conserva su orden porque la preparación corre en secuencia. `propositionId`, `description`, `timeoutMs` y `artifactDirs` no entran (D-002). (C1, C2, C3, C4)
+  4. En `buildReceipt` (`:475-537`), copiar `reuseKey` y `reusedFrom` solo si vienen definidos, con el mismo patrón condicional que `testedTree` (`:515`). (C5, C6)
+  5. En el mismo archivo, `esReutilizable(receipt: GateReceipt): boolean`: `true` solo si `gate === "qa-mechanical"`, `outcome === "approve"`, `humanDecision === null`, `noAplica === undefined` y `reuseKey` es una cadena no vacía; un recibo viejo sin `reuseKey` da `false`. (C7, C8, C9)
+  6. En el mismo archivo, `describirReuso(origen: ReusedFromRecord): string` que devuelve `reutilizado de <receiptId>, árbol <treeHash.slice(0, 23)>…`, y en `summarizeReceipt` (`:627-640`) agregar esa frase como parte de la línea solo si `receipt.reusedFrom` está definido, antes de `→ humano`; sin el campo la línea queda igual. (C10, C11)
+  7. Verde y regresión: `npx vitest run tests/recibo-reuso-esquema.test.ts tests/receipts-compat.test.ts tests/gate-decide.test.ts tests/receipt-identity.test.ts tests/arbol-probado.test.ts` sin editar ninguna prueba existente, y `npx tsc --build tsconfig.build.json`. Si una prueba existente se pone en rojo, se detiene y se reporta en el ticket. (C11, C12, C13)
+  8. Entrega: contrato en `## Pruebas`, criterios marcados, consumo de IA registrado, `valmen secrets` y commit WIP en la rama del worktree con `git add` explícito de `packages/gate/src/receipt.ts`, `tests/recibo-reuso-esquema.test.ts`, el ticket y sus recibos (sin `tickets/index.md`).
+- Impactos declarados: ninguno. `sync_impact`, `migration_impact` y `docker_impact` están en falso: no hay datos sincronizados, orden de migración ni imagen que publicar; los recibos ya escritos en `.valmen/receipts/` no se reescriben y se siguen leyendo igual.
+- Tamaño previsto: unas 300 líneas (90 de producción, 210 de pruebas), 13 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): revertir el commit del ticket (`packages/gate/src/receipt.ts` y la prueba nueva). Ningún consumidor usa todavía los campos ni las funciones nuevas, y ningún recibo escrito los trae, así que no hay datos que deshacer; si FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109 ya se integró, se revierte primero ese.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -161,7 +155,32 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-QAG-003: El gate NO DEBE volver a correr comandos que ya aprobaron sobre el mismo árbol de código (solo la parte de «El recibo guarda el árbol de código y el recibo del que se reutiliza»; el resto lo cubre FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109)
+- [ ] C1: `hashReuseKey` devuelve la misma huella para el mismo conjunto de comandos dado en otro orden, con duplicados o con otro `propositionId` (R-QAG-003)
+      <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
+- [ ] C2: `hashReuseKey` devuelve otra huella cuando cambia el árbol de código (R-QAG-003)
+      <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
+- [ ] C3: `hashReuseKey` devuelve otra huella cuando cambia el argumento, el directorio o el código de salida esperado de un comando (R-QAG-003)
+      <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
+- [ ] C4: `hashReuseKey` devuelve otra huella cuando cambian los comandos de la preparación del ambiente (R-QAG-003)
+      <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
+- [ ] C5: `buildReceipt` con `reuseKey` más `reusedFrom` devuelve un recibo que guarda los dos campos tal como entraron (R-QAG-003)
+      <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
+- [ ] C6: `buildReceipt` sin `reuseKey` ni `reusedFrom` devuelve un recibo cuyo JSON no tiene esas claves
+      <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
+- [ ] C7: `esReutilizable` devuelve `true` para un recibo `qa-mechanical` en `approve` que trae `reuseKey` (R-QAG-003)
+      <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
+- [ ] C8: `esReutilizable` devuelve `false` para un recibo `qa-mechanical` en `review`, en `block`, con `noAplica`, con decisión humana o de otra compuerta (R-QAG-003)
+      <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
+- [ ] C9: Un recibo `qa-mechanical` en `approve` escrito sin `reuseKey`, leído con `readReceipts`, da `false` en `esReutilizable` (R-QAG-003)
+      <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
+- [ ] C10: `summarizeReceipt` de un recibo con `reusedFrom` contiene «reutilizado de <recibo>, árbol <huella>» (R-QAG-003)
+      <!-- test: npx vitest run tests/recibo-reuso-esquema.test.ts -->
+- [ ] C11: `summarizeReceipt` de un recibo sin `reusedFrom` conserva su línea (prueba existente de `tests/gate-decide.test.ts`, sin editar)
+      <!-- test: npx vitest run tests/gate-decide.test.ts -->
+- [ ] C12: Los recibos de formato viejo se siguen leyendo con `readReceipts` y `currentReceipts` (prueba existente de `tests/receipts-compat.test.ts`, sin editar)
+      <!-- test: npx vitest run tests/receipts-compat.test.ts -->
+- [ ] C13: El monorepo compila con los tipos nuevos del recibo
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -250,6 +269,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:13:50.196Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
