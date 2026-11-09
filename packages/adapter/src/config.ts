@@ -1198,6 +1198,25 @@ export function readQaAgentConfig(config: ConfigMap): QaAgentConfig {
   return { regressionCommands: readList(qa, "regression-commands", []), mode };
 }
 
+/** La suite completa cuando el proyecto no declara `full-suite-commands`. */
+export const DEFAULT_FULL_SUITE_COMMANDS: readonly string[] = ["npx vitest run"];
+
+/**
+ * Los comandos de la suite completa del proyecto (`full-suite-commands`), en el orden declarado.
+ * Devuelve `null` sin la clave; una lista vacía o un comando vacío es un error que nombra la clave.
+ */
+export function readFullSuiteCommands(config: ConfigMap): readonly string[] | null {
+  if (config["full-suite-commands"] === undefined) return null;
+  const comandos = readList(config, "full-suite-commands", []).map((c) => c.trim());
+  if (comandos.length === 0) {
+    fail('config.yaml: "full-suite-commands" no puede estar vacía: declara al menos un comando.');
+  }
+  if (comandos.some((c) => c === "")) {
+    fail('config.yaml: "full-suite-commands" no admite un comando vacío.');
+  }
+  return comandos;
+}
+
 /** Una skill de terceros declarada por el proyecto (R-SKILL-001). */
 export interface ExternalSkill {
   readonly id: string;

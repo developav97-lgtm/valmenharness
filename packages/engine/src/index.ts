@@ -35,6 +35,7 @@ export * from "./e2e-visual.js";
 export * from "./tope-descomposicion.js";
 export * from "./integration-rules.js";
 export * from "./rama-base.js";
+export * from "./suite-completa.js";
 export * from "./worktree-git.js";
 export * from "./limpieza-git.js";
 export * from "./limpieza.js";
