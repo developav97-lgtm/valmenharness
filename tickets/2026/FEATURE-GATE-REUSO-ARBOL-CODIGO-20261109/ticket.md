@@ -4,7 +4,7 @@ id: FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109
 title: El gate reutiliza un qa-mechanical aprobado sobre el mismo árbol y comandos
 type: FEATURE
 module: GATE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -185,41 +185,41 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: Tras un `approve` de `qa-mechanical` y un cambio solo en `ticket.md`, la segunda corrida no ejecuta ningún comando (R-QAG-003)
+- [x] C1: Tras un `approve` de `qa-mechanical` y un cambio solo en `ticket.md`, la segunda corrida no ejecuta ningún comando (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C2: El recibo de una corrida reutilizada cita en `reusedFrom` el recibo de origen (R-QAG-003)
+- [x] C2: El recibo de una corrida reutilizada cita en `reusedFrom` el recibo de origen (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C3: La salida de una corrida reutilizada contiene «reutilizado de <recibo>, árbol <huella>» (R-QAG-003)
+- [x] C3: La salida de una corrida reutilizada contiene «reutilizado de <recibo>, árbol <huella>» (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C4: Con el recibo reutilizado como último de `qa-mechanical`, la transición a `awaiting_user_tests` se acepta (R-QAG-003)
+- [x] C4: Con el recibo reutilizado como último de `qa-mechanical`, la transición a `awaiting_user_tests` se acepta (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C5: Un `approve` de `qa-mechanical` de otro ticket con la misma huella se reutiliza sin ejecutar comandos (R-QAG-003)
+- [x] C5: Un `approve` de `qa-mechanical` de otro ticket con la misma huella se reutiliza sin ejecutar comandos (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C6: Tras un recibo en `review` por falla del entorno sobre el mismo árbol, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
+- [x] C6: Tras un recibo en `review` por falla del entorno sobre el mismo árbol, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C7: Tras un recibo en `block` sobre el mismo árbol, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
+- [x] C7: Tras un recibo en `block` sobre el mismo árbol, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C8: Con un archivo funcional editado después del `approve`, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
+- [x] C8: Con un archivo funcional editado después del `approve`, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C9: Con otro conjunto de comandos sobre el mismo árbol, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
+- [x] C9: Con otro conjunto de comandos sobre el mismo árbol, la corrida siguiente vuelve a ejecutar los comandos (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C10: Una corrida reutilizada no ejecuta la preparación del ambiente declarada en `.valmen/config.yaml` (R-QAG-003)
+- [x] C10: Una corrida reutilizada no ejecuta la preparación del ambiente declarada en `.valmen/config.yaml` (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C11: Con `--force-reason`, la corrida ejecuta los comandos aunque haya un recibo reutilizable (R-QAG-003)
+- [x] C11: Con `--force-reason`, la corrida ejecuta los comandos aunque haya un recibo reutilizable (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C12: Con `--force-reason`, el recibo guarda en `forced` el recibo que se pudo reutilizar (R-QAG-003)
+- [x] C12: Con `--force-reason`, el recibo guarda en `forced` el recibo que se pudo reutilizar (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C13: Un recibo de `qa-mechanical` que ejecutó comandos en un repositorio git sin cambiar el árbol guarda `reuseKey` (R-QAG-003)
+- [x] C13: Un recibo de `qa-mechanical` que ejecutó comandos en un repositorio git sin cambiar el árbol guarda `reuseKey` (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C14: Un recibo de `qa-mechanical` cuyo árbol cambió mientras corrían los comandos no guarda `reuseKey` (R-QAG-003)
+- [x] C14: Un recibo de `qa-mechanical` cuyo árbol cambió mientras corrían los comandos no guarda `reuseKey` (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C15: En un proyecto sin git, una segunda corrida sobre el mismo código vuelve a ejecutar los comandos (R-QAG-003)
+- [x] C15: En un proyecto sin git, una segunda corrida sobre el mismo código vuelve a ejecutar los comandos (R-QAG-003)
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C16: Las pruebas existentes de la compuerta mecánica siguen en verde sin editarse
+- [x] C16: Las pruebas existentes de la compuerta mecánica siguen en verde sin editarse
       <!-- test: npx vitest run tests/arbol-probado.test.ts tests/gate-mecanico.test.ts tests/preparacion-ambiente.test.ts tests/compuerta-repetida.test.ts tests/comando-unico-ngtest.test.ts tests/recibo-reuso-esquema.test.ts -->
-- [ ] C17: Las pruebas existentes de la entrega siguen en verde sin editarse
+- [x] C17: Las pruebas existentes de la entrega siguen en verde sin editarse
       <!-- test: npx vitest run tests/code-review.test.ts tests/code-review-exigida.test.ts tests/code-review-exigida-entregas.test.ts tests/delegation.test.ts tests/next-step.test.ts -->
-- [ ] C18: El monorepo compila con los cambios del ticket
+- [x] C18: El monorepo compila con los cambios del ticket
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -230,11 +230,21 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/reuso-arbol.ts` (nuevo): `huellaDeReuso` y `buscarReciboReutilizable` (recorre `.valmen/receipts/*.jsonl`, descarta por texto, `currentReceipts` + `esReutilizable`, el de `decidedAt` más reciente, D-004).
+- `packages/engine/src/gate.ts`: huella tras `arbolAntes` (solo con git, sin `checks` inyectados, preparación no rechazada y compuerta cubierta por comandos o respuestas de código); con origen no corre la preparación ni `evaluateGate` (respuestas `noul`=1, sin `commandResults`, D-001); `reuseKey` solo si el árbol no cambió (D-002); `reusedFrom`, nota y línea del informe; `forced` con el candidato cuando hay `--force-reason`.
+- `tests/gate-reuso-arbol.test.ts` (nuevo): 14 pruebas, rojo observado antes (8 fallaban), verde después. Ninguna prueba existente editada.
+- Ajuste sobre el plan: la reutilización exige además que todas las proposiciones de la compuerta estén cubiertas por comandos o por respuestas de código; si no, se evalúa como siempre.
+- Tamaño: unas 130 líneas de producción y 280 de pruebas.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: la raíz del repositorio (o del worktree), Node 24, sin servicios externos.
+- `npx vitest run tests/gate-reuso-arbol.test.ts` — esperado: 14 pruebas en verde (C1 a C15).
+- `npx vitest run tests/arbol-probado.test.ts tests/gate-mecanico.test.ts tests/preparacion-ambiente.test.ts tests/compuerta-repetida.test.ts tests/comando-unico-ngtest.test.ts tests/recibo-reuso-esquema.test.ts` — esperado: 77 en verde.
+- `npx vitest run tests/code-review.test.ts tests/code-review-exigida.test.ts tests/code-review-exigida-entregas.test.ts tests/delegation.test.ts tests/next-step.test.ts` — esperado: 178 en verde.
+- `npx tsc --build tsconfig.build.json` — esperado: sin salida, código 0.
+- Validación manual: correr `valmen gate qa-mechanical --id <ID> --evaluator command` dos veces seguidas editando solo el ticket; la segunda debe decir «reutilizado de <recibo>, árbol …» y no ejecutar comandos.
+- Recibo de la compuerta: `qa-mechanical` approve (evaluador command) en `.valmen/receipts/`.
 
 ## QA
 
@@ -263,7 +273,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-09",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-sonnet-implementacion",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -363,6 +389,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:37:36.115Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:39:10.057Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:40:02.989Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

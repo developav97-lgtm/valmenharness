@@ -31,6 +31,7 @@ import {
   type CommandCheckSpec,
   type CriterionSpec,
   type GateDecision,
+  type GateReceipt,
   type GateDefinition,
   type GatePolicy,
   type MechanicalCheck,
@@ -53,10 +54,16 @@ import {
   partitionByApplicability,
   type NotApplicableRecord,
   type TestedTreeRecord,
+  describirReuso,
   summarizeReceipt,
   weightedMean,
 } from "@valmen/gate";
-import { parseConfig, readJevPropositions, type JevStage } from "@valmen/adapter";
+import {
+  parseConfig,
+  readJevPropositions,
+  testSetupRefusal,
+  type JevStage,
+} from "@valmen/adapter";
 import { evaluateWithJev } from "@valmen/gate-jev";
 import { type CommandCheck } from "@valmen/gate-command";
 import { type CascadeOptions, type EvaluatorId, evaluateGate } from "./evaluators.js";
@@ -67,8 +74,10 @@ import {
   configList,
   fechaLocalCompacta,
   findTicket,
+  allowedSchemas,
   gateThresholds,
   playwrightConfig,
+  testSetupConfig,
   testTimeout,
   verifyDevConfig,
 } from "./discovery.js";
@@ -84,6 +93,7 @@ import { appendReceipt, currentReceipts, readReceipts } from "./receipts.js";
 import { interfazDelTicket } from "./interfaz.js";
 import { resolveGateMode } from "./gate-promotion.js";
 import { runTestSetup } from "./test-setup.js";
+import { buscarReciboReutilizable, huellaDeReuso } from "./reuso-arbol.js";
 import {
   type CitaComprobada,
   citedFiles,
@@ -848,12 +858,45 @@ export async function runGate(
   // criterios son manuales: el recibo dice qué código había aunque no corra nada.
   const arbolAntes = definition.commandPropositions === true ? tomarArbol(paths) : null;
 
+  // Reutilización (R-QAG-003): mismo árbol, mismos comandos y misma preparación que un `approve`
+  // anterior de esta compuerta —de este ticket o de otro— no vuelven a correr nada. Sin git, con
+  // comandos inyectados o con una preparación rechazada no hay huella y se corre siempre (D-003).
+  let huella: string | undefined;
+  let candidato: GateReceipt | undefined;
+  if (
+    definition.commandPropositions === true &&
+    !soloManual &&
+    options.checks === undefined &&
+    arbolAntes?.arbol != null &&
+    // Solo si el código y los comandos responden toda la compuerta: una proposición que pide
+    // juicio de un modelo no se resuelve con un recibo ajeno.
+    gate.propositions.every(
+      (p) =>
+        comandos.some((c) => c.propositionId === p.id) ||
+        respuestasDeCodigo.some((r) => r.id === p.id),
+    )
+  ) {
+    const configuracion = testSetupConfig(paths.root);
+    const rechazada =
+      configuracion !== null &&
+      testSetupRefusal(configuracion, allowedSchemas(paths.root)) !== null;
+    if (!rechazada) {
+      huella = huellaDeReuso(
+        arbolAntes.arbol.registro.hash,
+        comandos,
+        configuracion === null ? [] : configuracion.commands,
+      );
+      candidato = buscarReciboReutilizable(paths, huella);
+    }
+  }
+  const origen = motivoDeForzado === "" ? candidato : undefined;
+
   // La preparación del ambiente de pruebas que el proyecto declara corre **antes** de
   // los criterios, una sola vez, y queda en el recibo. Si falla —o si su esquema no
   // está permitido— los criterios no corren: no probarían nada, y la compuerta termina
   // como falla del entorno (R-CDEF-007).
   const preparacion =
-    definition.commandPropositions === true && !soloManual
+    definition.commandPropositions === true && !soloManual && origen === undefined
       ? runTestSetup(paths.root)
       : null;
 
@@ -909,6 +952,46 @@ export async function runGate(
       inBand: [],
       noAplica: motivoNoAplica,
     };
+  } else if (origen !== undefined) {
+    // El resultado se reutiliza: no corre ningún comando ni se llama a evaluador alguno. Las
+    // respuestas son las de un `approve` de comandos y siguen por umbrales y `decide` (D-001).
+    evaluation = {
+      evaluator: "command" as const,
+      answers: [
+        ...respuestasDeCodigo,
+        ...comandos.map((c) => ({
+          id: c.propositionId,
+          kind: "noul" as const,
+          value: 1,
+        })),
+      ],
+      model: null,
+      usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 },
+      latencyMs: 0,
+    };
+    try {
+      umbrales = applyThresholds(
+        gate.propositions,
+        gateThresholds(paths.root),
+        definition.id,
+        evaluation.evaluator,
+      );
+      decision = decide(
+        umbrales.propositions,
+        evaluation.answers,
+        gate.policy as GatePolicy,
+        gate.isolatedBlockReview,
+        undefined,
+        [],
+      );
+    } catch (caught) {
+      const failure = toFailure(caught);
+      return {
+        stdout: "",
+        stderr: `La evaluación no cumple el contrato del gate: ${failure.message}`,
+        exitCode: failure.exitCode,
+      };
+    }
   } else {
     // El evaluador se elige por capacidades: si todas las proposiciones tienen un
     // comando, se resuelve sin llamar a ningún modelo.
@@ -1040,6 +1123,8 @@ export async function runGate(
   // criterios y no el plan. Se calcula acá y no dentro de `decide`: decidir es del
   // gate, y esto no decide — explica por qué el número salió así.
   const notasDeArbol: string[] = [];
+  // Si el árbol cambió durante los comandos o no se pudo recalcular, la huella no se guarda (D-002).
+  let arbolEstable = true;
   if (arbolAntes !== null) {
     if (arbolAntes.arbol === null) {
       notasDeArbol.push(
@@ -1053,10 +1138,12 @@ export async function runGate(
       // antes y la nota dice qué cambió, para que se vea por qué la entrega se va a rechazar.
       const despues = tomarArbol(paths);
       if (despues.arbol === null) {
+        arbolEstable = false;
         notasDeArbol.push(
           `no se pudo volver a calcular el árbol al terminar los comandos (${despues.error ?? "sin repositorio"}).`,
         );
       } else if (despues.arbol.registro.hash !== arbolAntes.arbol.registro.hash) {
+        arbolEstable = false;
         notasDeArbol.push(
           notaDeArbolCambiado(
             rutasQueCambiaron(arbolAntes.arbol.archivos, despues.arbol.archivos),
@@ -1065,9 +1152,30 @@ export async function runGate(
       }
     }
   }
+  const reusadoDe =
+    origen === undefined || huella === undefined || arbolAntes?.arbol == null
+      ? undefined
+      : {
+          receiptId: origen.id,
+          ticketId: origen.subject.id,
+          reuseKey: huella,
+          treeHash: arbolAntes.arbol.registro.hash,
+        };
+  const forzadoFinal =
+    forzado !== undefined
+      ? forzado
+      : motivoDeForzado !== "" && candidato !== undefined
+        ? { reason: motivoDeForzado, receiptId: candidato.id }
+        : undefined;
   const notas = [
     ...(options.notes ?? []),
     ...notasDeArbol,
+    ...(origen === undefined
+      ? []
+      : [
+          `resultado reutilizado de ${origen.id} (${origen.subject.id}): mismo árbol y mismos ` +
+            "comandos; no se corrió ningún comando ni la preparación del ambiente.",
+        ]),
     ...(effectiveMode.evidence === null
       ? []
       : [
@@ -1133,6 +1241,8 @@ export async function runGate(
       : { commandResults: evaluation.commandResults }),
     ...(preparacion === null ? {} : { setup: preparacion }),
     ...(arbolAntes?.arbol == null ? {} : { testedTree: arbolAntes.arbol.registro }),
+    ...(huella === undefined || !arbolEstable ? {} : { reuseKey: huella }),
+    ...(reusadoDe === undefined ? {} : { reusedFrom: reusadoDe }),
     evaluator: evaluation.evaluator,
     notApplicable: noAplican,
     thresholds: umbrales.applied,
@@ -1157,7 +1267,7 @@ export async function runGate(
     ...(evaluation.producerRetries === undefined
       ? {}
       : { producerRetries: evaluation.producerRetries }),
-    ...(forzado === undefined ? {} : { forced: forzado }),
+    ...(forzadoFinal === undefined ? {} : { forced: forzadoFinal }),
   });
 
   // Se informa de lo que de verdad se evaluó. Antes decía «N criterio(s)
@@ -1264,6 +1374,11 @@ export async function runGate(
     );
   }
 
+  // Un resultado reutilizado lo dice con el recibo de origen y la huella del árbol (R-QAG-003).
+  if (receipt.reusedFrom !== undefined) {
+    lines.push("", `  Resultado ${describirReuso(receipt.reusedFrom)}`);
+  }
+
   // La preparación del ambiente, antes de los criterios: en qué estado se encontró.
   if (preparacion !== null) {
     lines.push("", `  Preparación del ambiente (esquema ${preparacion.schema})`);
@@ -1344,10 +1459,10 @@ export async function runGate(
     );
   }
 
-  if (forzado !== undefined) {
+  if (forzadoFinal !== undefined) {
     lines.push(
       "",
-      `  Repetición forzada del recibo ${forzado.receiptId}: ${forzado.reason}`,
+      `  Repetición forzada del recibo ${forzadoFinal.receiptId}: ${forzadoFinal.reason}`,
     );
   }
 
