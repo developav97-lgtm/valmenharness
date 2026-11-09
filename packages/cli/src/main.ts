@@ -99,6 +99,7 @@ import {
 import {
   type RegistryPaths,
   CASCADE_TASK_IDS,
+  anexarSuiteDelSprint,
   EVALUATOR_IDS,
   budgetRouting,
   choosePaths,
@@ -428,6 +429,9 @@ Comandos:
                             --all-covered: no quedó nada sin cubrir.
   add-evidence --id <ID> --kind <k> --description <d>
                             Anexa evidencia. --reference, --point-id y --files a,b opcionales.
+  add-evidence --feature <slug> --sprint <S> --kind x-suite --result <verde|rojo> --reference commit:<sha>
+                            Anexa la suite del sprint a sus tickets abiertos. Con rojo,
+                            --caused-by <ID>; --commands "a · b" y --description opcionales.
   add-retest --id <ID> --point-id <P> --result <r>
                             Anexa un retest y mueve el punto según el resultado.
   close-attempt --id <ID> --technical-summary <t> --functional-summary <f>
@@ -1040,6 +1044,10 @@ export function runAppend(
   // `release-publish` es el único que no opera sobre un ticket: recibe una lista
   // con `--tickets`, y exigirle `--id` lo haría inalcanzable.
   const ticketId = flag(flags, "id");
+  // `add-evidence --sprint`: la suite del sprint se anexa a los tickets abiertos del sprint (R-SPR-003).
+  if (command === "add-evidence" && flags["sprint"] !== undefined) {
+    return runSuiteDelSprint(paths, flags);
+  }
   if (ticketId === undefined && command !== "release-publish") {
     return {
       stdout: "",
@@ -1227,6 +1235,52 @@ export function runAppend(
         };
     }
 
+    return { stdout: `${salida}\n`, stderr: "", exitCode: 0 };
+  } catch (caught) {
+    const failure = toFailure(caught);
+    return { stdout: "", stderr: failure.message, exitCode: failure.exitCode };
+  }
+}
+
+/** `add-evidence --feature <slug> --sprint <S> --kind x-suite --result <r> --reference commit:<sha>`. */
+function runSuiteDelSprint(
+  paths: RegistryPaths,
+  flags: Readonly<Record<string, string | true>>,
+): CommandResult {
+  const falla = (mensaje: string): CommandResult => ({
+    stdout: "",
+    stderr: mensaje,
+    exitCode: EXIT_SCHEMA,
+  });
+  if (flag(flags, "id") !== undefined) {
+    return falla("add-evidence: --sprint anexa a todo el sprint y no se combina con --id.");
+  }
+  for (const nombre of ["feature", "sprint", "kind", "result", "reference"]) {
+    if (flag(flags, nombre) === undefined) {
+      return falla(`add-evidence --sprint requiere --${nombre}.`);
+    }
+  }
+  if (flag(flags, "kind") !== "x-suite") {
+    return falla("add-evidence --sprint solo anexa --kind x-suite.");
+  }
+  const comandos = flag(flags, "commands");
+  try {
+    const salida = anexarSuiteDelSprint({
+      paths,
+      slug: flag(flags, "feature") as string,
+      sprint: flag(flags, "sprint") as string,
+      resultado: flag(flags, "result") as string,
+      reference: flag(flags, "reference") as string,
+      comandos:
+        comandos === undefined
+          ? undefined
+          : comandos
+              .split(/ · |;/)
+              .map((comando) => comando.trim())
+              .filter((comando) => comando !== ""),
+      detalle: flag(flags, "description"),
+      causadoPor: flag(flags, "caused-by"),
+    });
     return { stdout: `${salida}\n`, stderr: "", exitCode: 0 };
   } catch (caught) {
     const failure = toFailure(caught);

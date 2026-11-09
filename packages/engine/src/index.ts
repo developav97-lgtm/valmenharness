@@ -54,6 +54,7 @@ export * from "./journey-roadmap.js";
 export * from "./journey-wave.js";
 export * from "./journey-next-step.js";
 export * from "./sprint-cierre.js";
+export * from "./suite-sprint.js";
 export * from "./journey-brief.js";
 export * from "./journey-handoff.js";
 export * from "./journey-report.js";
