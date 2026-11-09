@@ -4,7 +4,7 @@ id: FEATURE-CORE-SUITE-PROYECTO-20261109
 title: El proyecto declara los comandos de su suite completa
 type: FEATURE
 module: CORE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -215,6 +215,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:28:03.915Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:c1f9e62074527cf23b14d0613ece09c69e0a98adee0c2b4e725e30facc479c5a\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261109-FEATURE-CORE-SUITE-PROYECTO-20261109-plan-1\",\"receiptStateHash\":\"sha256:c0a7b54d7e54ef65eaa9f9f0eb549c176791f38ac02857767f8d44ac52c1debb\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:28:04.397Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:c1f9e62074527cf23b14d0613ece09c69e0a98adee0c2b4e725e30facc479c5a."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:28:04.397Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
