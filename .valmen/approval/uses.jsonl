@@ -48,3 +48,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101","stage":"plan","usedAt":"2026-11-02T02:46:25.154Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"BUGFIX-ENGINE-FECHAS-DIA-ZONA-PROYECTO-20261101","stage":"plan","usedAt":"2026-11-02T02:56:19.716Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CLI-PLAN-AMEND-IN-PROGRESS-20261101","stage":"plan","usedAt":"2026-11-02T03:17:07.027Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109","stage":"plan","usedAt":"2026-11-09T05:19:30.236Z"}
