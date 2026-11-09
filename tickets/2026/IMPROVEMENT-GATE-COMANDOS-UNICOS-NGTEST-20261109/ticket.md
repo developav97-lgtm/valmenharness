@@ -318,6 +318,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":286,\"borradas\":19,\"total\":305,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/gate-command/src/command.ts\",\"tests/comando-unico-ngtest.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:25:45.735Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Se detiene la corrida por los 2 rojos de la suite completa tras integrar S1 (qa-agent.test.ts y qa-por-politica.test.ts)?\",\"eleccion\":\"Seguir: son rojos previos y ajenos a la feature; no se editan y se reportan al PO como hallazgo\",\"alternativas\":[\"Detener la corrida hasta que se corrija la prueba; editar la prueba (prohibido por la regla de pruebas existentes)\"],\"criterio\":\"La autorización de la prueba se crea con ahora=2026-10-06 y validDays 30 (vence 2026-11-05), pero qaAgentCommand evalúa con la fecha real; ningún ticket de la feature tocó qa-agent ni autorizaciones (git diff 1f211be4..faa70be1 -- packages solo trae command.ts, dynamic.ts, receipt.ts)\",\"fuente\":\"DEL-20261109-001; tests/qa-agent.test.ts:31; tests/qa-agent.test.ts:108; tests/qa-por-politica.test.ts:31\",\"reversion\":\"Detener la corrida y abrir el BUGFIX de la prueba antes de seguir\"}"
   }
 ]
 ```
