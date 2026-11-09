@@ -391,6 +391,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:21:09.703Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":2,\"borradas\":2,\"total\":4,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"tests/skill-corrida-relevo-retomar.test.ts\"]}"
   }
 ]
 ```
