@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109
 title: El brief y la skill piden solo las pruebas del ticket y no repetir sin editar
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -64,27 +64,21 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código y su veredicto cierra `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar, junto con D-001, D-002 y D-003. Modo: harness completo, porque el pedido viene de una feature descompuesta y toca el motor (`journey-brief.ts`) y dos skills del catálogo.
+- Alcance y exclusiones: se tocan `packages/engine/src/journey-brief.ts`, `skills/pruebas-unitarias/SKILL.md`, `skills/corrida-orquestada/SKILL.md` y sus copias en `.valmen/skills/` (proyectadas con `valmen sync` desde el worktree), y la prueba existente `tests/skill-corrida-orquestada.test.ts:114-118` (C11, cambio declarado en el paso 6). Se crea `tests/brief-pruebas-puntuales.test.ts`. No se tocan `packages/gate/src/dynamic.ts` (el extractor ya existe), `suite-completa.ts`, `journey-next-step.ts`, `journey-wave.ts`, `gate.ts`, `packages/engine/src/index.ts` ni la evidencia `x-suite` (FEATURE-ENGINE-EVIDENCIA-SUITE-SPRINT-20261109).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/brief-pruebas-puntuales.test.ts` con `crearEntornoOla` y `ticketEn` (`tests/helpers/ola.ts`), reescribiendo la sección `## Criterios de aceptación` del ticket del fixture y su `.valmen/config.yaml` (`test-commands`, `full-suite-commands`). Una prueba parametrizada por regla: R-BRF-001 (C1, C2, C3), R-BRF-002 (C4, C5, C6), R-SPR-002 en el brief (C7) y en las skills (C8, C9), la skill `pruebas-unitarias` (C10, C11) y la configuración ilegible (C12). Correr `npx vitest run tests/brief-pruebas-puntuales.test.ts` y observar todo en rojo.
+  2. `packages/engine/src/journey-brief.ts`: nueva función `pruebasPuntuales(criterios, permitidos)` que usa `extractCriteriaSpecs` de `@valmen/gate` sobre la sección de criterios y devuelve los comandos `test:` sin repetir, en orden, más las ampliaciones prohibidas de D-001 (el prefijo de `testCommands(root)` con el que empieza cada comando, sin argumentos; y con una etiqueta con puntos sin barra, el prefijo más su primer segmento). El campo nuevo `pruebasPuntuales` de `BriefDeSubagente` vale `null` fuera de `ESTADOS_CON_TRASPASO`. (C1, C2)
+  3. `journey-brief.ts`, `renderBriefDeSubagente`: tras «Criterios de aceptación:», un bloque «Pruebas puntuales del ticket (las de sus criterios, una vez cada una):» con un comando por línea y la línea «No corras enteros: …» con las ampliaciones; si ningún criterio declara `test:`, una línea que lo dice. (C1, C2)
+  4. `journey-brief.ts`, `prohibiciones(raiz, worktree, suite)`: la línea de `:355` pasa a nombrar los comandos de `suiteCompletaDelProyecto(raiz)` («No corras `<suite>` sin archivos ni el módulo o la app entera de un comando del ticket: corre solo los archivos de prueba del ticket, los comandos de sus criterios. La suite completa es del sprint: la corre el orquestador al cerrar el sprint.»), con el error capturado y la suite nombrada como «la suite completa del proyecto» (D-002). Se agrega la línea «No repitas un comando de prueba sin haber editado archivos desde su última corrida: no prueba nada nuevo, y `valmen gate qa-mechanical` reutiliza el recibo aprobado sobre el mismo árbol de código.» Con la suite por defecto la línea conserva las frases que exige C28 de `tests/journey-brief.test.ts:180-184`, que no se edita. (C3, C4, C5, C6, C7, C12)
+  5. `skills/pruebas-unitarias/SKILL.md`: sección corta «Qué se corre» tras «Prueba primero»: solo las pruebas puntuales del ticket (los comandos de sus criterios), ni un módulo ni una app entera ni la suite completa, que es del sprint; no se repite un comando sin haber editado. `version: 1.2.0 → 1.3.0` (D-003). (C10, C11)
+  6. `skills/corrida-orquestada/SKILL.md:49`: «**Tras integrar la ola**, el orquestador corre `npx vitest run`» pasa a «**Al cerrar el sprint**, cuando el «Siguiente paso de la jornada» la pide, el orquestador corre la suite del proyecto (`full-suite-commands`; por defecto `npx vitest run`)», conservando «una sola vez», con menos de 170 bytes añadidos para no pasar `skill-budget: 6500`. `version: 1.6.0 → 1.7.0` (D-003). Cambio declarado de una prueba existente: `tests/skill-corrida-orquestada.test.ts:115` pasa de `/Tras integrar la ola/` a `/Al cerrar el sprint/`, porque R-SPR-002 y la decisión D2 de `.valmen/features/pruebas-por-nivel/design.md:16-20` cambian a propósito esa frase; las aserciones de `:116-117` no cambian. (C8, C9)
+  7. `valmen sync` desde el worktree para proyectar las dos skills a `.valmen/skills/`, y `valmen sync --check` en 0. (C15)
+  8. Verde y regresión: `npx vitest run tests/brief-pruebas-puntuales.test.ts`, `npx vitest run tests/journey-brief.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-publicadas.test.ts tests/skills-catalogo-tope.test.ts tests/plantillas-compactas.test.ts tests/skill-referencias.test.ts tests/skills.test.ts` y `npx tsc --build tsconfig.build.json`. Una prueba existente en rojo, fuera de la declarada en el paso 6, no se edita: se detiene y se reporta en el ticket. (C13, C14)
+- Impactos declarados: ninguno; el ticket no declara sincronización, migración ni contenedores.
+- Tamaño previsto: unas 330 líneas (95 de producción —80 de `journey-brief.ts`, 15 de las dos skills— y 235 de pruebas), 15 criterios, contra `delivery-budget: 900`.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit del ticket en `journey-brief.ts`, las dos skills y las pruebas, y volver a correr `valmen sync` para reponer las copias de `.valmen/skills/`; no hay datos ni estado persistido que deshacer.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -93,9 +87,36 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-SPR-002: La suite completa DEBE pedirse al cerrar cada sprint, no tras cada ola (solo la parte de «El brief y la skill piden solo las pruebas del ticket y no repetir sin editar»; el resto lo cubre FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109)
-- [ ] R-BRF-001: El brief de implementación DEBE pedir solo las pruebas puntuales del ticket
-- [ ] R-BRF-002: El brief DEBE pedir no repetir una prueba sin haber editado
+- [ ] C1 (R-BRF-001): El brief de implementación lista cada comando `test:` de los criterios del ticket una sola vez.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C2 (R-BRF-001): Con un criterio `python manage.py test ModInventory.tests.test_x`, el brief prohíbe correr `python manage.py test ModInventory` entero.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C3 (R-BRF-001): El brief prohíbe correr los comandos de `full-suite-commands` del proyecto.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C4 (R-BRF-002): El brief pide no volver a correr un comando de prueba sin haber editado archivos desde su última corrida.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C5 (R-BRF-002): El brief dice que `qa-mechanical` reutiliza el recibo aprobado sobre el mismo árbol de código.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C6 (R-BRF-002): En un proyecto cuyo `full-suite-commands` no es vitest, el brief de un ticket con criterios `ng-test.sh` no nombra `npx vitest run`.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C7 (R-SPR-002): El brief dice que la suite completa la corre el orquestador al cerrar el sprint.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C8 (R-SPR-002): La skill `corrida-orquestada` pide la suite completa al cerrar el sprint.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C9 (R-SPR-002): La skill `corrida-orquestada` ya no pide la suite tras integrar cada ola.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C10 (R-BRF-001): La skill `pruebas-unitarias` pide correr solo las pruebas puntuales del ticket.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C11 (R-BRF-002): La skill `pruebas-unitarias` pide no repetir una prueba sin haber editado.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C12 (D-002): Con un `full-suite-commands` ilegible, el brief se imprime nombrando la suite completa del proyecto de forma genérica.
+      <!-- test: npx vitest run tests/brief-pruebas-puntuales.test.ts -->
+- [ ] C13: Las siete pruebas existentes de regresión que leen el brief o el catálogo de skills siguen en verde.
+      <!-- test: npx vitest run tests/journey-brief.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-publicadas.test.ts tests/skills-catalogo-tope.test.ts tests/plantillas-compactas.test.ts tests/skill-referencias.test.ts tests/skills.test.ts -->
+- [ ] C14: El monorepo compila sin errores de tipos.
+      <!-- test: npx tsc --build tsconfig.build.json -->
+- [ ] C15: La copia de las dos skills en `.valmen/skills/` queda igual al catálogo (`valmen sync --check` sale en 0).
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -166,6 +187,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:09:31.014Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo nombra el brief el módulo o la app entera que prohíbe correr?\",\"eleccion\":\"Por cada comando test: del ticket, el prefijo de test-commands con el que empieza, sin argumentos; y si el primer argumento tras el prefijo es una etiqueta con puntos sin barra (ModInventory.tests.test_x), además el prefijo con su primer segmento (ModInventory)\",\"alternativas\":[\"una frase genérica sin comandos\",\"inferir el módulo por la ruta del archivo de prueba\"],\"criterio\":\"El escenario de R-BRF-001 exige nombrar manage.py test ModInventory; la regla es determinista, sale de test-commands del proyecto y no adivina rutas\",\"fuente\":\".valmen/features/pruebas-por-nivel/spec/p4-brief/spec.md:10-13; packages/engine/src/gate.ts:300; packages/engine/src/suite-completa.ts:22-36\",\"reversion\":\"Revertir la función de ampliaciones en journey-brief.ts y dejar la frase genérica\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:09:31.450Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Qué hace el brief si full-suite-commands no se puede leer?\",\"eleccion\":\"Captura el error y nombra la suite de forma genérica («la suite completa del proyecto»), sin dejar de imprimir el brief\",\"alternativas\":[\"fallar el brief\",\"usar npx vitest run\"],\"criterio\":\"Conservador: el brief es el único contexto del subagente y no debe caerse por la configuración; mismo patrón que el siguiente paso de la jornada\",\"fuente\":\"packages/engine/src/journey-next-step.ts:378-392\",\"reversion\":\"Dejar que el error se propague\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:09:31.832Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Se sube la versión de las skills del catálogo que cambian?\",\"eleccion\":\"Sí: pruebas-unitarias 1.2.0→1.3.0 y corrida-orquestada 1.6.0→1.7.0, proyectadas con valmen sync\",\"alternativas\":[\"dejar la versión\"],\"criterio\":\"skills-publicadas compara la versión del catálogo con la publicada y la deriva se nombra por versión; es la convención de los commits previos\",\"fuente\":\"tests/skills-publicadas.test.ts:81-92; git log skills/corrida-orquestada/SKILL.md (efbb52c1)\",\"reversion\":\"Revertir el frontmatter y volver a correr valmen sync\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:10:56.140Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
