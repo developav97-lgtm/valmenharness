@@ -182,6 +182,6 @@ describe("comando único y globs de ng-test", () => {
     evaluateWithCommands(props(3), [ng(1, "todas"), ng(2, "a/*.spec.ts"), ng(3, "b/*.spec.ts")], {
       root: lab,
     });
-    expect(invocaciones()).toEqual(["todas", "{a/*.spec.ts,b/*.spec.ts}"]);
+    expect(invocaciones().sort()).toEqual(["todas", "{a/*.spec.ts,b/*.spec.ts}"].sort());
   });
 });

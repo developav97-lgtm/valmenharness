@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109
 title: El gate qa-mechanical corre una vez cada comando y agrupa los globs de ng-test
 type: IMPROVEMENT
 module: GATE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -300,6 +300,15 @@ Sin publicar todavía.
     "action": "ai-usage-added",
     "actor": "cli",
     "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:21:41.852Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
