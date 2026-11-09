@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109
 title: El ticket corre su E2E solo si lo declara y no se repite sobre el mismo commit
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -63,37 +63,54 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código y su veredicto cierra `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Modo: harness completo, porque toca dos consumidores del motor (el siguiente paso del ticket y el de la jornada), la skill de cierre y la documentación. Decisiones del agente registradas: D-001 «commit vigente» = mismo código que el árbol de trabajo, sin `tickets/`, `.valmen/` ni `.valmen.lock`; D-002 lo piden los dos siguientes pasos, sin guarda nueva en `transition`; D-003 referencia que no es `commit:`, sha que git no resuelve o git que no responde = no vigente, y sin repositorio git cualquier `x-e2e` cuenta; D-004 el paso de la jornada aplica a cualquier ticket entregado que declare la anotación, venga o no de una feature.
+- Alcance y exclusiones: un módulo nuevo `packages/engine/src/e2e-ticket.ts`, las ramas de entrega de `packages/engine/src/next-step.ts`, un bloque aditivo en `packages/engine/src/journey-next-step.ts`, la exportación en `packages/engine/src/index.ts`, un archivo de prueba nuevo `tests/e2e-por-ticket-declarado.test.ts`, un párrafo en `docs/03-GATES.md` y una viñeta en la receta de cierre (`skills/corrida-orquestada/referencias/cierre.md` y su copia idéntica en `.valmen/skills/`). Fuera: el paso E2E de la feature (`journey-next-step.ts:164-180`) y `tieneEvidenciaE2E` siguen contando cualquier `x-e2e` (R-E2N-001 es de FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109); `transition` no gana una guarda; `addEvidence`, el reporte, el E2E visual, `packages/core/src/validate.ts` y `packages/server/src/turno.ts` no cambian; la lectura de la anotación (`packages/gate/src/dynamic.ts`) ya está hecha y no se toca.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en `tests/e2e-por-ticket-declarado.test.ts`: un laboratorio en un directorio temporal con `git init` y commits hechos con `spawnSync("git", …)` (`-c user.email=… -c user.name=…`), un ticket escrito con `writeFixtureTicket` (`tests/helpers/fixtures.ts:236`) cuyos criterios llevan `<!-- verify: e2e-ambiente -->` o no, y la evidencia `x-e2e` inyectada en `## Evidencia` como hace `conEvidencia` en `tests/jornada-siguiente-paso.test.ts:46-69`. Casos de `computeNextStep` con `renderNextStep` (C1–C8) y de `siguientePasoDeJornada` con `crearEntornoOla`, `crearJornada` y `ticketEn` de `tests/helpers/ola.ts` (C9–C11). Se corren y C1–C3, C5–C7 y C9, C11 se ven en rojo; C4, C8 y C10 fijan lo que no debe cambiar y pasan antes y después. (C1–C11)
+  2. `packages/engine/src/e2e-ticket.ts`, de solo lectura: `criteriosE2EAmbiente(doc: ParsedTicket)` devuelve los criterios de `## Criterios de aceptación` leídos con `extractCriteriaSpecs` que traen `e2eAmbiente === true`, con su etiqueta `Cn` (la del texto si empieza por `Cn:`, si no su posición); `evidenciaE2EVigente(paths, doc)` recorre las evidencias `kind === KIND_E2E` de la última a la primera y devuelve la primera cuya `reference` es `commit:<sha>` (7 a 40 hex) y cuyo código es el del árbol actual, o `null` con el motivo; `mismoCodigo(paths, sha)` corre git sin shell como `arbol-probado.ts:47-58` —`rev-parse --verify -q <sha>^{commit}`, `diff --quiet <sha> -- . ":(exclude)<ticketsDir>" ":(exclude).valmen" ":(exclude).valmen.lock"` (0 igual, 1 distinto, otro = fallo) y `ls-files -z --others --exclude-standard` filtrado con la misma regla de registro: un no versionado de código es distinto—; sin repositorio (`esRepositorioGit`, `packages/engine/src/integration-commit.ts:46`, y `rev-parse --show-toplevel` fallido) cualquier `x-e2e` cuenta (D-003); `e2ePropioPendiente(paths, doc)` devuelve `{ criterios, motivo }` o `null` si no hay criterios `e2eAmbiente` o hay evidencia vigente; `textoDelPasoE2EPropio(id, pendiente)` arma la frase con los `Cn`, el motivo y `valmen add-evidence --id <ID> --kind x-e2e --description <ruta o pasos> --reference commit:<sha>`. (C1, C2, C5–C8)
+  3. `packages/engine/src/next-step.ts`: en `awaiting_user_tests` (`:524-533`) e `in_qa` (`:535-540`), si `e2ePropioPendiente` no es `null` se antepone el paso del E2E y el `alto` no cambia; en `qa_approved` (`:562-574`) el paso del E2E va antes del de `preparar_cierre`, y este dice «con el E2E anexado». Sin criterios `e2eAmbiente` las tres ramas devuelven exactamente lo de hoy. Un fallo de lectura se trata como pendiente con su motivo, nunca como excepción. (C1–C8)
+  4. `packages/engine/src/journey-next-step.ts`: `TipoDePasoDeJornada` (`:30-31`) y `ORDEN` (`:53-59`) ganan `"e2e-ticket"` después de `"e2e-visual"`; tras el bucle de features, un bloque recorre `journey.tickets` con estado entregado y distinto de `closed` en `estados` (`:71`), lee el ticket y empuja un paso `{ tipo: "e2e-ticket", feature: <slug o null>, tickets: [id], texto: textoDelPasoE2EPropio(...) }` cuando `e2ePropioPendiente` no es `null`; un ticket ilegible deja un aviso y se omite. Los pasos entran en `[...visuales, ...e2eTicket, ...e2e, ...cierres]` (`:207`), así un E2E propio pendiente impide el paso de reporte como ya lo hace el de la feature. (C9–C11)
+  5. `packages/engine/src/index.ts`: exporta `criteriosE2EAmbiente`, `evidenciaE2EVigente` y `e2ePropioPendiente` para las pruebas. (C1–C11)
+  6. `docs/03-GATES.md` (`:825-829`, el párrafo de `verify: e2e-ambiente`): describe que el siguiente paso del ticket y el de la jornada piden el E2E solo con esa anotación y que una `x-e2e` sobre un commit con el mismo código no se pide otra vez. (C14)
+  7. `skills/corrida-orquestada/referencias/cierre.md` §1 y su copia `.valmen/skills/corrida-orquestada/referencias/cierre.md`, idénticas: una viñeta que dice que el ticket que declara `verify: e2e-ambiente` corre su E2E propio cuando el «Siguiente paso de la jornada» lo nombra, se anexa con `--kind x-e2e --reference <commit:…>` y no se repite sobre un commit con el mismo código; después `valmen sync`. (C15)
+  8. Verde y regresión: `npx vitest run tests/e2e-por-ticket-declarado.test.ts tests/next-step.test.ts tests/next-step-wip.test.ts tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/skill-corrida-e2e-visual.test.ts tests/mcp-resumen-siguiente-paso.test.ts tests/criterio-verify-e2e-ambiente.test.ts` y `npx tsc --build tsconfig.build.json`. Una prueba existente en rojo no se edita: se detiene y se reporta en el ticket. (C12, C13)
+- Impactos declarados: ninguno de sincronización, migración ni contenedores: el cambio es una consulta de solo lectura del motor; no hay datos sincronizados, esquema ni imagen.
+- Tamaño previsto: unas 560 líneas (220 de producción —130 de `e2e-ticket.ts`, 30 de `next-step.ts`, 35 de `journey-next-step.ts`, 25 de documentación y skill— y 340 de pruebas), 15 criterios, contra `delivery-budget: 900`.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit de la rama `valmen/ticket-e2e-por-ticket-declarado` (o no integrarla). No hay datos ni migraciones: al revertir, ningún siguiente paso pide el E2E por ticket, que es lo de hoy, y las evidencias `x-e2e` ya anexadas quedan como están (append-only, no se reescriben).
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-E2N-002: Un ticket DEBE correr su propio E2E solo si lo declara (solo la parte de «El ticket corre su E2E solo si lo declara y no se repite sobre el mismo commit»; el resto lo cubre FEATURE-CORE-CRITERIO-VERIFY-E2E-AMBIENTE-20261109)
-- [ ] R-E2N-003: Un E2E anexado NO DEBE repetirse sobre el mismo commit
+- [ ] C1: En `awaiting_user_tests`, un ticket con un criterio `verify: e2e-ambiente` y sin evidencia `x-e2e` recibe un paso que pide su E2E con `--kind x-e2e` (R-E2N-002)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C1:" -->
+- [ ] C2: El paso del E2E propio nombra por su etiqueta `Cn` el criterio que declara `verify: e2e-ambiente` (R-E2N-002)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C2:" -->
+- [ ] C3: En `qa_approved`, el paso del E2E propio pendiente va antes del paso de `preparar_cierre` (R-E2N-002)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C3:" -->
+- [ ] C4: Un ticket sin criterio `verify: e2e-ambiente` recibe en `awaiting_user_tests`, `in_qa` y `qa_approved` el mismo siguiente paso que antes del cambio (R-E2N-002)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C4:" -->
+- [ ] C5: Una evidencia `x-e2e` con `commit:<HEAD>` sobre un árbol sin cambios de código hace que el siguiente paso no pida el E2E propio (R-E2N-003)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C5:" -->
+- [ ] C6: Una evidencia `x-e2e` sobre un commit seguido solo de commits de `tickets/` y `.valmen/` hace que el siguiente paso no pida el E2E propio (R-E2N-003)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C6:" -->
+- [ ] C7: Una evidencia `x-e2e` sobre un commit cuyo código difiere del árbol actual hace que el siguiente paso pida el E2E propio otra vez (D-001)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C7:" -->
+- [ ] C8: Una evidencia `x-e2e` cuya referencia no es `commit:<sha>` no cuenta como vigente para el E2E propio (D-003)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C8:" -->
+- [ ] C9: `siguientePasoDeJornada` devuelve un paso `e2e-ticket` para un ticket entregado de la jornada con un criterio `verify: e2e-ambiente` y sin evidencia vigente (R-E2N-002)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C9:" -->
+- [ ] C10: `siguientePasoDeJornada` no devuelve un paso `e2e-ticket` para un ticket entregado sin criterio `verify: e2e-ambiente` (R-E2N-002)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C10:" -->
+- [ ] C11: Con un paso `e2e-ticket` pendiente, el siguiente paso de una jornada con la ola agotada no pide el reporte (R-E2N-002)
+      <!-- test: npx vitest run tests/e2e-por-ticket-declarado.test.ts -t "C11:" -->
+- [ ] C12: Las pruebas existentes del siguiente paso del ticket, de la jornada, del E2E visual y de la receta de cierre pasan sin editarse
+      <!-- test: npx vitest run tests/next-step.test.ts tests/next-step-wip.test.ts tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/skill-corrida-e2e-visual.test.ts tests/mcp-resumen-siguiente-paso.test.ts tests/criterio-verify-e2e-ambiente.test.ts -->
+- [ ] C13: El monorepo compila con `tsc --build`
+      <!-- test: npx tsc --build tsconfig.build.json -->
+- [ ] C14: `docs/03-GATES.md` describe cuándo el siguiente paso pide el E2E propio de un ticket
+      <!-- verify: manual -->
+- [ ] C15: La receta `corrida-orquestada/referencias/cierre.md` describe el E2E propio del ticket que declara `verify: e2e-ambiente`
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -164,6 +181,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:27:09.107Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Qué cuenta como «commit integrado vigente» para no repetir un E2E (R-E2N-003)?\",\"eleccion\":\"La evidencia x-e2e con reference commit:<sha> es vigente si el código de ese commit es igual al del árbol de trabajo, sin tickets/, .valmen/ ni .valmen.lock (git diff --quiet <sha> más los no versionados no ignorados)\",\"alternativas\":[\"sha exacto igual a HEAD\",\"cualquier evidencia x-e2e cuenta, como el paso de la feature\",\"hash del árbol probado guardado en la evidencia\"],\"criterio\":\"Tras integrar siempre llegan commits solo de registro (c60b157e regenera tickets/index.md): el sha exacto pediría el E2E otra vez sin cambios de código, contra el escenario de R-E2N-003; cualquier evidencia nunca lo repetiría tras un cambio de código; la evidencia no guarda hash de árbol y add-evidence no cambia\",\"fuente\":\".valmen/features/pruebas-por-nivel/spec/p3-e2e/spec.md:31-38; packages/engine/src/arbol-probado.ts:82-88\",\"reversion\":\"Revertir el commit del ticket: el paso vuelve a no pedir E2E por ticket\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:27:09.533Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Qué siguiente paso pide el E2E del ticket declarado?\",\"eleccion\":\"Los dos: el del ticket (computeNextStep en awaiting_user_tests, in_qa y qa_approved, antes de preparar_cierre) y el de la jornada (un paso nuevo e2e-ticket por ticket entregado y no cerrado)\",\"alternativas\":[\"solo el de la jornada\",\"solo el del ticket\",\"además exigirlo en la transición a closed\"],\"criterio\":\"El escenario dice «el siguiente paso pide su E2E antes del cierre»: resume lo lee el agente del ticket y journey next --wave el orquestador (cierre.md §1); exigirlo en transition sería una guarda nueva que la spec no pide, y se deja fuera por conservador\",\"fuente\":\"packages/engine/src/next-step.ts:524-574; packages/engine/src/journey-next-step.ts:164-180; .valmen/skills/corrida-orquestada/referencias/cierre.md:3\",\"reversion\":\"Revertir el commit del ticket\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:27:09.922Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Qué pasa con una evidencia x-e2e cuya referencia no es un commit, con un sha que git no resuelve o con git sin responder?\",\"eleccion\":\"No es vigente: el paso vuelve a pedir el E2E, y en la jornada deja un aviso; en un proyecto sin repositorio git cualquier evidencia x-e2e cuenta como vigente\",\"alternativas\":[\"contarla como vigente\",\"fallar el siguiente paso\"],\"criterio\":\"Lo conservador para un E2E de ambiente real es pedirlo cuando no se puede comprobar sobre qué código corrió; sin git no hay commit que comparar y repetirlo siempre violaría R-E2N-003; el siguiente paso es de solo lectura y no debe tumbar resume\",\"fuente\":\"packages/engine/src/arbol-probado.ts:133-150; packages/engine/src/journey-next-step.ts:252-269\",\"reversion\":\"Revertir el commit del ticket\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:27:10.331Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿El paso e2e-ticket de la jornada aplica solo a tickets que vienen de una feature?\",\"eleccion\":\"A cualquier ticket entregado y no cerrado de la jornada que declare un criterio verify: e2e-ambiente\",\"alternativas\":[\"solo tickets de una feature, como el paso e2e (D-002 de la jornada)\"],\"criterio\":\"La anotación la pone el ticket que necesita el ambiente real (design.md D3), sea o no de una feature; el filtro por feature es del E2E de la feature\",\"fuente\":\".valmen/features/pruebas-por-nivel/design.md:22-25; packages/engine/src/journey-next-step.ts:72-80\",\"reversion\":\"Revertir el commit del ticket\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:28:11.469Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
