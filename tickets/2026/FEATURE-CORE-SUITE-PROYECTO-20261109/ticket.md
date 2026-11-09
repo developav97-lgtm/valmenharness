@@ -291,6 +291,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:32:33.284Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":197,\"borradas\":1,\"total\":198,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/adapter/src/config.ts\",\"packages/cli/src/setup.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/suite-completa.ts\",\"tests/suite-proyecto.test.ts\"]}"
   }
 ]
 ```
