@@ -363,6 +363,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:52:46.864Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":620,\"borradas\":9,\"total\":629,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/index.ts\",\"packages/engine/src/journey-next-step.ts\",\"packages/engine/src/journey-wave.ts\",\"packages/engine/src/sprint-cierre.ts\",\"tests/cadencia-suite-sprint.test.ts\",\"tests/e2e-visual-por-ticket.test.ts\",\"tests/jornada-siguiente-paso.test.ts\"]}"
   }
 ]
 ```
