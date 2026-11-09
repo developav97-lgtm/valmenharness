@@ -167,7 +167,26 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "El paso suite de varios sprints dice «Cerrón los sprints»",
+    "status": "open",
+    "severity": "low",
+    "actual": "Con dos o más sprints el texto del paso suite empieza por «Cerrón los sprints S1, S2»",
+    "expected": "Con dos o más sprints dice «Cerraron los sprints S1, S2»; con uno, «Cerró el sprint S1»",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/journey-next-step.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -372,6 +391,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":620,\"borradas\":9,\"total\":629,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/index.ts\",\"packages/engine/src/journey-next-step.ts\",\"packages/engine/src/journey-wave.ts\",\"packages/engine/src/sprint-cierre.ts\",\"tests/cadencia-suite-sprint.test.ts\",\"tests/e2e-visual-por-ticket.test.ts\",\"tests/jornada-siguiente-paso.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:53:37.060Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
   }
 ]
 ```

@@ -215,7 +215,7 @@ export function siguientePasoDeJornada(
           tickets,
           sprints: conSuite.map((sprint) => sprint.id),
           texto:
-            `Cerró${conSuite.length > 1 ? "n los sprints" : " el sprint"} ${conSuite
+            `${conSuite.length > 1 ? "Cerraron los sprints" : "Cerró el sprint"} ${conSuite
               .map((sprint) => sprint.id)
               .join(", ")} de la feature ${slug}: corre la suite completa (${suite}) una sola vez ` +
             `en el checkout principal y anéxala a los tickets abiertos (${tickets.join(", ")}) con ` +

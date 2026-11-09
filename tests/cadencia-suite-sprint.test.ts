@@ -296,3 +296,19 @@ describe("config inválida", () => {
     expect(salida.stdout).toContain("full-suite-commands");
   });
 });
+
+describe("POINT-001: el texto del paso suite concuerda en número", () => {
+  it("con dos sprints cerrados dice «Cerraron los sprints»", () => {
+    conFeature();
+    for (const id of [A, B, C]) ticketEn(entorno.root, id, "awaiting_user_tests");
+    crearJornada(entorno, [enJornada(A, 1), enJornada(B, 2), enJornada(C, 3)]);
+    const suite = paso("suite");
+    expect(suite?.sprints).toEqual(["S1", "S2"]);
+    expect(suite?.texto.startsWith("Cerraron los sprints S1, S2 ")).toBe(true);
+  });
+
+  it("con un sprint cerrado dice «Cerró el sprint»", () => {
+    sprintUnoEn("awaiting_user_tests", "awaiting_user_tests");
+    expect(paso("suite")?.texto.startsWith("Cerró el sprint S1 ")).toBe(true);
+  });
+});
