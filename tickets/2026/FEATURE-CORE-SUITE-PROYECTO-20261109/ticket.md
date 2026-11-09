@@ -4,7 +4,7 @@ id: FEATURE-CORE-SUITE-PROYECTO-20261109
 title: El proyecto declara los comandos de su suite completa
 type: FEATURE
 module: CORE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -78,27 +78,27 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: Con `full-suite-commands` declarada, `suiteCompletaDelProyecto` devuelve esos comandos en el orden declarado y con origen `config` (R-SPR-001)
+- [x] C1: Con `full-suite-commands` declarada, `suiteCompletaDelProyecto` devuelve esos comandos en el orden declarado y con origen `config` (R-SPR-001)
       <!-- test: npx vitest run tests/suite-proyecto.test.ts -->
-- [ ] C2: Sin la clave o sin `.valmen/config.yaml`, `suiteCompletaDelProyecto` devuelve `npx vitest run` con origen `defecto` (R-SPR-001)
+- [x] C2: Sin la clave o sin `.valmen/config.yaml`, `suiteCompletaDelProyecto` devuelve `npx vitest run` con origen `defecto` (R-SPR-001)
       <!-- test: npx vitest run tests/suite-proyecto.test.ts -->
-- [ ] C3: Un `full-suite-commands` que no es una lista de textos falla con un mensaje que nombra la clave (R-SPR-001)
+- [x] C3: Un `full-suite-commands` que no es una lista de textos falla con un mensaje que nombra la clave (R-SPR-001)
       <!-- test: npx vitest run tests/suite-proyecto.test.ts -->
-- [ ] C4: Un `full-suite-commands` con la lista vacía falla con un mensaje que nombra la clave (R-SPR-001)
+- [x] C4: Un `full-suite-commands` con la lista vacía falla con un mensaje que nombra la clave (R-SPR-001)
       <!-- test: npx vitest run tests/suite-proyecto.test.ts -->
-- [ ] C5: Un `full-suite-commands` con un comando vacío falla con un mensaje que nombra la clave (R-SPR-001)
+- [x] C5: Un `full-suite-commands` con un comando vacío falla con un mensaje que nombra la clave (R-SPR-001)
       <!-- test: npx vitest run tests/suite-proyecto.test.ts -->
-- [ ] C6: Un comando de la suite que no empieza con un prefijo de `test-commands` aparece en `noAutorizados` y uno que sí empieza no aparece (R-SPR-001)
+- [x] C6: Un comando de la suite que no empieza con un prefijo de `test-commands` aparece en `noAutorizados` y uno que sí empieza no aparece (R-SPR-001)
       <!-- test: npx vitest run tests/suite-proyecto.test.ts -->
-- [ ] C7: Con la suite declarada, la salida de `valmen doctor` muestra la línea «Suite completa» con sus comandos (R-SPR-001)
+- [x] C7: Con la suite declarada, la salida de `valmen doctor` muestra la línea «Suite completa» con sus comandos (R-SPR-001)
       <!-- test: npx vitest run tests/suite-proyecto.test.ts -->
-- [ ] C8: Sin la clave, la salida de `valmen doctor` muestra `npx vitest run (por defecto del harness)` y sugiere declarar `full-suite-commands` (R-SPR-001)
+- [x] C8: Sin la clave, la salida de `valmen doctor` muestra `npx vitest run (por defecto del harness)` y sugiere declarar `full-suite-commands` (R-SPR-001)
       <!-- test: npx vitest run tests/suite-proyecto.test.ts -->
-- [ ] C9: Con un comando no autorizado, `valmen doctor` lo nombra en un aviso y su código de salida es el mismo que sin la clave (R-SPR-001)
+- [x] C9: Con un comando no autorizado, `valmen doctor` lo nombra en un aviso y su código de salida es el mismo que sin la clave (R-SPR-001)
       <!-- test: npx vitest run tests/suite-proyecto.test.ts -->
-- [ ] C10: Las pruebas existentes de `valmen doctor` y de la rama base siguen en verde sin editarse
+- [x] C10: Las pruebas existentes de `valmen doctor` y de la rama base siguen en verde sin editarse
       <!-- test: npx vitest run tests/puesta-en-marcha.test.ts tests/codegraph-estado.test.ts tests/worktree-rama-base.test.ts -->
-- [ ] C11: El monorepo compila con el lector nuevo
+- [x] C11: El monorepo compila con el lector nuevo
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -113,7 +113,13 @@ Pendiente.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree (o del repositorio tras integrar). Entorno: Node 24, sin servicios.
+
+- `npx vitest run tests/suite-proyecto.test.ts` — esperado: 9 pruebas en verde (lector C1 a C6, `valmen doctor` C7 a C9). Rojo previo observado: 9 fallos antes de implementar.
+- `npx vitest run tests/puesta-en-marcha.test.ts tests/codegraph-estado.test.ts tests/worktree-rama-base.test.ts` — esperado: verde sin editar ninguna prueba existente (C10).
+- `npx tsc --build tsconfig.build.json` — esperado: sin salida ni errores (C11).
+- Validación manual: en un proyecto adoptado, declarar `full-suite-commands` en `.valmen/config.yaml` y correr `valmen doctor`: aparece la línea «Suite completa» con los comandos; sin la clave dice `npx vitest run (por defecto del harness)`.
+- Decisión de implementación: el valor por defecto no se audita contra `test-commands` (`noAutorizados` vacío con origen `defecto`); la sugerencia de declarar la clave va en el detalle porque el doctor solo muestra el arreglo en los hallazgos que no están en ok.
 
 ## QA
 
@@ -142,7 +148,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-09",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -242,6 +264,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:29:39.418Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:31:12.315Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:31:13.400Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

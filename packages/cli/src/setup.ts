@@ -43,7 +43,7 @@ import {
   DENY_CLIENT_NOTICE,
   projectFiles,
 } from "@valmen/adapter";
-import { renderFases, type RegistryPaths } from "@valmen/engine";
+import { renderFases, suiteCompletaDelProyecto, type RegistryPaths } from "@valmen/engine";
 import {
   elegirPerfil,
   listProviderModels,
@@ -695,6 +695,35 @@ export async function doctorCommand(
             ? `Autenticate en su CLI: el harness lee el token, no lo pide.`
             : `valmen provider set ${proveedorEvaluador.id} --key <clave>`,
     });
+  }
+
+  // 7b. La suite completa del proyecto (opcional: solo informa).
+  if (adoptado) {
+    try {
+      const suite = suiteCompletaDelProyecto(paths.root);
+      opcionales.push(
+        suite.noAutorizados.length > 0
+          ? {
+              que: "Suite completa",
+              estado: "aviso",
+              detalle: `${suite.comandos.join(" · ")}; no autorizados en test-commands: ${suite.noAutorizados.join(" · ")}`,
+              arreglo: "agrega su prefijo a test-commands en .valmen/config.yaml",
+            }
+          : suite.origen === "config"
+            ? { que: "Suite completa", estado: "ok", detalle: suite.comandos.join(" · ") }
+            : {
+                que: "Suite completa",
+                estado: "ok",
+                detalle: `${suite.comandos.join(" · ")} (por defecto del harness); declara full-suite-commands en .valmen/config.yaml`,
+              },
+      );
+    } catch (caught) {
+      opcionales.push({
+        que: "Suite completa",
+        estado: "aviso",
+        detalle: toFailure(caught).message,
+      });
+    }
   }
 
   // 8. La selección explícita conserva el consentimiento separado de la
