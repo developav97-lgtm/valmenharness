@@ -19,6 +19,7 @@ import { SCHEMA_VERSION } from "@valmen/core";
 import type { NotApplicableRecord } from "./dynamic.js";
 
 import type {
+  CommandCheckSpec,
   EvaluatedProposition,
   GateDecision,
   GatePolicy,
@@ -29,6 +30,23 @@ import type {
 
 /** Versión del formato del recibo. */
 export const RECEIPT_VERSION = 1;
+
+/** Un comando tal como entra en la huella de reutilización (D-002). */
+export type ReuseCommand = Pick<CommandCheckSpec, "command" | "args" | "cwd" | "expectExitCode">;
+
+export interface ReuseKeyInput {
+  readonly tree: string;
+  readonly commands: readonly ReuseCommand[];
+  readonly setup: readonly string[];
+}
+
+/** De dónde se reutilizó un resultado. */
+export interface ReusedFromRecord {
+  readonly receiptId: string;
+  readonly ticketId: string;
+  readonly reuseKey: string;
+  readonly treeHash: string;
+}
 
 /** Qué modelo evaluó, con su versión concreta resuelta. */
 export interface ModelIdentity {
@@ -229,6 +247,13 @@ export interface GateReceipt {
    * es un repositorio git»: la entrega distingue los dos casos mirando si hay repositorio.
    */
   readonly testedTree?: TestedTreeRecord;
+  /**
+   * Huella de reutilización (R-QAG-003): árbol de código + comandos + preparación. Opcional y
+   * aditivo, como `testedTree`: no sube `receiptVersion`; un recibo sin ella no se reutiliza.
+   */
+  readonly reuseKey?: string;
+  /** De qué recibo se reutilizó este resultado, si no se corrieron los comandos. Opcional y aditivo. */
+  readonly reusedFrom?: ReusedFromRecord;
   /** Lo que la revisión del diff vio y respondió (compuerta `code-review`). Opcional y aditivo. */
   readonly codeReview?: CodeReviewRecord;
   /** Con qué evaluador se produjo (`command`, `jev`, `llm-judge`, `cascade`). */
@@ -459,6 +484,10 @@ export interface ReceiptInput {
   readonly setup?: SetupRecord;
   /** El árbol de trabajo que se probó, si el proyecto es un repositorio git. */
   readonly testedTree?: TestedTreeRecord;
+  /** Huella de reutilización (R-QAG-003). Aditivo: no sube `receiptVersion`. */
+  readonly reuseKey?: string;
+  /** De qué recibo se reutilizó este resultado, si no se corrieron los comandos. Opcional y aditivo. */
+  readonly reusedFrom?: ReusedFromRecord;
   readonly codeReview?: CodeReviewRecord;
   readonly evaluator?: string;
   readonly thresholds?: readonly AppliedThreshold[];
@@ -513,6 +542,8 @@ export function buildReceipt(input: ReceiptInput): GateReceipt {
       : { commandResults: input.commandResults }),
     ...(input.setup === undefined ? {} : { setup: input.setup }),
     ...(input.testedTree === undefined ? {} : { testedTree: input.testedTree }),
+    ...(input.reuseKey === undefined ? {} : { reuseKey: input.reuseKey }),
+    ...(input.reusedFrom === undefined ? {} : { reusedFrom: input.reusedFrom }),
     ...(input.codeReview === undefined ? {} : { codeReview: input.codeReview }),
     ...(input.evaluator === undefined ? {} : { evaluator: input.evaluator }),
     ...(input.thresholds === undefined || input.thresholds.length === 0
@@ -623,6 +654,45 @@ export function proposicionesSinMotivo(
   );
 }
 
+/**
+ * Huella de reutilización: mismo árbol, mismos comandos (sin orden ni duplicados) y misma
+ * preparación (en su orden) dan la misma huella. `propositionId`, `description`, `timeoutMs`
+ * y `artifactDirs` no entran.
+ */
+export function hashReuseKey(input: ReuseKeyInput): string {
+  const commands = [
+    ...new Set(
+      input.commands.map((c) =>
+        stableStringify({
+          command: c.command,
+          args: c.args ?? [],
+          cwd: c.cwd ?? ".",
+          expectExitCode: c.expectExitCode ?? 0,
+        }),
+      ),
+    ),
+  ].sort();
+  const payload = stableStringify({ tree: input.tree, commands, setup: input.setup });
+  return `sha256:${createHash("sha256").update(payload).digest("hex")}`;
+}
+
+/** ¿Este recibo puede servir de origen para saltarse los comandos? */
+export function esReutilizable(receipt: GateReceipt): boolean {
+  return (
+    receipt.gate === "qa-mechanical" &&
+    receipt.outcome === "approve" &&
+    receipt.humanDecision === null &&
+    receipt.noAplica === undefined &&
+    typeof receipt.reuseKey === "string" &&
+    receipt.reuseKey.length > 0
+  );
+}
+
+/** La frase que deja el recibo reutilizado. */
+export function describirReuso(origen: ReusedFromRecord): string {
+  return `reutilizado de ${origen.receiptId}, árbol ${origen.treeHash.slice(0, 23)}…`;
+}
+
 /** Línea compacta del recibo, para el registro de actividad. */
 export function summarizeReceipt(receipt: GateReceipt): string {
   const partes = [receipt.gate.padEnd(12), receipt.outcome.padEnd(8), receipt.subject.id];
@@ -635,6 +705,7 @@ export function summarizeReceipt(receipt: GateReceipt): string {
     // lo que hizo fue pagar el modelo caro.
     partes.push(`→ ${receipt.escalations.length} escalado(s)`);
   }
+  if (receipt.reusedFrom !== undefined) partes.push(describirReuso(receipt.reusedFrom));
   if (receipt.escalatedTo !== null) partes.push("→ humano");
   return partes.join("  ");
 }
