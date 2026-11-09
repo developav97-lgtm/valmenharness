@@ -4,7 +4,7 @@ id: FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109
 title: El gate reutiliza un qa-mechanical aprobado sobre el mismo árbol y comandos
 type: FEATURE
 module: GATE
-workflow_status: intake
+workflow_status: analyzed
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -46,19 +46,118 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el uso, dentro de `runGate` (`packages/engine/src/gate.ts:518`), del esquema que dejó
+  FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109 (`hashReuseKey`, `esReutilizable`, `describirReuso`,
+  `reuseKey`, `reusedFrom` en `packages/gate/src/receipt.ts:35-49`, `:254-256`, `:662-709`):
+  calcular la huella antes de correr, buscar un recibo `qa-mechanical` reutilizable en los recibos
+  de **todos** los tickets, saltarse la preparación y los comandos si lo hay, y escribir un recibo
+  que cite su origen. Solo la compuerta `qa-mechanical`; `analysis`, `plan` y `code-review` no
+  cambian.
+- Usuario o rol afectado: el agente (o la persona) que corre `valmen gate qa-mechanical` o
+  `evaluar_compuerta`, y quien audita el recibo; ninguna pantalla cambia.
+- Comportamiento actual: cada `valmen gate qa-mechanical` vuelve a correr la preparación del
+  ambiente y todos los comandos de los criterios, aunque el código y los comandos sean los mismos
+  que ya aprobaron. Pasa siempre que solo cambia `ticket.md` (marcar un criterio, escribir
+  `## Pruebas`), porque la entrega exige un recibo con el `stateHash` del texto vigente
+  (`packages/engine/src/transition.ts:242-248`), y pasa entre tickets que integran el mismo árbol.
+  Ningún recibo escrito hoy trae `reuseKey`: el motor no la calcula.
+- Comportamiento esperado: si hay un recibo `qa-mechanical` en `approve` —de este ticket o de
+  otro— con la misma huella (árbol de código sin `tickets/` ni `.valmen/`, mismo conjunto de
+  comandos y misma preparación), la compuerta no corre ningún comando y escribe un recibo nuevo
+  con el estado vigente del ticket, `reusedFrom` y la frase «reutilizado de <recibo>, árbol
+  <huella>». Un recibo en `review` o `block`, otro árbol u otros comandos hacen correr los comandos
+  como hoy. Todo recibo `qa-mechanical` que corra comandos sobre un repositorio git guarda su
+  `reuseKey` para poder servir de origen.
 
 ## Diagnóstico
 
 - Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
+  - `runGate` no calcula ni consulta ninguna huella de reutilización: toma el árbol antes de correr
+    (`packages/engine/src/gate.ts:849`, `tomarArbol` en `:454-463`), corre la preparación
+    (`:855-858`, `runTestSetup` de `packages/engine/src/test-setup.ts:34`) y luego los comandos con
+    `evaluateGate` (`packages/engine/src/gate.ts:916`, que llega a `evaluateWithCommands` en
+    `packages/engine/src/evaluators.ts:290` y `packages/gate-command/src/command.ts:484`). El
+    recibo se arma en `packages/engine/src/gate.ts:1109-1161` con `testedTree` (`:1135`) pero sin
+    `reuseKey` ni `reusedFrom`: los campos existen en el tipo y en `buildReceipt`
+    (`packages/gate/src/receipt.ts:545-546`) y nadie los pasa.
+  - El aviso de repetición (`packages/engine/src/gate.ts:646-651`) excluye a propósito el
+    evaluador `command` (`:651`) y compara `stateHash`, que cambia con cada línea del ticket: no
+    sirve para reconocer «mismo código, mismos comandos» (D1 opción A descartada en
+    `.valmen/features/pruebas-por-nivel/design.md:5`).
+  - Los recibos se leen por ticket (`readReceipts`, `packages/engine/src/receipts.ts:44-55`, ruta
+    `.valmen/receipts/<ticket>.jsonl` en `:33-35`): no hay lector que recorra los de todos los
+    tickets, que es lo que pide «de este ticket o de otro» (R-QAG-003). Hoy son 274 archivos y
+    16 MB en `.valmen/receipts/`.
+  - La lista de comandos que corre la compuerta ya está armada antes del árbol: `comandos`
+    (`packages/engine/src/gate.ts:769-800`, de `commandChecksFor`), y la preparación declarada se
+    lee sin correrla con `testSetupConfig` (`packages/engine/src/discovery.ts:238`) y su rechazo con
+    `testSetupRefusal` (`packages/adapter/src/config.ts:722`). Con eso y `arbolAntes.arbol.registro.hash`
+    se arma la entrada de `hashReuseKey` sin ejecutar nada.
+- Hipótesis pendientes (las decide el agente con `valmen agent-decision`; no bloquean):
+  - D-001: un recibo reutilizado responde con valor 1 cada proposición `criterio_NN` de **este**
+    ticket y pasa por `decide` como cualquier corrida. Es correcto porque la huella iguala el
+    conjunto de comandos (sin orden ni duplicados, `packages/gate/src/receipt.ts:662-677`) y el
+    origen aprobó con todos pasando; así el recibo lleva las descripciones de los criterios de este
+    ticket, que es lo que lee `markFromReceipt` (`packages/engine/src/criteria-marks.ts:182-209`).
+    No copia `commandResults` del origen: no corrió nada, y fingir resultados con otros
+    `propositionId` sería un recibo que dice algo que no pasó; la evidencia queda en el recibo de
+    origen que cita `reusedFrom`.
+  - D-002: un recibo cuyo árbol cambió mientras corrían los comandos (nota de
+    `packages/engine/src/gate.ts:1054-1065`) no guarda `reuseKey`: lo que aprobó no es un árbol
+    estable y la entrega ya lo rechaza (`packages/engine/src/arbol-probado.ts:264`). Opción
+    conservadora.
+  - D-003: no se reutiliza cuando la corrida trae `options.checks` inyectados (la huella se arma de
+    `comandos`, no de lo que correría), cuando la preparación declarada está rechazada por esquema
+    (la corrida terminaría en `review`) ni cuando se da `--force-reason`: ese motivo es la salida
+    para volver a correr a propósito, y queda en `forced` con el recibo que se pudo reutilizar.
+  - D-004: el lector de todos los recibos filtra por texto (`includes(reuseKey)`) antes de parsear
+    cada archivo, para no parsear 16 MB en cada compuerta; entre varios candidatos gana el de
+    `decidedAt` más reciente.
 - Consumidores afectados:
-- Archivos y flujo investigados:
+  - `exigirVerificacionMecanica` (`packages/engine/src/transition.ts:226-265`): exige `stateHash`
+    vigente, `testedTree` vigente y outcome distinto de `block`. El recibo reutilizado se arma con
+    el estado actual y con `arbolAntes` (que tiene el mismo hash que el origen, porque el árbol
+    entra en la huella), así que la entrega lo acepta igual.
+  - `markFromReceipt` (`packages/engine/src/criteria-marks.ts:182`) al cerrar
+    (`packages/engine/src/append.ts:1228-1243`): ve proposiciones `criterio_NN` en `approve` con
+    las descripciones de este ticket (D-001).
+  - `motivoDeArbolNoVigente` (`packages/engine/src/arbol-probado.ts:226`), `computeNextStep`
+    (`packages/engine/src/next-step.ts:454-501`), `veredictoDeCompuerta`
+    (`packages/engine/src/receipts.ts:125`) y `approval-eligibility.ts:142-152`: leen outcome y
+    árbol; sin cambio.
+  - `precision.ts:58` clasifica como `command` todo recibo con `model === null`: el reutilizado
+    también lo es.
+  - El informe de la compuerta (`packages/engine/src/gate.ts:1281-1380`) y `summarizeReceipt`
+    (`packages/gate/src/receipt.ts:697-709`, que ya agrega la frase si hay `reusedFrom`).
+  - `evaluar_compuerta` (MCP) y `valmen gate` pasan por `runGate`: heredan el cambio sin tocarse.
+- Archivos y flujo investigados: `packages/engine/src/gate.ts:430-1400`,
+  `packages/gate/src/receipt.ts`, `packages/gate/src/definitions.ts:360-395`,
+  `packages/gate/src/dynamic.ts:329-420` y `:660-700`, `packages/gate-command/src/command.ts:42-120`
+  y `:390-610`, `packages/engine/src/evaluators.ts:280-340`, `packages/engine/src/receipts.ts`,
+  `packages/engine/src/test-setup.ts`, `packages/engine/src/arbol-probado.ts`,
+  `packages/engine/src/transition.ts:215-265`, `packages/engine/src/criteria-marks.ts:175-210`,
+  `packages/engine/src/append.ts:1225-1245`, `tests/arbol-probado.test.ts` (laboratorio git en
+  `:53-128`), `tests/recibo-reuso-esquema.test.ts`, `tests/comando-unico-ngtest.test.ts`,
+  `.valmen/features/pruebas-por-nivel/{design.md,spec/p1-gate/spec.md,tickets.yaml}` y el ticket
+  FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109 (D-001, D-002). `buscar_memoria` («qa-mechanical
+  reutiliza recibo aprobado mismo árbol de código comandos») no devolvió nada sobre reutilización.
 - Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+  - Un falso «reutilizado» entregaría código sin probar: se mitiga con la huella completa (árbol +
+    comandos + preparación), con `esReutilizable` (solo `approve` sin decisión humana ni
+    `noAplica`) y con D-002 y D-003.
+  - Los recibos ya escritos no traen `reuseKey` y nunca se reutilizan; el registro sigue
+    append-only y `RECEIPT_VERSION` no sube.
+  - Fuera de un repositorio git no hay árbol, no hay huella y los comandos corren siempre: las
+    pruebas existentes de la compuerta usan laboratorios sin git (`tests/gate-mecanico.test.ts`,
+    `tests/preparacion-ambiente.test.ts`, `tests/compuerta-repetida.test.ts`) y no cambian.
+  - Las pruebas con laboratorio git (`tests/arbol-probado.test.ts`, `tests/code-review*.test.ts`)
+    corren `qa-mechanical` una vez por laboratorio; si alguna se pone en rojo, se detiene y se
+    reporta.
+  - En un worktree solo se ven los recibos commiteados de otros tickets más los propios: reutiliza
+    menos, nunca de más.
+- Impactos de sync, migración, Docker o despliegue: ninguno; cambio del motor del harness
+  (`@valmen/engine`), sin datos de proyecto sincronizados, sin migración, sin contenedores ni
+  despliegue.
 
 ## Plan
 
@@ -153,6 +252,51 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:27:58.442Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo responde el recibo reutilizado las proposiciones de este ticket?\",\"eleccion\":\"Valor 1 por cada criterio_NN de este ticket, pasado por decide, sin copiar commandResults del origen\",\"alternativas\":[\"Copiar commandResults del origen con sus propositionId\",\"Copiar el recibo de origen entero\"],\"criterio\":\"La huella iguala el conjunto de comandos y el origen aprobó con todos pasando; markFromReceipt necesita las descripciones de este ticket; copiar resultados diría que corrió algo que no corrió\",\"fuente\":\"packages/gate/src/receipt.ts:662-677; packages/engine/src/criteria-marks.ts:182-209\",\"reversion\":\"Revertir el commit del ticket: los recibos reutilizados ya escritos siguen siendo válidos y citan su origen\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:27:58.896Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Guarda reuseKey un recibo cuyo árbol cambió mientras corrían los comandos?\",\"eleccion\":\"No: ese recibo no sirve de origen\",\"alternativas\":[\"Guardar la huella del árbol de antes\",\"Guardar la huella del árbol de después\"],\"criterio\":\"Opción conservadora: lo aprobado no es un árbol estable y la entrega ya lo rechaza por árbol no vigente\",\"fuente\":\"packages/engine/src/gate.ts:1054-1065; packages/engine/src/arbol-probado.ts:264\",\"reversion\":\"Quitar la condición en runGate; los recibos sin reuseKey simplemente no se reutilizan\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:27:59.264Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Cuándo no se busca ni usa un recibo reutilizable aunque haya árbol?\",\"eleccion\":\"Con options.checks inyectados, con la preparación rechazada por esquema y con --force-reason (que queda en forced con el recibo que se pudo reutilizar)\",\"alternativas\":[\"Reutilizar siempre que coincida la huella\",\"Agregar una bandera nueva --no-reuse\"],\"criterio\":\"La huella sale de comandos y no de checks inyectados; una preparación rechazada terminaría en review; --force-reason ya es la salida documentada para repetir a propósito y deja el motivo escrito\",\"fuente\":\"packages/engine/src/gate.ts:646-670; packages/engine/src/test-setup.ts:40-55\",\"reversion\":\"Revertir el commit del ticket\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:27:59.653Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿Cómo se buscan los recibos reutilizables de todos los tickets?\",\"eleccion\":\"Leer .valmen/receipts/*.jsonl, descartar por texto los archivos que no contienen la huella antes de parsear, colapsar con currentReceipts y elegir el de decidedAt más reciente\",\"alternativas\":[\"Parsear todos los recibos en cada corrida\",\"Mantener un índice aparte de huellas\"],\"criterio\":\"274 archivos y 16 MB hoy: parsear todo en cada compuerta es caro y un índice aparte sería un segundo escritor; el filtro por texto es exacto porque la huella es una cadena sha256\",\"fuente\":\"packages/engine/src/receipts.ts:33-76\",\"reversion\":\"Revertir el commit del ticket; no deja datos nuevos fuera de los recibos\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:28:16.692Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
   }
 ]
 ```
