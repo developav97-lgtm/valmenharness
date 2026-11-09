@@ -4,7 +4,7 @@ id: FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109
 title: El gate reutiliza un qa-mechanical aprobado sobre el mismo árbol y comandos
 type: FEATURE
 module: GATE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -336,6 +336,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:34:30.226Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:139026b4d17533592d3006f50bd8080054a6eb8053226baef3324560e55b4357\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261109-FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109-plan-1\",\"receiptStateHash\":\"sha256:069cb369dc3f34b9faf6c76230c027a91bf3f4dae35fe55d723678dcef3e2100\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:34:30.749Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:139026b4d17533592d3006f50bd8080054a6eb8053226baef3324560e55b4357."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:34:30.749Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
