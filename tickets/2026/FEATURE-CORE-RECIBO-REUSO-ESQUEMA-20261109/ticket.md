@@ -354,6 +354,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:18:45.013Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":249,\"borradas\":0,\"total\":249,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/gate/src/receipt.ts\",\"tests/recibo-reuso-esquema.test.ts\"]}"
   }
 ]
 ```
