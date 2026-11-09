@@ -218,9 +218,17 @@ export function siguientePasoDeJornada(
             `${conSuite.length > 1 ? "Cerraron los sprints" : "Cerró el sprint"} ${conSuite
               .map((sprint) => sprint.id)
               .join(", ")} de la feature ${slug}: corre la suite completa (${suite}) una sola vez ` +
-            `en el checkout principal y anéxala a los tickets abiertos (${tickets.join(", ")}) con ` +
-            `\`valmen add-evidence --id <ID> --kind ${KIND_SUITE} --description "<comandos>: <resultado>" ` +
-            "--reference <commit:…>`. No se despacha el sprint siguiente hasta anexarla.",
+            `en el checkout principal y anéxala a los tickets abiertos (${tickets.join(", ")}) con, por ` +
+            "cada sprint, " +
+            conSuite
+              .map(
+                (sprint) =>
+                  `\`valmen add-evidence --feature ${slug} --sprint ${sprint.id} --kind ${KIND_SUITE} ` +
+                  "--result <verde|rojo> --reference commit:<sha>`",
+              )
+              .join(" y ") +
+            "; con un rojo, agrega `--caused-by <ID>` del ticket causante. " +
+            "No se despacha el sprint siguiente hasta anexarla.",
         });
       }
     }
@@ -318,7 +326,7 @@ export function siguientePasoDeJornada(
           t.estado !== "closed" &&
           !omitidas.has(t.ticketId) &&
           !nombradosPorSuite.has(t.ticketId) &&
-          !lectura.tipos(t.ticketId).includes(KIND_SUITE),
+          !lectura.suiteEnVerde(t.ticketId),
       )
       .map((t) => t.ticketId);
     const suite = sueltos.length > 0 ? textoDeLaSuite(project.root, avisos) : null;

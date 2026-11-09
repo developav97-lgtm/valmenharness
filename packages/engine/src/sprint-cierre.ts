@@ -15,6 +15,7 @@ import { decompositionTickets, parseTicket, previewTicketsYaml } from "@valmen/c
 import { ticketPathFor } from "./create.js";
 import { evaluarDependenciaDelRegistro } from "./dependencias.js";
 import { type RegistryPaths } from "./discovery.js";
+import { resultadoDeSuite } from "./suite-sprint.js";
 
 export const KIND_SUITE = "x-suite";
 export const KIND_E2E_SPRINT = "x-e2e-sprint";
@@ -29,7 +30,7 @@ export interface SprintDeFeature {
   readonly cerrado: boolean;
   /** Los tickets del sprint que no están `closed`. */
   readonly abiertos: readonly string[];
-  /** Los abiertos sin evidencia `x-suite`. */
+  /** Los abiertos sin `x-suite` o con la última en rojo. */
   readonly sinSuite: readonly string[];
   /** Los abiertos sin evidencia `x-e2e-sprint`. */
   readonly sinE2ESprint: readonly string[];
@@ -41,6 +42,8 @@ export interface LecturaDeSprints {
   ramaBase(): string;
   /** Los tipos de la evidencia del ticket; vacío si no se puede leer. */
   tipos(id: string): readonly string[];
+  /** La última `x-suite` del ticket existe y no está en rojo (la libre cuenta como verde). */
+  suiteEnVerde(id: string): boolean;
 }
 
 /** Los sprints del grafo de la feature, en su orden; vacío si el grafo no se puede leer. */
@@ -80,7 +83,7 @@ export function sprintsDeFeature(
       tickets: Object.freeze(tickets),
       cerrado,
       abiertos: Object.freeze(abiertos),
-      sinSuite: Object.freeze(abiertos.filter((id) => !lectura.tipos(id).includes(KIND_SUITE))),
+      sinSuite: Object.freeze(abiertos.filter((id) => !lectura.suiteEnVerde(id))),
       sinE2ESprint: Object.freeze(
         abiertos.filter((id) => !lectura.tipos(id).includes(KIND_E2E_SPRINT)),
       ),
@@ -95,30 +98,40 @@ export function grafoCerrado(sprints: readonly SprintDeFeature[]): boolean {
 
 /**
  * La lectura del registro con caché: los estados que el llamador ya tiene, la rama base (leída
- * solo si hace falta) y los tipos de evidencia de cada ticket, leídos una vez.
+ * solo si hace falta) y la evidencia de cada ticket, leída una vez.
  */
 export function lecturaDelRegistro(
   paths: RegistryPaths,
   estados: ReadonlyMap<string, string>,
   ramaBase: () => string,
 ): LecturaDeSprints {
-  const tipos = new Map<string, readonly string[]>();
+  const evidencias = new Map<string, readonly { kind: string; description: string }[]>();
+  const evidenciaDe = (id: string): readonly { kind: string; description: string }[] => {
+    if (!evidencias.has(id)) {
+      try {
+        const doc = parseTicket(readFileSync(ticketPathFor(paths, id), "utf8"));
+        evidencias.set(
+          id,
+          (doc.blocks.Evidencia ?? []).map((e) => ({
+            kind: String(e["kind"]),
+            description: String(e["description"]),
+          })),
+        );
+      } catch {
+        evidencias.set(id, []);
+      }
+    }
+    return evidencias.get(id) ?? [];
+  };
   return {
     estado: (id) => estados.get(id) ?? null,
     ramaBase,
-    tipos: (id) => {
-      if (!tipos.has(id)) {
-        try {
-          const doc = parseTicket(readFileSync(ticketPathFor(paths, id), "utf8"));
-          tipos.set(
-            id,
-            (doc.blocks.Evidencia ?? []).map((e) => String(e["kind"])),
-          );
-        } catch {
-          tipos.set(id, []);
-        }
-      }
-      return tipos.get(id) ?? [];
+    tipos: (id) => evidenciaDe(id).map((e) => e.kind),
+    suiteEnVerde: (id) => {
+      const ultima = evidenciaDe(id)
+        .filter((e) => e.kind === KIND_SUITE)
+        .at(-1);
+      return ultima !== undefined && resultadoDeSuite(ultima.description) === "verde";
     },
   };
 }
