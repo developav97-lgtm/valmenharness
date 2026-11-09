@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-EVIDENCIA-SUITE-SPRINT-20261109
 title: La suite del sprint queda como evidencia en cada ticket del sprint
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -66,27 +66,39 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade`, porque el plan toca código y su veredicto cierra la transición `planned → approved`. La aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar, junto con las decisiones del agente D-001 (resultado en la descripción canónica), D-002 (`--caused-by` declarado), D-003 (solo abiertos de un sprint cerrado, validación previa, repetición idempotente) y D-004 (las `x-suite` de texto libre cuentan).
+- Alcance y exclusiones: se crea `packages/engine/src/suite-sprint.ts` con su `export *` en `packages/engine/src/index.ts`. Se tocan `packages/engine/src/sprint-cierre.ts`, `packages/engine/src/journey-next-step.ts`, `packages/cli/src/main.ts` y `packages/cli/src/command-table.ts`. Se crea `tests/evidencia-suite-sprint.test.ts`. No se tocan el esquema de la evidencia (`packages/core/src/blocks.ts`), el modo `--id` de `addEvidence`, la herramienta MCP `anotar_evidencia`, la skill `corrida-orquestada` ni el brief (IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109). Ninguna prueba existente se edita.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo. Se crea `tests/evidencia-suite-sprint.test.ts` sobre `crearEntornoOla`, `ticketEn`, `enJornada` y `crearJornada` de `tests/helpers/ola.ts`, con la feature `kardex` de dos sprints (S1: A, B; S2: C, que depende de B) escrita como en `tests/cadencia-suite-sprint.test.ts:71-113`, y el comando corrido como el CLI con `parseArgs` y `runAppend` de `packages/cli/src/main.ts` (como `tests/add-evidence-archivos.test.ts:49-53`). Un `describe` por bloque: «anexo al sprint» (C1–C4, C13), «rechazos sin escribir» (C5–C8, C11, C12: cada uno compara el texto de los tickets antes y después), «el rojo vuelve como punto» (C9, C10), «cadencia con el resultado» (C14–C16, sobre `calcularOlaDeJornada`) y «paso de la jornada» (C17, sobre `siguientePasoDeJornada`). Se corre `npx vitest run tests/evidencia-suite-sprint.test.ts` y se ve en rojo. (C1–C17)
+  2. Se crea `packages/engine/src/suite-sprint.ts` con:
+     - `export const RESULTADOS_DE_SUITE = ["verde", "rojo"] as const` y su tipo `ResultadoDeSuite`.
+     - `export function descripcionDeSuite({ sprint, slug, comandos, resultado, detalle })`: «Suite del sprint <S> de <slug> en <resultado>: `<c1>` · `<c2>`», más « — <detalle>» si hay detalle (D-001).
+     - `export function resultadoDeSuite(descripcion): ResultadoDeSuite`: `rojo` solo si la descripción empieza con la forma canónica «Suite del sprint <S> de <slug> en rojo:»; cualquier otra, incluida la de texto libre, es `verde` (D-004).
+     - `export interface AnexarSuiteDelSprintRequest { paths; slug; sprint; resultado; reference; comandos?; detalle?; causadoPor?; now? }` y `export function anexarSuiteDelSprint(request): string`:
+       - El sprint sale de `sprintsDeFeature(paths.root, slug, lecturaDelRegistro(paths, estados, () => ramaBaseDelProyecto(paths.root)))` (`packages/engine/src/sprint-cierre.ts:47`, `:100`; `packages/engine/src/rama-base.ts:16`), con los estados de `allDocuments(paths)` (`packages/engine/src/mutate.ts:64`). Falla con `EXIT_REFERENCE` si el sprint no está en el grafo (C6) y con `EXIT_INVARIANT` si `cerrado` es falso (C7).
+       - La referencia debe cumplir `^commit:[0-9a-f]{40}$`; si no, `EXIT_REFERENCE` (C5).
+       - `resultado` debe estar en `RESULTADOS_DE_SUITE`. Con `rojo`, `causadoPor` es obligatorio (C11) y debe estar en `abiertos` del sprint (C12); con `verde`, `causadoPor` se rechaza.
+       - Los comandos son `comandos` o, sin ellos, `suiteCompletaDelProyecto(paths.root).comandos` (`packages/engine/src/suite-completa.ts:38`) (C3).
+       - Antes de escribir, cada ticket de `abiertos` se localiza con `findTicket` (`packages/engine/src/discovery.ts:470`) y se valida con `readAndValidate` (`packages/engine/src/mutate.ts:120`); un fallo detiene todo sin escribir (D-003).
+       - Para cada abierto, en el orden del grafo: si su última `x-suite` tiene la misma descripción y la misma referencia, se salta (C13); si es el causante de un rojo, primero `addPoint` (`packages/engine/src/append.ts:161`) con título «La suite del sprint <S> quedó en rojo», severidad `normal`, `actual` = detalle o «La suite completa del sprint <S> falló sobre <referencia>» y `expected` = «La suite completa del sprint <S> en verde», y después `addEvidence` con `pointId` de ese punto (C9, C10); el resto, `addEvidence` con `kind: "x-suite"`, la descripción y la referencia (C1, C2). Los tickets `closed` del sprint no se tocan (C4).
+       - Devuelve una línea por ticket con su `EVIDENCE-…` (y su `POINT-…` si lo hubo), más los saltados y los cerrados que no recibieron la evidencia.
+     Se agrega `export * from "./suite-sprint.js";` en `packages/engine/src/index.ts`, junto a `./sprint-cierre.js` (`:56`). (C1–C13)
+  3. En `packages/engine/src/sprint-cierre.ts`: `LecturaDeSprints` (`:38-44`) suma `suiteEnVerde(id): boolean`, que en `lecturaDelRegistro` (`:100-123`) se calcula con la misma lectura en caché del `## Evidencia`: la última entrada `x-suite` existe y `resultadoDeSuite` de su descripción da `verde`. `sinSuite` (`:83`) pasa a filtrar con `!lectura.suiteEnVerde(id)`. `tipos` queda igual para el E2E. Así la espera por sprint de `packages/engine/src/journey-wave.ts:283-290`, `:396-407` mira el resultado sin tocar ese archivo. (C14, C15, C16)
+  4. En `packages/engine/src/journey-next-step.ts`:
+     - El texto del paso `suite` de sprint (`:212-224`) pasa a pedir, por cada sprint, `valmen add-evidence --feature <slug> --sprint <S> --kind x-suite --result <verde|rojo> --reference commit:<sha>`, y con un rojo `--caused-by <ID>`; conserva «corre la suite completa (…) una sola vez en el checkout principal» y «No se despacha el sprint siguiente hasta anexarla». (C17)
+     - La suite de la ola agotada (`:321`) usa `lectura.suiteEnVerde` en lugar de `tipos(...).includes(KIND_SUITE)`, y su texto sigue con `--id <ID>` porque no tiene sprint. (C16)
+  5. En `packages/cli/src/main.ts`:
+     - En `runAppend` (`:1035-1049`), antes de exigir `--id`, `add-evidence` con `--sprint` entra en el modo sprint: con `--id` falla con `EXIT_SCHEMA` (C8); exige `--feature`, `--kind x-suite`, `--result` y `--reference`; `--commands` se parte por « · » o por `;`; `--description` pasa como `detalle`; `--caused-by` como `causadoPor`. Llama a `anexarSuiteDelSprint`.
+     - La ayuda (`:429-430`) suma la línea del modo sprint.
+     En `packages/cli/src/command-table.ts:480-483`, `add-evidence` suma `--feature`, `--sprint`, `--result`, `--commands` y `--caused-by` a `conValor`. (C1, C5, C8, C11)
+  6. Verde: `npx vitest run tests/evidencia-suite-sprint.test.ts`. (C1–C17)
+  7. Regresión sin editar pruebas: `npx vitest run tests/add-evidence-archivos.test.ts tests/cadencia-suite-sprint.test.ts tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/journey-wave.test.ts tests/journey-ola-cli.test.ts`. Si una prueba existente se pone en rojo, se detiene la implementación y se reporta en el ticket con su salida y la hipótesis. (C18)
+  8. `npx tsc --build tsconfig.build.json`. (C19)
+  9. Entrega: el contrato va en `## Pruebas` (comandos, directorio: raíz del worktree, resultado esperado, sin requisitos de ambiente más que Node 24), se marcan los criterios verificados, se registra el consumo de IA, se corre `valmen secrets` y se hace el commit WIP en la rama del worktree con `git add` explícito de los seis archivos de código, la prueba nueva, el ticket y sus recibos, sin `tickets/index.md`.
+- Impactos declarados: ninguno. `sync_impact`, `migration_impact` y `docker_impact` están en falso: no hay datos sincronizados ni clientes por actualizar, no hay migración con orden de aplicación ni reversión, y no hay imagen que publicar. Las evidencias ya escritas no se reescriben y se siguen leyendo igual (D-004).
+- Tamaño previsto: unas 640 líneas (240 de producción y 400 de pruebas), 19 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): se revierte el commit del ticket. No hay datos que deshacer: las `x-suite` anexadas en modo sprint son entradas válidas de un tipo propio, el motor anterior las cuenta como hoy (por tipo), y los puntos agregados por un rojo quedan como hallazgos del ticket que se cierran por su ciclo normal (`not_reproducible` con motivo si el rojo era del ambiente).
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -95,7 +107,44 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-SPR-003: La suite del sprint DEBE quedar como evidencia en sus tickets
+- [ ] C1: `valmen add-evidence --feature <slug> --sprint <S> --kind x-suite --result verde --reference commit:<sha40>` anexa una evidencia `x-suite` a cada ticket abierto del sprint (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C2: La descripción de cada evidencia anexada tiene la forma «Suite del sprint <S> de <slug> en <verde|rojo>: <comandos> — <detalle>» (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C3: Sin `--commands`, la descripción nombra los comandos de `full-suite-commands` del proyecto (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C4: Un ticket `closed` del sprint no recibe la evidencia (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C5: En modo sprint, una referencia que no es `commit:<sha40>` falla con código de referencia sin escribir en ningún ticket (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C6: Un sprint que no existe en el `tickets.yaml` de la feature falla sin escribir en ningún ticket (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C7: Un sprint que `sprintsDeFeature` no da por cerrado falla sin escribir en ningún ticket (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C8: `--sprint` junto con `--id` falla con código de esquema (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C9: Con `--result rojo --caused-by <ID>`, el ticket causante recibe un punto nuevo en estado `open` (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C10: La evidencia `x-suite` del ticket causante queda enlazada a ese punto por `point_id` (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C11: `--result rojo` sin `--caused-by` falla sin escribir en ningún ticket (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C12: Un `--caused-by` que no es un ticket abierto del sprint falla sin escribir en ningún ticket (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C13: Repetir la misma llamada no agrega una segunda evidencia a un ticket que ya la tiene (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C14: Con la última `x-suite` de un ticket en rojo, la ola deja en espera con motivo `sprint` al ticket del sprint siguiente (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C15: Escenario «Suite en verde»: con una `x-suite` en verde posterior a la roja anexada a cada ticket de S1, la ola ofrece como listo al ticket de S2 (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C16: Una `x-suite` ya escrita con descripción libre sigue contando como anexada (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C17: El paso `suite` de un sprint cerrado en el siguiente paso de la jornada nombra `--feature <slug> --sprint <S>` (R-SPR-003)
+      <!-- test: npx vitest run tests/evidencia-suite-sprint.test.ts -->
+- [ ] C18: Las pruebas existentes de los comandos que el cambio toca siguen en verde sin editarlas
+      <!-- test: npx vitest run tests/add-evidence-archivos.test.ts tests/cadencia-suite-sprint.test.ts tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/journey-wave.test.ts tests/journey-ola-cli.test.ts -->
+- [ ] C19: El monorepo compila sin errores de tipos
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -202,6 +251,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:09:21.775Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
