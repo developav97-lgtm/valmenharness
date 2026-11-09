@@ -4,8 +4,8 @@ id: FEATURE-CORE-SUITE-PROYECTO-20261109
 title: El proyecto declara los comandos de su suite completa
 type: FEATURE
 module: CORE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -121,10 +121,33 @@ Directorio: raíz del worktree (o del repositorio tras integrar). Entorno: Node 
 - Validación manual: en un proyecto adoptado, declarar `full-suite-commands` en `.valmen/config.yaml` y correr `valmen doctor`: aparece la línea «Suite completa» con los comandos; sin la clave dice `npx vitest run (por defecto del harness)`.
 - Decisión de implementación: el valor por defecto no se audita contra `test-commands` (`noAutorizados` vacío con origen `defecto`); la sugerencia de declarar la clave va en el detalle porque el doctor solo muestra el arreglo en los hallazgos que no están en ok.
 
+- Resultado del PO: Ratificar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: pruebas del ticket en su worktree, qa-mechanical APPROVE; suite completa del sprint S1 (x-suite) y E2E de sprint y de la feature (x-e2e) sobre la copia
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-09",
+    "build_reference": "commit:1611c2c186bae076daf2d8d457ded67909599a8f",
+    "environment": "checkout principal de ValmenHarness (main) y copia del repositorio para el E2E",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-09",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -154,6 +177,21 @@ Directorio: raíz del worktree (o del repositorio tras integrar). Entorno: Node 
     "description": ".valmen/features/pruebas-por-nivel/e2e/e2e-feature-20261109.md: E2E final de la feature en una copia de main con el CLI compilado, de punta a punta en una feature de prueba de dos sprints (comando único y globs de ng-test agrupados, reuseKey y reusedFrom con --force-reason, E2E por ticket declarado, suite de sprint en rojo con punto al causante y en verde que destraba, validaciones de --result, brief con pruebas puntuales, doctor con la suite completa y E2E final sin e2e-sprint); de abb6f2d6 a HEAD solo cambió tests/skill-corrida-relevo-retomar.test.ts",
     "reference": "commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-09",
+    "kind": "automated-test",
+    "description": "pruebas del ticket en su worktree, qa-mechanical APPROVE; suite completa del sprint S1 (x-suite) y E2E de sprint y de la feature (x-e2e) sobre la copia",
+    "reference": "worktree:sha256:393db427e80b4530e9e92ae0f65db5358e5d7ca0602f94a3d0ec3a416af79618",
+    "point_id": null,
+    "affected_files": [
+      "packages/adapter/src/config.ts",
+      "packages/cli/src/setup.ts",
+      "packages/engine/src/index.ts",
+      "packages/engine/src/suite-completa.ts",
+      "tests/suite-proyecto.test.ts"
+    ]
   }
 ]
 ```
@@ -167,7 +205,19 @@ Directorio: raíz del worktree (o del repositorio tras integrar). Entorno: Node 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-09",
+    "technical_summary": "full-suite-commands en .valmen/config.yaml, leído en packages/adapter/src/config.ts y packages/engine/src/suite-completa.ts, con npx vitest run por defecto; valmen doctor muestra la línea Suite completa",
+    "functional_summary": "El proyecto declara con qué comandos se corre su suite completa",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: sin la clave vale npx vitest run"
+  }
+]
 ```
 
 ## Consumo de IA
@@ -400,6 +450,78 @@ Sin publicar todavía.
     "action": "ai-usage-added",
     "actor": "cli",
     "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:34:24.685Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-003\",\"D-001\",\"D-002\",\"D-003\",\"EVENT-008\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:05.140Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:05.419Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:05.717Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:05.923Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:06.145Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:06.349Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:06.552Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-EVIDENCIA-SUITE-SPRINT-20261109
 title: La suite del sprint queda como evidencia en cada ticket del sprint
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -173,10 +173,33 @@ Directorio: raíz del worktree. Ambiente: solo Node 24; sin red ni servicios.
 
 Validaciones manuales: ninguna.
 
+- Resultado del PO: Ratificar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: pruebas del ticket en su worktree, qa-mechanical APPROVE; suite completa del sprint S3 (x-suite) y E2E de sprint y de la feature (x-e2e) sobre la copia
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-09",
+    "build_reference": "commit:1611c2c186bae076daf2d8d457ded67909599a8f",
+    "environment": "checkout principal de ValmenHarness (main) y copia del repositorio para el E2E",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-09",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -198,6 +221,31 @@ Validaciones manuales: ninguna.
     "description": ".valmen/features/pruebas-por-nivel/e2e/e2e-feature-20261109.md: E2E final de la feature en una copia de main con el CLI compilado, de punta a punta en una feature de prueba de dos sprints (comando único y globs de ng-test agrupados, reuseKey y reusedFrom con --force-reason, E2E por ticket declarado, suite de sprint en rojo con punto al causante y en verde que destraba, validaciones de --result, brief con pruebas puntuales, doctor con la suite completa y E2E final sin e2e-sprint); de abb6f2d6 a HEAD solo cambió tests/skill-corrida-relevo-retomar.test.ts",
     "reference": "commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-09",
+    "kind": "x-suite",
+    "description": "Suite del sprint S3 de pruebas-por-nivel en verde: `npx vitest run` — 6029 en verde, 49 omitidas; 2 en rojo previos y ajenos a la feature (tests/qa-agent.test.ts y tests/qa-por-politica.test.ts: autorización de prueba vencida por fecha, D-003), registrados por decisión del PO en un BUGFIX aparte",
+    "reference": "commit:0d9efd1a8d6877dd3f0231c48991d409aed4f808",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-09",
+    "kind": "automated-test",
+    "description": "pruebas del ticket en su worktree, qa-mechanical APPROVE; suite completa del sprint S3 (x-suite) y E2E de sprint y de la feature (x-e2e) sobre la copia",
+    "reference": "worktree:sha256:897800c912b2804d9a879cc0d17d48225a7cbc5951a827129d91cd00146aa13a",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/command-table.ts",
+      "packages/cli/src/main.ts",
+      "packages/engine/src/index.ts",
+      "packages/engine/src/journey-next-step.ts",
+      "packages/engine/src/sprint-cierre.ts",
+      "packages/engine/src/suite-sprint.ts",
+      "tests/evidencia-suite-sprint.test.ts"
+    ]
   }
 ]
 ```
@@ -211,7 +259,19 @@ Validaciones manuales: ninguna.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-09",
+    "technical_summary": "add-evidence --feature --sprint --kind x-suite --result verde|rojo [--caused-by] anexa la suite a todos los abiertos del sprint (packages/engine/src/suite-sprint.ts); un rojo abre punto al causante y solo un verde destraba",
+    "functional_summary": "La suite del sprint queda como evidencia en cada ticket del sprint, con su resultado",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: las x-suite con descripción libre se siguen leyendo como verdes"
+  }
+]
 ```
 
 ## Consumo de IA
@@ -435,6 +495,87 @@ Sin publicar todavía.
     "action": "ai-usage-added",
     "actor": "cli",
     "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:34:03.815Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:34:26.329Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"EVENT-008\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:11.160Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:11.466Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:11.786Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:12.012Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:12.223Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:12.430Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:40:42.131Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

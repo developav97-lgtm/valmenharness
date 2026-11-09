@@ -4,8 +4,8 @@ id: IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109
 title: El brief y la skill piden solo las pruebas del ticket y no repetir sin editar
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -125,7 +125,7 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "La suite del sprint S3 quedó en rojo",
-    "status": "open",
+    "status": "closed",
     "severity": "normal",
     "actual": "La suite completa del sprint S3 falló sobre commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
     "expected": "La suite completa del sprint S3 en verde",
@@ -137,7 +137,9 @@ Ninguno.
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-001"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -159,10 +161,34 @@ Directorio: la raíz del worktree (o del repositorio tras integrar). Sin requisi
 3. `npx tsc --build tsconfig.build.json` — esperado: sin errores.
 4. `valmen sync --check` — esperado: salida 0.
 
+- Resultado del PO: Ratificar todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: pruebas del ticket en su worktree, qa-mechanical APPROVE; suite completa del sprint S3 (x-suite) y E2E de sprint y de la feature (x-e2e) sobre la copia
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-09",
+    "build_reference": "commit:1611c2c186bae076daf2d8d457ded67909599a8f",
+    "environment": "checkout principal de ValmenHarness (main) y copia del repositorio para el E2E",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-09",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratificar todo (Recomendado)",
+    "not_covered": []
+  }
+]
 ```
 
 ## Evidencia
@@ -192,6 +218,30 @@ Directorio: la raíz del worktree (o del repositorio tras integrar). Sin requisi
     "description": ".valmen/features/pruebas-por-nivel/e2e/e2e-feature-20261109.md: E2E final de la feature en una copia de main con el CLI compilado, de punta a punta en una feature de prueba de dos sprints (comando único y globs de ng-test agrupados, reuseKey y reusedFrom con --force-reason, E2E por ticket declarado, suite de sprint en rojo con punto al causante y en verde que destraba, validaciones de --result, brief con pruebas puntuales, doctor con la suite completa y E2E final sin e2e-sprint); de abb6f2d6 a HEAD solo cambió tests/skill-corrida-relevo-retomar.test.ts",
     "reference": "commit:abb6f2d6297248d9acb1246b7b63e2511e86b81d",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-09",
+    "kind": "x-suite",
+    "description": "Suite del sprint S3 de pruebas-por-nivel en verde: `npx vitest run` — 6029 en verde, 49 omitidas; 2 en rojo previos y ajenos a la feature (tests/qa-agent.test.ts y tests/qa-por-politica.test.ts: autorización de prueba vencida por fecha, D-003), registrados por decisión del PO en un BUGFIX aparte",
+    "reference": "commit:0d9efd1a8d6877dd3f0231c48991d409aed4f808",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-11-09",
+    "kind": "automated-test",
+    "description": "pruebas del ticket en su worktree, qa-mechanical APPROVE; suite completa del sprint S3 (x-suite) y E2E de la feature (x-e2e) sobre la copia",
+    "reference": "worktree:sha256:172cd3024afe7d3ce589b9b61e6455106329a4cfa7b59c6327df05aba683cf1b",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/journey-brief.ts",
+      "skills/corrida-orquestada/SKILL.md",
+      "skills/pruebas-unitarias/SKILL.md",
+      "tests/brief-pruebas-puntuales.test.ts",
+      "tests/skill-corrida-orquestada.test.ts",
+      "tests/skill-corrida-relevo-retomar.test.ts"
+    ]
   }
 ]
 ```
@@ -199,13 +249,34 @@ Directorio: la raíz del worktree (o del repositorio tras integrar). Sin requisi
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-11-09",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Ratificar todo (Recomendado)"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-09",
+    "technical_summary": "packages/engine/src/journey-brief.ts lista las pruebas test: del ticket y las ampliaciones que no se corren; skills pruebas-unitarias 1.3.0 y corrida-orquestada 1.7.0 (POINT-001: C18 de skill-corrida-relevo-retomar a 1.7.0)",
+    "functional_summary": "El brief del subagente pide solo las pruebas del ticket y no repetir sin editar",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Cambia las skills proyectadas: requiere valmen sync en los proyectos"
+  }
+]
 ```
 
 ## Consumo de IA
@@ -465,6 +536,132 @@ Sin publicar todavía.
     "action": "ai-usage-added",
     "actor": "cli",
     "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:34:04.038Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:34:26.750Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Ratificar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-007\",\"D-004\",\"D-005\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:35:12.850Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:39:51.441Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:39:51.857Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:39:52.270Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:40:23.277Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:40:30.270Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:40:30.654Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:40:31.038Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:40:31.426Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:40:31.814Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:40:34.045Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:40:34.506Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
