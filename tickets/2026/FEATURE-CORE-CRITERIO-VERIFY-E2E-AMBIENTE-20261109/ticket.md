@@ -4,7 +4,7 @@ id: FEATURE-CORE-CRITERIO-VERIFY-E2E-AMBIENTE-20261109
 title: Un criterio puede declarar verify e2e-ambiente y los tickets viejos se siguen leyendo
 type: FEATURE
 module: CORE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -200,6 +200,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:19:13.011Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:d5b6fd13c940966bed09db9b06901b693d67e728ec483df7c903aab154bb896e\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261109-FEATURE-CORE-CRITERIO-VERIFY-E2E-AMBIENTE-20261109-plan-1\",\"receiptStateHash\":\"sha256:fe81c98f3ef8ebc14eed452c775938bb7295b53f983c737a0a37eaa5c70896cf\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:19:13.449Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:d5b6fd13c940966bed09db9b06901b693d67e728ec483df7c903aab154bb896e."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:19:13.449Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
