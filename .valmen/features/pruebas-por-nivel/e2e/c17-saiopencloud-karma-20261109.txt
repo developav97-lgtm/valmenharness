@@ -1,0 +1,13 @@
+C17 de IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109 en SaiOpenCloud, commit 42586c9967e817700426e31fc4df1cc535b38a20 (rama dev, checkout principal sin cambios)
+=== sh .valmen/scripts/ng-test.sh '**/mod-pos.routing.spec.ts'
+Chrome Headless 156.0.0.0 (Mac OS 10.15.7): Executed 2 of 2 SUCCESS (0 secs / 0.001 secs)
+Chrome Headless 156.0.0.0 (Mac OS 10.15.7): Executed 2 of 2 SUCCESS (0.05 secs / 0.001 secs)
+TOTAL: 2 SUCCESS
+=== sh .valmen/scripts/ng-test.sh '**/adm-printers.resolver.spec.ts'
+Chrome Headless 156.0.0.0 (Mac OS 10.15.7): Executed 1 of 1 SUCCESS (0 secs / 0.008 secs)
+Chrome Headless 156.0.0.0 (Mac OS 10.15.7): Executed 1 of 1 SUCCESS (0.011 secs / 0.008 secs)
+TOTAL: 1 SUCCESS
+=== sh .valmen/scripts/ng-test.sh '{**/mod-pos.routing.spec.ts,**/adm-printers.resolver.spec.ts}'
+Chrome Headless 156.0.0.0 (Mac OS 10.15.7): Executed 3 of 3 SUCCESS (0 secs / 0.039 secs)
+Chrome Headless 156.0.0.0 (Mac OS 10.15.7): Executed 3 of 3 SUCCESS (0.105 secs / 0.039 secs)
+TOTAL: 3 SUCCESS

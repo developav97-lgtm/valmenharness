@@ -2,7 +2,7 @@
 schema_version: 2
 id: pruebas-por-nivel
 title: Pruebas por nivel: el ticket prueba lo suyo, el sprint prueba lo integrado y la feature cierra con su E2E
-state: decomposed
+state: complete
 created: 2026-11-09
 updated: 2026-11-09
 ---

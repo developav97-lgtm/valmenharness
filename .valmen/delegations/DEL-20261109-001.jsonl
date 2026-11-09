@@ -7,3 +7,4 @@
 {"kind":"close","ticketId":"FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109","detail":"QA aprobado y ticket cerrado","at":"2026-11-09T06:35:10.956Z"}
 {"kind":"stop","ticketId":"FEATURE-ENGINE-EVIDENCIA-SUITE-SPRINT-20261109","detail":"closed requiere que sus dependencias estén cerradas: FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109 (in_qa).","at":"2026-11-09T06:35:12.640Z"}
 {"kind":"stop","ticketId":"IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109","detail":"No hay archivos funcionales modificados para calcular el hash. Declara los archivos en `affected_files` de un punto, o calcula la referencia desde la rama del ticket con sus commits sobre la rama base.","at":"2026-11-09T06:35:13.104Z"}
+{"kind":"close","ticketId":"IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109","detail":"QA aprobado y ticket cerrado","at":"2026-11-09T06:47:07.567Z"}

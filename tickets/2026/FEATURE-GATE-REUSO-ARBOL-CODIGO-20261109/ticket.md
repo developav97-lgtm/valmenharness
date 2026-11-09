@@ -4,7 +4,7 @@ id: FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109
 title: El gate reutiliza un qa-mechanical aprobado sobre el mismo árbol y comandos
 type: FEATURE
 module: GATE
-workflow_status: qa_approved
+workflow_status: closed
 qa_status: approved
 release_status: unreleased
 user_visible: false
@@ -391,6 +391,21 @@ Ninguno.
     "source": "claude:5b9062fe-d636-4162-a3dd-9f2e52749377/agent-a252d15a7092be615",
     "confidence": "high",
     "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-09",
+    "session_reference": "5b9062fe-d636-4162-a3dd-9f2e52749377",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 4 tickets (FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109 ×67, FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109 ×67, FEATURE-CORE-RECIBO-REUSO-ESQUEMA-20261109 ×50, BUGFIX-TESTS-QA-AGENT-AUTORIZACION-VENCIDA-20261109 ×6), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 103041879 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Corrida orquestada de pruebas-por-nivel\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:5b9062fe-d636-4162-a3dd-9f2e52749377",
+    "confidence": "high",
+    "id": "CONSUMO-004"
   }
 ]
 ```
@@ -636,6 +651,24 @@ Sin publicar todavía.
     "action": "close-attempted",
     "actor": "cli",
     "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:47:11.842Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-09",
+    "at": "2026-11-09T06:47:14.016Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
   }
 ]
 ```
