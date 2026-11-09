@@ -240,6 +240,7 @@ describe("paso de cierre de la feature (R-COR-005)", () => {
 describe("paso de reporte y jornada cerrada", () => {
   it("C11–C12: con la ola agotada y sin otros pasos nombra journey report y journey handoff", () => {
     ticketEn(entorno.root, SUELTO, "awaiting_user_tests");
+    conEvidencia(SUELTO, "x-suite");
     crearJornada(entorno, [enJornada(SUELTO, 1)]);
     const reporte = paso("reporte");
     expect(reporte?.feature).toBeNull();
@@ -257,6 +258,8 @@ describe("paso de reporte y jornada cerrada", () => {
     conFeature();
     ticketEn(entorno.root, A, "awaiting_user_tests");
     ticketEn(entorno.root, B, "awaiting_user_tests");
+    conEvidencia(A, "x-suite");
+    conEvidencia(B, "x-suite");
     crearJornada(entorno, [enJornada(A, 1), enJornada(B, 2)]);
     expect(tipos()).toEqual(["e2e"]);
   });

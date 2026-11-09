@@ -20,6 +20,16 @@ import {
   rutasDeInterfaz,
 } from "./e2e-visual.js";
 import { e2ePropioPendiente, textoDelPasoE2EPropio } from "./e2e-ticket.js";
+import { allDocuments } from "./mutate.js";
+import { ramaBaseDelProyecto } from "./rama-base.js";
+import {
+  KIND_E2E_SPRINT,
+  KIND_SUITE,
+  grafoCerrado,
+  lecturaDelRegistro,
+  sprintsDeFeature,
+} from "./sprint-cierre.js";
+import { suiteCompletaDelProyecto } from "./suite-completa.js";
 import { blockersToComplete, featureTicketStatuses } from "./feature-verify.js";
 import { readFeature } from "./features.js";
 import { KIND_E2E } from "./journey-report.js";
@@ -29,7 +39,14 @@ import { type AuthorizedProject } from "./project-resolution.js";
 import { procedenciaDeTicket } from "./provenance.js";
 
 export type TipoDePasoDeJornada =
-  "e2e-visual" | "e2e-ticket" | "e2e" | "cerrar-feature" | "reporte" | "cerrada";
+  | "e2e-visual"
+  | "e2e-ticket"
+  | "suite"
+  | "e2e-sprint"
+  | "e2e"
+  | "cerrar-feature"
+  | "reporte"
+  | "cerrada";
 
 export interface PasoDeJornada {
   readonly tipo: TipoDePasoDeJornada;
@@ -37,6 +54,8 @@ export interface PasoDeJornada {
   readonly feature: string | null;
   /** Los tickets que el paso nombra; vacío si no aplica. */
   readonly tickets: readonly string[];
+  /** Los sprints que el paso nombra; vacío si no aplica. */
+  readonly sprints: readonly string[];
   readonly texto: string;
 }
 
@@ -54,6 +73,8 @@ export interface SiguientePasoRequest {
 const ORDEN: readonly TipoDePasoDeJornada[] = [
   "e2e-visual",
   "e2e-ticket",
+  "suite",
+  "e2e-sprint",
   "e2e",
   "cerrar-feature",
   "reporte",
@@ -113,6 +134,21 @@ export function siguientePasoDeJornada(
     return null;
   };
 
+  // R-SPR-002: una sola lectura del registro por llamada; la rama base solo si un sprint la pide.
+  const estadosDelRegistro = new Map(
+    allDocuments(project.paths).map(({ ticket, document }) => [
+      ticket.id,
+      document.fields.workflow_status as string,
+    ]),
+  );
+  const lectura = lecturaDelRegistro(project.paths, estadosDelRegistro, () =>
+    ramaBaseDelProyecto(project.root),
+  );
+  const omitidas = new Set<string>();
+  const suites: PasoDeJornada[] = [];
+  const e2eSprints: PasoDeJornada[] = [];
+  const nombradosPorSuite = new Set<string>();
+
   const visuales: PasoDeJornada[] = [];
   const e2e: PasoDeJornada[] = [];
   const cierres: PasoDeJornada[] = [];
@@ -126,6 +162,7 @@ export function siguientePasoDeJornada(
             ? "no tiene feature.md."
             : `su feature.md no es válido (${feature.row.invalid}).`),
       );
+      for (const id of ids) omitidas.add(id);
       continue;
     }
 
@@ -154,6 +191,7 @@ export function siguientePasoDeJornada(
           tipo: "e2e-visual",
           feature: slug,
           tickets: [id],
+          sprints: [],
           texto:
             `Corre el E2E visual de ${id} con capturas en tema claro, tema oscuro y 390 px de cada ` +
             `pantalla (${nombrarRutas(rutas)}) y anéxalo con \`valmen add-evidence --id ${id} ` +
@@ -163,16 +201,58 @@ export function siguientePasoDeJornada(
       }
     }
 
-    // Paso E2E: todos los tickets de la feature en la jornada entregados.
-    if (ids.every((id) => estados.has(id))) {
-      const sinE2E = ids.filter(
-        (id) => estados.get(id) !== "closed" && !tieneEvidenciaE2E(project, id, avisos),
-      );
+    // Pasos de sprint (R-SPR-002, R-E2N-001): suite y E2E de cada sprint cerrado, E2E final del grafo.
+    const sprints = sprintsDeFeature(project.root, slug, lectura);
+    const conSuite = sprints.filter((sprint) => sprint.cerrado && sprint.sinSuite.length > 0);
+    if (conSuite.length > 0) {
+      const suite = textoDeLaSuite(project.root, avisos);
+      if (suite !== null) {
+        const tickets = [...new Set(conSuite.flatMap((sprint) => sprint.sinSuite))];
+        for (const id of tickets) nombradosPorSuite.add(id);
+        suites.push({
+          tipo: "suite",
+          feature: slug,
+          tickets,
+          sprints: conSuite.map((sprint) => sprint.id),
+          texto:
+            `Cerró${conSuite.length > 1 ? "n los sprints" : " el sprint"} ${conSuite
+              .map((sprint) => sprint.id)
+              .join(", ")} de la feature ${slug}: corre la suite completa (${suite}) una sola vez ` +
+            `en el checkout principal y anéxala a los tickets abiertos (${tickets.join(", ")}) con ` +
+            `\`valmen add-evidence --id <ID> --kind ${KIND_SUITE} --description "<comandos>: <resultado>" ` +
+            "--reference <commit:…>`. No se despacha el sprint siguiente hasta anexarla.",
+        });
+      }
+    }
+    const grafoEntero = grafoCerrado(sprints);
+    if (!grafoEntero) {
+      for (const sprint of sprints) {
+        if (!sprint.cerrado || sprint.sinE2ESprint.length === 0) continue;
+        e2eSprints.push({
+          tipo: "e2e-sprint",
+          feature: slug,
+          tickets: [...sprint.sinE2ESprint],
+          sprints: [sprint.id],
+          texto:
+            `Corre el E2E del sprint ${sprint.id} de la feature ${slug}: una sola navegación sobre lo ` +
+            `integrado por los flujos de sus tickets, y anéxalo a los abiertos (${sprint.sinE2ESprint.join(", ")}) ` +
+            `con \`valmen add-evidence --id <ID> --kind ${KIND_E2E_SPRINT} --description <ruta o pasos> ` +
+            "--reference <commit:…>`.",
+        });
+      }
+    }
+
+    // Paso E2E: todo el grafo de la feature entregado e integrado.
+    if (grafoEntero) {
+      const sinE2E = sprints
+        .flatMap((sprint) => sprint.abiertos)
+        .filter((id) => !tieneEvidenciaE2E(project, id, avisos));
       if (sinE2E.length > 0) {
         e2e.push({
           tipo: "e2e",
           feature: slug,
           tickets: sinE2E,
+          sprints: [],
           texto:
             `Corre el E2E de la feature ${slug} y anéxalo antes de cerrar los tickets abiertos ` +
             `(${sinE2E.join(", ")}) con \`valmen add-evidence --id <ID> --kind ${KIND_E2E} ` +
@@ -191,6 +271,7 @@ export function siguientePasoDeJornada(
             tipo: "cerrar-feature",
             feature: slug,
             tickets: [],
+            sprints: [],
             texto:
               `Todos los tickets de la feature ${slug} están cerrados: \`valmen feature verify ${slug}\` ` +
               `y \`valmen feature advance ${slug} --to complete\`.`,
@@ -224,17 +305,53 @@ export function siguientePasoDeJornada(
       tipo: "e2e-ticket",
       feature: procedenciaDeTicket(project.root, id)?.slug ?? null,
       tickets: [id],
+      sprints: [],
       texto: textoDelPasoE2EPropio(id, pendiente),
     });
   }
 
-  const pasos: PasoDeJornada[] = [...visuales, ...e2eTicket, ...e2e, ...cierres];
+  // D-004: con la ola agotada, la suite de los entregados que ningún sprint cubrió.
+  if (journey.closedAt === undefined && olaAgotada(ola)) {
+    const sueltos = ola.entregados
+      .filter(
+        (t) =>
+          t.estado !== "closed" &&
+          !omitidas.has(t.ticketId) &&
+          !nombradosPorSuite.has(t.ticketId) &&
+          !lectura.tipos(t.ticketId).includes(KIND_SUITE),
+      )
+      .map((t) => t.ticketId);
+    const suite = sueltos.length > 0 ? textoDeLaSuite(project.root, avisos) : null;
+    if (suite !== null) {
+      suites.push({
+        tipo: "suite",
+        feature: null,
+        tickets: sueltos,
+        sprints: [],
+        texto:
+          `La ola está agotada: corre la suite completa (${suite}) una sola vez en el checkout ` +
+          `principal y anéxala a los entregados (${sueltos.join(", ")}) con ` +
+          `\`valmen add-evidence --id <ID> --kind ${KIND_SUITE} --description "<comandos>: <resultado>" ` +
+          "--reference <commit:…>`.",
+      });
+    }
+  }
+
+  const pasos: PasoDeJornada[] = [
+    ...visuales,
+    ...e2eTicket,
+    ...suites,
+    ...e2eSprints,
+    ...e2e,
+    ...cierres,
+  ];
   if (journey.closedAt !== undefined) {
     if (pasos.length === 0) {
       pasos.push({
         tipo: "cerrada",
         feature: null,
         tickets: [],
+        sprints: [],
         texto: `La jornada ${journey.journeyId} se cerró el ${journey.closedAt}: no queda nada que pedir.`,
       });
     }
@@ -243,6 +360,7 @@ export function siguientePasoDeJornada(
       tipo: "reporte",
       feature: null,
       tickets: [],
+      sprints: [],
       texto:
         `La ola está agotada: \`valmen journey report --id ${journey.journeyId}\` arma el reporte para ` +
         "entregarlo al PO con la ratificación en lote, y " +
@@ -251,6 +369,28 @@ export function siguientePasoDeJornada(
   }
 
   return Object.freeze({ pasos: Object.freeze(pasos), avisos: Object.freeze(avisos) });
+}
+
+/**
+ * Los comandos de la suite completa entre comillas invertidas; un comando no autorizado deja un
+ * aviso y una config inválida deja un aviso con su mensaje y ningún paso (`null`).
+ */
+function textoDeLaSuite(root: string, avisos: string[]): string | null {
+  try {
+    const suite = suiteCompletaDelProyecto(root);
+    for (const comando of suite.noAutorizados)
+      avisos.push(
+        `El comando de la suite \`${comando}\` no empieza con un prefijo de test-commands.`,
+      );
+    return suite.comandos.map((c) => `\`${c}\``).join(" · ");
+  } catch (caught) {
+    avisos.push(
+      `No se pudo leer full-suite-commands, así que no se pide la suite (${
+        caught instanceof Error ? caught.message : String(caught)
+      }).`,
+    );
+    return null;
+  }
 }
 
 /** La descripción sin diferencias de mayúsculas ni de espacios, para compararla entre tickets. */

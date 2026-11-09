@@ -28,7 +28,9 @@ import { compareTicket, razonesDeVentana } from "./journey-selection.js";
 import { readJourneys, type JourneyTicketInput } from "./journeys.js";
 import { allDocuments } from "./mutate.js";
 import { type AuthorizedProject } from "./project-resolution.js";
+import { procedenciaDeTicket } from "./provenance.js";
 import { ramaBaseDelProyecto } from "./rama-base.js";
+import { lecturaDelRegistro, sprintsDeFeature, type SprintDeFeature } from "./sprint-cierre.js";
 
 /** Cuántos subagentes trabajan a la vez si la persona no pide otro número. */
 export const OLA_CONCURRENCIA_POR_DEFECTO = 3;
@@ -73,7 +75,7 @@ export interface OlaEnCurso {
 }
 
 export type MotivoDeEspera =
-  "ausente" | "dependencia" | "aprobacion-del-plan" | "parada" | "ventana" | "cupo";
+  "ausente" | "dependencia" | "aprobacion-del-plan" | "parada" | "ventana" | "cupo" | "sprint";
 
 export interface OlaDependencia {
   readonly ticketId: string;
@@ -264,6 +266,30 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
       : estadoDelTicketEnWorktree(worktree.path, project.paths.ticketsDir, dependencia);
   };
 
+  const lectura = lecturaDelRegistro(project.paths, estados, ramaBase);
+  const sprintsPorFeature = new Map<string, SprintDeFeature[]>();
+  /** El primer sprint anterior al del ticket, de su feature, cerrado y con suite o E2E por anexar. */
+  const sprintCerradoSinSuite = (ticketId: string): SprintDeFeature | null => {
+    const procedencia = procedenciaDeTicket(project.root, ticketId);
+    if (procedencia === null) return null;
+    if (!sprintsPorFeature.has(procedencia.slug))
+      sprintsPorFeature.set(
+        procedencia.slug,
+        sprintsDeFeature(project.root, procedencia.slug, lectura),
+      );
+    const sprints = sprintsPorFeature.get(procedencia.slug) ?? [];
+    const propio = sprints.find((sprint) => sprint.id === procedencia.sprint);
+    if (propio === undefined) return null;
+    return (
+      sprints.find(
+        (sprint) =>
+          sprint.indice < propio.indice &&
+          sprint.cerrado &&
+          (sprint.sinSuite.length > 0 || sprint.sinE2ESprint.length > 0),
+      ) ?? null
+    );
+  };
+
   for (const ticket of [...journey.tickets].sort(
     (left, right) => left.order - right.order,
   )) {
@@ -363,6 +389,20 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
           )
           .join(", ")}.`,
         sinCumplir,
+      );
+      continue;
+    }
+
+    // R-SPR-002: el sprint cerrado sin suite completa ni E2E del sprint detiene al siguiente (D-005).
+    const anterior = sprintCerradoSinSuite(ticket.ticketId);
+    if (anterior !== null) {
+      espera(
+        ticket.ticketId,
+        estado,
+        "sprint",
+        `Espera la suite completa y el E2E del sprint ${anterior.id} de ${anterior.slug}: faltan en ${[
+          ...new Set([...anterior.sinSuite, ...anterior.sinE2ESprint]),
+        ].join(", ")}.`,
       );
       continue;
     }

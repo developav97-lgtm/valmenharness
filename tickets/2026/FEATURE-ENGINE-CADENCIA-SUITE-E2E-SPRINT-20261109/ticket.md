@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CADENCIA-SUITE-E2E-SPRINT-20261109
 title: La jornada pide la suite y el E2E al cerrar el sprint y el E2E final de la feature
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -127,41 +127,41 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: Con solo parte de los tickets de un sprint entregados, el siguiente paso de la jornada no trae paso `suite` (R-SPR-002)
+- [x] C1: Con solo parte de los tickets de un sprint entregados, el siguiente paso de la jornada no trae paso `suite` (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C2: Con todos los tickets de un sprint entregados e integrados, el siguiente paso trae un paso `suite` que nombra sus tickets abiertos (R-SPR-002)
+- [x] C2: Con todos los tickets de un sprint entregados e integrados, el siguiente paso trae un paso `suite` que nombra sus tickets abiertos (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C3: Un ticket entregado cuya rama `valmen/ticket-<slug>` no está integrada en la rama base deja su sprint sin paso `suite` (R-SPR-002)
+- [x] C3: Un ticket entregado cuya rama `valmen/ticket-<slug>` no está integrada en la rama base deja su sprint sin paso `suite` (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C4: Con `full-suite-commands` declarada, el paso `suite` nombra esos comandos (R-SPR-002)
+- [x] C4: Con `full-suite-commands` declarada, el paso `suite` nombra esos comandos (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C5: Sin `full-suite-commands`, el paso `suite` nombra `npx vitest run` (R-SPR-002)
+- [x] C5: Sin `full-suite-commands`, el paso `suite` nombra `npx vitest run` (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C6: Un ticket del sprint con evidencia `x-suite` no aparece en el paso `suite` (R-SPR-002)
+- [x] C6: Un ticket del sprint con evidencia `x-suite` no aparece en el paso `suite` (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C7: Con un sprint cerrado sin `x-suite` anexada, la ola deja en espera con motivo `sprint` al ticket listo del sprint siguiente de la feature (R-SPR-002)
+- [x] C7: Con un sprint cerrado sin `x-suite` anexada, la ola deja en espera con motivo `sprint` al ticket listo del sprint siguiente de la feature (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C8: Con `x-suite` y `x-e2e-sprint` anexadas en los tickets abiertos del sprint cerrado, la ola ofrece como listo al ticket del sprint siguiente (R-SPR-002)
+- [x] C8: Con `x-suite` y `x-e2e-sprint` anexadas en los tickets abiertos del sprint cerrado, la ola ofrece como listo al ticket del sprint siguiente (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C9: Al cerrarse un sprint que no es el último del grafo, el siguiente paso trae un paso `e2e-sprint` con `--kind x-e2e-sprint` para sus tickets abiertos (R-E2N-001)
+- [x] C9: Al cerrarse un sprint que no es el último del grafo, el siguiente paso trae un paso `e2e-sprint` con `--kind x-e2e-sprint` para sus tickets abiertos (R-E2N-001)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C10: Con los tickets de la feature que están en la jornada entregados y un sprint posterior del grafo sin entregar, el siguiente paso no trae paso `e2e` de la feature (R-E2N-001)
+- [x] C10: Con los tickets de la feature que están en la jornada entregados y un sprint posterior del grafo sin entregar, el siguiente paso no trae paso `e2e` de la feature (R-E2N-001)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C11: Con todo el grafo entregado e integrado, el siguiente paso trae el paso `e2e` de la feature con `--kind x-e2e` (R-E2N-001)
+- [x] C11: Con todo el grafo entregado e integrado, el siguiente paso trae el paso `e2e` de la feature con `--kind x-e2e` (R-E2N-001)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C12: Con todo el grafo entregado e integrado, el siguiente paso no trae ningún paso `e2e-sprint` (R-E2N-001)
+- [x] C12: Con todo el grafo entregado e integrado, el siguiente paso no trae ningún paso `e2e-sprint` (R-E2N-001)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C13: En una jornada de tickets sueltos con la ola agotada, el siguiente paso trae un paso `suite` con los entregados sin `x-suite` en lugar del paso `reporte` (R-SPR-002)
+- [x] C13: En una jornada de tickets sueltos con la ola agotada, el siguiente paso trae un paso `suite` con los entregados sin `x-suite` en lugar del paso `reporte` (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C14: Con la suite de la ola agotada anexada en cada ticket entregado, el siguiente paso trae el paso `reporte` (R-SPR-002)
+- [x] C14: Con la suite de la ola agotada anexada en cada ticket entregado, el siguiente paso trae el paso `reporte` (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C15: Un `full-suite-commands` inválido deja en el siguiente paso un aviso que nombra la clave (R-SPR-002)
+- [x] C15: Un `full-suite-commands` inválido deja en el siguiente paso un aviso que nombra la clave (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C16: Con un `full-suite-commands` inválido, `valmen journey next --wave` sale con código 0 (R-SPR-002)
+- [x] C16: Con un `full-suite-commands` inválido, `valmen journey next --wave` sale con código 0 (R-SPR-002)
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts -->
-- [ ] C17: Las pruebas existentes de la jornada, la ola, la regla de dependencia y la suite del proyecto pasan con solo las cuatro adaptaciones de fixture declaradas en el paso 6
+- [x] C17: Las pruebas existentes de la jornada, la ola, la regla de dependencia y la suite del proyecto pasan con solo las cuatro adaptaciones de fixture declaradas en el paso 6
       <!-- test: npx vitest run tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/journey-wave.test.ts tests/journey-ola-cli.test.ts tests/regla-dependencia.test.ts tests/suite-proyecto.test.ts -->
-- [ ] C18: El monorepo compila con los pasos y el motivo nuevos
+- [x] C18: El monorepo compila con los pasos y el motivo nuevos
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -172,11 +172,17 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan: `packages/engine/src/sprint-cierre.ts` (nuevo, exportado en `index.ts`), pasos `suite` y `e2e-sprint` y condición del `e2e` de la feature en `journey-next-step.ts`, motivo de espera `sprint` en `journey-wave.ts`. Las pruebas nuevas están en `tests/cadencia-suite-sprint.test.ts` (vistas en rojo antes: 10 de 16 fallaban). Se adaptaron solo los cuatro fixtures del paso 6 (anexar `x-suite`), sin tocar aserciones. Decisión de lectura: la suite de la ola agotada (D-004) se emite también para entregados de una feature con un sprint sin cerrar; C3 afirma por eso que no hay paso `suite` de la feature `kardex`.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (worktree del ticket). Ambiente: Node 24, sin servicios; C3 crea un repositorio git temporal.
+
+- `npx vitest run tests/cadencia-suite-sprint.test.ts` — esperado: 16 pruebas en verde (C1 a C16).
+- `npx vitest run tests/jornada-siguiente-paso.test.ts tests/e2e-visual-por-ticket.test.ts tests/journey-wave.test.ts tests/journey-ola-cli.test.ts tests/regla-dependencia.test.ts tests/suite-proyecto.test.ts` — esperado: todo en verde (C17).
+- `npx tsc --build tsconfig.build.json` — esperado: sin salida y código 0 (C18).
+
+Resultado local: 135 pruebas en verde en los siete archivos; tsc sin errores. Validación manual: ninguna.
 
 ## QA
 
@@ -205,7 +211,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-09",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-sonnet-implementacion",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -314,6 +336,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:48:39.383Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:52:10.711Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:52:31.617Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

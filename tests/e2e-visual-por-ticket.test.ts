@@ -228,6 +228,7 @@ describe("el paso e2e-visual de la jornada", () => {
 
   it("C5 sin e2e-visual-paths los pasos son los de hoy", () => {
     armar();
+    for (const id of [A, B]) conEvidencias(id, [{ kind: "x-suite", description: "Suite completa" }]);
     conRutas(A, [PANTALLA]);
     expect(tipos()).toEqual(["e2e"]);
     expect(pasos().avisos).toEqual([]);
@@ -291,13 +292,17 @@ describe("el paso e2e-visual de la jornada", () => {
     declararRutas();
     armar();
     for (const id of [A, B])
-      conEvidencias(id, [{ kind: "x-e2e", description: "Recorrido de punta a punta" }]);
+      conEvidencias(id, [
+        { kind: "x-e2e", description: "Recorrido de punta a punta" },
+        { kind: "x-suite", description: "Suite completa" },
+      ]);
     conRutas(A, [PANTALLA]);
     expect(tipos()).toEqual(["e2e-visual"]);
 
     // Control: con las capturas anexadas el paso se va y vuelve el reporte.
     conEvidencias(A, [
       { kind: "x-e2e", description: "Recorrido de punta a punta" },
+      { kind: "x-suite", description: "Suite completa" },
       { kind: "x-e2e-visual", description: CLARO_OSCURO_390 },
     ]);
     expect(tipos()).toEqual(["reporte"]);
