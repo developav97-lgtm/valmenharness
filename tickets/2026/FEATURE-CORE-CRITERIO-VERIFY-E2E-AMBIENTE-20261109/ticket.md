@@ -273,6 +273,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-09",
+    "at": "2026-11-09T05:21:25.163Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":114,\"borradas\":1,\"total\":115,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"docs/03-GATES.md\",\"packages/gate/src/dynamic.ts\",\"tests/criterio-verify-e2e-ambiente.test.ts\"]}"
   }
 ]
 ```
