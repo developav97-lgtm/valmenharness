@@ -825,8 +825,12 @@ R-S5-006 la implemente; esta declaración no integra, despliega ni comprueba sal
 **`verify: e2e-ambiente` declara que el criterio necesita el ambiente real** (el agente o EC2).
 Para `qa-mechanical` es una verificación humana: no corre nada y cuenta como declarado. El
 criterio se lee con `manual: true` y la marca `e2eAmbiente: true`, que solo aparece cuando se
-declara; el siguiente paso la usa para pedir el E2E del ticket desde
-FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109.
+declara. El siguiente paso del ticket (`awaiting_user_tests`, `in_qa`, `qa_approved`) y el de la
+jornada (`e2e-ticket`) piden el E2E propio del ticket solo con esa anotación, y lo piden con
+`valmen add-evidence --kind x-e2e --reference commit:<sha>`. Una `x-e2e` cuyo commit tiene el mismo
+código que el árbol de trabajo (sin `tickets/`, `.valmen/` ni `.valmen.lock`) sigue vigente y no se
+pide otra vez; una referencia que no es `commit:<sha>`, o un sha que git no resuelve, no cuenta.
+Sin repositorio git cualquier `x-e2e` cuenta (FEATURE-ENGINE-E2E-POR-TICKET-DECLARADO-20261109).
 
 **La capacidad se declara en una sección propia, y su ausencia la apaga.** El verbo no se
 resuelve contra `test-commands` —esa lista autoriza comandos arbitrarios del ticket— sino

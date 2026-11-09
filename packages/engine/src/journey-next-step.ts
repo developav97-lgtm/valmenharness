@@ -19,6 +19,7 @@ import {
   patronesDeE2EVisual,
   rutasDeInterfaz,
 } from "./e2e-visual.js";
+import { e2ePropioPendiente, textoDelPasoE2EPropio } from "./e2e-ticket.js";
 import { blockersToComplete, featureTicketStatuses } from "./feature-verify.js";
 import { readFeature } from "./features.js";
 import { KIND_E2E } from "./journey-report.js";
@@ -28,7 +29,7 @@ import { type AuthorizedProject } from "./project-resolution.js";
 import { procedenciaDeTicket } from "./provenance.js";
 
 export type TipoDePasoDeJornada =
-  "e2e-visual" | "e2e" | "cerrar-feature" | "reporte" | "cerrada";
+  "e2e-visual" | "e2e-ticket" | "e2e" | "cerrar-feature" | "reporte" | "cerrada";
 
 export interface PasoDeJornada {
   readonly tipo: TipoDePasoDeJornada;
@@ -52,6 +53,7 @@ export interface SiguientePasoRequest {
 
 const ORDEN: readonly TipoDePasoDeJornada[] = [
   "e2e-visual",
+  "e2e-ticket",
   "e2e",
   "cerrar-feature",
   "reporte",
@@ -204,7 +206,29 @@ export function siguientePasoDeJornada(
     }
   }
 
-  const pasos: PasoDeJornada[] = [...visuales, ...e2e, ...cierres];
+  // R-E2N-002 (D-004): el ticket entregado que declara `verify: e2e-ambiente` pide su E2E propio,
+  // venga o no de una feature.
+  const e2eTicket: PasoDeJornada[] = [];
+  for (const ticket of journey.tickets) {
+    const id = ticket.ticketId;
+    const estado = estados.get(id);
+    if (estado === undefined || estado === "closed") continue;
+    const doc = leer(id, false);
+    if (doc === null) {
+      avisos.push(`No se pudo leer ${id} para el E2E propio: se omite.`);
+      continue;
+    }
+    const pendiente = e2ePropioPendiente(project.paths, doc);
+    if (pendiente === null) continue;
+    e2eTicket.push({
+      tipo: "e2e-ticket",
+      feature: procedenciaDeTicket(project.root, id)?.slug ?? null,
+      tickets: [id],
+      texto: textoDelPasoE2EPropio(id, pendiente),
+    });
+  }
+
+  const pasos: PasoDeJornada[] = [...visuales, ...e2eTicket, ...e2e, ...cierres];
   if (journey.closedAt !== undefined) {
     if (pasos.length === 0) {
       pasos.push({
