@@ -19,11 +19,15 @@
  * que dos archivos no puedan producir el mismo flujo de bytes que otros dos
  * distintos: sin él, `ab` + `c` y `a` + `bc` darían el mismo hash.
  *
+ * Un archivo declarado que un ajuste posterior **borró** también es un estado del
+ * árbol, y entra al hash con su ruta y un marcador de ausencia en lugar del largo
+ * del contenido (ver `encuadrarArchivo`).
+ *
  * Transcrito de `ticket.py` L355-432. Verificado contra la referencia.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { lstatSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
 
 import {
@@ -52,6 +56,58 @@ function isTracked(root: string, relativePath: string): boolean {
     stdio: ["ignore", "pipe", "pipe"],
   });
   return resultado.status === 0;
+}
+
+/**
+ * Pregunta a git si la ruta existió en algún commit de la historia de `HEAD`.
+ *
+ * Es lo que separa un archivo **borrado** —lo conoce el historial, y su ausencia
+ * es un estado reproducible del árbol— de una ruta mal escrita, que git nunca
+ * vio. `--literal-pathspecs` evita que una ruta con `*` o `?` se lea como patrón.
+ */
+function isKnownToHistory(root: string, relativePath: string): boolean {
+  const resultado = spawnSync(
+    "git",
+    ["--literal-pathspecs", "rev-list", "-1", "HEAD", "--", relativePath],
+    { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+  );
+  return resultado.status === 0 && resultado.stdout.trim() !== "";
+}
+
+/**
+ * El largo que marca un archivo ausente: `2^64 - 1`, que ningún contenido real
+ * puede tener. Va donde iría el largo del contenido y no lo sigue ningún byte, así
+ * que el flujo sigue siendo inequívoco: ausente no se confunde con vacío (largo 0)
+ * ni con ningún contenido.
+ */
+const LARGO_AUSENTE = 0xffff_ffff_ffff_ffffn;
+
+/**
+ * Agrega un archivo al hash con el encuadre del contrato: largo de la ruta, ruta,
+ * largo del contenido y contenido; o, si `contenido` es `null`, largo de la ruta,
+ * ruta y el marcador de ausencia.
+ *
+ * Es el único lugar que escribe el encuadre: lo usan el hash del disco y el del
+ * commit (`qa-start --build-reference commit:`), y si se separaran, la igualdad
+ * entre los dos dejaría de probar nada.
+ */
+export function encuadrarArchivo(
+  hash: { update(datos: Buffer): unknown },
+  relativa: string,
+  contenido: Buffer | null,
+): void {
+  const ruta = Buffer.from(relativa, "utf8");
+  const largoRuta = Buffer.alloc(8);
+  largoRuta.writeBigUInt64BE(BigInt(ruta.length));
+  const largoContenido = Buffer.alloc(8);
+  largoContenido.writeBigUInt64BE(
+    contenido === null ? LARGO_AUSENTE : BigInt(contenido.length),
+  );
+
+  hash.update(largoRuta);
+  hash.update(ruta);
+  hash.update(largoContenido);
+  if (contenido !== null) hash.update(contenido);
 }
 
 /**
@@ -166,9 +222,15 @@ function modifiedFunctionalFiles(root: string, ticketPath: string): string[] {
  * El hash del contenido de los archivos declarados.
  *
  * Devuelve `worktree:sha256:<64 hex>`. Falla con código 5 —referencia— si algún
- * archivo declarado no existe, no es un archivo regular o no está versionado:
- * un hash sobre archivos que git no conoce describiría un estado que nadie puede
- * reproducir.
+ * archivo declarado no es un archivo regular, no está versionado, o no existe y
+ * git tampoco lo conoce en el historial: un hash sobre archivos que git no conoce
+ * describiría un estado que nadie puede reproducir.
+ *
+ * Un archivo declarado que no está en el disco pero sí en el historial de `HEAD`
+ * es un archivo **borrado**, y el borrado es parte del árbol que se probó: entra
+ * con el marcador de ausencia. Sin eso, el ajuste que borra a propósito un archivo
+ * de una evidencia anterior dejaba el ticket sin forma de nombrar su propio árbol
+ * (IMPROVEMENT-SUPERADMIN-UNIDADES-INVENTARIO-CASILLA-20261110, SaiOpenCloud).
  */
 export function calculateWorktreeReference(
   document: ParsedTicket,
@@ -189,7 +251,20 @@ export function calculateWorktreeReference(
   const hash = createHash("sha256");
   for (const relativa of archivos) {
     const absoluta = join(root, ...relativa.split("/"));
-    ensureSecurePath(root, absoluta);
+    // `allowMissing`: un archivo borrado no es un escape ni un enlace, y los
+    // componentes que sí existen se siguen revisando contra enlaces simbólicos.
+    ensureSecurePath(root, absoluta, { allowMissing: true });
+
+    if (!existeEnElDisco(absoluta)) {
+      if (!isKnownToHistory(root, relativa)) {
+        fail(
+          `Un archivo funcional declarado no existe y git no lo conoce en el historial: ${relativa}.`,
+          EXIT_REFERENCE,
+        );
+      }
+      encuadrarArchivo(hash, relativa, null);
+      continue;
+    }
 
     let contenido: Buffer;
     try {
@@ -205,19 +280,23 @@ export function calculateWorktreeReference(
       fail("Un archivo funcional declarado no está versionado.", EXIT_REFERENCE);
     }
 
-    const ruta = Buffer.from(relativa, "utf8");
-    const largoRuta = Buffer.alloc(8);
-    largoRuta.writeBigUInt64BE(BigInt(ruta.length));
-    const largoContenido = Buffer.alloc(8);
-    largoContenido.writeBigUInt64BE(BigInt(contenido.length));
-
-    hash.update(largoRuta);
-    hash.update(ruta);
-    hash.update(largoContenido);
-    hash.update(contenido);
+    encuadrarArchivo(hash, relativa, contenido);
   }
 
   return `worktree:sha256:${hash.digest("hex")}`;
+}
+
+/**
+ * Si hay algo en la ruta. `ensureSecurePath` ya rechazó los enlaces simbólicos,
+ * así que `lstat` alcanza; un componente intermedio ausente también es ausencia.
+ */
+function existeEnElDisco(absoluta: string): boolean {
+  try {
+    lstatSync(absoluta);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
