@@ -29,7 +29,8 @@ import { join } from "node:path";
 import { configList, fechaLocal, type RegistryPaths } from "./discovery.js";
 
 /** De qué clase es una entrada de la memoria. */
-export type MemoryKind = "decision" | "error" | "patron" | "aprendizaje" | "otro";
+export type MemoryKind =
+  "decision" | "error" | "patron" | "aprendizaje" | "ticket" | "otro";
 
 /** Una entrada de la memoria, ya analizada. */
 export interface MemoryEntry {

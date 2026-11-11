@@ -208,10 +208,12 @@ import {
   standardsFiles,
   isIndexCurrent,
   loadMemory,
+  loadTicketMemory,
   memoryFiles,
   renderHits,
   saveLearning,
   searchMemory,
+  renderTicketHits,
   renderIndex,
   renderUsage,
   renderValue,
@@ -1803,7 +1805,15 @@ export function memoryCommand(
       }
       const bruto = flags["limite"];
       const limite = typeof bruto === "string" ? Number.parseInt(bruto, 10) : 5;
-      return ok(renderHits(searchMemory(loadMemory(paths), consulta, limite), consulta));
+      const excluir = flags["excluir"];
+      const tickets = searchMemory(
+        loadTicketMemory(paths, typeof excluir === "string" ? { excluir } : {}),
+        consulta,
+        limite,
+      );
+      return ok(
+        `${renderHits(searchMemory(loadMemory(paths), consulta, limite), consulta)}\n${renderTicketHits(tickets)}`,
+      );
     }
 
     if (verbo === "save") {
