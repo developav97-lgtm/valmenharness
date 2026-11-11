@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-MEMORIA-BUSCA-TICKETS-20261110
 title: buscar_memoria también busca precedentes en los tickets del registro
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -298,6 +298,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:13:51.581Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
