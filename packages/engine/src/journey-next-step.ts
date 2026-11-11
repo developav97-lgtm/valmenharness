@@ -228,7 +228,7 @@ export function siguientePasoDeJornada(
               )
               .join(" y ") +
             "; con un rojo, agrega `--caused-by <ID>` del ticket causante. " +
-            "No se despacha el sprint siguiente hasta anexarla.",
+            "Mientras corre, el sprint siguiente se analiza y planea; no se implementa hasta anexarla.",
         });
       }
     }

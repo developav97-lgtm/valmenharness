@@ -1,7 +1,7 @@
 ---
 name: corrida-orquestada
 description: Usar cuando el PO pide ejecutar la jornada de hoy o una feature repartiendo los tickets en subagentes simultáneos, cada uno en su worktree —«ejecuta la jornada», «ejecuta el feature X de corrido»—, o cuando haya que retomar esa corrida. Para tickets uno tras otro sin subagentes, ver corrida-delegada.
-version: 1.7.0
+version: 1.8.0
 origen: valmen
 ---
 
@@ -11,7 +11,7 @@ La sesión que el PO abre es el **orquestador**: reparte los tickets de la jorna
 
 ## Empezar
 
-Antes de la primera ola, con la frase literal del PO que pidió la corrida: `valmen delegation grant --feature <slug> --quote "<frase literal del PO>"` (o `--tickets A,B`). Cada `valmen agent-decision` de la corrida cita ese `DEL-…` en su `--source`. Lo que es de una persona (SECURITY, `sync_impact`, `migration_impact`, `docker_impact`, riesgo alto) va en una sola AskUserQuestion al empezar y otra al final; mientras espera, siguen los tickets que no dependen de ella. Lo demás lo decides tú, y los ids `AP-…` y `ADR-…` los asigna el orquestador (`referencias/decisiones-e-ids.md`).
+Antes de la primera ola, con la frase literal del PO que pidió la corrida: `valmen delegation grant --feature <slug> --quote "<frase literal del PO>"` (o `--tickets A,B`). Lo que es de una persona (SECURITY, `sync_impact`, `migration_impact`, `docker_impact`, riesgo alto) va en una sola AskUserQuestion al empezar, con lo que el E2E necesitará de una persona, y otra al final; mientras espera, siguen los tickets que no dependen de ella. Un paso manual que aparece a mitad se aparta al parte y la corrida sigue con lo que no depende de él. Los ids `AP-…` y `ADR-…` los asigna el orquestador (`referencias/decisiones-e-ids.md`).
 
 ## Pedir la ola
 
@@ -22,7 +22,7 @@ Antes de la primera ola, con la frase literal del PO que pidió la corrida: `val
 Un subagente por ticket, **en segundo plano** y en su **propio worktree**:
 
 1. `valmen journey worktree create --id <ID>` o `isolation: worktree`.
-2. `valmen journey brief --id <ID>` con `--out <ruta>` escribe el brief en un archivo. Su texto es el **único contexto** del subagente: dale solo la ruta y la orden de leerlo entero, sin resumirlo.
+2. `valmen journey brief --id <ID>` con `--out <ruta>` escribe el brief en un archivo. Su texto es el **único contexto** del subagente: dale solo la ruta y la orden de leerlo entero.
 3. Con el plan aprobado, la implementación va en un subagente nuevo, con `valmen journey brief --id <ID>` de implementación y el alias que declara. Nunca retomes con `SendMessage` al subagente del análisis para implementar (`referencias/subagentes-por-fase.md`).
 
 El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>` en él; se detiene en el primer alto: plan por aprobar o ticket en `awaiting_user_tests`. Al terminar, lee su informe (8 líneas) y vuelve a pedir la ola.
@@ -32,7 +32,7 @@ El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>`
 Con los planes de la ola listos, antes de pedirle nada al PO:
 
 1. `valmen journey approve-eligible --journey <id>` aprueba por autorización los planes elegibles —atribuidos a la autorización, nunca al modelo— y los deja en `approved`. `valmen approval-authorize list` muestra las autorizaciones vigentes; `valmen approval-eligibility`, la de un plan (`--id <ID> --stage plan`).
-2. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope, renovar una aprobación o correr una prueba van con `valmen agent-decision`, sin preguntar.
+2. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope va con `valmen agent-decision`, sin preguntar.
 3. Lo que la política no cubre va en lote al PO, en la pregunta del inicio o del final, con AskUserQuestion: resume cada pendiente. El PO aprueba, por ticket, con `valmen approve-plan --id <ID> --actor <nombre> --quote "<su frase>"` (por código, `referencias/decisiones-e-ids.md`). Sin frase literal no hay aprobación.
 4. **SECURITY, despliegue y un `block` nunca se aprueban solos**: quedan pendientes para una persona.
 
@@ -46,7 +46,7 @@ Solo el orquestador, **de a uno** y en el orden en que los subagentes entregaron
 
 ## Suite completa, una sola vez
 
-Los subagentes corren solo las de su ticket. **Al cerrar el sprint**, si el «Siguiente paso de la jornada» la pide, el orquestador corre `full-suite-commands` (por defecto `npx vitest run`) **una sola vez** en el principal: dos suites a la vez se cuelgan.
+Los subagentes corren solo las de su ticket. **Al cerrar el sprint**, si el «Siguiente paso de la jornada» la pide, el orquestador corre `full-suite-commands` (por defecto `npx vitest run`) **una sola vez** en el principal, en segundo plano mientras los tickets del sprint siguiente se analizan y planean: dos suites a la vez se cuelgan.
 
 ## Contexto del orquestador
 

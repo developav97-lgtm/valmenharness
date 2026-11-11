@@ -268,6 +268,12 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
 
   const lectura = lecturaDelRegistro(project.paths, estados, ramaBase);
   const sprintsPorFeature = new Map<string, SprintDeFeature[]>();
+  /** Lo que se analiza y planea mientras corre la suite del sprint anterior; implementar espera. */
+  const ESTADOS_QUE_SOLAPAN_LA_SUITE = ["intake", "analyzed"] as const;
+  const detalleDeEsperaPorSprint = (anterior: SprintDeFeature): string =>
+    `Espera la suite completa y el E2E del sprint ${anterior.id} de ${anterior.slug} para implementar: faltan en ${[
+      ...new Set([...anterior.sinSuite, ...anterior.sinE2ESprint]),
+    ].join(", ")}.`;
   /** El primer sprint anterior al del ticket, de su feature, cerrado y con suite o E2E por anexar. */
   const sprintCerradoSinSuite = (ticketId: string): SprintDeFeature | null => {
     const procedencia = procedenciaDeTicket(project.root, ticketId);
@@ -342,6 +348,15 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
       continue;
     }
 
+    // Con el worktree ya en `approved`, la implementación esperaría sobre un sprint sin probar.
+    if (estadoEnWorktree === "approved") {
+      const anterior = sprintCerradoSinSuite(ticket.ticketId);
+      if (anterior !== null) {
+        espera(ticket.ticketId, estado, "sprint", detalleDeEsperaPorSprint(anterior));
+        continue;
+      }
+    }
+
     const senales = senalesDeCurso(
       project.root,
       ticket.ticketId,
@@ -393,18 +408,14 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
       continue;
     }
 
-    // R-SPR-002: el sprint cerrado sin suite completa ni E2E del sprint detiene al siguiente (D-005).
-    const anterior = sprintCerradoSinSuite(ticket.ticketId);
-    if (anterior !== null) {
-      espera(
-        ticket.ticketId,
-        estado,
-        "sprint",
-        `Espera la suite completa y el E2E del sprint ${anterior.id} de ${anterior.slug}: faltan en ${[
-          ...new Set([...anterior.sinSuite, ...anterior.sinE2ESprint]),
-        ].join(", ")}.`,
-      );
-      continue;
+    // R-SPR-002: el sprint cerrado sin suite completa ni E2E del sprint detiene la implementación del
+    // siguiente (D-005); su análisis y su plan (`intake`, `analyzed`) se solapan con la suite.
+    if (!(ESTADOS_QUE_SOLAPAN_LA_SUITE as readonly string[]).includes(estado)) {
+      const anterior = sprintCerradoSinSuite(ticket.ticketId);
+      if (anterior !== null) {
+        espera(ticket.ticketId, estado, "sprint", detalleDeEsperaPorSprint(anterior));
+        continue;
+      }
     }
 
     if (razonesDeVentana(ticket, journey.windows ?? [], at).length > 0) {

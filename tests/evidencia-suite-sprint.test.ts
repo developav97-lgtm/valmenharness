@@ -310,6 +310,6 @@ describe("paso de la jornada", () => {
     expect(texto).toContain("--kind x-suite");
     expect(texto).toContain("--result");
     expect(texto).toContain("--caused-by");
-    expect(texto).toContain("No se despacha el sprint siguiente hasta anexarla");
+    expect(texto).toContain("no se implementa hasta anexarla");
   });
 });

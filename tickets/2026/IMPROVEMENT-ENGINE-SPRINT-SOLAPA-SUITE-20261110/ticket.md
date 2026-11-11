@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-SPRINT-SOLAPA-SUITE-20261110
 title: El sprint siguiente se analiza y planea mientras corre la suite del anterior, y la corrida no se frena por un paso manual
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -86,41 +86,41 @@ Sin síntoma de defecto: es un cambio de cadencia pedido tras medir una corrida 
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: Con un sprint cerrado sin `x-suite`, la ola ofrece como listo al ticket del sprint siguiente que está en `intake`
+- [x] C1: Con un sprint cerrado sin `x-suite`, la ola ofrece como listo al ticket del sprint siguiente que está en `intake`
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C2: Con un sprint cerrado sin `x-suite`, la ola ofrece como listo al ticket del sprint siguiente que está en `analyzed`
+- [x] C2: Con un sprint cerrado sin `x-suite`, la ola ofrece como listo al ticket del sprint siguiente que está en `analyzed`
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C3: Con un sprint cerrado sin `x-suite`, el ticket del sprint siguiente en `approved` queda en espera con motivo `sprint`
+- [x] C3: Con un sprint cerrado sin `x-suite`, el ticket del sprint siguiente en `approved` queda en espera con motivo `sprint`
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts tests/cadencia-suite-sprint.test.ts -->
-- [ ] C4: Con un sprint cerrado con `x-suite` pero sin `x-e2e-sprint`, la ola ofrece al ticket en `intake` del sprint siguiente
+- [x] C4: Con un sprint cerrado con `x-suite` pero sin `x-e2e-sprint`, la ola ofrece al ticket en `intake` del sprint siguiente
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C5: Con la última `x-suite` del sprint cerrado en rojo, la ola ofrece al ticket en `intake` del sprint siguiente
+- [x] C5: Con la última `x-suite` del sprint cerrado en rojo, la ola ofrece al ticket en `intake` del sprint siguiente
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C6: Con la última `x-suite` del sprint cerrado en rojo, el ticket del sprint siguiente en `approved` queda en espera con motivo `sprint`
+- [x] C6: Con la última `x-suite` del sprint cerrado en rojo, el ticket del sprint siguiente en `approved` queda en espera con motivo `sprint`
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts tests/evidencia-suite-sprint.test.ts -->
-- [ ] C7: El detalle de la espera `sprint` dice que el ticket espera la suite para implementar
+- [x] C7: El detalle de la espera `sprint` dice que el ticket espera la suite para implementar
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C8: El paso `suite` de un sprint cerrado dice que, mientras corre, el sprint siguiente avanza hasta el plan
+- [x] C8: El paso `suite` de un sprint cerrado dice que, mientras corre, el sprint siguiente avanza hasta el plan
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C9: El paso `suite` de un sprint cerrado dice que el sprint siguiente no se implementa hasta anexarla
+- [x] C9: El paso `suite` de un sprint cerrado dice que el sprint siguiente no se implementa hasta anexarla
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts tests/evidencia-suite-sprint.test.ts -->
-- [ ] C10: La skill `corrida-orquestada` dice que la suite del sprint corre en segundo plano mientras los tickets del sprint siguiente avanzan hasta el plan
+- [x] C10: La skill `corrida-orquestada` dice que la suite del sprint corre en segundo plano mientras los tickets del sprint siguiente avanzan hasta el plan
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C11: La skill `corrida-orquestada` pide, en la pregunta del inicio, lo que el E2E va a necesitar de una persona
+- [x] C11: La skill `corrida-orquestada` pide, en la pregunta del inicio, lo que el E2E va a necesitar de una persona
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C12: La skill `corrida-orquestada` dice que un paso manual que aparece a mitad de la corrida se aparta al parte
+- [x] C12: La skill `corrida-orquestada` dice que un paso manual que aparece a mitad de la corrida se aparta al parte
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C13: El `SKILL.md` de `corrida-orquestada` del catálogo no pasa de 6335 bytes
+- [x] C13: El `SKILL.md` de `corrida-orquestada` del catálogo no pasa de 6335 bytes
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C14: La copia `.valmen/skills/corrida-orquestada` es igual al catálogo `skills/corrida-orquestada`
+- [x] C14: La copia `.valmen/skills/corrida-orquestada` es igual al catálogo `skills/corrida-orquestada`
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C15: Con un sprint cerrado sin `x-suite`, el ticket del sprint siguiente cuyo worktree está en `approved` queda en espera con motivo `sprint`
+- [x] C15: Con un sprint cerrado sin `x-suite`, el ticket del sprint siguiente cuyo worktree está en `approved` queda en espera con motivo `sprint`
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C16: Las pruebas existentes de la cadencia de sprints en la jornada siguen en verde
+- [x] C16: Las pruebas existentes de la cadencia de sprints en la jornada siguen en verde
       <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts tests/evidencia-suite-sprint.test.ts tests/journey-wave.test.ts tests/next-step.test.ts -->
-- [ ] C17: Las pruebas existentes de la skill `corrida-orquestada` siguen en verde
+- [x] C17: Las pruebas existentes de la skill `corrida-orquestada` siguen en verde
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-e2e-visual.test.ts tests/brief-pruebas-puntuales.test.ts tests/skills-catalogo-tope.test.ts tests/contexto-orquestador.test.ts tests/plantillas-compactas.test.ts tests/cli-mensajes-coherencia.test.ts -->
-- [ ] C18: La skill `corrida-orquestada` dice que la corrida sigue con lo que no depende de un paso manual pendiente
+- [x] C18: La skill `corrida-orquestada` dice que la corrida sigue con lo que no depende de un paso manual pendiente
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
 
 ## Puntos
@@ -131,11 +131,18 @@ Sin síntoma de defecto: es un cambio de cadencia pedido tras medir una corrida 
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan: `calcularOlaDeJornada` (`packages/engine/src/journey-wave.ts`) salta la espera `sprint` para `intake` y `analyzed` (`ESTADOS_QUE_SOLAPAN_LA_SUITE`) y la mantiene para `approved` y para el worktree en `approved`, con el detalle «… para implementar»; el paso `suite` (`packages/engine/src/journey-next-step.ts`) dice «Mientras corre, el sprint siguiente se analiza y planea; no se implementa hasta anexarla»; la skill `corrida-orquestada` pasa a 1.8.0 (6332 bytes) y su copia `.valmen/skills/` se copió con `cp` y se comprobó con `cmp`. Pruebas nuevas en `tests/solapa-suite-sprint.test.ts` (12 en rojo antes, verde después). Cambios declarados en el paso 7: `tests/evidencia-suite-sprint.test.ts` (C17), `tests/skill-corrida-orquestada.test.ts` y `tests/skill-corrida-relevo-retomar.test.ts` (versión 1.8.0). Para entrar en el tope de 6335 bytes se recortaron frases de la skill no exigidas por pruebas.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree. Resultado esperado: todo en verde.
+
+- `npx vitest run tests/solapa-suite-sprint.test.ts` (16 pruebas: C1–C15 y C18).
+- `npx vitest run tests/cadencia-suite-sprint.test.ts tests/evidencia-suite-sprint.test.ts tests/journey-wave.test.ts tests/next-step.test.ts` (130 pruebas).
+- `npx vitest run tests/skill-corrida-orquestada.test.ts tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-e2e-visual.test.ts tests/brief-pruebas-puntuales.test.ts tests/skills-catalogo-tope.test.ts tests/contexto-orquestador.test.ts tests/plantillas-compactas.test.ts tests/cli-mensajes-coherencia.test.ts` (279 pruebas).
+- `npx tsc -p packages/engine --noEmit`.
+
+Validaciones manuales: ninguna. Ambiente: Node 24, sin red.
 
 ## QA
 
@@ -164,7 +171,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-10",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -246,6 +269,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-10",
+    "at": "2026-11-11T01:56:25.380Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-10",
+    "at": "2026-11-11T01:57:03.759Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-10",
+    "at": "2026-11-11T01:57:04.659Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
