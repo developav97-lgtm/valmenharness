@@ -62,9 +62,11 @@ export interface RegistryDocument {
  * índice: si un ticket hermano está roto, no se escribe nada.
  */
 export function allDocuments(paths: RegistryPaths): RegistryDocument[] {
-  return findAllTickets(paths).map((ticket) => ({
+  const tickets = findAllTickets(paths);
+  const existentes = new Set(tickets.map((ticket) => ticket.id));
+  return tickets.map((ticket) => ({
     ticket,
-    document: readAndValidate(paths, ticket),
+    document: readAndValidate(paths, ticket, existentes),
   }));
 }
 
@@ -94,9 +96,17 @@ export interface RegistryDocumentOrError {
  * que es peor que no tenerlo.
  */
 export function documentsForReport(paths: RegistryPaths): RegistryDocumentOrError[] {
-  return findAllTickets(paths).map((ticket) => {
+  const tickets = findAllTickets(paths);
+  // El conjunto de identificadores se arma una vez: validar cada `related_ticket`
+  // volviendo a listar el registro leía todos los tickets por cada referencia.
+  const existentes = new Set(tickets.map((ticket) => ticket.id));
+  return tickets.map((ticket) => {
     try {
-      return { ticket, document: readAndValidate(paths, ticket), invalid: null };
+      return {
+        ticket,
+        document: readAndValidate(paths, ticket, existentes),
+        invalid: null,
+      };
     } catch (caught) {
       return {
         ticket,
@@ -116,12 +126,22 @@ export function unreadableTickets(
     .map((registro) => ({ id: registro.ticket.id, error: registro.invalid as string }));
 }
 
-/** Parsea y valida un ticket ya localizado. */
-export function readAndValidate(paths: RegistryPaths, ticket: LocatedTicket): ParsedTicket {
+/**
+ * Parsea y valida un ticket ya localizado.
+ *
+ * `existentes`, si se da, son los identificadores del registro ya listados: quien
+ * recorre el registro entero los tiene y así no se relee por cada `related_ticket`.
+ */
+export function readAndValidate(
+  paths: RegistryPaths,
+  ticket: LocatedTicket,
+  existentes?: ReadonlySet<string>,
+): ParsedTicket {
   const document = parseTicket(ticket.text);
   validateDocument(document, {
     expectedId: ticket.id,
-    ticketExists: (id) => findTicketSilently(paths, id),
+    ticketExists: (id) =>
+      existentes === undefined ? findTicketSilently(paths, id) : existentes.has(id),
   });
   return document;
 }

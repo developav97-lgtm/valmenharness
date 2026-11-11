@@ -20,7 +20,7 @@
  *
  * Ver docs/06-CONTROL-APP.md §2.2.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { accessSync, constants, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import { type ParsedTicket, parseTicket, validateDocument } from "@valmen/core";
@@ -78,6 +78,37 @@ const ESTADOS_PUNTO_ABIERTOS = ["open", "analyzed", "in_progress", "awaiting_ret
 /** Impactos que elevan el gate, según el contrato del ticket. */
 const IMPACTOS_CRITICOS = ["sync_impact", "migration_impact", "docker_impact"] as const;
 
+/** Un archivo que existe, es regular y se puede leer. */
+function esArchivoLegible(ruta: string): boolean {
+  try {
+    if (!statSync(ruta).isFile()) return false;
+    accessSync(ruta, constants.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** La ruta de un ticket por su identificador, sin recorrer el registro. */
+function ticketFileDe(
+  paths: RegistryPaths,
+  id: string,
+): { id: string; path: string; relativePath: string } | undefined {
+  // El año va en el identificador (`…-AAAAMMDD`); si no, se recorre el registro.
+  const anio = /-(\d{4})\d{4}$/.exec(id)?.[1];
+  if (anio !== undefined) {
+    const ruta = join(ticketsPath(paths), anio, id, "ticket.md");
+    if (esArchivoLegible(ruta)) {
+      return {
+        id,
+        path: ruta,
+        relativePath: relative(paths.root, ruta).split(sep).join("/"),
+      };
+    }
+  }
+  return ticketFiles(paths).find((ticket) => ticket.id === id);
+}
+
 /**
  * Recorre el registro y devuelve la ruta de cada `ticket.md`, ordenada.
  *
@@ -108,11 +139,9 @@ function ticketFiles(
     }
     for (const id of ids) {
       const ruta = join(base, anio, id, "ticket.md");
-      try {
-        readFileSync(ruta, "utf8");
-      } catch {
-        continue;
-      }
+      // Se comprueba que sea un archivo legible sin leerlo: leerlo aquí y otra vez
+      // en quien lo usa duplicaba la lectura de todo el registro.
+      if (!esArchivoLegible(ruta)) continue;
       encontrados.push({
         id,
         path: ruta,
@@ -212,7 +241,7 @@ export function listTickets(paths: RegistryPaths): TicketRow[] {
 
 /** Lee el detalle de un ticket. Devuelve `null` si no existe. */
 export function readTicket(paths: RegistryPaths, id: string): TicketDetail | null {
-  const encontrado = ticketFiles(paths).find((ticket) => ticket.id === id);
+  const encontrado = ticketFileDe(paths, id);
   if (encontrado === undefined) return null;
 
   const text = readFileSync(encontrado.path, "utf8");

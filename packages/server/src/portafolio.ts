@@ -3,7 +3,7 @@ import { basename, resolve } from "node:path";
 import { readSeleccionDePerfil, readString } from "@valmen/adapter";
 import {
   currentReceipts,
-  readAllReceipts,
+  readReceiptsByFile,
   usageReport,
   waitingRuns,
   type AuthorizedProject,
@@ -112,7 +112,18 @@ export function listPortfolioRows(
     };
     if (!project.available) return unavailable;
     try {
-      const receipts = readAllReceipts(project.paths);
+      // Una sola lectura del directorio de recibos: el total, el uso y las
+      // correcciones de cada ticket salen de ella (antes eran tres).
+      const porArchivo = readReceiptsByFile(project.paths);
+      const receipts = [...porArchivo.values()].flat();
+      const correcciones = (ticket: string): number => {
+        const suyos = porArchivo.get(ticket);
+        // Un archivo con una línea ilegible se relee por el camino de siempre, que
+        // falla y marca el proyecto como no legible, igual que antes.
+        return suyos !== undefined && suyos.every((recibo) => recibo.gate !== "(ilegible)")
+          ? pendingCorrections(project.paths, ticket, suyos).length
+          : pendingCorrections(project.paths, ticket).length;
+      };
       const tickets = new Set(
         receipts
           .filter((receipt) => receipt.gate !== "(ilegible)")
@@ -134,11 +145,11 @@ export function listPortfolioRows(
           (receipt) => receipt.escalatedTo === "human" && receipt.humanDecision === null,
         ).length,
         correctionsPending: [...tickets].reduce(
-          (total, ticket) => total + pendingCorrections(project.paths, ticket).length,
+          (total, ticket) => total + correcciones(ticket),
           0,
         ),
         waiting: waitingRuns(project.root).length,
-        usage: usageReport(project.paths, dates),
+        usage: usageReport(project.paths, dates, receipts),
         decisionsPending: leerInicio(project.paths).pendientes.length,
         ...portfolioExtras(project, options),
       };

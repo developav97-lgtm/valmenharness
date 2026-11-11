@@ -34,10 +34,21 @@ export function estadoPublicoDelTicket(
   const ubicado = findTicket(paths, ticketId);
   if (ubicado === undefined) throw new Error(`No existe el ticket ${ticketId}.`);
   const state = parseTicket(ubicado.text).fields.workflow_status;
-  const ultimos = ultimoPorCompuerta(currentReceipts(readReceipts(paths, ticketId)));
-  const escalatedGatePending = ultimos.some(
-    (r) => r.escalatedTo === "human" && r.humanDecision === null,
-  );
+  return estadoPublicoDeEstado(paths, ticketId, state, ahora);
+}
+
+/**
+ * El estado público de un ticket cuyo `workflow_status` ya se leyó.
+ *
+ * Quien ya tiene el ticket parseado —la lista, el turno— lo pasa y se ahorra
+ * releer y reparsear el `ticket.md`.
+ */
+export function estadoPublicoDeEstado(
+  paths: RegistryPaths,
+  ticketId: string,
+  state: string,
+  ahora?: Date,
+): PublicStateResult {
   const planWaitsForPerson =
     state === "planned" &&
     !elegibilidadDeAprobacion({
@@ -46,7 +57,30 @@ export function estadoPublicoDelTicket(
       etapa: "plan",
       ...(ahora === undefined ? {} : { ahora }),
     }).elegible;
-  return estadoPublico({ state, planWaitsForPerson, escalatedGatePending });
+  // Los recibos se leen solo si pueden cambiar el resultado: en un ticket cerrado,
+  // QA-aprobado o con motivo propio da lo mismo con o sin compuerta escalada, y
+  // leerlos era el grueso de la lista de tickets (33 MB en SaiOpenCloud).
+  const sinEscalada = estadoPublico({
+    state,
+    planWaitsForPerson,
+    escalatedGatePending: false,
+  });
+  const conEscalada = estadoPublico({
+    state,
+    planWaitsForPerson,
+    escalatedGatePending: true,
+  });
+  if (
+    sinEscalada.state === conEscalada.state &&
+    sinEscalada.reason === conEscalada.reason
+  ) {
+    return sinEscalada;
+  }
+  const ultimos = ultimoPorCompuerta(currentReceipts(readReceipts(paths, ticketId)));
+  const escalatedGatePending = ultimos.some(
+    (r) => r.escalatedTo === "human" && r.humanDecision === null,
+  );
+  return escalatedGatePending ? conEscalada : sinEscalada;
 }
 
 /** `Workflow: in_progress -> blocked.` → `blocked`. */

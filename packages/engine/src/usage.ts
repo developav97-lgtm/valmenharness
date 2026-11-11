@@ -29,15 +29,26 @@ import { claveDeCorrida, ticketDeClave } from "./receipts.js";
 
 /** Los recibos de todo el registro, en orden de escritura. */
 export function readAllReceipts(paths: RegistryPaths): GateReceipt[] {
+  return [...readReceiptsByFile(paths).values()].flat();
+}
+
+/**
+ * Los recibos de todo el registro, agrupados por archivo (`<ticket>.jsonl`, sin la
+ * extensión) y en el orden de `readAllReceipts`.
+ *
+ * Quien necesita a la vez el total y los de cada ticket —el portafolio— lee el
+ * directorio una vez en lugar de releer cada archivo por separado.
+ */
+export function readReceiptsByFile(paths: RegistryPaths): Map<string, GateReceipt[]> {
   const directorio = join(paths.root, ".valmen", "receipts");
+  const porArchivo = new Map<string, GateReceipt[]>();
   let archivos: string[];
   try {
     archivos = readdirSync(directorio);
   } catch {
-    return [];
+    return porArchivo;
   }
 
-  const recibos: GateReceipt[] = [];
   for (const archivo of archivos.filter((nombre) => nombre.endsWith(".jsonl")).sort()) {
     let texto: string;
     try {
@@ -45,6 +56,7 @@ export function readAllReceipts(paths: RegistryPaths): GateReceipt[] {
     } catch {
       continue;
     }
+    const recibos: GateReceipt[] = [];
     for (const linea of texto.split("\n")) {
       if (linea.trim() === "") continue;
       // Un recibo corrupto se salta y se cuenta aparte: descartarlo en silencio
@@ -55,8 +67,9 @@ export function readAllReceipts(paths: RegistryPaths): GateReceipt[] {
         recibos.push({ ...({} as GateReceipt), kind: "gate-receipt", gate: "(ilegible)" });
       }
     }
+    porArchivo.set(archivo.slice(0, -".jsonl".length), recibos);
   }
-  return recibos;
+  return porArchivo;
 }
 
 /** El consumo de una compuerta. */
@@ -132,8 +145,10 @@ function vigentes(recibos: readonly GateReceipt[]): GateReceipt[] {
 export function usageReport(
   paths: RegistryPaths,
   range: { readonly desde?: string; readonly hasta?: string } = {},
+  /** Los recibos ya leídos con `readAllReceipts`, para no releer el directorio. */
+  leidos?: readonly GateReceipt[],
 ): UsageReport {
-  const todos = readAllReceipts(paths);
+  const todos = leidos ?? readAllReceipts(paths);
   const unreadable = todos.filter((recibo) => recibo.gate === "(ilegible)").length;
 
   const enRango = vigentes(todos).filter((recibo) => {

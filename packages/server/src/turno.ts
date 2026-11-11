@@ -16,7 +16,7 @@ import {
   type RegistryPaths,
   currentReceipts,
   decisionesPorRatificar,
-  estadoPublicoDelTicket,
+  estadoPublicoDeEstado,
   findTicket,
   readReceipts,
 } from "@valmen/engine";
@@ -143,27 +143,41 @@ function compuertaPendiente(
 
 /** El turno de un ticket del registro, o `null` si no se puede leer. */
 export function turnoDelTicket(paths: RegistryPaths, id: string): Turno | null {
+  return turnoYEstadoPublico(paths, id).turno;
+}
+
+/**
+ * El turno y el estado público de un ticket, de una sola lectura del `ticket.md`.
+ *
+ * La lista de tickets necesita los dos por fila; pedirlos por separado leía y
+ * parseaba cada ticket tres veces más.
+ */
+export function turnoYEstadoPublico(
+  paths: RegistryPaths,
+  id: string,
+): { readonly turno: Turno | null; readonly estadoPublico: PublicStateResult | null } {
+  let estadoPublico: PublicStateResult | null = null;
   try {
     const ubicado = findTicket(paths, id);
-    if (ubicado === undefined) return null;
+    if (ubicado === undefined) return { turno: null, estadoPublico: null };
     const documento = parseTicket(ubicado.text);
     const estado = documento.fields.workflow_status;
-    let estadoPublico: PublicStateResult | null = null;
     try {
-      estadoPublico = estadoPublicoDelTicket(paths, id);
+      estadoPublico = estadoPublicoDeEstado(paths, id, estado);
     } catch {
       estadoPublico = null;
     }
     const activo = estado !== "closed" && estado !== "qa_approved";
-    return calcularTurno({
+    const turno = calcularTurno({
       estado,
       estadoPublico,
       porRatificar: decisionesPorRatificar(documento).length,
       compuertaPendiente: activo ? compuertaPendiente(paths, id) : null,
       estadoAntesDeBloqueo: estadoAntesDeBloqueo(documento),
     });
+    return { turno, estadoPublico };
   } catch {
-    return null;
+    return { turno: null, estadoPublico };
   }
 }
 

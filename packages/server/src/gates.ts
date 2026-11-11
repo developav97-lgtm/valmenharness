@@ -551,8 +551,10 @@ export interface PendingCorrection {
 export function pendingCorrections(
   paths: RegistryPaths,
   ticketId: string,
+  /** Los recibos del ticket ya leídos, para no releer su archivo. */
+  leidos?: readonly GateReceipt[],
 ): PendingCorrection[] {
-  const historial = readReceipts(paths, ticketId);
+  const historial = leidos ?? readReceipts(paths, ticketId);
 
   return currentReceipts(historial)
     .filter((recibo) => recibo.humanDecision?.decision === "reject")

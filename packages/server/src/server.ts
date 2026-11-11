@@ -155,6 +155,7 @@ import {
   contratoDePruebas,
   enPestana,
   turnoDelTicket,
+  turnoYEstadoPublico,
 } from "./turno.js";
 import {
   approveGate,
@@ -495,7 +496,11 @@ export async function handleApi(
     const filas = listTickets(paths);
     // El turno de cada ticket (R-TRA-001): quién lo tiene y en qué paso de los ocho está. La
     // pestaña elegida filtra antes que el resto, para que el límite cuente sobre ella.
-    const turnos = new Map(filas.map((fila) => [fila.id, turnoDelTicket(paths, fila.id)]));
+    // El estado público sale de la misma lectura: pedirlo aparte por fila releía el ticket.
+    const lecturas = new Map(
+      filas.map((fila) => [fila.id, turnoYEstadoPublico(paths, fila.id)]),
+    );
+    const turnos = new Map([...lecturas].map(([id, lectura]) => [id, lectura.turno]));
     const conTurno = (fila: (typeof filas)[number]) => ({
       workflowStatus: fila.workflowStatus,
       turno: turnos.get(fila.id) ?? null,
@@ -543,7 +548,7 @@ export async function handleApi(
         summary: { ...summarize(filas), porTurno: contarPorTurno(filas.map(conTurno)) },
         tickets: filterTickets(enLaPestana, filtros).map((fila) => ({
           ...fila,
-          publicState: estadoPublicoOVacio(paths, fila.id),
+          publicState: lecturas.get(fila.id)?.estadoPublico ?? null,
           turno: turnos.get(fila.id) ?? null,
         })),
       },
