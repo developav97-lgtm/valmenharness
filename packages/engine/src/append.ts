@@ -50,6 +50,7 @@ import { type RegistryPaths, fechaLocal, findTicket } from "./discovery.js";
 import { documentsForReport, finalizeMutation, readAndValidate } from "./mutate.js";
 import {
   declaredFunctionalFiles,
+  encuadrarArchivo,
   resolveReference,
   validateFunctionalFile,
 } from "./references.js";
@@ -561,13 +562,18 @@ export interface QaStartRequest {
 
 /**
  * El hash del contrato sobre el contenido **versionado** de los archivos del
- * ticket: el blob de git a través del commit, no el disco. Mismo encuadre que
- * `calculateWorktreeReference` —longitud de la ruta y del contenido en 8 bytes
- * big-endian, rutas ordenadas— para que la comparación contra una evidencia
- * `worktree:sha256` compare los mismos bytes.
+ * ticket: el blob de git a través del commit, no el disco. Usa el mismo encuadre
+ * que `calculateWorktreeReference` (`encuadrarArchivo`) para que la comparación
+ * contra una evidencia `worktree:sha256` compare los mismos bytes.
  *
- * Devuelve `null` cuando algo falla: git sin el archivo en el commit o sin repo.
- * El llamador decide qué significa ese vacío.
+ * Un archivo de la lista que el commit no tiene entra con el marcador de
+ * ausencia, igual que un archivo borrado del disco: es el árbol del ajuste que lo
+ * borró. Si la evidencia lo registró presente, los hashes difieren y la igualdad
+ * falla, que es lo que tiene que pasar.
+ *
+ * Devuelve `null` cuando la ruta existe en el commit pero no es un archivo (un
+ * directorio, un submódulo) o git no puede leer el blob. El llamador decide qué
+ * significa ese vacío.
  */
 function hashArbolDeCommit(
   commit: string,
@@ -576,6 +582,21 @@ function hashArbolDeCommit(
 ): string | null {
   const hash = createHash("sha256");
   for (const relativa of archivos) {
+    let tipo: string;
+    try {
+      tipo = execFileSync("git", ["cat-file", "-t", `${commit}:${relativa}`], {
+        cwd: root,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      }).trim();
+    } catch {
+      // El commit ya se verificó con `rev-parse`: si `cat-file` no encuentra el
+      // objeto, la ruta no está en ese árbol.
+      encuadrarArchivo(hash, relativa, null);
+      continue;
+    }
+    if (tipo !== "blob") return null;
+
     let contenido: Buffer;
     try {
       const salida = execFileSync("git", ["show", `${commit}:${relativa}`], {
@@ -587,15 +608,7 @@ function hashArbolDeCommit(
     } catch {
       return null;
     }
-    const ruta = Buffer.from(relativa, "utf8");
-    const largoRuta = Buffer.alloc(8);
-    largoRuta.writeBigUInt64BE(BigInt(ruta.length));
-    const largoContenido = Buffer.alloc(8);
-    largoContenido.writeBigUInt64BE(BigInt(contenido.length));
-    hash.update(largoRuta);
-    hash.update(ruta);
-    hash.update(largoContenido);
-    hash.update(contenido);
+    encuadrarArchivo(hash, relativa, contenido);
   }
   return hash.digest("hex");
 }
@@ -618,14 +631,15 @@ export function qaStart(request: QaStartRequest): string {
 
     const buildReferencePedida = request.buildReference ?? "";
     // La forma `commit:<sha>` no se acepta de buena fe: se verifica que el árbol
-    // del commit sea byte a byte el árbol que la evidencia `worktree:sha256` ya
-    // registró. Con la igualdad probada, la corrida previa es evidencia del ciclo
-    // y no hay que re-correrla sobre el commit; con cualquier otra cosa, se
-    // rechaza sin escribir el bloque y la corrida se hace. Sin evidencia de
-    // worktree la forma no está disponible: la validación solo acepta además
-    // `--build-reference worktree`, que calcula el hash (de los archivos
-    // declarados, o de los cambiados respecto de HEAD o de la rama base), o un
-    // `worktree:sha256:<hex>` literal.
+    // del commit sea byte a byte el árbol que la **última** evidencia
+    // `worktree:sha256` registró —la del ajuste, si lo hubo: la primera nombra un
+    // árbol que una corrección ya reemplazó—. Con la igualdad probada, la corrida
+    // previa es evidencia del ciclo y no hay que re-correrla sobre el commit; con
+    // cualquier otra cosa, se rechaza sin escribir el bloque y la corrida se hace.
+    // Sin evidencia de worktree la forma no está disponible: la validación solo
+    // acepta además `--build-reference worktree`, que calcula el hash (de los
+    // archivos declarados, o de los cambiados respecto de HEAD o de la rama base),
+    // o un `worktree:sha256:<hex>` literal.
     if (buildReferencePedida.startsWith("commit:")) {
       const sha = buildReferencePedida.slice("commit:".length);
       if (!/^[0-9a-f]{40}$/.test(sha)) {
@@ -636,7 +650,7 @@ export function qaStart(request: QaStartRequest): string {
       }
       const entradas = contexto.document.blocks.Evidencia ?? [];
       let evidencia: string | null = null;
-      for (const entrada of entradas) {
+      for (const entrada of [...entradas].reverse()) {
         const referencia = entrada.reference;
         if (typeof referencia === "string" && referencia.startsWith("worktree:sha256:")) {
           evidencia = referencia;
@@ -666,7 +680,7 @@ export function qaStart(request: QaStartRequest): string {
       let hashDeLaEvidencia: string | null = null;
       try {
         // El rev-parse valida primero que el commit exista; el hasheo lee los
-        // blobs por `git show` y falla igual si el archivo no está en el commit.
+        // blobs por `git show`, y un archivo que el commit no tiene entra ausente.
         execFileSync("git", ["rev-parse", "--verify", `${sha}^{commit}`], {
           cwd: contexto.paths.root,
           encoding: "utf8",
@@ -684,10 +698,10 @@ export function qaStart(request: QaStartRequest): string {
         hashDeLaEvidencia !== evidencia.slice("worktree:sha256:".length)
       ) {
         fail(
-          "El árbol del commit no coincide con la evidencia worktree:sha256 del " +
-            "ticket: el contenido cambió después de verificarse, o un archivo de la " +
-            "lista no está en el commit. La corrida de QA se hace de nuevo sobre el " +
-            "contenido actual.",
+          "El árbol del commit no coincide con la evidencia worktree:sha256 más " +
+            "reciente del ticket: el contenido cambió después de verificarse, o un " +
+            "archivo de la lista está en el commit y no en la evidencia (o al revés). " +
+            "La corrida de QA se hace de nuevo sobre el contenido actual.",
           EXIT_REFERENCE,
         );
       }
