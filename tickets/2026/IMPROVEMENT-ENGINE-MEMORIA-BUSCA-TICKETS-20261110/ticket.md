@@ -4,8 +4,8 @@ id: IMPROVEMENT-ENGINE-MEMORIA-BUSCA-TICKETS-20261110
 title: buscar_memoria también busca precedentes en los tickets del registro
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -163,18 +163,59 @@ Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Req
 - `npx tsc -p tsconfig.json --noEmit`: solo los 2 errores previos ajenos (`tests/comando-unico-ngtest.test.ts`, `tests/gate-reuso-arbol.test.ts`).
 - Validación manual (C13): `node "<piloto>/puntuacion-loader.mjs" <carpeta con tickets.json y evaluacion.json>` — esperado: @5 >= 24 de 37; medido 24.
 - Manual: `node packages/cli/dist/main.js --root <SaiOpenCloud> memory search "<consulta>"` muestra «Tickets parecidos» tras el bloque de la memoria; medido 0,75 s.
-- Resultado comunicado por el PO (2026-11-10), con sus palabras: «Pasaron, integra».
+- Resultado comunicado por el PO: «Pasaron, integra» (2026-11-10, con sus palabras).
 
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-10",
+    "build_reference": "commit:e897e2785627418197893811ff5725b139c8bd92",
+    "environment": "macOS (Darwin 27), Node 24; checkout principal de ValmenHarness en main integrado; registro real de SaiOpenCloud (530 tickets) en solo lectura para memory search",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "«Pasaron, integra» y, ante la pregunta de registrar el QA aprobado con esas palabras, «Sí, registra el QA» (PO, 2026-11-10).",
+    "not_covered": []
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-10",
+    "kind": "automated-test",
+    "description": "Sobre main integrado (e897e278): npx vitest run tests/memoria-tickets.test.ts tests/memory.test.ts tests/corpus-rag.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/next-step.test.ts tests/claude-transcripciones-cache.test.ts tests/tickets-parseo-memo.test.ts tests/registro-lectura-unica.test.ts → 217/217 en verde. memory search sobre SaiOpenCloud devuelve primero BUGFIX-POS-REPORTE-Z-SUCURSAL-20260907 con ruta:línea, en 1,1 s. C13: @5 24 de 37 (puntuacion-loader.mjs del piloto).",
+    "reference": "worktree:sha256:bd8743f401ee24ac557870e760a9989d2b668e15144170d5e3a5b5d85cc2ed6a",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/memoria-tickets.ts",
+      "packages/engine/src/memory.ts",
+      "packages/engine/src/index.ts",
+      "packages/mcp/src/tools.ts",
+      "packages/cli/src/commands.ts",
+      "packages/cli/src/command-table.ts",
+      "packages/cli/src/main.ts",
+      "tests/memoria-tickets.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -186,7 +227,19 @@ Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Req
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-10",
+    "technical_summary": "Nuevo packages/engine/src/memoria-tickets.ts: loadTicketMemory convierte cada ticket cerrado (vía documentsForReport) en una MemoryEntry con el identificador y el título como términos fuertes, el texto de las secciones de prosa sin bloques JSON ni comentarios, y la fuente en la línea de su ## Diagnóstico; renderTicketHits escribe el bloque «Tickets parecidos». La herramienta MCP buscar_memoria y valmen memory search lo agregan después del bloque de la memoria, con el mismo límite y la opción excluir. loadMemory, searchMemory, renderHits, valmen ask y el corpus no cambian.",
+    "functional_summary": "Antes de diagnosticar, buscar en la memoria ahora devuelve también los tickets ya resueltos que se parecen al problema, con la ruta y la línea de su diagnóstico. En SaiOpenCloud el precedente aparece entre los cinco primeros en 24 de 37 casos reales, contra 3 antes, sin dependencias nuevas.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Queda unreleased: entra en la próxima release del harness; no afecta datos ni proyectos en uso."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -207,6 +260,51 @@ Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Req
     "source": "manual:subagente implementación sin agregado de sesión disponible",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-10",
+    "session_reference": "ab747a69-806f-44c7-9419-f622cc64c3fd/agent-ab14f3c0d3c463116",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente ab747a69-806f-44c7-9419-f622cc64c3fd/agent-ab14f3c0d3c463116, leído de su transcripción. claude-sonnet-5-5: entrada 90, escritura de caché 130081, lectura de caché 4750865, salida 23490. El total incluye la caché leída.",
+    "input_tokens": 130171,
+    "output_tokens": 23490,
+    "total_tokens": 4904526,
+    "estimated_cost_usd": null,
+    "source": "claude:ab747a69-806f-44c7-9419-f622cc64c3fd/agent-ab14f3c0d3c463116",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-10",
+    "session_reference": null,
+    "model": "claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "La sesión orquestadora (análisis, plan, revisión, integración y QA de este ticket) sirvió además la caché de timeline, el piloto RAG y la evaluación de base de datos: se declara sin números, porque repartir su gasto sería inventarlo.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:sesión orquestadora compartida",
+    "confidence": "low",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-10",
+    "session_reference": "ab747a69-806f-44c7-9419-f622cc64c3fd",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 60 intervención(es) sobre el registro, 5 con fallo. 59 de 229 mensajes tocaron el registro. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 63721433 tokens. Sesión \"Web: caché de tickets parseados y /api/timeline lento\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 399597,
+    "output_tokens": 147544,
+    "total_tokens": 64268574,
+    "estimated_cost_usd": null,
+    "source": "claude:ab747a69-806f-44c7-9419-f622cc64c3fd",
+    "confidence": "high",
+    "id": "CONSUMO-004"
   }
 ]
 ```
@@ -371,6 +469,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":367,\"borradas\":13,\"total\":380,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/memoria-tickets.ts\",\"packages/engine/src/memory.ts\",\"packages/mcp/src/tools.ts\",\"tests/memoria-tickets.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:45:14.827Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:45:49.963Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:45:56.007Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:46:03.507Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:46:08.572Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:47:05.239Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"quote\":\"Ratifico, cierra\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"D-005\",\"D-006\",\"EVENT-009\",\"EVENT-011\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:47:23.194Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:47:23.584Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:47:40.035Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:47:40.256Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:47:56.440Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
