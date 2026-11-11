@@ -7362,8 +7362,11 @@
             "En curso",
             (t) => ["in_progress", "changes_requested"].includes(t.state),
           ],
-          ["Por probar", (t) => ["awaiting_user_tests", "in_qa"].includes(t.state)],
-          ["Cerrado", (t) => ["qa_approved", "closed"].includes(t.state)],
+          // Las mismas cuentas que la tarjeta y los sprints: `qa_approved` es
+          // entregado en pruebas, no cerrado —le falta el cierre—. Antes iba en
+          // «Cerrado» y el tablero decía 40 donde la tarjeta decía 38 + 2.
+          ["Por probar", (t) => FEATURES_EN_PRUEBAS.includes(t.state)],
+          ["Cerrado", (t) => t.state === "closed"],
           ["Bloqueado", (t) => t.state === "blocked"],
         ];
 
