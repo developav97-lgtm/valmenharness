@@ -144,6 +144,8 @@ Directorio: raíz del worktree. Resultado esperado: todo en verde.
 
 Validaciones manuales: ninguna. Ambiente: Node 24, sin red.
 
+Suite completa sobre `main` integrado (0622ad08), corrida por el orquestador: `npx vitest run` → 338 de 341 archivos y 6053 de 6104 pruebas en verde, 49 omitidas. Fallan 2 pruebas ajenas a este cambio, con el mismo error (`expected 3 to be +0`), que ya fallaban en el commit anterior (81b58767, comprobado en un worktree aparte): `tests/qa-agent.test.ts` («imprime el veredicto, sale con éxito si aprueba y no escribe en el ticket») y `tests/qa-por-politica.test.ts` («una sesión desatendida puede cerrar por política, pero qa-close sigue rechazándola»). La causa es que su autorización de prueba vence con la fecha real; la cubre BUGFIX-TESTS-QA-AGENT-AUTORIZACION-VENCIDA-20261109, que está en `intake`. No se editaron.
+
 ## QA
 
 ```json
