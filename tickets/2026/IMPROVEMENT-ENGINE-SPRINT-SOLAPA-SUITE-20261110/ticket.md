@@ -4,8 +4,8 @@ id: IMPROVEMENT-ENGINE-SPRINT-SOLAPA-SUITE-20261110
 title: El sprint siguiente se analiza y planea mientras corre la suite del anterior, y la corrida no se frena por un paso manual
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -146,16 +146,58 @@ Validaciones manuales: ninguna. Ambiente: Node 24, sin red.
 
 Suite completa sobre `main` integrado (0622ad08), corrida por el orquestador: `npx vitest run` → 338 de 341 archivos y 6053 de 6104 pruebas en verde, 49 omitidas. Fallan 2 pruebas ajenas a este cambio, con el mismo error (`expected 3 to be +0`), que ya fallaban en el commit anterior (81b58767, comprobado en un worktree aparte): `tests/qa-agent.test.ts` («imprime el veredicto, sale con éxito si aprueba y no escribe en el ticket») y `tests/qa-por-politica.test.ts` («una sesión desatendida puede cerrar por política, pero qa-close sigue rechazándola»). La causa es que su autorización de prueba vence con la fecha real; la cubre BUGFIX-TESTS-QA-AGENT-AUTORIZACION-VENCIDA-20261109, que está en `intake`. No se editaron.
 
+- Resultado del PO: Si las decisiones si me las recomiendas asi hagamosle. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: 425/425 pruebas del ticket y regresión en verde; suite completa 6053/6104 con 2 rojos previos y ajenos (BUGFIX-TESTS-QA-AGENT-AUTORIZACION-VENCIDA-20261109)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-10",
+    "build_reference": "commit:24a3c6daea499a7f71ba79cf8bf06a44327d1ebd",
+    "environment": "local, Node 24, main integrado",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Si las decisiones si me las recomiendas asi hagamosle"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-10",
+    "kind": "automated-test",
+    "description": "425/425 pruebas del ticket y regresión en verde; suite completa 6053/6104 con 2 rojos previos y ajenos (BUGFIX-TESTS-QA-AGENT-AUTORIZACION-VENCIDA-20261109)",
+    "reference": "worktree:sha256:1ee547882931cf924208c2984940b425b3fb21da7bd104ad15e23b95de574efe",
+    "point_id": null,
+    "affected_files": [
+      ".valmen/skills/corrida-orquestada/SKILL.md",
+      "packages/engine/src/journey-next-step.ts",
+      "packages/engine/src/journey-wave.ts",
+      "skills/corrida-orquestada/SKILL.md",
+      "tests/evidencia-suite-sprint.test.ts",
+      "tests/skill-corrida-orquestada.test.ts",
+      "tests/skill-corrida-relevo-retomar.test.ts",
+      "tests/solapa-suite-sprint.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -167,7 +209,19 @@ Suite completa sobre `main` integrado (0622ad08), corrida por el orquestador: `n
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-10",
+    "technical_summary": "La ola ofrece los tickets en intake o analyzed del sprint siguiente mientras falta la suite o el E2E del sprint cerrado; los que están en approved siguen esperando; skill corrida-orquestada 1.8.0",
+    "functional_summary": "En una corrida por sprints, el análisis y el plan del sprint siguiente se solapan con la suite del anterior; un paso manual a mitad ya no frena la corrida",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Cambia la cadencia de las corridas orquestadas y la skill proyectada: requiere valmen sync en los proyectos"
+  }
+]
 ```
 
 ## Consumo de IA
@@ -233,6 +287,21 @@ Suite completa sobre `main` integrado (0622ad08), corrida por el orquestador: `n
     "source": "claude:bc33bdaf-3b28-4d23-a1ae-11499e3e56d5",
     "confidence": "high",
     "id": "CONSUMO-004"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-10",
+    "session_reference": "bc33bdaf-3b28-4d23-a1ae-11499e3e56d5",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 32 intervención(es) sobre el registro, 1 con fallo. 31 de 135 mensajes tocaron el registro. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 25075026 tokens. Modelos: claude-opus-5-5 (111 mensajes), claude-sonnet-5-5 (24 mensajes); el registrado es el que más produjo. Incluye el gasto de 1 subagente(s). Sesión \"Optimizar tiempos de corrida en saiopencloud\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 359217,
+    "output_tokens": 79392,
+    "total_tokens": 25513635,
+    "estimated_cost_usd": null,
+    "source": "claude:bc33bdaf-3b28-4d23-a1ae-11499e3e56d5",
+    "confidence": "high",
+    "id": "CONSUMO-005"
   }
 ]
 ```
@@ -379,6 +448,78 @@ Sin publicar todavía.
     "action": "ai-usage-added",
     "actor": "cli",
     "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:16:36.742Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:16:37.013Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:16:37.652Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:16:38.246Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:16:38.493Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:16:38.715Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:16:38.967Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:16:39.198Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
