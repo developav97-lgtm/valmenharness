@@ -139,13 +139,15 @@ Resueltas en el análisis (2026-11-10) con los datos del piloto y el código: D-
 ## Implementación
 
 Archivos:
-- `packages/engine/src/memoria-tickets.ts` (nuevo): `loadTicketMemory(paths, { excluir? })` y `renderTicketHits(hits)`. Recorre `documentsForReport`, salta los ilegibles (C8), los que no están en `closed` (C2) y el excluido (C6); `strong = tokenize(id + título)` (C5); términos de Título, Solicitud original, Descripción funcional, Diagnóstico, Plan e Implementación sin bloques ``` ni comentarios HTML (C4); fuente = ruta relativa + línea de `## Diagnóstico` (C3); fecha = último cierre o `updated`.
+- `packages/engine/src/memoria-tickets.ts` (nuevo): `loadTicketMemory(paths, { excluir? })` y `renderTicketHits(hits)`. Recorre `documentsForReport`, salta los ilegibles (C8), los que no están en `closed` (C2) y el excluido (C6); `strong = tokenize(id + título)` (C5); términos de Título, Solicitud original, Descripción funcional, Diagnóstico, Plan e Implementación sin bloques ```json ni comentarios HTML (C4); los demás bloques de código se conservan (D-003); fuente = ruta relativa + línea de `## Diagnóstico` (C3); fecha = último cierre o `updated`.
 - `packages/engine/src/memory.ts`: `MemoryKind` suma `"ticket"`. `packages/engine/src/index.ts`: exporta el módulo nuevo.
 - `packages/mcp/src/tools.ts`: `buscar_memoria` agrega el bloque «Tickets parecidos» tras el de la memoria y la propiedad `excluir`.
 - `packages/cli/src/commands.ts`, `command-table.ts`, `main.ts`: `memory search` con el bloque y `--excluir`; ayuda actualizada.
 - `tests/memoria-tickets.test.ts` (nuevo): una prueba por C1–C10.
 
 Decisiones: el tope `limite` es el mismo de la memoria (`searchMemory`); `loadMemory`, `searchMemory`, `renderHits`, `valmen ask` y el corpus no cambian. No hizo falta la memoria de lectura (H1): `memory search` sobre SaiOpenCloud tarda 0,75 s (< 2 s), con 445 entradas cargadas en 0,68 s.
+
+Revisión del orquestador (2026-11-10): la primera versión quitaba **todos** los bloques de código, no solo los ```json que dice el plan (paso 2, D-003); se corrigió en `soloProsa` para conservar los fragmentos de código del diagnóstico, que traen identificadores del dominio. Tras la corrección: las seis suites del ticket, 202 pruebas en verde, y C13 sin cambio.
 
 C13 (medición manual): `puntuacion-loader.mjs` en la carpeta del piloto (adaptación de `puntuacion-cerrados.mjs` que usa `loadTicketMemory` del `dist` del worktree, mismo conjunto curado y corte temporal): @1 18, @5 24, @10 26 de 37. Cumple el umbral (24) sin margen.
 
@@ -157,7 +159,7 @@ Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Req
 - `npx vitest run tests/memory.test.ts` — esperado: verde (C11).
 - `npx vitest run tests/corpus-rag.test.ts` — esperado: verde (C12).
 - Regresión: `npx vitest run tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/next-step.test.ts` — esperado: verde, sin pruebas editadas.
-- Resultado observado: las cinco suites juntas, 192 pruebas en verde; las 10 nuevas estaban en rojo antes de implementar.
+- Resultado observado: las cinco suites juntas, 192 pruebas en verde; las 10 nuevas estaban en rojo antes de implementar. Tras la corrección del orquestador en `soloProsa`, las seis suites juntas (`tests/memoria-tickets.test.ts` y las cinco anteriores): 202 pruebas en verde; C13 medido otra vez: @1 18, @5 24, @10 26 de 37; `memory search` sobre SaiOpenCloud: 0,71–0,76 s.
 - `npx tsc -p tsconfig.json --noEmit`: solo los 2 errores previos ajenos (`tests/comando-unico-ngtest.test.ts`, `tests/gate-reuso-arbol.test.ts`).
 - Validación manual (C13): `node "<piloto>/puntuacion-loader.mjs" <carpeta con tickets.json y evaluacion.json>` — esperado: @5 >= 24 de 37; medido 24.
 - Manual: `node packages/cli/dist/main.js --root <SaiOpenCloud> memory search "<consulta>"` muestra «Tickets parecidos» tras el bloque de la memoria; medido 0,75 s.

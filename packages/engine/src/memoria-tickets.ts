@@ -25,9 +25,13 @@ const SECCIONES = [
   "Implementación",
 ] as const;
 
-/** Quita los bloques de código y los comentarios HTML: no son prosa. */
+/**
+ * Quita los bloques JSON y los comentarios HTML. Los demás bloques de código se quedan:
+ * un fragmento de `ts` o de `go` en un diagnóstico trae los identificadores del dominio,
+ * que es justo por lo que se busca (D-003).
+ */
 function soloProsa(texto: string): string {
-  return texto.replace(/```[\s\S]*?```/g, " ").replace(/<!--[\s\S]*?-->/g, " ");
+  return texto.replace(/```json[\s\S]*?```/g, " ").replace(/<!--[\s\S]*?-->/g, " ");
 }
 
 /** La fecha del último cierre, o la de actualización. */
