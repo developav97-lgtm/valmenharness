@@ -59,3 +59,5 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-ENGINE-BRIEF-PRUEBAS-PUNTUALES-20261109","stage":"plan","usedAt":"2026-11-09T06:13:31.824Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-EVIDENCIA-SUITE-SPRINT-20261109","stage":"plan","usedAt":"2026-11-09T06:12:21.594Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-ENGINE-SPRINT-SOLAPA-SUITE-20261110","stage":"plan","usedAt":"2026-11-11T01:53:41.388Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-ENGINE-MEMORIA-BUSCA-TICKETS-20261110","stage":"analysis","usedAt":"2026-11-11T03:59:30.205Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-ENGINE-MEMORIA-BUSCA-TICKETS-20261110","stage":"plan","usedAt":"2026-11-11T04:07:48.550Z"}
