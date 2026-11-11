@@ -76,6 +76,7 @@ import {
   revisarUx,
   listTickets,
   loadMemory,
+  loadTicketMemory,
   addAiUsage,
   proposeStandard,
   budgetRouting,
@@ -102,6 +103,7 @@ import {
   renderLearnings,
   saveLearning,
   searchMemory,
+  renderTicketHits,
   summarize,
   usageReport,
   ticketsPath,
@@ -1547,7 +1549,9 @@ const DEFINICIONES: readonly ToolDefinition[] = [
       "decisión. Buscar acá cuesta una llamada; no buscar cuesta rediagnosticar algo que " +
       "alguien ya pagó por entender. Devuelve candidatos con su archivo y su línea —el " +
       "identificador y el título pesan más que el cuerpo—, y no exige que aparezcan todas " +
-      "las palabras: leé los que salgan y decidí.",
+      "las palabras: leé los que salgan y decidí. También busca precedentes en los " +
+      "**tickets cerrados** del registro (bloque «Tickets parecidos», con la ruta y la " +
+      "línea de su diagnóstico); `excluir` deja afuera el ticket que estás diagnosticando.",
     inputSchema: conRoot({
       properties: {
         consulta: {
@@ -1558,6 +1562,11 @@ const DEFINICIONES: readonly ToolDefinition[] = [
             "que una sola palabra.",
         },
         limite: { type: "number", description: "Cuántos resultados. Por defecto, 5." },
+        excluir: {
+          type: "string",
+          description:
+            "Identificador de un ticket que no debe salir en «Tickets parecidos».",
+        },
       },
       required: ["consulta"],
     }),
@@ -3191,15 +3200,16 @@ async function ejecutarHerramienta(
 
       case "buscar_memoria": {
         const limite = args["limite"];
+        const consulta = texto(args, "consulta") as string;
+        const tope = typeof limite === "number" ? limite : 5;
+        const excluir = args["excluir"];
+        const tickets = searchMemory(
+          loadTicketMemory(paths, typeof excluir === "string" ? { excluir } : {}),
+          consulta,
+          tope,
+        );
         return bien(
-          renderHits(
-            searchMemory(
-              loadMemory(paths),
-              texto(args, "consulta") as string,
-              typeof limite === "number" ? limite : 5,
-            ),
-            texto(args, "consulta") as string,
-          ),
+          `${renderHits(searchMemory(loadMemory(paths), consulta, tope), consulta)}\n${renderTicketHits(tickets)}`,
         );
       }
 

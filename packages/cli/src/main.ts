@@ -223,8 +223,10 @@ Comandos:
                             La decisión es de la persona: --instruccion lleva sus
                             palabras y queda escrita. Al aceptar, la regla pasa a
                             .valmen/rules/estandares-<área>.md.
-  memory search <consulta>  Busca en la memoria del proyecto —decisiones y errores.
+  memory search <consulta>  Busca en la memoria del proyecto —decisiones y errores— y en
+                            los tickets cerrados («Tickets parecidos»).
       --limite <n>          Cuántos resultados. Por defecto, 5.
+      --excluir <ID>        Un ticket que no debe salir entre los parecidos.
   memory save --title <t> --body <b> [--tickets <ids>]
                             Guarda un aprendizaje en .valmen/memory/.
   memory list               Qué documentos son la memoria y qué se indexó.

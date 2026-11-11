@@ -124,7 +124,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
     conValor: [],
     booleanas: [],
     subcomandos: {
-      search: { conValor: ["--limite"] },
+      search: { conValor: ["--limite", "--excluir"] },
       save: { conValor: ["--title", "--body", "--tickets"] },
       list: {},
       review: {},

@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-MEMORIA-BUSCA-TICKETS-20261110
 title: buscar_memoria también busca precedentes en los tickets del registro
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -103,31 +103,31 @@ Resueltas en el análisis (2026-11-10) con los datos del piloto y el código: D-
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1. Una consulta con palabras del diagnóstico de un ticket cerrado devuelve ese ticket en el bloque de tickets.
+- [x] C1. Una consulta con palabras del diagnóstico de un ticket cerrado devuelve ese ticket en el bloque de tickets.
       <!-- test: npx vitest run tests/memoria-tickets.test.ts -->
-- [ ] C2. Un ticket que no está en `closed` no aparece en el bloque de tickets.
+- [x] C2. Un ticket que no está en `closed` no aparece en el bloque de tickets.
       <!-- test: npx vitest run tests/memoria-tickets.test.ts -->
-- [ ] C3. Cada ticket devuelto cita la ruta de su `ticket.md` y la línea de su encabezado `## Diagnóstico`.
+- [x] C3. Cada ticket devuelto cita la ruta de su `ticket.md` y la línea de su encabezado `## Diagnóstico`.
       <!-- test: npx vitest run tests/memoria-tickets.test.ts -->
-- [ ] C4. Un término que solo aparece en un bloque JSON del ticket (eventos, QA, consumo) no lo hace aparecer.
+- [x] C4. Un término que solo aparece en un bloque JSON del ticket (eventos, QA, consumo) no lo hace aparecer.
       <!-- test: npx vitest run tests/memoria-tickets.test.ts -->
-- [ ] C5. Entre dos tickets con el mismo cuerpo, sale primero el que tiene la palabra de la consulta en su identificador o su título.
+- [x] C5. Entre dos tickets con el mismo cuerpo, sale primero el que tiene la palabra de la consulta en su identificador o su título.
       <!-- test: npx vitest run tests/memoria-tickets.test.ts -->
-- [ ] C6. Un identificador pasado para excluir no aparece en el bloque de tickets.
+- [x] C6. Un identificador pasado para excluir no aparece en el bloque de tickets.
       <!-- test: npx vitest run tests/memoria-tickets.test.ts -->
-- [ ] C7. El bloque de tickets devuelve como máximo `limite` resultados.
+- [x] C7. El bloque de tickets devuelve como máximo `limite` resultados.
       <!-- test: npx vitest run tests/memoria-tickets.test.ts -->
-- [ ] C8. Un `ticket.md` que no parsea no hace fallar la búsqueda.
+- [x] C8. Un `ticket.md` que no parsea no hace fallar la búsqueda.
       <!-- test: npx vitest run tests/memoria-tickets.test.ts -->
-- [ ] C9. La herramienta MCP `buscar_memoria` devuelve el bloque de tickets.
+- [x] C9. La herramienta MCP `buscar_memoria` devuelve el bloque de tickets.
       <!-- test: npx vitest run tests/memoria-tickets.test.ts -->
-- [ ] C10. `valmen memory search` devuelve el bloque de tickets.
+- [x] C10. `valmen memory search` devuelve el bloque de tickets.
       <!-- test: npx vitest run tests/memoria-tickets.test.ts -->
-- [ ] C11. La búsqueda en la memoria y su salida siguen iguales.
+- [x] C11. La búsqueda en la memoria y su salida siguen iguales.
       <!-- test: npx vitest run tests/memory.test.ts -->
-- [ ] C12. El corpus no publica los tickets dentro de la colección `memoria`.
+- [x] C12. El corpus no publica los tickets dentro de la colección `memoria`.
       <!-- test: npx vitest run tests/corpus-rag.test.ts -->
-- [ ] C13. Con el conjunto curado del piloto sobre SaiOpenCloud, el bloque de tickets pone el precedente en el top 5 en al menos 24 de 37 consultas.
+- [x] C13. Con el conjunto curado del piloto sobre SaiOpenCloud, el bloque de tickets pone el precedente en el top 5 en al menos 24 de 37 consultas.
       <!-- verify: manual -->
 
 ## Puntos
@@ -138,11 +138,29 @@ Resueltas en el análisis (2026-11-10) con los datos del piloto y el código: D-
 
 ## Implementación
 
-Pendiente.
+Archivos:
+- `packages/engine/src/memoria-tickets.ts` (nuevo): `loadTicketMemory(paths, { excluir? })` y `renderTicketHits(hits)`. Recorre `documentsForReport`, salta los ilegibles (C8), los que no están en `closed` (C2) y el excluido (C6); `strong = tokenize(id + título)` (C5); términos de Título, Solicitud original, Descripción funcional, Diagnóstico, Plan e Implementación sin bloques ``` ni comentarios HTML (C4); fuente = ruta relativa + línea de `## Diagnóstico` (C3); fecha = último cierre o `updated`.
+- `packages/engine/src/memory.ts`: `MemoryKind` suma `"ticket"`. `packages/engine/src/index.ts`: exporta el módulo nuevo.
+- `packages/mcp/src/tools.ts`: `buscar_memoria` agrega el bloque «Tickets parecidos» tras el de la memoria y la propiedad `excluir`.
+- `packages/cli/src/commands.ts`, `command-table.ts`, `main.ts`: `memory search` con el bloque y `--excluir`; ayuda actualizada.
+- `tests/memoria-tickets.test.ts` (nuevo): una prueba por C1–C10.
+
+Decisiones: el tope `limite` es el mismo de la memoria (`searchMemory`); `loadMemory`, `searchMemory`, `renderHits`, `valmen ask` y el corpus no cambian. No hizo falta la memoria de lectura (H1): `memory search` sobre SaiOpenCloud tarda 0,75 s (< 2 s), con 445 entradas cargadas en 0,68 s.
+
+C13 (medición manual): `puntuacion-loader.mjs` en la carpeta del piloto (adaptación de `puntuacion-cerrados.mjs` que usa `loadTicketMemory` del `dist` del worktree, mismo conjunto curado y corte temporal): @1 18, @5 24, @10 26 de 37. Cumple el umbral (24) sin margen.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Requisito: `npm run build` hecho, solo para C13 y para `valmen` desde `dist`.
+
+- `npx vitest run tests/memoria-tickets.test.ts` — esperado: 10 pruebas en verde (C1–C10).
+- `npx vitest run tests/memory.test.ts` — esperado: verde (C11).
+- `npx vitest run tests/corpus-rag.test.ts` — esperado: verde (C12).
+- Regresión: `npx vitest run tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/next-step.test.ts` — esperado: verde, sin pruebas editadas.
+- Resultado observado: las cinco suites juntas, 192 pruebas en verde; las 10 nuevas estaban en rojo antes de implementar.
+- `npx tsc -p tsconfig.json --noEmit`: solo los 2 errores previos ajenos (`tests/comando-unico-ngtest.test.ts`, `tests/gate-reuso-arbol.test.ts`).
+- Validación manual (C13): `node "<piloto>/puntuacion-loader.mjs" <carpeta con tickets.json y evaluacion.json>` — esperado: @5 >= 24 de 37; medido 24.
+- Manual: `node packages/cli/dist/main.js --root <SaiOpenCloud> memory search "<consulta>"` muestra «Tickets parecidos» tras el bloque de la memoria; medido 0,75 s.
 
 ## QA
 
@@ -171,7 +189,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-10",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Fase implementación por subagente claude-sonnet-5-5; sin números de sesión, no se estiman.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente implementación sin agregado de sesión disponible",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -307,6 +341,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:20:22.108Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-10",
+    "at": "2026-11-11T04:20:22.824Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

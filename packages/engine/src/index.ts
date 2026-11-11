@@ -74,6 +74,7 @@ export * from "./presentation.js";
 export * from "./ux-review.js";
 export * from "./standards.js";
 export * from "./memory.js";
+export * from "./memoria-tickets.js";
 export * from "./learnings.js";
 export * from "./materialize.js";
 export * from "./provenance.js";
