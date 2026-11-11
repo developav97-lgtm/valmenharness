@@ -52,6 +52,7 @@ import {
   type FaseDeTicket,
   filterTickets,
   findTicket,
+  featurePorTicket,
   listTickets,
   listAuthorizedProjects,
   readTicket,
@@ -460,6 +461,22 @@ function estadoPublicoOVacio(paths: RegistryPaths, id: string) {
   }
 }
 
+/** Las features que tienen tickets en el registro, con cuántos, por título. */
+function featureOptionsDe(
+  filas: readonly { readonly id: string }[],
+  featureDe: ReadonlyMap<string, { readonly slug: string; readonly title: string }>,
+): { slug: string; title: string; count: number }[] {
+  const porSlug = new Map<string, { slug: string; title: string; count: number }>();
+  for (const fila of filas) {
+    const feature = featureDe.get(fila.id);
+    if (feature === undefined) continue;
+    const opcion = porSlug.get(feature.slug) ?? { ...feature, count: 0 };
+    opcion.count += 1;
+    porSlug.set(feature.slug, opcion);
+  }
+  return [...porSlug.values()].sort((a, b) => a.title.localeCompare(b.title, "es"));
+}
+
 /**
  * Enrutado de la API.
  *
@@ -493,7 +510,17 @@ export async function handleApi(
     partes[1] === "tickets"
   ) {
     const params = query ?? new URLSearchParams();
-    const filas = listTickets(paths);
+    const registro = listTickets(paths);
+    // La feature de cada ticket, de los grafos (`tickets.yaml`). `?feature=` repetido
+    // acota la lista —y las cuentas de las pestañas— a esas features; las opciones
+    // se cuentan sobre el registro entero para poder sumar otra.
+    const featureDe = featurePorTicket(paths.root);
+    const featureOptions = featureOptionsDe(registro, featureDe);
+    const elegidas = params.getAll("feature").filter((slug) => slug !== "");
+    const filas =
+      elegidas.length === 0
+        ? registro
+        : registro.filter((fila) => elegidas.includes(featureDe.get(fila.id)?.slug ?? ""));
     // El turno de cada ticket (R-TRA-001): quién lo tiene y en qué paso de los ocho está. La
     // pestaña elegida filtra antes que el resto, para que el límite cuente sobre ella.
     // El estado público sale de la misma lectura: pedirlo aparte por fila releía el ticket.
@@ -550,7 +577,9 @@ export async function handleApi(
           ...fila,
           publicState: lecturas.get(fila.id)?.estadoPublico ?? null,
           turno: turnos.get(fila.id) ?? null,
+          feature: featureDe.get(fila.id) ?? null,
         })),
+        featureOptions,
       },
     };
   }

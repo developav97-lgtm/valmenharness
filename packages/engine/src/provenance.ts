@@ -87,6 +87,37 @@ export function procedenciaDeTicket(root: string, ticketId: string): Procedencia
   return null;
 }
 
+/**
+ * La feature de cada ticket del proyecto, leyendo cada grafo una sola vez.
+ *
+ * Es `procedenciaDeTicket` para todos los tickets a la vez: preguntarla por cada
+ * ticket de una lista recorría todas las features por cada fila. Mismo criterio:
+ * si un ticket aparece en dos grafos, gana la primera feature por orden alfabético.
+ */
+export function featurePorTicket(
+  root: string,
+): Map<string, { readonly slug: string; readonly title: string }> {
+  const mapa = new Map<string, { readonly slug: string; readonly title: string }>();
+  for (const slug of slugs(root)) {
+    const carpeta = join(featuresDir(root), slug);
+    let texto: string;
+    try {
+      texto = readFileSync(join(carpeta, "tickets.yaml"), "utf8");
+    } catch {
+      continue;
+    }
+    const vista = previewTicketsYaml(texto, []);
+    if (vista === null) continue;
+    const tickets = decompositionTickets(vista.document.decomposition);
+    if (tickets.length === 0) continue;
+    const feature = { slug, title: tituloDeFeature(carpeta) ?? slug };
+    for (const ticket of tickets) {
+      if (!mapa.has(ticket.id)) mapa.set(ticket.id, feature);
+    }
+  }
+  return mapa;
+}
+
 /** El título de la feature, leído de su brief. */
 function tituloDeFeature(carpeta: string): string | null {
   try {
