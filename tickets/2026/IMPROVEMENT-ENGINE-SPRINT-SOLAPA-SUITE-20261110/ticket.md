@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-SPRINT-SOLAPA-SUITE-20261110
 title: El sprint siguiente se analiza y planea mientras corre la suite del anterior, y la corrida no se frena por un paso manual
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -219,6 +219,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-10",
+    "at": "2026-11-11T01:53:41.388Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:d6f97a99504f0a78231157072f64765c187122dbaf664babe3b8fe1a27eed9da\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261110-IMPROVEMENT-ENGINE-SPRINT-SOLAPA-SUITE-20261110-plan-1\",\"receiptStateHash\":\"sha256:7ab1fc4139d7a714dbc7620cfc38a9bd1d053f90c3f636cd13fbf51d179e6459\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-10",
+    "at": "2026-11-11T01:53:56.828Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:d6f97a99504f0a78231157072f64765c187122dbaf664babe3b8fe1a27eed9da."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-10",
+    "at": "2026-11-11T01:53:56.828Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
