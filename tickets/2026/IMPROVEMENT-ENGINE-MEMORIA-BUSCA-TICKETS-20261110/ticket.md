@@ -163,6 +163,7 @@ Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Req
 - `npx tsc -p tsconfig.json --noEmit`: solo los 2 errores previos ajenos (`tests/comando-unico-ngtest.test.ts`, `tests/gate-reuso-arbol.test.ts`).
 - Validación manual (C13): `node "<piloto>/puntuacion-loader.mjs" <carpeta con tickets.json y evaluacion.json>` — esperado: @5 >= 24 de 37; medido 24.
 - Manual: `node packages/cli/dist/main.js --root <SaiOpenCloud> memory search "<consulta>"` muestra «Tickets parecidos» tras el bloque de la memoria; medido 0,75 s.
+- Resultado comunicado por el PO (2026-11-10), con sus palabras: «Pasaron, integra».
 
 ## QA
 
