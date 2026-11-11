@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-SPRINT-SOLAPA-SUITE-20261110
 title: El sprint siguiente se analiza y planea mientras corre la suite del anterior, y la corrida no se frena por un paso manual
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -59,27 +59,25 @@ Sin síntoma de defecto: es un cambio de cadencia pedido tras medir una corrida 
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: compuerta `plan` con evaluador `cascade` (el plan toca código del motor). La aprueba la política por defecto del PO: con APPROVE, `valmen approve-by-authorization`; con REVIEW, `valmen review-agent --record`. El PO ratifica en lote con `valmen ratify` antes de cerrar.
+- Modo de trabajo: harness completo, porque el cambio toca dos módulos del motor, la skill y su copia proyectada.
+- Alcance: la clasificación de la ola (`calcularOlaDeJornada` en `packages/engine/src/journey-wave.ts`), el texto del paso `suite` (`siguientePasoDeJornada` en `packages/engine/src/journey-next-step.ts`) y la skill `corrida-orquestada` (`skills/corrida-orquestada/SKILL.md` y su copia `.valmen/skills/corrida-orquestada/SKILL.md`).
+- Exclusiones: no cambian el cálculo de los sprints (`sprintsDeFeature` y `lecturaDelRegistro` en `packages/engine/src/sprint-cierre.ts`), el anexo de la suite (`suite-sprint.ts`), el cupo de simultáneos, el texto del paso `e2e-sprint`, el brief ni las referencias de la skill. La suite sigue corriendo una sola vez: dos suites a la vez siguen prohibidas.
+- Regla que se implementa: con un sprint anterior cerrado al que le falta la suite en verde o el E2E del sprint (`sprintCerradoSinSuite`), un ticket del sprint siguiente cuyo estado es `intake` o `analyzed` se ofrece como listo; uno en `approved` (u otro estado sin entregar ni en curso) sigue en espera `sprint`. Con worktree, la ola ya lo cuenta como en curso, salvo que el registro del worktree diga `approved`: ese queda en espera `sprint` y no ocupa cupo, igual que hoy el plan que espera aprobación. Sin ese caso, un ticket adelantado con su worktree aprobado se implementaría sobre el sprint sin probar.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/solapa-suite-sprint.test.ts` con el entorno de `tests/helpers/ola.ts` (`crearEntornoOla`, `ticketEn`, `crearJornada`, `enJornada`) y la feature `kardex` de dos sprints como en `tests/cadencia-suite-sprint.test.ts` (`conFeature`, `conEvidencias`). Un caso por criterio C1–C15 y C18 sobre `calcularOlaDeJornada`, `siguientePasoDeJornada` y el texto de la skill; el caso C15 pasa `worktrees` con la ruta de `worktreeDelTicket` y escribe el ticket en `approved` dentro de esa ruta, como `tests/journey-wave.test.ts:433`. Correr `npx vitest run tests/solapa-suite-sprint.test.ts` y ver en rojo C1, C2, C4, C5, C7, C8, C10, C11, C12, C15 y C18 (C3, C6, C9, C13 y C14 ya se cumplen y quedan como protección).
+  2. `packages/engine/src/journey-wave.ts`: declarar la constante `ESTADOS_QUE_SOLAPAN_LA_SUITE = ["intake", "analyzed"]` junto a `sprintCerradoSinSuite`; en el bucle de `calcularOlaDeJornada`, la espera `sprint` de las líneas 396-407 se salta cuando `estado` está en esa lista (C1, C2, C4, C5) y se mantiene para `approved` (C3, C6). El detalle pasa a «Espera la suite completa y el E2E del sprint <S> de <slug> para implementar: faltan en …» (C7).
+  3. `packages/engine/src/journey-wave.ts`: tras la espera `aprobacion-del-plan` (líneas 334-342) y antes de `senalesDeCurso`, si `estadoEnWorktree === "approved"` y `sprintCerradoSinSuite` devuelve un sprint, `espera(..., "sprint", <el mismo detalle del paso 2>)` y `continue` (C15). Se extrae el texto del detalle a una función local para no duplicarlo.
+  4. `packages/engine/src/journey-next-step.ts:231`: la frase final del paso `suite` de un sprint cerrado pasa de «No se despacha el sprint siguiente hasta anexarla.» a «Mientras corre, el sprint siguiente se analiza y planea; no se implementa hasta anexarla.» (C8, C9).
+  5. `skills/corrida-orquestada/SKILL.md`: `version: 1.8.0`. En «Empezar» (línea 14), la pregunta del inicio nombra lo que el E2E va a necesitar de una persona (C11) y una frase nueva dice que un paso manual que aparece a mitad se aparta al parte (C12) y que la corrida sigue con lo que no depende de él (C18). En «Suite completa, una sola vez» (línea 49), la suite corre en segundo plano mientras se analizan y planean los tickets del sprint siguiente (C10). El texto nuevo reemplaza texto existente para no pasar de 6335 bytes (C13), y conserva las frases que exigen `tests/skill-corrida-orquestada.test.ts` («una sola AskUserQuestion al empezar y otra al final», «Al cerrar el sprint», «una sola vez», `npx vitest run`), `tests/brief-pruebas-puntuales.test.ts:96` y el inventario de `tests/skills-catalogo-tope.test.ts`.
+  6. Copiar el catálogo a la copia con shell, sin pasar bytes por el modelo: `cp skills/corrida-orquestada/SKILL.md .valmen/skills/corrida-orquestada/SKILL.md` y comprobar con `cmp` (C14).
+  7. Pruebas que cambian a propósito con este pedido, declaradas aquí: `tests/evidencia-suite-sprint.test.ts:313` (C17 de ese archivo) pasa a exigir «no se implementa hasta anexarla» en lugar de «No se despacha el sprint siguiente hasta anexarla»; `tests/skill-corrida-orquestada.test.ts:57` y `tests/skill-corrida-relevo-retomar.test.ts:191` pasan a exigir `version: 1.8.0`. Ninguna otra prueba existente se edita: si otra se pone en rojo, se detiene y se reporta en el ticket.
+  8. Regresión: `npx vitest run tests/cadencia-suite-sprint.test.ts tests/evidencia-suite-sprint.test.ts tests/journey-wave.test.ts tests/next-step.test.ts` (C3, C6, C9, C16) y `npx vitest run tests/skill-corrida-orquestada.test.ts tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-e2e-visual.test.ts tests/brief-pruebas-puntuales.test.ts tests/skills-catalogo-tope.test.ts tests/contexto-orquestador.test.ts tests/plantillas-compactas.test.ts tests/cli-mensajes-coherencia.test.ts` (C17). `npx tsc -p packages/engine` para el tipado.
+- Impactos declarados: ninguno de sincronización, migración ni contenedores. La skill nueva llega a los proyectos con `valmen sync`, que la ve como versión anterior (`motivo: version`) y la reemplaza.
+- Compatibilidad: `valmen journey next --wave` y la herramienta MCP que expone la ola devuelven la misma forma; cambian solo qué tickets salen en `listos` y el texto de un detalle y de un paso.
+- Tamaño previsto: unas 335 líneas (35 de producción, 10 de la skill, 290 de pruebas), 18 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): revertir el commit del ticket con `git revert <sha>`; vuelve la espera `sprint` para todo ticket del sprint siguiente, la frase anterior del paso `suite` y la skill 1.7.0, y `valmen sync` reproyecta la versión anterior. No hay datos persistidos que deshacer: la ola y el paso se calculan del registro en cada llamada.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -94,7 +92,7 @@ Sin síntoma de defecto: es un cambio de cadencia pedido tras medir una corrida 
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
 - [ ] C3: Con un sprint cerrado sin `x-suite`, el ticket del sprint siguiente en `approved` queda en espera con motivo `sprint`
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts tests/cadencia-suite-sprint.test.ts -->
-- [ ] C4: Con un sprint cerrado con `x-suite` y sin `x-e2e-sprint`, la ola ofrece al ticket en `intake` del sprint siguiente
+- [ ] C4: Con un sprint cerrado con `x-suite` pero sin `x-e2e-sprint`, la ola ofrece al ticket en `intake` del sprint siguiente
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
 - [ ] C5: Con la última `x-suite` del sprint cerrado en rojo, la ola ofrece al ticket en `intake` del sprint siguiente
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
@@ -102,19 +100,27 @@ Sin síntoma de defecto: es un cambio de cadencia pedido tras medir una corrida 
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts tests/evidencia-suite-sprint.test.ts -->
 - [ ] C7: El detalle de la espera `sprint` dice que el ticket espera la suite para implementar
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C8: El paso `suite` de un sprint cerrado dice que el sprint siguiente se analiza y planea mientras tanto
+- [ ] C8: El paso `suite` de un sprint cerrado dice que, mientras corre, el sprint siguiente avanza hasta el plan
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
 - [ ] C9: El paso `suite` de un sprint cerrado dice que el sprint siguiente no se implementa hasta anexarla
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts tests/evidencia-suite-sprint.test.ts -->
-- [ ] C10: La skill `corrida-orquestada` dice que la suite del sprint corre en segundo plano mientras se analizan y planean los tickets del sprint siguiente
+- [ ] C10: La skill `corrida-orquestada` dice que la suite del sprint corre en segundo plano mientras los tickets del sprint siguiente avanzan hasta el plan
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
 - [ ] C11: La skill `corrida-orquestada` pide, en la pregunta del inicio, lo que el E2E va a necesitar de una persona
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C12: La skill `corrida-orquestada` dice que un paso manual que aparece a mitad se aparta al parte y la corrida sigue con lo que no depende de él
+- [ ] C12: La skill `corrida-orquestada` dice que un paso manual que aparece a mitad de la corrida se aparta al parte
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
 - [ ] C13: El `SKILL.md` de `corrida-orquestada` del catálogo no pasa de 6335 bytes
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
 - [ ] C14: La copia `.valmen/skills/corrida-orquestada` es igual al catálogo `skills/corrida-orquestada`
+      <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
+- [ ] C15: Con un sprint cerrado sin `x-suite`, el ticket del sprint siguiente cuyo worktree está en `approved` queda en espera con motivo `sprint`
+      <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
+- [ ] C16: Las pruebas existentes de la cadencia de sprints en la jornada siguen en verde
+      <!-- test: npx vitest run tests/cadencia-suite-sprint.test.ts tests/evidencia-suite-sprint.test.ts tests/journey-wave.test.ts tests/next-step.test.ts -->
+- [ ] C17: Las pruebas existentes de la skill `corrida-orquestada` siguen en verde
+      <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-e2e-visual.test.ts tests/brief-pruebas-puntuales.test.ts tests/skills-catalogo-tope.test.ts tests/contexto-orquestador.test.ts tests/plantillas-compactas.test.ts tests/cli-mensajes-coherencia.test.ts -->
+- [ ] C18: La skill `corrida-orquestada` dice que la corrida sigue con lo que no depende de un paso manual pendiente
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
 
 ## Puntos
@@ -186,6 +192,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-10",
+    "at": "2026-11-11T01:48:50.674Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿El ticket del sprint siguiente con su worktree en approved también espera la suite?\",\"eleccion\":\"Sí: espera con motivo sprint y no ocupa cupo (C15)\",\"alternativas\":[\"Contarlo como en curso, como hoy\",\"Mirar solo el estado del checkout principal\"],\"criterio\":\"Con worktree la ola lo cuenta en curso y no aplica R-SPR-002; adelantar el análisis haría que un ticket aprobado en su worktree se implemente sobre un sprint sin probar. Es la opción conservadora y reversible\",\"fuente\":\"packages/engine/src/journey-wave.ts:334-358\",\"reversion\":\"Quitar la espera del paso 3 del plan y su prueba C15\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-10",
+    "at": "2026-11-11T01:48:51.221Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Se sube la versión de la skill corrida-orquestada?\",\"eleccion\":\"Sí, a 1.8.0, y se ajustan a propósito las dos pruebas que fijan 1.7.0\",\"alternativas\":[\"Dejar 1.7.0 y que sync la vea como editada a mano\"],\"criterio\":\"derivaPublicada compara versión y luego hash: sin subir la versión, sync avisaría que la copia del proyecto se editó a mano. Cada cambio previo de la skill subió la versión (afb7ac7c, efbb52c1)\",\"fuente\":\"packages/adapter/src/skills.ts:643-660\",\"reversion\":\"Volver a version: 1.7.0 en la skill, su copia y las dos pruebas\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-10",
+    "at": "2026-11-11T01:49:02.675Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
