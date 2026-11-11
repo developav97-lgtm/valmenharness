@@ -565,6 +565,101 @@ function leerTranscripcion(
   }
 }
 
+/**
+ * Lo leído de cada transcripción, por ruta, mientras su firma —fecha de
+ * modificación y tamaño— no cambie.
+ *
+ * `/api/timeline` releía y parseaba en cada petición todas las transcripciones del
+ * proyecto (1,6 GB en SaiOpenCloud, 11–25 s). Una transcripción terminada no cambia,
+ * y la viva cambia de tamaño con cada línea, así que la firma basta para saber si lo
+ * guardado sigue valiendo. Se guarda el acumulado —no el texto— y por cada ticket
+ * pedido, porque el ticket cambia lo que se cuenta.
+ */
+interface TranscripcionLeida {
+  readonly firma: string;
+  readonly nombra: Map<string, boolean>;
+  readonly acumulados: Map<string, Acumulado>;
+}
+
+const TRANSCRIPCIONES = new Map<string, TranscripcionLeida>();
+/** Cuántas variantes por ticket se guardan de una misma transcripción. */
+const VARIANTES_POR_TRANSCRIPCION = 4;
+
+function firmaDe(ruta: string): string | null {
+  try {
+    const info = statSync(ruta);
+    return `${info.mtimeMs}:${info.size}`;
+  } catch {
+    return null;
+  }
+}
+
+function leidaDe(ruta: string, firma: string): TranscripcionLeida {
+  const previa = TRANSCRIPCIONES.get(ruta);
+  if (previa !== undefined && previa.firma === firma) return previa;
+  const nueva: TranscripcionLeida = { firma, nombra: new Map(), acumulados: new Map() };
+  TRANSCRIPCIONES.set(ruta, nueva);
+  return nueva;
+}
+
+/** ¿El texto crudo nombra el ticket? Se responde sin parsear. */
+function nombraElTicket(
+  ruta: string,
+  firma: string,
+  ticketId: string,
+  leer: (ruta: string) => string | null,
+): boolean {
+  const leida = leidaDe(ruta, firma);
+  const guardada = leida.nombra.get(ticketId);
+  if (guardada !== undefined) return guardada;
+  const texto = leer(ruta);
+  // Un archivo ilegible no se recuerda: la próxima petición lo vuelve a intentar.
+  if (texto === null) return false;
+  const nombra = texto.includes(ticketId);
+  leida.nombra.set(ticketId, nombra);
+  return nombra;
+}
+
+/** El acumulado de una transcripción; `null` si no se pudo leer. No se muta. */
+function acumuladoDe(
+  ruta: string,
+  firma: string,
+  ticketId: string | undefined,
+  esSubagente: boolean,
+  leer: (ruta: string) => string | null,
+): Acumulado | null {
+  const leida = leidaDe(ruta, firma);
+  const clave = `${esSubagente ? "s" : "m"}:${ticketId ?? ""}`;
+  const guardado = leida.acumulados.get(clave);
+  if (guardado !== undefined) return guardado;
+  const texto = leer(ruta);
+  if (texto === null) return null;
+  const acumulado = acumuladoVacio();
+  leerTranscripcion(texto, acumulado, ticketId, esSubagente);
+  if (leida.acumulados.size >= VARIANTES_POR_TRANSCRIPCION) {
+    const masVieja = leida.acumulados.keys().next().value;
+    if (masVieja !== undefined) leida.acumulados.delete(masVieja);
+  }
+  leida.acumulados.set(clave, acumulado);
+  return acumulado;
+}
+
+/** Una copia que se puede fundir sin tocar el acumulado guardado. */
+function copiaDe(origen: Acumulado): Acumulado {
+  return {
+    mensajes: new Map(origen.mensajes),
+    llamadas: new Set(origen.llamadas),
+    intervenciones: new Set(origen.intervenciones),
+    mensajesDelRegistro: new Set(origen.mensajesDelRegistro),
+    resultadosConError: new Set(origen.resultadosConError),
+    tickets: new Map(origen.tickets),
+    cwd: origen.cwd,
+    titulo: origen.titulo,
+    inicio: origen.inicio,
+    fin: origen.fin,
+  };
+}
+
 /** Los archivos de subagentes de una sesión: `<carpeta>/<id>/subagents/agent-*.jsonl`. */
 export function archivosDeSubagentes(rutaDeSesion: string): string[] {
   const carpeta = join(
@@ -722,53 +817,59 @@ export function leerSesionesDeClaude(
       const id = basename(nombre, ".jsonl");
       if (sesiones.has(id)) continue;
 
+      let firma: string;
       try {
-        if (statSync(ruta).mtimeMs < desde) continue;
+        const info = statSync(ruta);
+        if (info.mtimeMs < desde) continue;
+        firma = `${info.mtimeMs}:${info.size}`;
       } catch {
         continue;
       }
 
-      let contenido: string;
-      try {
-        contenido = readFileSync(ruta, "utf8");
-      } catch {
-        continue;
-      }
-
-      // Los subagentes se leen una vez; uno ilegible no tumba la sesión: se pierde lo
-      // suyo y no más.
-      const archivos = archivosDeSubagentes(ruta);
-      const textos = new Map<string, string>();
-      const leerSubagentes = (): void => {
-        for (const archivo of archivos) {
-          if (textos.has(archivo)) continue;
+      // El texto se lee a lo sumo una vez por petición y solo si lo guardado no
+      // sirve: una transcripción pesa megabytes y no se conserva entre peticiones.
+      const textos = new Map<string, string | null>();
+      const leer = (archivo: string): string | null => {
+        if (!textos.has(archivo)) {
           try {
             textos.set(archivo, readFileSync(archivo, "utf8"));
           } catch {
-            // ilegible
+            textos.set(archivo, null);
           }
         }
+        return textos.get(archivo) ?? null;
       };
-      if (options.ticketId !== undefined && !contenido.includes(options.ticketId)) {
-        leerSubagentes();
-        const ticketId = options.ticketId;
-        if (![...textos.values()].some((texto) => texto.includes(ticketId))) continue;
-      }
-      leerSubagentes();
 
-      const acumulado = acumuladoVacio();
-      leerTranscripcion(contenido, acumulado, options.ticketId, false);
+      // Los subagentes con su firma; uno ilegible no tumba la sesión: se pierde lo
+      // suyo y no más.
+      const archivos = archivosDeSubagentes(ruta);
+      const conFirma = archivos.flatMap((archivo) => {
+        const suya = firmaDe(archivo);
+        return suya === null ? [] : [{ archivo, firma: suya }];
+      });
+      if (options.ticketId !== undefined) {
+        const ticketId = options.ticketId;
+        if (
+          !nombraElTicket(ruta, firma, ticketId, leer) &&
+          !conFirma.some((sub) => nombraElTicket(sub.archivo, sub.firma, ticketId, leer))
+        ) {
+          continue;
+        }
+      }
+
+      const leido = acumuladoDe(ruta, firma, options.ticketId, false, leer);
+      if (leido === null) continue;
+      // Lo guardado no se toca: la fusión de los subagentes va sobre una copia.
+      const acumulado = copiaDe(leido);
       // Un `cwd` fuera del proyecto es la colisión de dos rutas con el mismo nombre
       // de carpeta. Sin `cwd` no hay con qué desmentir la carpeta, y se acepta.
       if (acumulado.cwd !== null && !estaDentro(acumulado.cwd, root)) continue;
 
       const separar = options.madreYaContada?.(id) !== true;
       const propias: SesionDeClaude[] = [];
-      for (const archivo of archivos) {
-        const texto = textos.get(archivo);
-        if (texto === undefined) continue;
-        const propio = acumuladoVacio();
-        leerTranscripcion(texto, propio, options.ticketId, true);
+      for (const { archivo, firma: suya } of conFirma) {
+        const propio = acumuladoDe(archivo, suya, options.ticketId, true, leer);
+        if (propio === null) continue;
         const trabajados = atribucion(propio);
         if (separar && propio.mensajes.size > 0 && trabajados.length === 1) {
           propias.push(

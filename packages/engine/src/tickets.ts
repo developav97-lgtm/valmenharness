@@ -26,6 +26,7 @@ import { join, relative, sep } from "node:path";
 import { type ParsedTicket, parseTicket, validateDocument } from "@valmen/core";
 
 import { type RegistryPaths, ticketsPath } from "./discovery.js";
+import { MemoDeLectura } from "./lectura-memo.js";
 
 /** Una fila de la lista de tickets. */
 export interface TicketRow {
@@ -203,40 +204,50 @@ function ultimaFechaDeCierre(parsed: ParsedTicket): string | null {
 export function listTickets(paths: RegistryPaths): TicketRow[] {
   return ticketFiles(paths).map(({ id, path, relativePath }) => {
     const text = readFileSync(path, "utf8");
+    // La fila es función del texto: un ticket que no cambió no se vuelve a parsear.
+    return FILAS.obtener(`${path}\0${relativePath}`, text, undefined, () =>
+      filaDeTexto(id, text, relativePath),
+    );
+  });
+}
+
+/** Las filas ya calculadas, por ruta y texto (`lectura-memo.ts`). */
+const FILAS = new MemoDeLectura<TicketRow>();
+
+function filaDeTexto(id: string, text: string, relativePath: string): TicketRow {
+  try {
+    const parsed = parseTicket(text);
+    validateDocument(parsed, { expectedId: id });
+    return toRow(id, parsed, relativePath);
+  } catch (caught) {
+    const mensaje = caught instanceof Error ? caught.message : String(caught);
+    // Se intenta leer lo poco que se pueda para no devolver una fila vacía.
+    let parcial: Partial<TicketRow> = {};
     try {
       const parsed = parseTicket(text);
-      validateDocument(parsed, { expectedId: id });
-      return toRow(id, parsed, relativePath);
-    } catch (caught) {
-      const mensaje = caught instanceof Error ? caught.message : String(caught);
-      // Se intenta leer lo poco que se pueda para no devolver una fila vacía.
-      let parcial: Partial<TicketRow> = {};
-      try {
-        const parsed = parseTicket(text);
-        parcial = toRow(id, parsed, relativePath);
-      } catch {
-        parcial = {};
-      }
-      return {
-        id,
-        title: parcial.title ?? "(no se pudo leer el título)",
-        type: parcial.type ?? "?",
-        module: parcial.module ?? "?",
-        workflowStatus: parcial.workflowStatus ?? "?",
-        qaStatus: parcial.qaStatus ?? "?",
-        releaseStatus: parcial.releaseStatus ?? "?",
-        riskLevel: parcial.riskLevel ?? "?",
-        created: parcial.created ?? "",
-        updated: parcial.updated ?? "",
-        closedOn: parcial.closedOn ?? null,
-        openPoints: parcial.openPoints ?? 0,
-        totalPoints: parcial.totalPoints ?? 0,
-        criticalImpacts: parcial.criticalImpacts ?? [],
-        path: relativePath,
-        invalid: mensaje,
-      } satisfies TicketRow;
+      parcial = toRow(id, parsed, relativePath);
+    } catch {
+      parcial = {};
     }
-  });
+    return {
+      id,
+      title: parcial.title ?? "(no se pudo leer el título)",
+      type: parcial.type ?? "?",
+      module: parcial.module ?? "?",
+      workflowStatus: parcial.workflowStatus ?? "?",
+      qaStatus: parcial.qaStatus ?? "?",
+      releaseStatus: parcial.releaseStatus ?? "?",
+      riskLevel: parcial.riskLevel ?? "?",
+      created: parcial.created ?? "",
+      updated: parcial.updated ?? "",
+      closedOn: parcial.closedOn ?? null,
+      openPoints: parcial.openPoints ?? 0,
+      totalPoints: parcial.totalPoints ?? 0,
+      criticalImpacts: parcial.criticalImpacts ?? [],
+      path: relativePath,
+      invalid: mensaje,
+    } satisfies TicketRow;
+  }
 }
 
 /** Lee el detalle de un ticket. Devuelve `null` si no existe. */

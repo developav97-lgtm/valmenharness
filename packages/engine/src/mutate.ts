@@ -47,6 +47,7 @@ import {
   zonaDelProyecto,
 } from "./discovery.js";
 import { renderIndex } from "./index-file.js";
+import { MemoDeLectura } from "./lectura-memo.js";
 
 /** Un ticket del registro, ya leído y validado. */
 export interface RegistryDocument {
@@ -104,7 +105,21 @@ export function documentsForReport(paths: RegistryPaths): RegistryDocumentOrErro
     try {
       return {
         ticket,
-        document: readAndValidate(paths, ticket, existentes),
+        // Un informe no muta el documento: el que no cambió se reutiliza
+        // (`lectura-memo.ts`). Las mutaciones siguen leyendo con `allDocuments`.
+        document: DOCUMENTOS.obtener(
+          ticket.absolutePath,
+          ticket.text,
+          (id) => existentes.has(id),
+          (existe) => {
+            const document = parseTicket(ticket.text);
+            validateDocument(document, {
+              expectedId: ticket.id,
+              ...(existe === undefined ? {} : { ticketExists: existe }),
+            });
+            return document;
+          },
+        ),
         invalid: null,
       };
     } catch (caught) {
@@ -116,6 +131,9 @@ export function documentsForReport(paths: RegistryPaths): RegistryDocumentOrErro
     }
   });
 }
+
+/** Los documentos de los informes, por ruta y texto. */
+const DOCUMENTOS = new MemoDeLectura<ParsedTicket>();
 
 /** Los tickets del registro que no se pudieron leer, con su error. */
 export function unreadableTickets(
