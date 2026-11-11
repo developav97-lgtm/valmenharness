@@ -188,6 +188,51 @@ Suite completa sobre `main` integrado (0622ad08), corrida por el orquestador: `n
     "source": "manual:subagente-implementacion-sonnet",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-10",
+    "session_reference": "bc33bdaf-3b28-4d23-a1ae-11499e3e56d5/agent-a6bea1c936407bde7",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente bc33bdaf-3b28-4d23-a1ae-11499e3e56d5/agent-a6bea1c936407bde7, leído de su transcripción. claude-opus-5-5: entrada 86, escritura de caché 140178, lectura de caché 4512370, salida 22183. El total incluye la caché leída.",
+    "input_tokens": 140264,
+    "output_tokens": 22183,
+    "total_tokens": 4674817,
+    "estimated_cost_usd": null,
+    "source": "claude:bc33bdaf-3b28-4d23-a1ae-11499e3e56d5/agent-a6bea1c936407bde7",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-10",
+    "session_reference": "bc33bdaf-3b28-4d23-a1ae-11499e3e56d5/agent-a20b910d7cdcb711f",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente bc33bdaf-3b28-4d23-a1ae-11499e3e56d5/agent-a20b910d7cdcb711f, leído de su transcripción. claude-sonnet-5-5: entrada 48, escritura de caché 134600, lectura de caché 2518045, salida 17669. El total incluye la caché leída.",
+    "input_tokens": 134648,
+    "output_tokens": 17669,
+    "total_tokens": 2670362,
+    "estimated_cost_usd": null,
+    "source": "claude:bc33bdaf-3b28-4d23-a1ae-11499e3e56d5/agent-a20b910d7cdcb711f",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-10",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:bc33bdaf-3b28-4d23-a1ae-11499e3e56d5",
+    "confidence": "high",
+    "id": "CONSUMO-004"
   }
 ]
 ```
@@ -298,6 +343,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:04:29.319Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan Andrade\",\"quote\":\"Si las decisiones si me las recomiendas asi hagamosle\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"EVENT-006\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:04:37.896Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:04:38.484Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-10",
+    "at": "2026-11-11T02:04:58.810Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
   }
 ]
 ```
