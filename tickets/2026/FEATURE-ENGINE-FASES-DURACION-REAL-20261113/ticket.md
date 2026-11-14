@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-FASES-DURACION-REAL-20261113
 title: El registro de fases guarda la duración real, incluida la implementación
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -74,27 +74,45 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: compuerta `plan` con el evaluador `cascade`; la aprueba la política por defecto del PO si da APPROVE (`valmen approve-by-authorization`), y un REVIEW lo decide el revisor (`valmen review-agent --record`). No es SECURITY, migración, despliegue ni riesgo alto. El PO ratifica D-001 a D-004 y esta aprobación con `valmen ratify` antes de cerrar.
+- Alcance: R-MED-001 —la fila medida de análisis, plan e implementación de un subagente o una sesión, con inicio, fin, duración y medición, y la fila declarada distinguible—. Exclusiones: el consumo desde la transcripción y el modelo real de la fila (R-MED-002, FEATURE-CLI-CONSUMO-DESDE-TRANSCRIPCION-20261113); el reporte de worktrees (R-MED-003); la verificación, que es del responsable y no la cierra un subagente; los ejecutores de la jornada sin sesión (`autonomous-run.ts`, `journey-preparation.ts`) no cambian de comportamiento; sin dependencias nuevas.
+- Decisiones del agente: D-001 (inicio desde la marca de `valmen delegation start`, con respaldo en el tramo del workflow), D-002 (la fila se escribe en los cuatro puntos de entrada y se omite con `VALMEN_UNATTENDED`), D-003 (ejecutor `sesion`, modelo vacío, resultado `medido`), D-004 (campos nuevos opcionales, `version` sigue en 1).
+- Responsables: implementación, el agente con el modelo de la fase (perfil `claude-code-completo`, claude-sonnet-5-5); pruebas del responsable y ratificación, el PO.
+- Dependencias: ninguna. FEATURE-CLI-CONSUMO-DESDE-TRANSCRIPCION-20261113 puede apoyarse en la fila medida, no al revés.
+- Pruebas existentes que el plan cambia a propósito (regla de pruebas en rojo): ninguna. Se revisaron las que leen el registro o la salida tocada y siguen valiendo sin editarse: `tests/jornada-ejecucion.test.ts:246`, `:307`, `:407-500` (llaman a `transition` del motor en proceso, que no escribe la fila por D-002), `tests/jornada-preparacion.test.ts:268`, `tests/agente-revisor.test.ts:190`, `:995-1008`, `:1188-1206`, `tests/routing.test.ts:1604`, `tests/vigilante-jornada.test.ts:147-212`, `tests/delegation-fase.test.ts:289-307` (`toContain` del ticket y el recibo; `fases.jsonl` se agrega al final) y `tests/journey-brief-comandos.test.ts:49-85` (`enOrden` comprueba el orden relativo; la marca va antes). Cualquier prueba existente que se ponga en rojo detiene la implementación y se reporta en el ticket.
+- Consumidores cuyo comportamiento cambia (compatibilidad hacia atrás):
+  - `leerFases` (`packages/engine/src/journey-phases.ts:88-114`): cada fila sale con `inicio`, `fin`, `medicion` y `origenDelInicio`; las filas viejas, con `inicio`/`fin` en `null`, `medicion` deducida de `resultado` y `origenDelInicio` en `null`. Las marcas `journey-phase-start` no salen como filas.
+  - El parte diario de `hermes` (`packages/cli/src/hermes.ts:1497-1513`): `duracionMs` por fase suma también las filas medidas (cambio buscado); `modelos` deja fuera el modelo vacío, que se cuenta en `sinReportarModelo` como hoy.
+  - `/api/modelos/fases` (`packages/server/src/server.ts:1876-1906`): la elección de «usado» ignora las filas con modelo vacío; la respuesta queda igual que hoy para los mismos datos de antes.
+  - `productoresDelTicket` (`packages/engine/src/reviewer.ts:165-183`): sin cambio de código; la fila medida con modelo vacío se descarta en `:178`, así que `review-agent --producer` (`packages/cli/src/commands.ts:3911-3914`) sigue registrando la declarada.
+  - `delegation advance --phase` (`packages/cli/src/delegation.ts:277-300`): la línea WIP nombra además `.valmen/journeys/fases.jsonl` cuando está sucio, al final de la lista; sigue sin nombrar `tickets/index.md` ni usar `-A`.
+  - El brief de subagente (`packages/engine/src/journey-brief.ts:288-365`): cada fase de análisis, plan e implementación lleva primero `valmen delegation start --id <ID> --phase <fase>`.
+  - `valmen transition` (`packages/cli/src/main.ts:1349`) y `mover_ticket` (`packages/mcp/src/tools.ts:3703`): a `analyzed`, `planned` o `awaiting_user_tests` anexan una fila en `fases.jsonl`; su salida no cambia.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: `tests/fases-duracion-real.test.ts` con un proyecto temporal (`writeFixtureTicket`, `tests/helpers/fixtures.ts`), eventos con `at` fijos y un reloj inyectado; casos de C1–C18. Se observan en rojo antes del paso 2. (C1–C18)
+  2. `packages/engine/src/journey-phases.ts`: `RegistroDeFase` gana `inicio: string | null`, `fin: string | null`, `medicion: "medida" | "declarada"` y `origenDelInicio: string | null`; `registrarFase` los acepta opcionales (por defecto `fin = registradoEn`, `inicio = fin − duracionMs`, `medicion` «declarada» si `resultado` es «declarado», si no «medida»); `leerFases` completa las filas viejas igual. Nuevo `registrarInicioDeFase(root, { ticketId, fase, at })` anexa `{kind: "journey-phase-start", version: 1, ...}`. Nuevo `registrarFaseDeCierre({ root, ticketId, ticketText, to, env, ahora })`: mapea `analyzed → analysis`, `planned → plan`, `awaiting_user_tests → implementation` (otro destino o `env.VALMEN_UNATTENDED` no vacío → no escribe y devuelve `null`); toma de `fasesPorTicket` (`packages/engine/src/fases.ts:137`) el tramo que la transición acaba de cerrar; el inicio es la última marca de ese ticket y esa fase con `at` ≥ el inicio del tramo, o el inicio del tramo, y `origenDelInicio` dice cuál («marca de delegation start» o «transición a <estado>»/«creación del ticket»); escribe la fila con `ejecutor: "sesion"`, `modelo: ""`, `esfuerzo: ""`, `resultado: "medido"`, `duracionMs = fin − inicio`. (C1–C7, C11–C13)
+  3. Puntos de entrada (D-002): después de `transition(...)` llaman a `registrarFaseDeCierre` con el texto del ticket ya movido y `process.env`: `packages/cli/src/main.ts:1349`, `packages/mcp/src/tools.ts:3703`, `packages/cli/src/delegation.ts:350` (`cerrarFase`) y `:530` (`closeDelegated`). Un error al anexar la fila no deshace la transición: se informa en stderr y la salida sigue. (C1, C8–C12)
+  4. `packages/cli/src/delegation.ts`: subcomando `delegation start --id <ID> --phase analysis|plan|implementation`, despachado en `runDelegation` (`:659`) como `advance --phase`, sin pedir delegación; llama a `registrarInicioDeFase` y responde una línea. `packages/cli/src/command-table.ts` y la ayuda de `packages/cli/src/main.ts:318` lo documentan. `lineaWip` (`:277`) agrega `rutaDeGit(root, fasesPath(root))` al final de los candidatos. (C5, C17)
+  5. `packages/engine/src/journey-brief.ts` `compuertasPorFase` (`:288`): primer comando de análisis, plan e implementación, `valmen delegation start --id ${ticketId} --phase <fase>`. (C18)
+  6. Lectores: `packages/server/src/server.ts:1876` filtra `modelo !== ""` al elegir «usado»; `packages/cli/src/hermes.ts:1500` deja fuera el modelo vacío de `modelos`. (C15, C16)
+  7. Regresión de lo tocado, sin editar pruebas existentes: `npx vitest run tests/jornada-ejecucion.test.ts tests/jornada-preparacion.test.ts tests/agente-revisor.test.ts tests/routing.test.ts tests/vigilante-jornada.test.ts` (C19) y `npx vitest run tests/delegation-fase.test.ts tests/delegation.test.ts tests/journey-brief-comandos.test.ts tests/transitions.test.ts tests/gitattributes-registros.test.ts` (C20). Después `npx tsc -p tsconfig.json --noEmit`, `npx eslint` y `npx prettier --check` sobre los archivos tocados, y `valmen secrets` antes del commit.
+- Pseudocódigo del cierre:
+  ```text
+  registrarFaseDeCierre(req):
+    fase = {analyzed: analysis, planned: plan, awaiting_user_tests: implementation}[req.to]
+    si fase es nula o env.VALMEN_UNATTENDED: return null
+    tramos = fasesPorTicket(eventos(req.ticketText))
+    cerrado = tramos[len-2]            # el último es el que se acaba de abrir
+    marca = última journey-phase-start de (ticketId, fase) con at >= cerrado.inicio
+    inicio = marca?.at ?? cerrado.inicio ; fin = cerrado.fin
+    si inicio o fin nulos: return null  # un hueco no se rellena
+    registrarFase({..., inicio, fin, duracionMs: fin - inicio, medicion: medida, origenDelInicio})
+  ```
+- Impactos declarados: ninguno de sincronización, migración ni contenedores; el registro es un archivo local append-only, unido por líneas entre ramas, y no construye ni publica imágenes.
+- Tamaño previsto: unas 470 líneas (190 de producción, 280 de pruebas), 20 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`); con 20 criterios sigue en un ticket: la marca de inicio y la fila de cierre se prueban juntas.
+- Entrega prevista: desde la raíz del worktree, `npx vitest run tests/fases-duracion-real.test.ts` en verde, más la regresión del paso 7. Validación manual del PO: en un ticket de prueba, `valmen delegation start --id <ID> --phase implementation`, esperar unos minutos, `valmen transition ... --to awaiting_user_tests`, y ver en `.valmen/journeys/fases.jsonl` una fila de implementation con `medicion: "medida"` y `duracionMs` igual a esos minutos. Requiere `npm run build`.
+- Rollback (obligatorio): revertir el commit del ticket. Las filas y marcas ya anexadas a `fases.jsonl` se quedan (es append-only): los lectores anteriores ignoran las marcas por su `kind` y leen las filas medidas como cualquier otra.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -103,7 +121,46 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-MED-001: El registro de fases DEBE guardar la duración real de cada fase, incluida la implementación
+- [ ] C1. (R-MED-001) Un ticket que pasó 14 minutos en `in_progress` deja al pasar a `awaiting_user_tests` una fila de `implementation` con `duracionMs` 840000.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C2. Esa fila de implementación lleva `medicion: "medida"`.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C3. El `inicio` de esa fila es el `at` de la transición a `in_progress`.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C4. El `fin` de esa fila es el `at` de la transición a `awaiting_user_tests`.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C5. Con una marca de `valmen delegation start --phase analysis` posterior a la creación, la fila de análisis toma su inicio de la marca.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C6. Sin marca de inicio, la fila de análisis toma su inicio de la creación del ticket con `origenDelInicio` «creación del ticket».
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C7. Una marca de inicio anterior a la apertura del tramo no se usa como inicio.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C8. `valmen transition --to analyzed` deja una fila de análisis medida.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C9. `mover_ticket` a `planned` deja una fila de plan medida.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C10. `valmen delegation advance --phase analysis` deja una fila de análisis medida.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C11. El paso a `awaiting_user_tests` de `valmen delegation close` deja una fila de implementación medida.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C12. Con `VALMEN_UNATTENDED=1`, `valmen transition --to analyzed` no anexa ninguna fila.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C13. La fila de `review-agent --producer` se lee con `medicion: "declarada"`.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C14. Una fila anterior sin los campos nuevos se lee con `inicio` en `null`.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C15. `/api/modelos/fases` sigue mostrando como «usado» la última fila de la fase que trae modelo.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C16. El parte diario no lista el modelo vacío entre los modelos de la fase.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C17. La línea WIP de `delegation advance --phase` nombra `.valmen/journeys/fases.jsonl` cuando la fase anexó una fila.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C18. El brief de subagente lista `valmen delegation start --id <ID> --phase implementation` antes de la transición a `in_progress`.
+      <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
+- [ ] C19. Las pruebas existentes que leen el registro de fases siguen en verde sin editarse.
+      <!-- test: npx vitest run tests/jornada-ejecucion.test.ts tests/jornada-preparacion.test.ts tests/agente-revisor.test.ts tests/routing.test.ts tests/vigilante-jornada.test.ts -->
+- [ ] C20. Las pruebas existentes de los comandos que cierran una fase siguen en verde sin editarse.
+      <!-- test: npx vitest run tests/delegation-fase.test.ts tests/delegation.test.ts tests/journey-brief-comandos.test.ts tests/transitions.test.ts tests/gitattributes-registros.test.ts -->
 
 ## Puntos
 
@@ -174,6 +231,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:07:32.824Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿De dónde sale el inicio de una fase de subagente?\",\"eleccion\":\"De una marca de inicio que escribe el nuevo valmen delegation start --id <ID> --phase analysis|plan|implementation (kind journey-phase-start en fases.jsonl), primer comando de cada fase en el brief; sin marca, del evento del workflow que abrió el tramo (fasesPorTicket), y la fila dice cuál usó en origenDelInicio\",\"alternativas\":[\"solo el tramo del workflow\",\"marca de inicio con respaldo en el tramo\",\"que valmen resume escriba la marca\"],\"criterio\":\"El tramo intake incluye la espera en cola de los tickets creados en lote (H1); resume y el brief son de solo lectura por contrato; el respaldo conserva una medida cuando falta la marca\",\"fuente\":\"packages/engine/src/fases.ts:137; packages/engine/src/journey-brief.ts:1-7\",\"reversion\":\"Quitar el subcomando y la línea del brief: el inicio vuelve a salir del tramo del workflow\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:07:33.186Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Dónde se escribe la fila medida al cerrar la fase?\",\"eleccion\":\"En los cuatro puntos de entrada que cierran una fase (valmen transition, mover_ticket, delegation advance --phase y el paso a awaiting_user_tests de closeDelegated), no dentro de transition() del motor; se omite con VALMEN_UNATTENDED puesto\",\"alternativas\":[\"dentro de transition() del motor\",\"en los puntos de entrada del CLI y el MCP\"],\"criterio\":\"Las pruebas de la jornada llaman a transition() en proceso y leen la primera fila del ticket; el ejecutor sin sesión ya registra su fila y se lanza con VALMEN_UNATTENDED=1, así no hay doble fila\",\"fuente\":\"packages/cli/src/main.ts:1349; packages/mcp/src/tools.ts:3703; packages/cli/src/delegation.ts:350; packages/cli/src/delegation.ts:530; packages/engine/src/plan-approval.ts:31; tests/jornada-ejecucion.test.ts:483\",\"reversion\":\"Quitar la llamada en los cuatro puntos: el registro vuelve a dejar solo las filas de la jornada\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:07:33.543Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Qué modelo y ejecutor lleva la fila medida?\",\"eleccion\":\"ejecutor sesion, modelo vacío (sin reportar), modeloUsado y costeUsd null, resultado medido; el modelo real lo une R-MED-002 con la transcripción\",\"alternativas\":[\"el modelo del perfil de la fase\",\"vacío, sin reportar\"],\"criterio\":\"La transición no sabe qué modelo corrió el subagente (H2); un modelo del perfil se leería como el productor en productoresDelTicket y cambiaría el revisor elegido; vacío se descarta en reviewer.ts:178\",\"fuente\":\"packages/engine/src/reviewer.ts:165-183; .valmen/features/corrida-liviana/spec/p5-medicion/spec.md\",\"reversion\":\"Revertir el commit del ticket\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:07:33.902Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿Cómo crece el formato de la fila sin romper a los lectores?\",\"eleccion\":\"Campos nuevos inicio, fin, medicion (medida|declarada) y origenDelInicio, opcionales al leer; version sigue en 1; una fila vieja se lee con inicio y fin null y medicion deducida de resultado\",\"alternativas\":[\"version 2\",\"campos opcionales con version 1\"],\"criterio\":\"leerFases y los lectores filtran version === 1: subirla escondería las filas nuevas a un binario anterior; .gitattributes une fases.jsonl por líneas\",\"fuente\":\"packages/engine/src/journey-phases.ts:96-107; .gitattributes\",\"reversion\":\"Revertir el commit: las filas escritas con campos de más se siguen leyendo\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:09:22.631Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
