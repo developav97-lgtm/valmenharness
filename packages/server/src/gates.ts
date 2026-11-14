@@ -495,6 +495,22 @@ export async function runTicketGate(
   // de anexar. Si no se anexó nada, la evaluación no llegó a decidir.
   const ultimo = currentReceipts(todas).find((recibo) => recibo.gate === gateId);
 
+  // La repetición idéntica devolvió el recibo vigente sin anexar nada (R-CTX-004): es un
+  // resultado, no un fallo.
+  if (!seAnexo && result.reusedReceiptId !== undefined && ultimo?.id === result.reusedReceiptId) {
+    return {
+      ok: true,
+      report: result.stdout,
+      error: result.stderr,
+      exitCode: result.exitCode,
+      receipt: {
+        ...projectReceipt(ultimo, hashVigenteDe(paths, ticketId, ultimo, actual)),
+        report: result.stdout,
+      },
+      tickets: listGateCards(paths, ticketId),
+    };
+  }
+
   if (!seAnexo || ultimo === undefined) {
     // Bloqueo por checks mecánicos, precondición incumplida o fallo del
     // evaluador: no hay decisión nueva, y el motivo viene del motor tal cual.

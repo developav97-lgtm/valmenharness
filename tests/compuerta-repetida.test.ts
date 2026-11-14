@@ -80,7 +80,7 @@ describe("la repetición idéntica", () => {
       jev: e.jev,
     });
 
-    expect(segunda.exitCode).toBe(3);
+    expect(segunda.exitCode).toBe(0);
     expect(segunda.stderr).toContain(recibo?.id as string);
     expect(segunda.stderr).toContain("--force-reason");
     expect(e.llamadas()).toBe(1);
@@ -156,7 +156,7 @@ describe("forzar la repetición", () => {
       forceReason: "   ",
     });
 
-    expect(vacio.exitCode).toBe(3);
+    expect(vacio.exitCode).toBe(0);
     expect(e.llamadas()).toBe(1);
   });
 });

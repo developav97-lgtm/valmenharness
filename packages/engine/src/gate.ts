@@ -525,10 +525,18 @@ function notaDeArbolCambiado(rutas: readonly string[]): string {
   );
 }
 
+/**
+ * El resultado de correr una compuerta. `reusedReceiptId` solo viene cuando la repetición
+ * idéntica devolvió el recibo vigente en vez de evaluar (R-CTX-004): no se anexó nada.
+ */
+export interface GateRunResult extends RunnerResult {
+  readonly reusedReceiptId?: string;
+}
+
 export async function runGate(
   paths: RegistryPaths,
   options: GateRunOptions,
-): Promise<RunnerResult> {
+): Promise<GateRunResult> {
   const now = options.now ?? (() => new Date());
 
   let definition;
@@ -660,16 +668,24 @@ export async function runGate(
     previo.evaluator !== undefined &&
     previo.evaluator !== "command";
   const motivoDeForzado = options.forceReason?.trim() ?? "";
-  if (esRepeticion && motivoDeForzado === "") {
+  if (esRepeticion && previo !== undefined && motivoDeForzado === "") {
+    // Mismo estado y mismo evaluador: la respuesta ya existe. Se devuelve el recibo vigente
+    // con su veredicto, sin llamar al modelo y sin anexar nada (R-CTX-004).
     return {
-      stdout: "",
+      stdout:
+        [
+          `Gate ${definition.id} — ${options.ticketId}`,
+          `Recibo reutilizado: ${previo.id} (${previo.outcome}) — mismo estado y mismo evaluador; no se llamó al modelo.`,
+          `  ${summarizeReceipt(previo)}`,
+        ].join("\n") + "\n",
       stderr:
         `La compuerta ${definition.id} ya se evaluó sobre este mismo estado del ticket con la ` +
         `misma configuración del evaluador (recibo ${previo.id}: ${previo.outcome}). Repetirla ` +
         "solo busca otro número y cuesta una llamada. Cambie el ticket para que cambie lo que " +
         "se evalúa, o dé un motivo explícito con --force-reason «…» y quedará escrito en el " +
         "recibo nuevo.\n",
-      exitCode: EXIT_INVARIANT,
+      exitCode: previo.outcome === "approve" ? 0 : EXIT_INVARIANT,
+      reusedReceiptId: previo.id,
     };
   }
   const forzado =

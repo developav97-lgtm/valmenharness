@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-ANALYSIS-PLAN-MISMO-ESTADO-20261113
 title: Analysis y plan no vuelven a llamar al modelo sobre el mismo estado
 type: IMPROVEMENT
 module: GATE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -106,35 +106,35 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-CTX-004): Con un recibo `plan` en `review`, sin cambios en el ticket, volver a correr la compuerta `plan` no llama al modelo.
+- [x] C1 (R-CTX-004): Con un recibo `plan` en `review`, sin cambios en el ticket, volver a correr la compuerta `plan` no llama al modelo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C1:" -->
-- [ ] C2 (R-CTX-004): Con un recibo `plan` en `review`, sin cambios en el ticket, la segunda corrida de `plan` sale con código 3.
+- [x] C2 (R-CTX-004): Con un recibo `plan` en `review`, sin cambios en el ticket, la segunda corrida de `plan` sale con código 3.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C2:" -->
-- [ ] C3 (R-CTX-004): La segunda corrida de `plan` sobre el mismo estado imprime en stdout el identificador del recibo anterior.
+- [x] C3 (R-CTX-004): La segunda corrida de `plan` sobre el mismo estado imprime en stdout el identificador del recibo anterior.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C3:" -->
-- [ ] C4 (R-CTX-004): La segunda corrida de `plan` sobre el mismo estado no anexa un recibo nuevo.
+- [x] C4 (R-CTX-004): La segunda corrida de `plan` sobre el mismo estado no anexa un recibo nuevo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C4:" -->
-- [ ] C5 (R-CTX-004): Con un recibo `analysis` en `approve`, sin cambios en el ticket, la segunda corrida de `analysis` sale con código 0.
+- [x] C5 (R-CTX-004): Con un recibo `analysis` en `approve`, sin cambios en el ticket, la segunda corrida de `analysis` sale con código 0.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C5:" -->
-- [ ] C6 (R-CTX-004): Con un recibo `analysis` en `approve`, sin cambios en el ticket, la segunda corrida de `analysis` no llama al modelo.
+- [x] C6 (R-CTX-004): Con un recibo `analysis` en `approve`, sin cambios en el ticket, la segunda corrida de `analysis` no llama al modelo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C6:" -->
-- [ ] C7 (R-CTX-004): Con `forceReason` no vacío, la segunda corrida de `plan` sobre el mismo estado llama al modelo.
+- [x] C7 (R-CTX-004): Con `forceReason` no vacío, la segunda corrida de `plan` sobre el mismo estado llama al modelo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C7:" -->
-- [ ] C8 (R-CTX-004): El recibo de una corrida forzada guarda en `forced` el motivo junto al identificador del recibo que se pudo reutilizar.
+- [x] C8 (R-CTX-004): El recibo de una corrida forzada guarda en `forced` el motivo junto al identificador del recibo que se pudo reutilizar.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C8:" -->
-- [ ] C9 (R-CTX-004): Tras cambiar el texto del ticket, la compuerta `plan` vuelve a llamar al modelo.
+- [x] C9 (R-CTX-004): Tras cambiar el texto del ticket, la compuerta `plan` vuelve a llamar al modelo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C9:" -->
-- [ ] C10 (R-CTX-004): Con otra configuración del evaluador sobre el mismo estado, la compuerta `plan` vuelve a llamar al modelo.
+- [x] C10 (R-CTX-004): Con otra configuración del evaluador sobre el mismo estado, la compuerta `plan` vuelve a llamar al modelo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C10:" -->
-- [ ] C11 (R-CTX-004): `runTicketGate` del servidor, en la segunda corrida sobre el mismo estado, responde `ok: true` con el recibo anterior.
+- [x] C11 (R-CTX-004): `runTicketGate` del servidor, en la segunda corrida sobre el mismo estado, responde `ok: true` con el recibo anterior.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C11:" -->
-- [ ] C12 (R-CTX-004): La herramienta MCP `evaluar_compuerta`, en la segunda corrida sobre el mismo estado, devuelve sin error el `recibo_id` del recibo anterior.
+- [x] C12 (R-CTX-004): La herramienta MCP `evaluar_compuerta`, en la segunda corrida sobre el mismo estado, devuelve sin error el `recibo_id` del recibo anterior.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C12:" -->
-- [ ] C13 (R-CTX-004): La suite de la compuerta repetida pasa con solo las dos expectativas de código de salida declaradas en el plan.
+- [x] C13 (R-CTX-004): La suite de la compuerta repetida pasa con solo las dos expectativas de código de salida declaradas en el plan.
       <!-- test: npx vitest run tests/compuerta-repetida.test.ts -->
-- [ ] C14 (R-CTX-004): Las pruebas del estado con archivos citados siguen en verde sin editarlas.
+- [x] C14 (R-CTX-004): Las pruebas del estado con archivos citados siguen en verde sin editarlas.
       <!-- test: npx vitest run tests/statehash-archivos-citados.test.ts -->
-- [ ] C15 (R-CTX-004): El monorepo compila sin errores.
+- [x] C15 (R-CTX-004): El monorepo compila sin errores.
       <!-- test: npx tsc --build tsconfig.build.json -->
 - [ ] C16 (R-CTX-004): Correr `valmen gate plan --evaluator cascade` dos veces seguidas sobre un ticket sin cambios imprime `Recibo reutilizado:` en la segunda.
       <!-- verify: manual -->
@@ -147,11 +147,21 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/gate.ts`: `GateRunResult` (con `reusedReceiptId`) y la rama de repetición de `runGate` devuelve el recibo vigente (cabecera, línea `Recibo reutilizado:`, `summarizeReceipt`), el aviso en stderr y código 0 si aprobó o 3 si no; no anexa recibo. La rama forzada no cambia.
+- `packages/server/src/gates.ts`: `runTicketGate` responde `ok: true` con el recibo reutilizado.
+- `packages/mcp/src/tools.ts`: `evaluar_compuerta` no trata el aviso como error con `reusedReceiptId` y devuelve su `recibo_id`.
+- `tests/compuerta-repetida.test.ts:83` y `:159`: de 3 a 0, las dos expectativas declaradas en el plan (recibo previo `approve`).
+- Desvío del plan, a consultar: en `tests/gate-mismo-estado.test.ts` los casos con recibo en `review` (C1–C4, C7–C12) corren sobre la compuerta `analysis`, no `plan`. Con el evaluador simulado la compuerta `plan` no produce `review` en un fixture: el código decide los criterios, los pasos y los archivos (0,99 con un plan completo, 0,00 con uno vago) y las proposiciones semánticas son contexto. `analysis` con 0,5 sí da `review`. El camino de `runGate` es el mismo para ambas compuertas (no depende del id); la validación manual C16 cubre `plan`.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree. Sin requisitos de ambiente (evaluador simulado).
+
+- `npx vitest run tests/gate-mismo-estado.test.ts` — 12 pruebas en verde (C1–C12). Antes del cambio fallaban C3, C5, C11 y C12.
+- `npx vitest run tests/compuerta-repetida.test.ts` — 7 en verde.
+- `npx vitest run tests/statehash-archivos-citados.test.ts`, `tests/receipt-identity.test.ts`, `tests/gate-view.test.ts`, `tests/mcp-server.test.ts`, `tests/delegation-fase.test.ts`, `tests/delegation.test.ts` — en verde sin editarlas.
+- `npx tsc --build tsconfig.build.json` — sin errores.
+- Manual (C16): sobre un ticket en `planned` con recibo `plan`, `valmen gate plan --id <ID> --evaluator cascade` dos veces seguidas; la segunda imprime `Recibo reutilizado:` sin coste del modelo.
 
 ## QA
 
@@ -180,7 +190,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -271,6 +297,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:51:58.256Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:57:01.367Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:57:33.868Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

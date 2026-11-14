@@ -3744,14 +3744,23 @@ async function ejecutarHerramienta(
         // El veredicto no cambia el estado del ticket —esa es la regla—, así que
         // el informe se devuelve tal cual venga: aprobado, bloqueado o en
         // revisión. Un `review` no es un fallo de la herramienta.
-        const informe = delMotor(resultado);
+        // La repetición idéntica devuelve el recibo vigente (R-CTX-004): su aviso viaja en
+        // stderr pero no es un fallo, así que no pasa por `delMotor`.
+        const informe =
+          resultado.reusedReceiptId === undefined
+            ? delMotor(resultado)
+            : bien(`${resultado.stdout.trim()}\n\n${resultado.stderr.trim()}`);
         if (informe.isError) return informe;
 
         // El recibo que se acaba de anexar, leído de donde el motor lo escribió.
         // Es la última línea del registro, que es append-only y cronológico: no
-        // hay que adivinar cuál es el vigente.
+        // hay que adivinar cuál es el vigente. Con una repetición no se anexó nada:
+        // es el recibo que el motor devolvió.
         const recibos = readReceipts(paths, id);
-        const ultimo = recibos[recibos.length - 1];
+        const ultimo =
+          resultado.reusedReceiptId === undefined
+            ? recibos[recibos.length - 1]
+            : recibos.find((recibo) => recibo.id === resultado.reusedReceiptId);
 
         return bien(
           informe.text +
