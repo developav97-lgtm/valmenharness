@@ -343,6 +343,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
     },
   },
   precision: { conValor: ["--desde", "--hasta"], booleanas: [] },
+  "test-lane": { conValor: [], booleanas: [], subcomandos: { run: {} } },
   thresholds: { conValor: ["--evaluator", "--floor", "--max"], booleanas: ["--band"] },
   journey: {
     conValor: [],

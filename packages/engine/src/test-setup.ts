@@ -20,7 +20,10 @@ import { runCommandCheck, CommandError, tailOf } from "@valmen/gate-command";
 import { type SetupRecord, type SetupStepRecord, partirComando } from "@valmen/gate";
 import { testSetupRefusal } from "@valmen/adapter";
 
+import { homedir } from "node:os";
+
 import { allowedSchemas, testSetupConfig, testTimeout } from "./discovery.js";
+import { envolverConCarril } from "./test-lane.js";
 
 /** Cómo se ejecuta un comando: inyectable para probar sin tocar una base de datos. */
 export type SetupRunner = typeof runCommandCheck;
@@ -34,6 +37,7 @@ export type SetupRunner = typeof runCommandCheck;
 export function runTestSetup(
   root: string,
   run: SetupRunner = runCommandCheck,
+  home: string = homedir(),
 ): SetupRecord | null {
   const setup = testSetupConfig(root);
   if (setup === null) return null;
@@ -55,6 +59,7 @@ export function runTestSetup(
   }
 
   const tope = setup.timeoutMs ?? testTimeout(root);
+  const envolver = envolverConCarril(root, home);
   const steps: SetupStepRecord[] = [];
   for (const command of setup.commands) {
     const partes = partirComando(command);
@@ -70,7 +75,7 @@ export function runTestSetup(
           timeoutMs: tope,
           description: "preparación del ambiente de pruebas",
         },
-        { root },
+        { root, ...(envolver === undefined ? {} : { envolver }) },
       );
       const bien = resultado.passed;
       steps.push({

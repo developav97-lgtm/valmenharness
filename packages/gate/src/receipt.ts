@@ -129,6 +129,10 @@ export interface CommandResultRecord {
   };
   /** La evidencia que la corrida dejó, si el check declaró sus directorios. */
   readonly artifacts?: readonly CommandArtifactRecord[];
+  /** Cuánto esperó el comando al carril único de pruebas, en milisegundos. */
+  readonly laneWaitMs?: number;
+  /** El pid del dueño muerto cuyo carril se tomó, si fue el caso. */
+  readonly laneOrphanPid?: number;
 }
 
 /**

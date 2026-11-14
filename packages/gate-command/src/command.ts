@@ -124,6 +124,26 @@ export interface CommandCheckResult {
    * declara no tiene evidencia que recolectar.
    */
   readonly artifacts?: readonly CommandArtifact[];
+  /** Cuánto esperó el comando al carril único de pruebas, en milisegundos (R-CAR-001). */
+  readonly laneWaitMs?: number;
+  /** El pid del dueño muerto cuyo carril se tomó, si fue el caso. */
+  readonly laneOrphanPid?: number;
+}
+
+/**
+ * Cómo se ejecuta un check: inyectable desde el motor para ordenar *cuándo* corre (el carril
+ * único de pruebas) sin que este paquete sepa de máquinas ni de candados. Recibe el check y la
+ * ejecución real, y devuelve el resultado.
+ */
+export type EnvolverCheck = (
+  check: CommandCheck,
+  correr: () => CommandCheckResult,
+) => CommandCheckResult;
+
+/** Opciones de ejecución de los checks. */
+export interface CommandRunOptions {
+  readonly root: string;
+  readonly envolver?: EnvolverCheck | undefined;
 }
 
 /** Error de un comando que no se pudo ejecutar. */
@@ -311,6 +331,14 @@ function esCriterio(propositionId: string): boolean {
 /** Ejecuta un check y devuelve su resultado, sin lanzar por un fallo del check. */
 export function runCommandCheck(
   check: CommandCheck,
+  options: CommandRunOptions,
+): CommandCheckResult {
+  if (options.envolver === undefined) return ejecutarCheck(check, options);
+  return options.envolver(check, () => ejecutarCheck(check, options));
+}
+
+function ejecutarCheck(
+  check: CommandCheck,
   options: { readonly root: string },
 ): CommandCheckResult {
   const expected = check.expectExitCode ?? 0;
@@ -456,7 +484,7 @@ function claveDeIdentidad(check: CommandCheck): string | null {
 function correrGrupo(
   grupo: readonly CommandCheck[],
   pos: number,
-  options: { readonly root: string },
+  options: CommandRunOptions,
 ): CommandCheckResult[] | null {
   const base = grupo[0];
   if (base === undefined) return null;
@@ -536,7 +564,7 @@ function correrConReintento(
 export function evaluateWithCommands(
   propositions: readonly Proposition[],
   checks: readonly CommandCheck[],
-  options: { readonly root: string },
+  options: CommandRunOptions,
 ): {
   readonly answers: readonly PropositionAnswer[];
   readonly results: readonly CommandCheckResult[];

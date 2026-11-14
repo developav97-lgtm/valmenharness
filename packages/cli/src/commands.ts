@@ -6,6 +6,7 @@
  * `ticket.py validate --all` debe seguir funcionando con `valmen validate --all`
  * sin cambios. Ver docs/09-MIGRACION-SAICLOUD.md.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
@@ -251,6 +252,8 @@ import {
   renderOlaDeJornada,
   renderSiguientePasoDeJornada,
   siguientePasoDeJornada,
+  testTimeout,
+  withTestLane,
 } from "@valmen/engine";
 
 /**
@@ -4410,6 +4413,8 @@ export function journeyNextCommand(
     readonly home?: string;
     readonly root?: string;
     readonly ahora?: () => Date;
+    /** La memoria total de la máquina, en bytes: inyectable para probar el tope. */
+    readonly memoriaTotal?: number;
   } = {},
 ): CommandResult {
   if (flags["wave"] !== true) return error("journey next requiere --wave.", EXIT_SCHEMA);
@@ -4430,6 +4435,9 @@ export function journeyNextCommand(
         ...(typeof flags["journey"] === "string" ? { journeyId: flags["journey"] } : {}),
         ...(concurrency === undefined ? {} : { concurrency }),
         ...(opciones.ahora === undefined ? {} : { ahora: opciones.ahora }),
+        ...(opciones.memoriaTotal === undefined
+          ? {}
+          : { memoriaTotal: opciones.memoriaTotal }),
       });
       const jornada = readJourneys(project).find((j) => j.journeyId === ola.journeyId);
       const propias = rutasPropiasDeLaJornada(
@@ -4581,4 +4589,43 @@ export function journeyPlanCommand(
     const failure = toFailure(caught);
     return error(failure.message, failure.exitCode);
   }
+}
+
+/**
+ * `test-lane run -- <comando>`: corre el comando con el carril único de pruebas de la máquina.
+ *
+ * Toma el carril aunque el proyecto no declare `test-lane` (D-003): quien lo invoca ya decidió que
+ * el comando es pesado. Espera al dueño hasta `test-timeout`; pasado el tope no corre nada y sale
+ * con el código de esquema. Si corre, devuelve el código de salida del comando.
+ */
+export function testLaneRunCommand(
+  comando: readonly string[],
+  opciones: { readonly root: string; readonly home?: string },
+): CommandResult {
+  const [programa, ...args] = comando;
+  if (programa === undefined) {
+    return error(
+      "test-lane run requiere el comando después de --: test-lane run -- <comando>.",
+    );
+  }
+  const invocation = comando.join(" ");
+  const salida = withTestLane(
+    {
+      home: opciones.home ?? homedir(),
+      root: opciones.root,
+      invocation,
+      maxWaitMs: testTimeout(opciones.root),
+    },
+    () => spawnSync(programa, args, { cwd: opciones.root, stdio: "inherit" }),
+  );
+  if (salida.timedOut) {
+    return error(
+      `El carril de pruebas sigue ocupado tras ${salida.laneWaitMs} ms` +
+        `${salida.ownerPid === null ? "" : ` (pid ${salida.ownerPid})`}: no se corrió «${invocation}».\n`,
+    );
+  }
+  const { status, signal, error: fallo } = salida.value;
+  if (fallo !== undefined)
+    return error(`No se pudo ejecutar «${invocation}»: ${fallo.message}\n`);
+  return { stdout: "", stderr: "", exitCode: status ?? (signal === null ? 1 : 128) };
 }

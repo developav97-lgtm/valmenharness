@@ -72,10 +72,12 @@ describe("lo que manda", () => {
     expect(t).toContain("`valmen journey next --wave");
   });
 
-  it("C5: 3 simultáneos por defecto, cambiable al pedirlo o con --concurrency", () => {
-    expect(t).toMatch(/3 simultáneos por defecto/);
+  it("C5: el tope lo da `journey next --wave` y `--concurrency N` manda salvo contra un tope declarado", () => {
+    // Cambia a propósito (R-CAR-003): el número fijo de la skill ya no vale en una máquina de 8 GB.
+    expect(t).not.toMatch(/3 simultáneos por defecto/);
+    expect(t).toMatch(/tope de simultáneos lo da `journey next --wave`/);
     expect(t).toContain("--concurrency N");
-    expect(t).toMatch(/el PO los cambia al pedir la corrida/);
+    expect(t).toMatch(/manda, salvo contra un tope declarado/);
   });
 
   it("C6: un subagente por ticket, en segundo plano y en su propio worktree", () => {
@@ -204,11 +206,15 @@ describe("el recorrido completo por defecto", () => {
   });
 
   it("C3: un REVIEW se decide con `review-agent --record`, sin AskUserQuestion", () => {
-    expect(r).toMatch(/REVIEW[^.]*`valmen review-agent[^`]*--record`[^.]*sin AskUserQuestion/);
+    expect(r).toMatch(
+      /REVIEW[^.]*`valmen review-agent[^`]*--record`[^.]*sin AskUserQuestion/,
+    );
   });
 
   it("C4: partir un ticket por el tope se registra con `agent-decision`, sin preguntar", () => {
-    expect(r).toMatch(/partir un ticket por el tope[^.]*`valmen agent-decision`[^.]*sin preguntar/i);
+    expect(r).toMatch(
+      /partir un ticket por el tope[^.]*`valmen agent-decision`[^.]*sin preguntar/i,
+    );
   });
 
   it("C5: ya no manda «Lo demás, en lote al PO»", () => {
@@ -239,7 +245,9 @@ describe("el recorrido completo por defecto", () => {
   });
 
   it("C11: ningún turno termina en «¿hago el commit?» ni en «¿integro la rama?»", () => {
-    expect(r).toMatch(/ningún turno termina en «¿hago el commit\?» ni en «¿integro la rama\?»/);
+    expect(r).toMatch(
+      /ningún turno termina en «¿hago el commit\?» ni en «¿integro la rama\?»/,
+    );
   });
 
   it("C12: «Cerrar» entrega tal cual la salida de `journey report --id <JORNADA>`", () => {
@@ -252,7 +260,9 @@ describe("el recorrido completo por defecto", () => {
   });
 
   it("C14: «Cerrar» corre `journey handoff --id <JORNADA>` aunque nada quede en espera", () => {
-    expect(r).toMatch(/`valmen journey handoff --id <JORNADA>`[^.]*aunque nada quede en espera/);
+    expect(r).toMatch(
+      /`valmen journey handoff --id <JORNADA>`[^.]*aunque nada quede en espera/,
+    );
   });
 
   it("C15: «Cerrar» corre `valmen cleanup` en vista previa; el --confirm es de la persona", () => {
