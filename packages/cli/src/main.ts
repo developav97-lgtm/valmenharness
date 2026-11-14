@@ -112,6 +112,7 @@ import {
   runCascadeTask,
   runGate,
   simulateGate,
+  anotarFaseTrasTransicion,
 } from "@valmen/engine";
 import {
   type ServerContext,
@@ -506,6 +507,10 @@ Comandos:
   delegation finish [--delegation <DEL-…>]
                             Cierra la delegación al terminar la corrida: anota cuántos tickets
                             se cerraron y cuáles quedan.
+  delegation start --id <ID> --phase analysis|plan|implementation
+                            Deja la marca de inicio de la fase: con ella la fila medida de la
+                            fase (analysis, plan, implementation) cuenta desde que empezó el
+                            subagente o la sesión y no desde la apertura del tramo.
   delegation advance --id <ID> --phase analysis|plan [--evaluator cascade]
                             Cierra una sola fase del subagente sin aprobar nada: valida, mueve,
                             revisión previa y compuerta, con cuatro líneas de salida y el
@@ -1357,6 +1362,13 @@ export function runTransition(
       reason: flag(flags, "reason"),
       version: flag(flags, "version"),
     });
+
+    // La fila medida de la fase que esta transición cierra (R-MED-001): un error al anexarla no
+    // deshace el movimiento, solo se avisa.
+    if (entity === "ticket") {
+      const { aviso } = anotarFaseTrasTransicion(paths, ticketId, to);
+      if (aviso !== null) process.stderr.write(`${aviso}\n`);
+    }
 
     // Cerrar guarda el consumo de lo que costó el ticket. Se hace acá, en el
     // momento en que el trabajo termina, y no cuando alguien se acuerde de pulsar
