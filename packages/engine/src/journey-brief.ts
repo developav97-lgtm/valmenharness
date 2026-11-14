@@ -360,10 +360,6 @@ function compuertasPorFase(
         ...(revisionExigida
           ? [{ comando: `valmen gate code-review --id ${ticketId}`, evaluador: null }]
           : []),
-        {
-          comando: `valmen add-ai-usage --id ${ticketId} --source <origen>:<referencia> --confidence <high|medium|low>`,
-          evaluador: null,
-        },
         { comando: "valmen secrets", evaluador: null },
         {
           comando: `valmen transition --id ${ticketId} --entity ticket --to awaiting_user_tests`,
@@ -388,7 +384,7 @@ function contratoDeEntrega(ticketId: string): string[] {
     "Antes de implementar, el diagnóstico y el plan se escriben en el ticket (no en la conversación) y te detienes en el alto que declare el siguiente paso.",
     "Al implementar, la sección `## Pruebas` del ticket lleva el contrato: comandos exactos, directorio de ejecución, resultado esperado, validaciones manuales y requisitos de ambiente.",
     "Los criterios de aceptación que verificaste quedan marcados con `- [x]`; el que no pudiste verificar queda sin marcar y lo dices.",
-    `Registra el consumo de IA del ticket antes de pasar a awaiting_user_tests (\`registrar_consumo_ia\` o \`valmen add-ai-usage --id ${ticketId}\`), con los números de la sesión o \`manual:\` sin números si no los expone.`,
+    `El consumo de IA no lo escribes tú: el orquestador registra tu transcripción con \`valmen delegation transcript --id ${ticketId} --phase <fase> --subagent-id <agentId>\` y el cierre lee de ella los números; el \`manual:\` queda solo para un ticket sin transcripción utilizable.`,
     "Corre `valmen secrets` antes de commitear.",
     "Al terminar análisis, plan e implementación haz un commit WIP en la rama del worktree con el ticket y sus recibos (`valmen delegation advance --phase` imprime el comando de las dos primeras fases), sin `tickets/index.md`: lo regenera el orquestador al integrar.",
     "Commit solo en la rama del worktree, con `git add` explícito de los archivos del ticket; nunca `git add -A`. Sin push ni merge: integrar es del orquestador.",

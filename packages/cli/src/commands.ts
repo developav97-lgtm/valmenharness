@@ -199,6 +199,8 @@ import {
   renderReport,
   unreadableTickets,
   ticketsPath,
+  guardarConsumoDeFases,
+  resumenDeConsumoDeFases,
 } from "@valmen/engine";
 import { guardarFotoEnTicket } from "@valmen/server";
 
@@ -2207,8 +2209,18 @@ export function guardarConsumoDeSesiones(
   ticketId: string,
   options: { readonly home?: string; readonly now?: () => Date } = {},
 ): string | null {
+  // Las transcripciones que el orquestador registró por fase van primero: son números medidos
+  // por subagente. Sin filas del ticket, `deFases` es `null` y lo de abajo es lo de siempre.
+  const deFases = resumenDeConsumoDeFases(
+    guardarConsumoDeFases(
+      paths,
+      ticketId,
+      options.home === undefined ? {} : { home: options.home },
+    ),
+  );
   const guardado = guardarFotoEnTicket(paths, ticketId, options);
-  return guardado === null ? null : guardado.detalle;
+  const foto = guardado === null ? null : guardado.detalle;
+  return deFases === null ? foto : foto === null ? deFases : `${deFases}\n${foto}`;
 }
 
 /**

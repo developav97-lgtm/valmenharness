@@ -38,7 +38,9 @@ import {
   fasesPath,
   readReceipts,
   receiptsPath,
+  guardarConsumoDeFases,
   registrarInicioDeFase,
+  registrarTranscripcionDeFase,
   renderPreReview,
   resolveDelegation,
   revisionPendiente,
@@ -77,6 +79,8 @@ function texto(flags: Flags, nombre: string): string | undefined {
 export interface DelegationDeps {
   readonly runGate: (gateId: string, ticketId: string) => Promise<CommandResult>;
   readonly decide: typeof recordHumanDecision;
+  /** Carpeta personal donde viven las transcripciones del cliente; se inyecta para probar. */
+  readonly home?: string;
   /** El HEAD vigente: es lo que `qa-start` compara, no el commit de la implementación. */
   readonly head: (root: string) => string;
   /** Los archivos con cambios sin commitear entre los dados. */
@@ -575,6 +579,10 @@ export async function closeDelegated(
       markManualCriteria(paths, ticketId, o.poConfirmation);
     }
 
+    // El consumo de cada subagente registrado entra antes del cierre, que solo escribe el
+    // `manual:` si el ticket sigue sin entradas.
+    const deFases = guardarConsumoDeFases(paths, ticketId, { home: deps.home });
+    const motivosOmitidos = deFases.omitidas.map((o) => `${o.subagente}: ${o.motivo}`);
     const cierre = cerrarConQaDelPo(paths, ticketId, {
       palabrasDelPo,
       files: o.files,
@@ -591,7 +599,9 @@ export async function closeDelegated(
       notes:
         o.notes ??
         "Sesión que atendió varios tickets de la delegación; sin números por ticket para no " +
-          "repartir a ojo un costo que no se midió por ticket.",
+          "repartir a ojo un costo que no se midió por ticket. Sin transcripción utilizable en " +
+          "el registro de fases" +
+          (motivosOmitidos.length === 0 ? "." : ` (${motivosOmitidos.join("; ")}).`),
     });
     if (!cierre.cerrado) {
       return cierre.resultado ?? parada(paths, delegation, ticketId, cierre.mensaje);
@@ -723,6 +733,29 @@ export async function runDelegation(
         at: new Date().toISOString(),
       });
       return ok(`Inicio de ${fase} de ${id} registrado a las ${marca.at}.\n`);
+    }
+    // `transcript` registra la transcripción de un subagente de fase y tampoco pide delegación.
+    if (sub === "transcript") {
+      const id = texto(flags, "id");
+      if (id === undefined) {
+        return error("delegation transcript requiere --id <TICKET-ID>.", EXIT_SCHEMA);
+      }
+      const subagentId = texto(flags, "subagent-id");
+      const transcript = texto(flags, "transcript");
+      if (subagentId === undefined && transcript === undefined) {
+        return error(
+          "delegation transcript requiere --subagent-id <id> o --transcript <ruta>.",
+          EXIT_SCHEMA,
+        );
+      }
+      const fila = registrarTranscripcionDeFase(paths.root, {
+        ticketId: id,
+        fase: texto(flags, "phase") ?? "",
+        subagentId,
+        transcript,
+        home: deps.home,
+      });
+      return ok(`Transcripción de ${fila.fase} de ${id} registrada: ${fila.subagente}.\n`);
     }
     const delegation = resolveDelegation(paths.root, texto(flags, "delegation"));
     if (sub === "status") return statusDelegated(paths, delegation, false);

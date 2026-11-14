@@ -511,6 +511,11 @@ Comandos:
                             Deja la marca de inicio de la fase: con ella la fila medida de la
                             fase (analysis, plan, implementation) cuenta desde que empezó el
                             subagente o la sesión y no desde la apertura del tramo.
+  delegation transcript --id <ID> --phase analysis|plan|implementation --subagent-id <id> | --transcript <ruta>
+                            Registra la transcripción del subagente de la fase (la corre el
+                            orquestador con el agentId): el cierre lee de ella el consumo, con
+                            números, y no escribe «manual:». Solo guarda la referencia
+                            <madre>/agent-<id>; si no hay transcripción, sale con error.
   delegation advance --id <ID> --phase analysis|plan [--evaluator cascade]
                             Cierra una sola fase del subagente sin aprobar nada: valida, mueve,
                             revisión previa y compuerta, con cuatro líneas de salida y el

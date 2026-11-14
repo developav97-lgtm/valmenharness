@@ -72,7 +72,6 @@ describe("brief de subagente: comandos por fase", () => {
       [
         `valmen transition --id ${ID} --entity ticket --to in_progress`,
         `valmen gate qa-mechanical --id ${ID} --evaluator command`,
-        `valmen add-ai-usage --id ${ID} --source <origen>:<referencia> --confidence <high|medium|low>`,
         "valmen secrets",
         `valmen transition --id ${ID} --entity ticket --to awaiting_user_tests`,
       ],
