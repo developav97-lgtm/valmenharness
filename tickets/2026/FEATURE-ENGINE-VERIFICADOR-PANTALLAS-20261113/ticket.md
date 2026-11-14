@@ -167,7 +167,16 @@ Validación manual: ninguna; el ticket no toca interfaz.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-13",
+    "kind": "x-suite",
+    "description": "Suite del sprint S3 de corrida-liviana en verde: `npx vitest run` — 6246 pasan, 49 omitidas y 2 fallan: tests/qa-agent.test.ts y tests/qa-por-politica.test.ts, las de BUGFIX-TESTS-QA-AGENT-AUTORIZACION-VENCIDA-20261109 (vencen por fecha; decisión del PO del 2026-11-09 «Verde + BUGFIX aparte»). Ningún rojo causado por el sprint.",
+    "reference": "commit:9ceade9b8bab85bfecc633ab343ae4ccad22879f",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -303,6 +312,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":457,\"borradas\":0,\"total\":457,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/delegation.ts\",\"packages/engine/src/autonomous-run.ts\",\"packages/engine/src/e2e-visual.ts\",\"packages/engine/src/next-step.ts\",\"packages/engine/src/transition.ts\",\"skills/corrida-orquestada/referencias/subagentes-por-fase.md\",\"tests/verificador-pantallas.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:33:03.664Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
