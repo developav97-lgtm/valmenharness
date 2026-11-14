@@ -67,3 +67,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113","stage":"plan","usedAt":"2026-11-14T02:56:38.830Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CORE-ROUTING-MODELO-POR-TIPO-20261113","stage":"plan","usedAt":"2026-11-14T03:12:12.011Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-FASES-DURACION-REAL-20261113","stage":"plan","usedAt":"2026-11-14T03:13:34.841Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113","stage":"analysis","usedAt":"2026-11-14T03:30:27.219Z"}
