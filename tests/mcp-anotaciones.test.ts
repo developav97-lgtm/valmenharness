@@ -70,6 +70,7 @@ const SOLO_LECTURA = [
   "buscar_memoria",
   "ver_estandares",
   "revisar_presentacion",
+  "guion_pruebas_po",
   "ver_delegacion",
   "revision_previa",
   "precision_compuertas",
@@ -110,8 +111,8 @@ const NO_IDEMPOTENTES = [
 ];
 
 describe("las anotaciones de las herramientas", () => {
-  it("las cincuenta y seis declaran las cuatro, con un booleano cada una", () => {
-    expect(TOOLS).toHaveLength(56);
+  it("las cincuenta y siete declaran las cuatro, con un booleano cada una", () => {
+    expect(TOOLS).toHaveLength(57);
     for (const tool of TOOLS) {
       const a = tool.annotations;
       expect(a, `${tool.name} no declara anotaciones`).toBeDefined();
@@ -126,7 +127,7 @@ describe("las anotaciones de las herramientas", () => {
     }
   });
 
-  it("marca de solo lectura exactamente las veinticuatro que no escriben", () => {
+  it("marca de solo lectura exactamente las veinticinco que no escriben", () => {
     const leen = TOOLS.filter((t) => t.annotations.readOnlyHint)
       .map((t) => t.name)
       .sort();
@@ -189,7 +190,7 @@ describe("las anotaciones de las herramientas", () => {
       catalogo,
     )) as { tools: readonly { name: string; annotations: Record<string, boolean> }[] };
 
-    expect(resultado.tools).toHaveLength(56);
+    expect(resultado.tools).toHaveLength(57);
     for (const tool of resultado.tools) {
       expect(Object.keys(tool.annotations).sort()).toEqual([
         "destructiveHint",

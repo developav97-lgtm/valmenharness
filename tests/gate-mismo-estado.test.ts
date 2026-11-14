@@ -159,7 +159,7 @@ describe("R-CTX-004: los consumidores", () => {
     const primera = await runTicketGate(PATHS(), TICKET, "analysis", { jev: e.jev });
     const segunda = await runTicketGate(PATHS(), TICKET, "analysis", { jev: e.jev });
     expect(segunda.ok).toBe(true);
-    expect(segunda.receipt?.id).toBe(primera.receipt?.id);
+    expect(segunda.receipt?.receiptId).toBe(primera.receipt?.receiptId);
     expect(e.llamadas()).toBe(1);
   });
 

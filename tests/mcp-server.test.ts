@@ -238,7 +238,7 @@ describe("el catálogo de herramientas", () => {
     expect(propiedades?.["evaluator"]?.enum).toEqual([...EVALUATOR_IDS]);
   });
 
-  it("declara las cincuenta y seis herramientas, cada una con descripción y esquema", () => {
+  it("declara las cincuenta y siete herramientas, cada una con descripción y esquema", () => {
     // El orden es el de la lectura: alta, consulta, validación, movimiento,
     // anotación, compuertas, features, procesos, reportes, y al final el ciclo de
     // QA y el cierre. Estaba intercalado por historia —cada herramienta nueva
@@ -294,6 +294,7 @@ describe("el catálogo de herramientas", () => {
       "anexar_adjunto_a_feature",
       "avanzar_feature",
       "delegar_corrida",
+      "guion_pruebas_po",
       "ver_delegacion",
       "avanzar_ticket_delegado",
       "cerrar_ticket_delegado",

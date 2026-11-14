@@ -214,7 +214,7 @@ describe("proyecto y ayuda", () => {
     }
     expect(codigo).toBe(EXIT_SCHEMA);
     expect(escrituras.join("")).toContain(
-      "journey admite: plan, advance (solo --fase preparacion), next, brief, handoff, report, notify-plans, approve-eligible, clear-stop, worktree e install-trigger (retirado).",
+      "journey admite: plan, advance (solo --fase preparacion), next, brief, handoff, tests-guide, tests-result, report, notify-plans, approve-eligible, clear-stop, worktree e install-trigger (retirado).",
     );
   });
 });

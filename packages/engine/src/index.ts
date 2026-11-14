@@ -58,6 +58,7 @@ export * from "./sprint-cierre.js";
 export * from "./suite-sprint.js";
 export * from "./journey-brief.js";
 export * from "./journey-handoff.js";
+export * from "./guion-pruebas.js";
 export * from "./journey-report.js";
 export * from "./execution-activity.js";
 export * from "./execution-sessions.js";
