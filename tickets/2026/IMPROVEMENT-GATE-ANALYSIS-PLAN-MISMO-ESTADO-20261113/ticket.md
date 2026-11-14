@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-ANALYSIS-PLAN-MISMO-ESTADO-20261113
 title: Analysis y plan no vuelven a llamar al modelo sobre el mismo estado
 type: IMPROVEMENT
 module: GATE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -244,6 +244,33 @@ Sin publicar todavía.
     "action": "reviewer-rejected",
     "actor": "cli",
     "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-IMPROVEMENT-GATE-ANALYSIS-PLAN-MISMO-ESTADO-20261113-plan-1\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"reviewerModel\":\"claude-sonnet-5-5\",\"reason\":\"C10, la cobertura de criterios y la correspondencia con el diagnóstico están respaldadas. C8 no lo está, porque el plan no muestra que la rama forzada ya guarde el recibo reutilizable. La compatibilidad hacia atrás tampoco lo está: el plan cambia a propósito el código de salida, el stdout y la respuesta del servidor, y reescribe dos aserciones existentes. Con dos proposiciones sin respaldo, la decisión es reject.\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:51:40.819Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:0a2fb9e90e3406ca95d326b2f9d2ff8af0d9eb40db4ef6e1d1099b0a146f6bc3\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-IMPROVEMENT-GATE-ANALYSIS-PLAN-MISMO-ESTADO-20261113-plan-2\",\"receiptStateHash\":\"sha256:2571606314469b72c062a10307204aaafbd6779ba00dac29836eaa93232323a7\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:51:41.249Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:0a2fb9e90e3406ca95d326b2f9d2ff8af0d9eb40db4ef6e1d1099b0a146f6bc3."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:51:41.249Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
