@@ -218,13 +218,20 @@ export function renderBriefDeSubagente(brief: BriefDeSubagente): string {
     );
     if (brief.pruebasPuntuales !== null) {
       const { comandos, ampliaciones } = brief.pruebasPuntuales;
-      lineas.push("", "Pruebas puntuales del ticket (las de sus criterios, una vez cada una):");
+      lineas.push(
+        "",
+        "Pruebas puntuales del ticket (las de sus criterios, una vez cada una):",
+      );
       if (comandos.length === 0) {
-        lineas.push("- Ningún criterio declara `test:`: no hay comando de prueba que correr.");
+        lineas.push(
+          "- Ningún criterio declara `test:`: no hay comando de prueba que correr.",
+        );
       } else {
         for (const comando of comandos) lineas.push(`- ${comando}`);
         if (ampliaciones.length > 0) {
-          lineas.push(`No corras enteros: ${ampliaciones.map((a) => `\`${a}\``).join(", ")}.`);
+          lineas.push(
+            `No corras enteros: ${ampliaciones.map((a) => `\`${a}\``).join(", ")}.`,
+          );
         }
       }
     }
@@ -293,6 +300,10 @@ function compuertasPorFase(
       fase: "análisis",
       estados: ["intake"],
       comandos: [
+        {
+          comando: `valmen delegation start --id ${ticketId} --phase analysis`,
+          evaluador: null,
+        },
         { comando: `valmen validate --id ${ticketId}`, evaluador: null },
         {
           comando: `valmen transition --id ${ticketId} --entity ticket --to analyzed`,
@@ -311,6 +322,10 @@ function compuertasPorFase(
       fase: "plan",
       estados: ["analyzed"],
       comandos: [
+        {
+          comando: `valmen delegation start --id ${ticketId} --phase plan`,
+          evaluador: null,
+        },
         { comando: `valmen validate --id ${ticketId}`, evaluador: null },
         {
           comando: `valmen transition --id ${ticketId} --entity ticket --to planned`,
@@ -329,6 +344,10 @@ function compuertasPorFase(
       fase: "implementación",
       estados: ["approved", "in_progress", "changes_requested"],
       comandos: [
+        {
+          comando: `valmen delegation start --id ${ticketId} --phase implementation`,
+          evaluador: null,
+        },
         {
           comando: `valmen transition --id ${ticketId} --entity ticket --to in_progress`,
           evaluador: null,

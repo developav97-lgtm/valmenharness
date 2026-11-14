@@ -22,6 +22,7 @@ import {
   type Delegation,
   type RegistryPaths,
   FUENTE_DELEGACION,
+  anotarFaseTrasTransicion,
   appendDelegationEvent,
   assertInScope,
   codeReviewExigida,
@@ -34,8 +35,10 @@ import {
   grantDelegation,
   hardGateStop,
   markManualCriteria,
+  fasesPath,
   readReceipts,
   receiptsPath,
+  registrarInicioDeFase,
   renderPreReview,
   resolveDelegation,
   revisionPendiente,
@@ -257,10 +260,19 @@ const FASES_COMPUESTAS = {
   plan: { entrada: ["analyzed", "planned"], destino: "planned" },
 } as const;
 
+/** Las fases que un subagente o una sesión marca al empezar; la verificación es del responsable. */
+const FASES_CON_INICIO: readonly string[] = ["analysis", "plan", "implementation"];
+
 export type FaseCompuesta = keyof typeof FASES_COMPUESTAS;
 
 export function esFaseCompuesta(valor: string): valor is FaseCompuesta {
   return Object.hasOwn(FASES_COMPUESTAS, valor);
+}
+
+/** Anexa la fila medida de la fase que la transición cerró; un error se dice, no deshace nada. */
+function avisarFase(paths: RegistryPaths, ticketId: string, to: string): void {
+  const { aviso } = anotarFaseTrasTransicion(paths, ticketId, to);
+  if (aviso !== null) process.stderr.write(`${aviso}\n`);
 }
 
 /** El nombre de una ruta como la espera `git add`: relativa al registro y con barras. */
@@ -284,6 +296,8 @@ function lineaWip(
   const candidatos = [
     rutaDeGit(paths.root, ticketPathFor(paths, ticketId)),
     rutaDeGit(paths.root, receiptsPath(paths, ticketId)),
+    // La fila medida de la fase (R-MED-001) va al final: es lo último que se agrega.
+    rutaDeGit(paths.root, fasesPath(paths.root)),
   ];
   let sucios: string[];
   try {
@@ -348,6 +362,7 @@ export async function cerrarFase(
       const v = validateOne(paths, ticketId);
       if (v.exitCode !== 0) return v;
       transition({ paths, ticketId, entity: "ticket", to: destino });
+      avisarFase(paths, ticketId, destino);
     }
 
     // Mismo criterio que `resolverCompuerta`: un veredicto aprobado vigente no se vuelve a pedir.
@@ -528,6 +543,7 @@ export async function closeDelegated(
         }
       }
       transition({ paths, ticketId, entity: "ticket", to: "awaiting_user_tests" });
+      avisarFase(paths, ticketId, "awaiting_user_tests");
 
       const delPo = criteriosDelPo(leer(paths, ticketId));
       if (o.visual || delPo.length > 0) {
@@ -687,6 +703,26 @@ export async function runDelegation(
         return error("delegation advance requiere --id <TICKET-ID>.", EXIT_SCHEMA);
       }
       return await cerrarFase(paths, id, fase, deps);
+    }
+    // `start --phase` deja la marca de inicio de una fase y tampoco pide delegación.
+    if (sub === "start") {
+      const fase = texto(flags, "phase");
+      const id = texto(flags, "id");
+      if (fase === undefined || !FASES_CON_INICIO.includes(fase)) {
+        return error(
+          "delegation start --phase acepta analysis|plan|implementation.",
+          EXIT_SCHEMA,
+        );
+      }
+      if (id === undefined) {
+        return error("delegation start requiere --id <TICKET-ID>.", EXIT_SCHEMA);
+      }
+      const marca = registrarInicioDeFase(paths.root, {
+        ticketId: id,
+        fase,
+        at: new Date().toISOString(),
+      });
+      return ok(`Inicio de ${fase} de ${id} registrado a las ${marca.at}.\n`);
     }
     const delegation = resolveDelegation(paths.root, texto(flags, "delegation"));
     if (sub === "status") return statusDelegated(paths, delegation, false);

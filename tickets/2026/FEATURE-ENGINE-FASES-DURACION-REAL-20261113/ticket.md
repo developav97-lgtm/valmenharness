@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-FASES-DURACION-REAL-20261113
 title: El registro de fases guarda la duración real, incluida la implementación
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -121,45 +121,45 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1. (R-MED-001) Un ticket que pasó 14 minutos en `in_progress` deja al pasar a `awaiting_user_tests` una fila de `implementation` con `duracionMs` 840000.
+- [x] C1. (R-MED-001) Un ticket que pasó 14 minutos en `in_progress` deja al pasar a `awaiting_user_tests` una fila de `implementation` con `duracionMs` 840000.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C2. Esa fila de implementación lleva `medicion: "medida"`.
+- [x] C2. Esa fila de implementación lleva `medicion: "medida"`.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C3. El `inicio` de esa fila es el `at` de la transición a `in_progress`.
+- [x] C3. El `inicio` de esa fila es el `at` de la transición a `in_progress`.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C4. El `fin` de esa fila es el `at` de la transición a `awaiting_user_tests`.
+- [x] C4. El `fin` de esa fila es el `at` de la transición a `awaiting_user_tests`.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C5. Con una marca de `valmen delegation start --phase analysis` posterior a la creación, la fila de análisis toma su inicio de la marca.
+- [x] C5. Con una marca de `valmen delegation start --phase analysis` posterior a la creación, la fila de análisis toma su inicio de la marca.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C6. Sin marca de inicio, la fila de análisis toma su inicio de la creación del ticket con `origenDelInicio` «creación del ticket».
+- [x] C6. Sin marca de inicio, la fila de análisis toma su inicio de la creación del ticket con `origenDelInicio` «creación del ticket».
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C7. Una marca de inicio anterior a la apertura del tramo no se usa como inicio.
+- [x] C7. Una marca de inicio anterior a la apertura del tramo no se usa como inicio.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C8. `valmen transition --to analyzed` deja una fila de análisis medida.
+- [x] C8. `valmen transition --to analyzed` deja una fila de análisis medida.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C9. `mover_ticket` a `planned` deja una fila de plan medida.
+- [x] C9. `mover_ticket` a `planned` deja una fila de plan medida.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C10. `valmen delegation advance --phase analysis` deja una fila de análisis medida.
+- [x] C10. `valmen delegation advance --phase analysis` deja una fila de análisis medida.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C11. El paso a `awaiting_user_tests` de `valmen delegation close` deja una fila de implementación medida.
+- [x] C11. El paso a `awaiting_user_tests` de `valmen delegation close` deja una fila de implementación medida.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C12. Con `VALMEN_UNATTENDED=1`, `valmen transition --to analyzed` no anexa ninguna fila.
+- [x] C12. Con `VALMEN_UNATTENDED=1`, `valmen transition --to analyzed` no anexa ninguna fila.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C13. La fila de `review-agent --producer` se lee con `medicion: "declarada"`.
+- [x] C13. La fila de `review-agent --producer` se lee con `medicion: "declarada"`.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C14. Una fila anterior sin los campos nuevos se lee con `inicio` en `null`.
+- [x] C14. Una fila anterior sin los campos nuevos se lee con `inicio` en `null`.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C15. `/api/modelos/fases` sigue mostrando como «usado» la última fila de la fase que trae modelo.
+- [x] C15. `/api/modelos/fases` sigue mostrando como «usado» la última fila de la fase que trae modelo.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C16. El parte diario no lista el modelo vacío entre los modelos de la fase.
+- [x] C16. El parte diario no lista el modelo vacío entre los modelos de la fase.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C17. La línea WIP de `delegation advance --phase` nombra `.valmen/journeys/fases.jsonl` cuando la fase anexó una fila.
+- [x] C17. La línea WIP de `delegation advance --phase` nombra `.valmen/journeys/fases.jsonl` cuando la fase anexó una fila.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C18. El brief de subagente lista `valmen delegation start --id <ID> --phase implementation` antes de la transición a `in_progress`.
+- [x] C18. El brief de subagente lista `valmen delegation start --id <ID> --phase implementation` antes de la transición a `in_progress`.
       <!-- test: npx vitest run tests/fases-duracion-real.test.ts -->
-- [ ] C19. Las pruebas existentes que leen el registro de fases siguen en verde sin editarse.
+- [x] C19. Las pruebas existentes que leen el registro de fases siguen en verde sin editarse.
       <!-- test: npx vitest run tests/jornada-ejecucion.test.ts tests/jornada-preparacion.test.ts tests/agente-revisor.test.ts tests/routing.test.ts tests/vigilante-jornada.test.ts -->
-- [ ] C20. Las pruebas existentes de los comandos que cierran una fase siguen en verde sin editarse.
+- [x] C20. Las pruebas existentes de los comandos que cierran una fase siguen en verde sin editarse.
       <!-- test: npx vitest run tests/delegation-fase.test.ts tests/delegation.test.ts tests/journey-brief-comandos.test.ts tests/transitions.test.ts tests/gitattributes-registros.test.ts -->
 
 ## Puntos
@@ -170,11 +170,27 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Se siguió el plan aprobado, con las pruebas primero en rojo (`tests/fases-duracion-real.test.ts`, 17 de 18 en rojo antes de implementar; C13 ya pasaba porque su valor sale por defecto de `resultado: "declarado"`).
+
+- `packages/engine/src/journey-phases.ts`: `RegistroDeFase` gana `inicio`, `fin`, `medicion` y `origenDelInicio` (opcionales al escribir, completados al leer las filas viejas); nuevos `registrarInicioDeFase`, `registrarFaseDeCierre` y `anotarFaseTrasTransicion` (D-004: `version` sigue en 1; el error al anexar se avisa y no deshace la transición).
+- Puntos de entrada (D-002): `valmen transition` (`packages/cli/src/main.ts`), `mover_ticket` (`packages/mcp/src/tools.ts`), `cerrarFase` y `closeDelegated` (`packages/cli/src/delegation.ts`); se omite con `VALMEN_UNATTENDED`.
+- `valmen delegation start --id <ID> --phase analysis|plan|implementation` (D-001) en `packages/cli/src/delegation.ts`, `command-table.ts` y la ayuda; `lineaWip` nombra `.valmen/journeys/fases.jsonl` al final.
+- `packages/engine/src/journey-brief.ts`: `delegation start` es el primer comando de análisis, plan e implementación.
+- Lectores: `packages/server/src/server.ts` (el «usado» ignora el modelo vacío) y `packages/cli/src/hermes.ts` (`modelos` sin el modelo vacío).
+- D-003: la fila de cierre lleva `ejecutor: "sesion"`, modelo vacío y `resultado: "medido"`.
+
+Ninguna prueba existente se editó.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del worktree/repositorio. Requisito de ambiente: Node 24 y `npm run build` hecho.
+
+- `npx vitest run tests/fases-duracion-real.test.ts` — esperado: 18 de 18 en verde (C1–C18).
+- `npx vitest run tests/jornada-ejecucion.test.ts tests/jornada-preparacion.test.ts tests/agente-revisor.test.ts tests/routing.test.ts tests/vigilante-jornada.test.ts` — esperado: 231 de 231 en verde (C19).
+- `npx vitest run tests/delegation-fase.test.ts tests/delegation.test.ts tests/journey-brief-comandos.test.ts tests/transitions.test.ts tests/gitattributes-registros.test.ts` — esperado: 54 de 54 en verde (C20).
+- `npx tsc -p tsconfig.json --noEmit`: sin errores en lo tocado (los que salen en `tests/comando-unico-ngtest.test.ts`, `tests/gate-mismo-estado.test.ts` y `tests/gate-reuso-arbol.test.ts` ya estaban); `npx eslint` sobre los archivos tocados: sin salida.
+
+Validación manual del PO: en un ticket de prueba, `valmen delegation start --id <ID> --phase implementation`, esperar unos minutos, `valmen transition --id <ID> --entity ticket --to awaiting_user_tests`, y ver en `.valmen/journeys/fases.jsonl` una fila de `implementation` con `medicion: "medida"` y `duracionMs` igual a esos minutos. Requiere `npm run build`.
 
 ## QA
 
@@ -203,7 +219,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente de implementación sonnet, sin números de sesión expuestos",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -303,6 +335,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:20:52.004Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:21:25.011Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:21:25.735Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
