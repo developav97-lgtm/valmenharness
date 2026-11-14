@@ -65,3 +65,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-GATE-ANALYSIS-PLAN-MISMO-ESTADO-20261113","stage":"plan","usedAt":"2026-11-14T02:51:40.819Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113","stage":"plan","usedAt":"2026-11-14T02:37:45.854Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113","stage":"plan","usedAt":"2026-11-14T02:56:38.830Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-FASES-DURACION-REAL-20261113","stage":"plan","usedAt":"2026-11-14T03:13:34.841Z"}

@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-FASES-DURACION-REAL-20261113
 title: El registro de fases guarda la duración real, incluida la implementación
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -276,6 +276,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:13:34.841Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"quote\":\"El plan respalda las cinco proposiciones. Cada criterio tiene paso y prueba asignados, el diseño sigue el diagnóstico y los cambios en los lectores existentes están acotados.\",\"planHash\":\"sha256:7d6aa9d40a7831adc1ce923c63f791824cb3c2c022c2b94913a589518c2b8302\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"reviewerModel\":\"claude-sonnet-5-5\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-FEATURE-ENGINE-FASES-DURACION-REAL-20261113-plan-1\",\"receiptStateHash\":\"sha256:edf4f52bc05072abdec3de506b02a286aca6788b7deb2fbf9217d079ce3ff660\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:13:43.715Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO) (fuente revisor, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:7d6aa9d40a7831adc1ce923c63f791824cb3c2c022c2b94913a589518c2b8302."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:13:43.715Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
