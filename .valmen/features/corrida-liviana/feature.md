@@ -2,9 +2,9 @@
 schema_version: 2
 id: corrida-liviana
 title: Corrida liviana: carril único de pruebas, menos espera, modelo por tipo de ticket y contexto contenido
-state: decomposed
+state: complete
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-11-14
 ---
 
 # Corrida liviana: carril único de pruebas, menos espera, modelo por tipo de ticket y contexto contenido

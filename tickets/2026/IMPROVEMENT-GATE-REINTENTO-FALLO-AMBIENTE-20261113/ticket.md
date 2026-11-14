@@ -4,8 +4,8 @@ id: IMPROVEMENT-GATE-REINTENTO-FALLO-AMBIENTE-20261113
 title: El gate reintenta una vez el comando que falló por el ambiente
 type: IMPROVEMENT
 module: GATE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -139,7 +139,7 @@ Ninguno.
       <!-- test: npx vitest run tests/comando-fallo-entorno.test.ts tests/comando-corrida-agrupada.test.ts tests/comando-unico-ngtest.test.ts tests/preparacion-ambiente.test.ts tests/evaluators.test.ts -->
 - [x] C18: El monorepo compila sin errores de tipos.
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C19 (R-CAR-002): Tras un tropiezo de la red de Docker en el primer intento, `valmen gate qa-mechanical` en SaiOpenCloud imprime `reintento tras:`.
+- [x] C19 (R-CAR-002): Tras un tropiezo de la red de Docker en el primer intento, `valmen gate qa-mechanical` en SaiOpenCloud imprime `reintento tras:`.
       <!-- verify: manual -->
 
 ## Puntos
@@ -166,10 +166,33 @@ Directorio: la raíz del worktree (o del repositorio tras integrar). Requisito: 
 
 Validación manual (C19, del responsable): en SaiOpenCloud, con la red de Docker caída en el primer arranque (o un `docker network rm` entre intentos), `valmen gate qa-mechanical` imprime `reintento tras:` y el recibo aprueba.
 
+- Resultado del PO: B porfa — respuesta del PO a «Ciérralo así → lo cierro con tu frase, con C19 sin marcar y anotado como no ejecutado en vivo». Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: tests/comando-reintento-entorno.test.ts 15/15 y regresión; suite completa del sprint S1; E2E de la feature 10/10; reproducción de 110 fallos reales de Docker de SaiOpenCloud, 110 reconocidos. C19 (en vivo en SaiOpenCloud) NO se ejecutó y queda sin marcar por decisión del PO
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-14",
+    "build_reference": "commit:8c0b4e4956d0a2bc32b0c152c7a0a9d4bafc2bf5",
+    "environment": "checkout principal, Node 24, main en 8c0b4e49; C19 no ejecutado en vivo",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-14",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "B porfa — respuesta del PO a «Ciérralo así → lo cierro con tu frase, con C19 sin marcar y anotado como no ejecutado en vivo»"
+  }
+]
 ```
 
 ## Evidencia
@@ -199,6 +222,19 @@ Validación manual (C19, del responsable): en SaiOpenCloud, con la red de Docker
     "description": "C19 NO ejecutado en vivo (Docker apagado; provocar un tropiezo de red de un solo intento es una carrera). En su lugar, reproducción con datos reales: las 110 salidas de comandos de los recibos de SaiOpenCloud con fallo de Docker (55 de red de contenedores, 46 de host sin resolver, 9 de imagen inexistente) pasadas por classifyEnvironmentFailure del código integrado: 110 de 110 reconocidas como falla de ambiente reintentable. Script: .valmen/features/corrida-liviana/e2e/replay-c19-fallos-reales.mjs. C19 queda sin marcar.",
     "reference": "commit:e2e98ef708e0c64b9b86151a4162eb2ec31b2c48",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-14",
+    "kind": "automated-test",
+    "description": "tests/comando-reintento-entorno.test.ts 15/15 y regresión; suite completa del sprint S1; E2E de la feature 10/10; reproducción de 110 fallos reales de Docker de SaiOpenCloud, 110 reconocidos. C19 (en vivo en SaiOpenCloud) NO se ejecutó y queda sin marcar por decisión del PO",
+    "reference": "worktree:sha256:7eeb0351f5fec1bab0472a4f4dd839829036f662e5afd2cfc05726629287557a",
+    "point_id": null,
+    "affected_files": [
+      "packages/gate-command/src/command.ts",
+      "packages/gate/src/receipt.ts",
+      "packages/engine/src/gate.ts"
+    ]
   }
 ]
 ```
@@ -212,7 +248,19 @@ Validación manual (C19, del responsable): en SaiOpenCloud, con la red de Docker
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-14",
+    "technical_summary": "El gate reintenta una vez el comando de criterio que falló por el ambiente (red de contenedores, host sin resolver, imagen inexistente) y el recibo anota el reintento; una aserción en rojo no se reintenta.",
+    "functional_summary": "Un tropiezo de Docker ya no deja el gate en REVIEW a la primera.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: cambio del harness, sin despliegue."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -233,6 +281,36 @@ Validación manual (C19, del responsable): en SaiOpenCloud, con la red de Docker
     "source": "manual:subagente-implementacion-sonnet",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-14",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a24c49bc3773c2386",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a24c49bc3773c2386, leído de su transcripción. claude-opus-5-5: entrada 100, escritura de caché 151319, lectura de caché 5525421, salida 26832. El total incluye la caché leída.",
+    "input_tokens": 151419,
+    "output_tokens": 26832,
+    "total_tokens": 5703672,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a24c49bc3773c2386",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-14",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a1bb846ceee3e55f4",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a1bb846ceee3e55f4, leído de su transcripción. claude-sonnet-5-5: entrada 46, escritura de caché 125199, lectura de caché 2286491, salida 14834. El total incluye la caché leída.",
+    "input_tokens": 125245,
+    "output_tokens": 14834,
+    "total_tokens": 2426570,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a1bb846ceee3e55f4",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -379,6 +457,105 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:09.168Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Si ya hiciste las pruebas y pasaron ratifica y cierra\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"EVENT-006\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:09.638Z",
+    "action": "criteria-marked",
+    "actor": "cli",
+    "details": "Criterio(s) manual(es) marcado(s) por la confirmación de quien los probó (1): «C19 (R-CAR-002): Tras un tropiezo de la red de Docker en el ». Palabras: «B porfa — respuesta del PO a «Ciérralo así → lo cierro con tu frase, con C19 sin marcar y anotado como no ejecutado en vivo»»"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:09.947Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:10.158Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:10.351Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:10.577Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:10.852Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:11.028Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:11.202Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:11.380Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:22:11.574Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
