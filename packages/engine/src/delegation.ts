@@ -67,6 +67,8 @@ export interface DelegationEvent {
   readonly closed?: readonly string[];
   /** Solo en `finish`: los que no, con su estado de entonces. */
   readonly remaining?: readonly { id: string; state: string }[];
+  /** Solo en `finish`: los tickets cuya reserva de cupo huérfana se liberó al terminar. */
+  readonly releasedReservations?: readonly string[];
 }
 
 /** Dónde viven las delegaciones, relativo a la raíz del proyecto. */
@@ -245,6 +247,7 @@ export function finishDelegation(
   paths: RegistryPaths,
   delegation: Delegation,
   now: Date = new Date(),
+  releasedReservations?: readonly string[],
 ): DelegationEvent {
   assertWriteAllowed("cerrar una delegación");
   const previo = delegationFinish(paths.root, delegation.id);
@@ -271,6 +274,7 @@ export function finishDelegation(
       : remaining.map((r) => `${r.id} (${r.state})`).join(", ");
   const evento = {
     kind: "finish" as const,
+    ...(releasedReservations === undefined ? {} : { releasedReservations }),
     ticketId: delegation.id,
     at: now.toISOString(),
     detail: `${closed.length} de ${del.length} tickets cerrados; quedan: ${quedan}`,
@@ -358,6 +362,14 @@ export interface DelegationProgress {
   readonly waitingPo: readonly string[];
   /** Tickets que no se pueden trabajar y por qué (bloqueado, dependencia sin entregar o sin integrar, parada dura). */
   readonly stopped: readonly { readonly id: string; readonly reason: string }[];
+  /**
+   * Tickets en `qa_approved` que esperan a que cierre una dependencia del grafo: ya están
+   * listos, no hay nada que hacer en ellos y no detienen la corrida.
+   */
+  readonly waitingDependencies: readonly {
+    readonly id: string;
+    readonly dependsOn: readonly string[];
+  }[];
   readonly done: boolean;
 }
 
@@ -405,6 +417,7 @@ export function delegationProgress(
   const closed: string[] = [];
   const waitingPo: string[] = [];
   const stopped: { id: string; reason: string }[] = [];
+  const waitingDependencies: { id: string; dependsOn: string[] }[] = [];
   let next: { id: string; state: string } | null = null;
 
   for (const { id, dependsOn } of ordenados) {
@@ -427,6 +440,13 @@ export function delegationProgress(
     if (e === "blocked") {
       stopped.push({ id, reason: "está bloqueado" });
       continue;
+    }
+    if (e === "qa_approved") {
+      const abiertas = dependsOn.filter((d) => estadoDeDependencia(d) !== "closed");
+      if (abiertas.length > 0) {
+        waitingDependencies.push({ id, dependsOn: abiertas });
+        continue;
+      }
     }
     const sinCumplir = dependsOn
       .map((d) =>
@@ -464,6 +484,7 @@ export function delegationProgress(
     closed,
     waitingPo,
     stopped,
+    waitingDependencies,
     done: next === null && stopped.length === 0,
   };
 }

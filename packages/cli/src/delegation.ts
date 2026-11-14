@@ -14,6 +14,7 @@
  * proyecto; el motor guarda el registro y las reglas puras (`engine/delegation`).
  */
 import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { relative, sep } from "node:path";
 
 import { EXIT_INVARIANT, EXIT_SCHEMA, parseTicket, toFailure } from "@valmen/core";
@@ -29,8 +30,13 @@ import {
   computeNextStep,
   delegationEvents,
   delegationFinish,
+  delegatedTickets,
   delegationProgress,
+  dependenciasDelTicket,
+  evaluarDependenciaDelRegistro,
   fechaLocal,
+  inventarioDelCierre,
+  ramaBaseDelProyecto,
   finishDelegation,
   grantDelegation,
   hardGateStop,
@@ -461,9 +467,13 @@ export async function closeDelegated(
   if (dura !== null) return parada(paths, delegation, ticketId, dura);
 
   const estado = parseTicket(inicial).fields.workflow_status;
-  if (estado !== "in_progress" && estado !== "awaiting_user_tests") {
+  if (
+    estado !== "in_progress" &&
+    estado !== "awaiting_user_tests" &&
+    estado !== "qa_approved"
+  ) {
     return error(
-      `${ticketId} está en ${estado}: el cierre delegado parte de in_progress o de awaiting_user_tests.`,
+      `${ticketId} está en ${estado}: el cierre delegado parte de in_progress, de awaiting_user_tests o de qa_approved.`,
       EXIT_INVARIANT,
     );
   }
@@ -565,6 +575,9 @@ export async function closeDelegated(
         );
       }
       palabrasDelPo = `«${delegation.quote.replaceAll("\n", " ")}» — delegación ${delegation.id} del PO ${delegation.actor}`;
+    } else if (estado === "qa_approved") {
+      // El QA ya está aprobado: solo falta cerrar. Retoma `cerrarConQaDelPo`, que parte del estado.
+      palabrasDelPo = `«${delegation.quote.replaceAll("\n", " ")}» — delegación ${delegation.id} del PO ${delegation.actor}`;
     } else {
       if (o.poConfirmation === undefined) {
         return error(
@@ -604,6 +617,8 @@ export async function closeDelegated(
           (motivosOmitidos.length === 0 ? "." : ` (${motivosOmitidos.join("; ")}).`),
     });
     if (!cierre.cerrado) {
+      const espera = esperaPorDependencia(paths, delegation, ticketId, cierre.paso);
+      if (espera !== null) return espera;
       return cierre.resultado ?? parada(paths, delegation, ticketId, cierre.mensaje);
     }
   } catch (caught) {
@@ -622,20 +637,110 @@ export async function closeDelegated(
   );
 }
 
-/** `delegation finish`: la corrida terminó; anota los tickets cerrados y los que quedan. */
+/**
+ * El ticket quedó en `qa_approved` y solo lo frena el cierre de su dependencia (R-DEP-002): si
+ * cada dependencia abierta del grafo está entregada e integrada, no es un alto, es una espera y
+ * se anota como `note`. Si alguna no lo está, `null`: el cierre sigue como una parada.
+ */
+function esperaPorDependencia(
+  paths: RegistryPaths,
+  delegation: Delegation,
+  ticketId: string,
+  paso: string,
+): CommandResult | null {
+  if (paso !== "paso a closed") return null;
+  if (parseTicket(leer(paths, ticketId)).fields.workflow_status !== "qa_approved")
+    return null;
+  const dependsOn =
+    delegatedTickets(paths, delegation).find((t) => t.id === ticketId)?.dependsOn ?? [];
+  const abiertas = dependenciasDelTicket(paths, ticketId, dependsOn).filter((d) => {
+    const ruta = ticketPathFor(paths, d);
+    return !(
+      existsSync(ruta) &&
+      parseTicket(readFileSync(ruta, "utf8")).fields.workflow_status === "closed"
+    );
+  });
+  if (abiertas.length === 0) return null;
+  const ramaBase = ramaBaseDelProyecto(paths.root);
+  const sinCumplir = abiertas
+    .map((d) => {
+      const ruta = ticketPathFor(paths, d);
+      return evaluarDependenciaDelRegistro({
+        raiz: paths.root,
+        ramaBase,
+        ticketId: d,
+        estadoPrincipal: existsSync(ruta)
+          ? parseTicket(readFileSync(ruta, "utf8")).fields.workflow_status
+          : null,
+      });
+    })
+    .filter((d) => !d.cumplida);
+  if (sinCumplir.length > 0) {
+    return parada(
+      paths,
+      delegation,
+      ticketId,
+      sinCumplir
+        .map((d) =>
+          d.falta === "integrar"
+            ? `depende de ${d.ticketId} (${d.estado}), entregado sin integrar en ${ramaBase}`
+            : `depende de ${d.ticketId} (${d.estado}), que no está entregado`,
+        )
+        .join("; "),
+    );
+  }
+  const detalle = `${ticketId} queda en qa_approved hasta que cierre ${abiertas.join(", ")}.`;
+  appendDelegationEvent(paths.root, delegation.id, {
+    kind: "note",
+    ticketId,
+    detail: detalle,
+  });
+  return ok(`${detalle}\nSigue con el siguiente ticket de la delegación.\n`);
+}
+
+/** Un tamaño legible: «512 B», «12.3 KB», «4.1 MB». */
+function tamanoLegible(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/**
+ * `delegation finish`: la corrida terminó; anota los tickets cerrados y los que quedan, y dice qué
+ * worktrees y reservas de cupo quedan. No borra nada: la limpieza es de `valmen cleanup`.
+ */
 export function finishDelegated(
   paths: RegistryPaths,
   delegation: Delegation,
+  home?: string,
 ): CommandResult {
-  const evento = finishDelegation(paths, delegation);
+  const inventario = inventarioDelCierre({ paths, home });
+  const evento = finishDelegation(
+    paths,
+    delegation,
+    new Date(),
+    inventario.reservas.filter((r) => r.liberada).map((r) => r.ticketId),
+  );
   const cerrados = evento.closed?.length ?? 0;
   const quedan = evento.remaining ?? [];
-  return ok(
-    `${delegation.id} terminada: ${cerrados} de ${cerrados + quedan.length} tickets cerrados.\n` +
-      (quedan.length === 0
-        ? "Quedan: —\n"
-        : `Quedan (${quedan.length}): ${quedan.map((r) => `${r.id} (${r.state})`).join(", ")}\n`),
-  );
+  const lineas = [
+    `${delegation.id} terminada: ${cerrados} de ${cerrados + quedan.length} tickets cerrados.`,
+    quedan.length === 0
+      ? "Quedan: —"
+      : `Quedan (${quedan.length}): ${quedan.map((r) => `${r.id} (${r.state})`).join(", ")}`,
+    `Worktrees (${inventario.worktrees.length}):`,
+    ...inventario.worktrees.map(
+      (w) => `  · ${w.ruta} — ${tamanoLegible(w.bytes)} — ${w.estado}`,
+    ),
+    `Reservas de cupo (${inventario.reservas.length}):`,
+    ...inventario.reservas.map(
+      (r) =>
+        `  · ${r.ticketId} — ${r.liberada ? "liberada (proceso muerto y sin carpeta)" : "se conserva"}`,
+    ),
+  ];
+  if (inventario.motivo !== null) lineas.push(`Sin leer: ${inventario.motivo}`);
+  lineas.push("Limpieza: `valmen cleanup` (vista previa) y `valmen cleanup --confirm`.");
+  return ok(`${lineas.join("\n")}\n`);
 }
 
 /** La línea `Estado:` de `delegation status`: abierta, o terminada con lo que guardó el cierre. */
@@ -673,6 +778,13 @@ export function statusDelegated(
     `Esperan al PO (${p.waitingPo.length}): ${p.waitingPo.join(", ") || "—"}`,
     `Sigue: ${p.next === null ? "—" : `${p.next.id} (${p.next.state})`}`,
   ];
+  if (p.waitingDependencies.length > 0) {
+    lineas.push(
+      `Esperan su dependencia (${p.waitingDependencies.length}): ${p.waitingDependencies
+        .map((w) => `${w.id} (espera ${w.dependsOn.join(", ")})`)
+        .join(", ")}`,
+    );
+  }
   if (p.stopped.length > 0) {
     lineas.push("Detenidos:", ...p.stopped.map((s) => `  · ${s.id}: ${s.reason}`));
   }
@@ -760,7 +872,7 @@ export async function runDelegation(
     const delegation = resolveDelegation(paths.root, texto(flags, "delegation"));
     if (sub === "status") return statusDelegated(paths, delegation, false);
     if (sub === "next") return statusDelegated(paths, delegation, true);
-    if (sub === "finish") return finishDelegated(paths, delegation);
+    if (sub === "finish") return finishDelegated(paths, delegation, deps.home);
 
     const id = texto(flags, "id");
     if ((sub === "advance" || sub === "close") && id === undefined) {
