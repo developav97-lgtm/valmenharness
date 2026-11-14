@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-DELEGACION-DEPENDENCIA-INTEGRADA-20261113
 title: La delegación sigue con dependencias integradas y reporta lo que queda
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -233,6 +233,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:56:51.994Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:353c5430ea2ad61cc881cb87ff3b309fd216992ef23fcc5e556d64803ee706d7\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-FEATURE-ENGINE-DELEGACION-DEPENDENCIA-INTEGRADA-20261113-plan-1\",\"receiptStateHash\":\"sha256:20683527da1a63357b19bab97c010d81a26a373a19fc8b47aa62bc9770d1880a\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:56:52.847Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:353c5430ea2ad61cc881cb87ff3b309fd216992ef23fcc5e556d64803ee706d7."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:56:52.847Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
