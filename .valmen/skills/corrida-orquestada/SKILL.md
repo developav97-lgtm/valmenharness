@@ -15,7 +15,7 @@ Antes de la primera ola, con la frase literal del PO que pidió la corrida: `val
 
 ## Pedir la ola
 
-`valmen journey next --wave [--concurrency N]` lista los tickets listos de la jornada. El tope de simultáneos lo da `journey next --wave` y dice de dónde sale —el de la política (`autonomous.limits.max-concurrent`) o el de la memoria—; `--concurrency N` manda, salvo contra un tope declarado, que lo recorta con aviso. Sin jornada: `valmen journey plan --project <id> --feature <slug>` (o `--tickets a,b,c`, y `--max <n>` si el PO fija cuántos). No lances más de lo que devuelve.
+`valmen journey next --wave [--concurrency N]` lista los tickets listos de la jornada. El tope de simultáneos lo da `journey next --wave`; `--concurrency N` manda, salvo contra un tope declarado. Sin jornada: `valmen journey plan --project <id> --feature <slug>` (o `--tickets a,b,c`, y `--max <n>` si el PO fija cuántos). No lances más de lo que devuelve.
 
 ## Lanzar los subagentes
 
@@ -25,13 +25,13 @@ Un subagente por ticket, **en segundo plano** y en su **propio worktree**:
 2. `valmen journey brief --id <ID>` con `--out <ruta>` escribe el brief en un archivo. Su texto es el **único contexto** del subagente: dale solo la ruta y la orden de leerlo entero.
 3. Con el plan aprobado, la implementación va en un subagente nuevo, con `valmen journey brief --id <ID>` de implementación y el alias que declara. Nunca retomes con `SendMessage` al subagente del análisis para implementar (`referencias/subagentes-por-fase.md`).
 
-El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>` en él; se detiene en el primer alto: plan por aprobar o ticket en `awaiting_user_tests`. Al terminar, lee su informe (8 líneas) y vuelve a pedir la ola.
+El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>` en él; se detiene en el primer alto: plan por aprobar o ticket en `awaiting_user_tests`. Al terminar, lee su informe (8 líneas), registra su transcripción (`referencias/subagentes-por-fase.md`) y vuelve a pedir la ola.
 
 ## Aprobar
 
 Con los planes de la ola listos, antes de pedirle nada al PO:
 
-1. `valmen journey approve-eligible --journey <id>` aprueba por autorización los planes elegibles —atribuidos a la autorización, nunca al modelo— y los deja en `approved`. `valmen approval-authorize list` muestra las autorizaciones vigentes; `valmen approval-eligibility`, la de un plan (`--id <ID> --stage plan`).
+1. `valmen journey approve-eligible --journey <id>` aprueba por autorización los planes elegibles —atribuidos a la autorización, nunca al modelo— y los deja en `approved`. `valmen approval-authorize list` muestra las vigentes.
 2. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope va con `valmen agent-decision`, sin preguntar.
 3. Lo que la política no cubre va en lote al PO, en la pregunta del inicio o del final, con AskUserQuestion: resume cada pendiente. El PO aprueba, por ticket, con `valmen approve-plan --id <ID> --actor <nombre> --quote "<su frase>"` (por código, `referencias/decisiones-e-ids.md`). Sin frase literal no hay aprobación.
 4. **SECURITY, despliegue y un `block` nunca se aprueban solos**: quedan pendientes para una persona.

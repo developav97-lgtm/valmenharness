@@ -384,7 +384,7 @@ function contratoDeEntrega(ticketId: string): string[] {
     "Antes de implementar, el diagnóstico y el plan se escriben en el ticket (no en la conversación) y te detienes en el alto que declare el siguiente paso.",
     "Al implementar, la sección `## Pruebas` del ticket lleva el contrato: comandos exactos, directorio de ejecución, resultado esperado, validaciones manuales y requisitos de ambiente.",
     "Los criterios de aceptación que verificaste quedan marcados con `- [x]`; el que no pudiste verificar queda sin marcar y lo dices.",
-    `El consumo de IA no lo escribes tú: el orquestador registra tu transcripción con \`valmen delegation transcript --id ${ticketId} --phase <fase> --subagent-id <agentId>\` y el cierre lee de ella los números; el \`manual:\` queda solo para un ticket sin transcripción utilizable.`,
+    `El consumo de IA no lo escribes tú: el orquestador registra tu transcripción con \`valmen delegation transcript --id ${ticketId} --phase <fase> --subagent-id <agentId>\` y el cierre lee de ella los números; el \`manual:\` queda solo para un ticket sin transcripción utilizable, y entonces se registra con \`registrar_consumo_ia\`.`,
     "Corre `valmen secrets` antes de commitear.",
     "Al terminar análisis, plan e implementación haz un commit WIP en la rama del worktree con el ticket y sus recibos (`valmen delegation advance --phase` imprime el comando de las dos primeras fases), sin `tickets/index.md`: lo regenera el orquestador al integrar.",
     "Commit solo en la rama del worktree, con `git add` explícito de los archivos del ticket; nunca `git add -A`. Sin push ni merge: integrar es del orquestador.",

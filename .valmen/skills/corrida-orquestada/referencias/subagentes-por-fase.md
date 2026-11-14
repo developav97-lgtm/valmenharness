@@ -27,3 +27,7 @@ El E2E de la feature (`referencias/cierre.md` §1) y el E2E visual (§2) los nav
 - un informe de 8 líneas: qué se probó, qué falló y dónde quedó cada captura.
 
 Sin ambiente de pruebas declarado no se lanza: queda para la persona. Al terminar, el orquestador lee solo su informe y la ruta de la evidencia, no las capturas ni el recorrido. El `valmen add-evidence` de esa verificación lo corre el orquestador, en el checkout principal, citando las rutas del informe; el subagente no anexa evidencia.
+
+## Registrar la transcripción de cada subagente
+
+Al recibir el `agentId` de un subagente, el orquestador registra su transcripción en la fase que hizo: `valmen delegation transcript --id <ID> --phase analysis|plan|implementation --subagent-id <agentId>`. Solo guarda la referencia `<madre>/agent-<id>` en `fases.jsonl`; con ella el cierre (`valmen close`, `delegation close`) escribe una entrada con números por subagente en `## Consumo de IA` y no un `manual:`. El subagente no registra su propio consumo: no ve su transcripción mientras corre. Sin transcripción utilizable el comando sale con error y el cierre cae al `manual:`.

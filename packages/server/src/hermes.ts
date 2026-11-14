@@ -184,6 +184,7 @@ export const HERRAMIENTAS_DE_LECTURA: readonly string[] = [
   "revision_previa",
   "precision_compuertas",
   "ver_perfiles",
+  "guion_pruebas_po",
 ];
 
 /** Las que escriben el registro, que son las que convierten una sesión en trabajo. */
