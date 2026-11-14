@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113
 title: Carril único de pruebas pesadas y tope de subagentes simultáneos
 type: FEATURE
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -124,45 +124,45 @@ El C16 de E-002 contaba dos afirmaciones y el precheck lo frenó (21 en 20 crite
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1. Con `test-lane` declarado, un gate `qa-mechanical` cuyo comando empieza con un prefijo del carril espera a que otro proceso libere el carril antes de correrlo.
+- [x] C1. Con `test-lane` declarado, un gate `qa-mechanical` cuyo comando empieza con un prefijo del carril espera a que otro proceso libere el carril antes de correrlo.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C2. El resultado del comando en el recibo de ese gate anota en `laneWaitMs` los milisegundos que esperó.
+- [x] C2. El resultado del comando en el recibo de ese gate anota en `laneWaitMs` los milisegundos que esperó.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C3. Un proyecto sin la clave `test-lane` corre el gate sin crear el archivo del carril.
+- [x] C3. Un proyecto sin la clave `test-lane` corre el gate sin crear el archivo del carril.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C4. Un comando que no empieza con un prefijo de `test-lane` corre sin esperar al carril ocupado.
+- [x] C4. Un comando que no empieza con un prefijo de `test-lane` corre sin esperar al carril ocupado.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C5. Un carril cuyo pid ya no existe se toma sin esperar.
+- [x] C5. Un carril cuyo pid ya no existe se toma sin esperar.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C6. Al tomar un carril huérfano, el resultado del comando anota el pid huérfano en `laneOrphanPid`.
+- [x] C6. Al tomar un carril huérfano, el resultado del comando anota el pid huérfano en `laneOrphanPid`.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C7. El carril queda libre después de un comando que falla.
+- [x] C7. El carril queda libre después de un comando que falla.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C8. El archivo del carril está en `<home>/.valmen/test-lane.lock`, fuera del worktree.
+- [x] C8. El archivo del carril está en `<home>/.valmen/test-lane.lock`, fuera del worktree.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C9. `valmen test-lane run -- <comando>` devuelve el código de salida del comando.
+- [x] C9. `valmen test-lane run -- <comando>` devuelve el código de salida del comando.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C10. `valmen test-lane run` espera al carril que tiene otro proceso.
+- [x] C10. `valmen test-lane run` espera al carril que tiene otro proceso.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C11. Una espera que supera `test-timeout` deja el criterio como falla de ambiente sin correr el comando.
+- [x] C11. Una espera que supera `test-timeout` deja el criterio como falla de ambiente sin correr el comando.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C12. Sin tope declarado y con 8 GB de memoria, la ola de cinco tickets listos entrega dos.
+- [x] C12. Sin tope declarado y con 8 GB de memoria, la ola de cinco tickets listos entrega dos.
       <!-- test: npx vitest run tests/ola-tope-memoria.test.ts -->
-- [ ] C13. Sin tope declarado y con 16 GB de memoria, la ola de cinco tickets listos entrega tres.
+- [x] C13. Sin tope declarado y con 16 GB de memoria, la ola de cinco tickets listos entrega tres.
       <!-- test: npx vitest run tests/ola-tope-memoria.test.ts -->
-- [ ] C14. Con `autonomous.limits.max-concurrent` declarado y la autonomía encendida, la ola usa ese tope.
+- [x] C14. Con `autonomous.limits.max-concurrent` declarado y la autonomía encendida, la ola usa ese tope.
       <!-- test: npx vitest run tests/ola-tope-memoria.test.ts -->
-- [ ] C15. La salida de `valmen journey next --wave` dice de dónde sale el tope.
+- [x] C15. La salida de `valmen journey next --wave` dice de dónde sale el tope.
       <!-- test: npx vitest run tests/ola-tope-memoria.test.ts -->
-- [ ] C16. Un `--concurrency` mayor que el tope declarado se recorta con aviso.
+- [x] C16. Un `--concurrency` mayor que el tope declarado se recorta con aviso.
       <!-- test: npx vitest run tests/ola-tope-memoria.test.ts -->
-- [ ] C17. Un `--concurrency` que no supera un tope declarado se respeta, también cuando supera el derivado de la memoria.
+- [x] C17. Un `--concurrency` que no supera un tope declarado se respeta, también cuando supera el derivado de la memoria.
       <!-- test: npx vitest run tests/ola-tope-memoria.test.ts -->
-- [ ] C18. La skill `corrida-orquestada` cita el tope que da `valmen journey next --wave` en vez de un número fijo.
+- [x] C18. La skill `corrida-orquestada` cita el tope que da `valmen journey next --wave` en vez de un número fijo.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -->
-- [ ] C19. Los gates por comandos sin `test-lane` siguen dando los mismos resultados que antes del cambio.
+- [x] C19. Los gates por comandos sin `test-lane` siguen dando los mismos resultados que antes del cambio.
       <!-- test: npx vitest run tests/gate-command.test.ts tests/gate-mecanico.test.ts tests/evaluators.test.ts tests/comando-corrida-agrupada.test.ts tests/comando-fallo-entorno.test.ts tests/config-test-setup.test.ts -->
-- [ ] C20. La ola clasifica los tickets de la jornada igual que antes del cambio.
+- [x] C20. La ola clasifica los tickets de la jornada igual que antes del cambio.
       <!-- test: npx vitest run tests/journey-wave.test.ts tests/journey-ola-cli.test.ts tests/skills-catalogo-tope.test.ts -->
 
 ## Puntos
@@ -173,24 +173,31 @@ El C16 de E-002 contaba dos afirmaciones y el precheck lo frenó (21 en 20 crite
 
 ## Implementación
 
-Implementado el plan (pasos 1 a 7) con una detención en el paso 8: dos pruebas existentes quedan en rojo y el plan no las declara.
+Implementado el plan completo (pasos 1 a 8), alineado con D-006 tras las enmiendas E-001 a E-003.
 
 - Pruebas primero, observadas en rojo: `tests/carril-pruebas.test.ts` (falló por el módulo `test-lane.ts` inexistente) y `tests/ola-tope-memoria.test.ts` (7 de 9 en rojo). Ahora en verde (18 de 18).
 - Producción: `packages/engine/src/test-lane.ts` (candado `<home>/.valmen/test-lane.lock`, `withTestLane`, `isLaneCommand`, `envolverConCarril`), `packages/gate-command/src/command.ts` (`envolver` opcional, `laneWaitMs`, `laneOrphanPid`), `packages/gate/src/receipt.ts`, `evaluators.ts`, `gate.ts`, `test-setup.ts`, CLI `test-lane run -- <comando>` (`main.ts`, `command-table.ts`, `commands.ts`), `journey-wave.ts` (`topeDeLaOla`, `origenDelTope`) y la skill `corrida-orquestada` (fuente en `skills/`).
 - Desvío menor del plan: no se agregó `readTestLane` al adaptador; el motor lee `test-lane` con `configList` (`discovery.ts`), el mismo lector de `test-commands`, para no tener un tercer parser.
 - Pruebas existentes tocadas por la declaración del plan: el helper `ola()` de `tests/journey-wave.test.ts` y `tests/journey-ola-cli.test.ts` inyectan 16 GB (los casos C1, C9 y C10 dependían de que la máquina tuviera 16 GB o más: con 8 GB daban 2); `tests/skill-corrida-orquestada.test.ts` C5 cita el tope de `journey next --wave`. Además, una línea en `DESPACHADOR` de `tests/cli-tabla-comandos.test.ts` registra el comando nuevo `test-lane`, como esa prueba pide.
 
-### Prueba existente en rojo no declarada (alto)
+### Alineación con D-006 (E-002 y E-003)
 
-- `tests/journey-wave.test.ts` «ofrece los estados de arranque: intake, analyzed, approved y changes_requested» y «C11: --concurrency cambia el tope».
-- Salida: `expected [ …(3) ] to deeply equal [ …(4) ]` y `[ …(3) ] to deeply equal [ …(5) ]`.
-- Hipótesis: piden `--concurrency 4` y `--concurrency 5` sin declarar tope; con D-005 (un `--concurrency` mayor que el tope se recorta, con aviso) el tope es 3 con 16 GB. Es la consecuencia directa de D-005, no una regresión, pero el plan no declara estas dos pruebas. No se editaron.
-- Decisión de una persona: autorizar que estas dos pruebas pasen a declarar `autonomous.limits.max-concurrent` (o inyectar un tope) para fijar su caso, o relajar D-005.
-
+- `topeDeLaOla` (`packages/engine/src/journey-wave.ts`) recorta el `--concurrency` solo contra un tope declarado (`autonomous.limits.max-concurrent` con la autonomía encendida), con aviso; sin tope declarado, el pedido gana sobre el derivado de la memoria. Con eso, «ofrece los estados de arranque…» y C11 de `tests/journey-wave.test.ts` vuelven a verde sin editarse; el alto anterior queda resuelto.
+- `tests/ola-tope-memoria.test.ts`: C16 (recorte con aviso contra un tope declarado) y C17 (se respeta con tope declarado mayor, y sin tope declarado aunque supere la memoria); el caso «sin tope declarado, 8 GB, `--concurrency 5` entrega 5» se observó en rojo antes del cambio.
+- Skill `corrida-orquestada` (fuente `skills/`, regenerada con `valmen sync`): «`--concurrency N` manda, salvo contra un tope declarado, que lo recorta con aviso»; `tests/skill-corrida-orquestada.test.ts` C5 lo exige. Presupuesto de la skill: 6 473 B de 6 500.
+- `tsc` marca errores solo en archivos ajenos (p. ej. `tests/gate-reuso-arbol.test.ts:152`), ninguno en lo tocado.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree. Ambiente: Node 24, `npm run build` para la validación manual.
+
+- `npx vitest run tests/carril-pruebas.test.ts` → verde (C1-C11).
+- `npx vitest run tests/ola-tope-memoria.test.ts` → verde (C12-C17).
+- `npx vitest run tests/skill-corrida-orquestada.test.ts` → verde (C18).
+- `npx vitest run tests/gate-command.test.ts tests/gate-mecanico.test.ts tests/evaluators.test.ts tests/comando-corrida-agrupada.test.ts tests/comando-fallo-entorno.test.ts tests/config-test-setup.test.ts` → 117 pruebas en verde (C19).
+- `npx vitest run tests/journey-wave.test.ts tests/journey-ola-cli.test.ts tests/skills-catalogo-tope.test.ts` → verde (C20).
+
+Validación manual del PO: con `test-lane: [node]` en un proyecto de prueba, dos terminales con `valmen test-lane run -- node -e "setTimeout(()=>{},5000)"` a la vez: la segunda espera a la primera; `valmen journey next --wave` en esta máquina (8 GB) sin tope declarado dice «tope de 2 simultáneos» y de dónde sale.
 
 ## QA
 
@@ -219,7 +226,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-alineacion-d006",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -382,6 +405,24 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:d86c6729f165033d02deab2cc323ec6d7c85667ec289de61b203efbc12222078\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113-plan-3\",\"receiptStateHash\":\"sha256:62adfbc7300fbaac6e89bf22b2b49f851edaea3b68ea340271ce07db62c895f0\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:00:49.162Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:00:49.890Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

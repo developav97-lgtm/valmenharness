@@ -32,7 +32,11 @@ import { allDocuments } from "./mutate.js";
 import { type AuthorizedProject } from "./project-resolution.js";
 import { procedenciaDeTicket } from "./provenance.js";
 import { ramaBaseDelProyecto } from "./rama-base.js";
-import { lecturaDelRegistro, sprintsDeFeature, type SprintDeFeature } from "./sprint-cierre.js";
+import {
+  lecturaDelRegistro,
+  sprintsDeFeature,
+  type SprintDeFeature,
+} from "./sprint-cierre.js";
 
 /** Cuántos subagentes trabajan a la vez si la persona no pide otro número. */
 export const OLA_CONCURRENCIA_POR_DEFECTO = 3;
@@ -54,8 +58,9 @@ export interface TopeDeLaOla {
  * El tope de simultáneos de la ola.
  *
  * Con la autonomía encendida manda `autonomous.limits.max-concurrent`; sin él, 2 con menos de
- * 16 GiB y 3 desde 16 GiB. Un `pedido` (`--concurrency`) solo puede bajarlo: uno mayor se recorta
- * al tope con un aviso.
+ * 16 GiB y 3 desde 16 GiB. Un `pedido` (`--concurrency`) manda salvo contra un tope declarado por
+ * el proyecto: uno mayor que ese tope se recorta con un aviso; sin tope declarado gana sobre el
+ * derivado de la memoria (D-006).
  */
 export function topeDeLaOla(request: {
   readonly root: string;
@@ -84,7 +89,7 @@ export function topeDeLaOla(request: {
     origen = `memoria: ${gib} GB, 16 GB o más`;
   }
   if (request.pedido !== undefined) {
-    if (request.pedido > tope) {
+    if (declarado >= 1 && request.pedido > tope) {
       const recorte = `--concurrency ${request.pedido} supera el tope de ${tope} (${origen}): se usa ${tope}.`;
       aviso = aviso === null ? recorte : `${aviso} ${recorte}`;
     } else {
@@ -135,7 +140,13 @@ export interface OlaEnCurso {
 }
 
 export type MotivoDeEspera =
-  "ausente" | "dependencia" | "aprobacion-del-plan" | "parada" | "ventana" | "cupo" | "sprint";
+  | "ausente"
+  | "dependencia"
+  | "aprobacion-del-plan"
+  | "parada"
+  | "ventana"
+  | "cupo"
+  | "sprint";
 
 export interface OlaDependencia {
   readonly ticketId: string;
@@ -262,7 +273,11 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
   ) {
     throw new Error("concurrency debe ser un entero de al menos 1.");
   }
-  const { tope: concurrency, origen: origenDelTope, aviso: avisoDelTope } = topeDeLaOla({
+  const {
+    tope: concurrency,
+    origen: origenDelTope,
+    aviso: avisoDelTope,
+  } = topeDeLaOla({
     root: project.root,
     memoriaTotal: request.memoriaTotal ?? totalmem(),
     pedido: request.concurrency,

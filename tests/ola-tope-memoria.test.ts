@@ -127,18 +127,26 @@ describe("el origen del tope (C15)", () => {
   });
 });
 
-describe("--concurrency solo baja el tope (C16, C17)", () => {
-  it("uno mayor se recorta al tope con un aviso", () => {
-    const resultado = ola(8, 5);
+describe("--concurrency manda salvo contra un tope declarado (C16, C17)", () => {
+  it("C16: uno mayor que el tope declarado se recorta con un aviso", () => {
+    politica(2);
+    const resultado = ola(16, 5);
     expect(resultado.concurrency).toBe(2);
     expect(resultado.listos).toHaveLength(2);
     expect(resultado.avisos.join(" ")).toContain("--concurrency 5");
   });
 
-  it("uno menor se respeta", () => {
-    const resultado = ola(16, 1);
-    expect(resultado.concurrency).toBe(1);
-    expect(resultado.listos).toHaveLength(1);
+  it("C17: uno que no supera el tope declarado se respeta", () => {
+    politica(4);
+    const resultado = ola(8, 3);
+    expect(resultado.concurrency).toBe(3);
+    expect(resultado.avisos.join(" ")).not.toContain("--concurrency");
+  });
+
+  it("C17: sin tope declarado se respeta aunque supere el derivado de la memoria", () => {
+    const resultado = ola(8, 5);
+    expect(resultado.concurrency).toBe(5);
+    expect(resultado.listos).toHaveLength(5);
     expect(resultado.avisos.join(" ")).not.toContain("--concurrency");
   });
 });

@@ -15,7 +15,7 @@ Antes de la primera ola, con la frase literal del PO que pidió la corrida: `val
 
 ## Pedir la ola
 
-`valmen journey next --wave [--concurrency N]` lista los tickets listos de la jornada. El tope de simultáneos lo da `journey next --wave` y dice de dónde sale —el declarado en la política (`autonomous.limits.max-concurrent`) o el que se deriva de la memoria de la máquina—; `--concurrency N` solo lo baja. Sin jornada: `valmen journey plan --project <id> --feature <slug>` (o `--tickets a,b,c`, y `--max <n>` si el PO fija cuántos). No lances más de lo que devuelve.
+`valmen journey next --wave [--concurrency N]` lista los tickets listos de la jornada. El tope de simultáneos lo da `journey next --wave` y dice de dónde sale —el de la política (`autonomous.limits.max-concurrent`) o el de la memoria—; `--concurrency N` manda, salvo contra un tope declarado, que lo recorta con aviso. Sin jornada: `valmen journey plan --project <id> --feature <slug>` (o `--tickets a,b,c`, y `--max <n>` si el PO fija cuántos). No lances más de lo que devuelve.
 
 ## Lanzar los subagentes
 
