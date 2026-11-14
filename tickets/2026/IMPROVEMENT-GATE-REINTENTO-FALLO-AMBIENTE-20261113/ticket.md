@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-REINTENTO-FALLO-AMBIENTE-20261113
 title: El gate reintenta una vez el comando que falló por el ambiente
 type: IMPROVEMENT
 module: GATE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -65,27 +65,36 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente; lo decide la política por defecto del PO (`valmen approve-by-authorization` si la compuerta da APPROVE) o el revisor (`valmen review-agent --record` si da REVIEW), no el subagente que planifica.
+- Modo de trabajo: harness completo (feature corrida-liviana, sprint S1); toca el evaluador, el tipo del recibo y el motor del gate.
+- Alcance: `packages/gate-command/src/command.ts`, `packages/gate/src/receipt.ts`, `packages/engine/src/gate.ts` y una prueba nueva, `tests/comando-reintento-entorno.test.ts`. Exclusiones: `runCommandCheck` no cambia su contrato (lo usa `packages/engine/src/test-setup.ts:36`), los checks fijos que no son de criterio, el carril serializado de R-CAR-001 y la reutilización del recibo de R-QAG-003.
+- Decisiones del agente: D-001 (solo se reintenta la falla del entorno clasificada por la salida; no el comando inexistente ni el tiempo agotado) y D-002 (reintento inmediato, solo en la corrida individual del representante, no en la agrupada), registradas con `valmen agent-decision`; se ratifican antes de cerrar.
+- Prueba existente que cambia a propósito: `tests/gate-reuso-arbol.test.ts:218` (caso «tras un review por falla del entorno sobre el mismo árbol (C6)» del `it.each` de `:250-262`) espera 1 invocación tras la primera corrida en modo `entorno` y 2 tras la segunda; con R-CAR-002 la corrida en modo `entorno` invoca el comando dos veces (intento y reintento), así que ese caso esperará 2 y 3. Es el comportamiento que el pedido cambia a propósito; los demás casos del `it.each` (modos `ok` y `falla`) conservan 1 y 2. Se edita solo la expectativa del conteo de ese caso (C16).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/comando-reintento-entorno.test.ts` con un comando `node -e` que anota cada invocación en `invocaciones.log` de un directorio temporal y, según el número de invocación, imprime un mensaje de entorno y sale con 1 o imprime el resumen de vitest (`Test Files 1 passed`) y sale con 0; C1–C11 llaman `evaluateWithCommands` y `classifyEnvironmentFailure`; C12âC15 llaman `runGate` de `qa-mechanical` sobre un ticket de fixture (`writeFixtureTicket`, como `tests/gate-reuso-arbol.test.ts:54`) y leen el último recibo. Un `it` por criterio con el nombre que filtra su anotación («C1:» … «C15:»). Correr `npx vitest run tests/comando-reintento-entorno.test.ts` y ver en rojo C1–C4, C6–C8 y C12–C15; C5, C9, C10 y C11 describen lo que se conserva y pasan desde el principio (C1–C15).
+  2. Patrones nuevos en `MENSAJES_DE_ENTORNO` (`packages/gate-command/src/command.ts:172`): red de contenedores (`failed to set up container networking`), host sin resolver (`could not translate host name`, `Name or service not known`, `getaddrinfo ENOTFOUND`, `Temporary failure in name resolution`) e imagen inexistente (`pull access denied`, `No such image`, `manifest unknown`), cada uno con su motivo en español (C6, C7, C8).
+  3. Campo del reintento: `CommandCheckResult` (`packages/gate-command/src/command.ts:86-118`) y `CommandResultRecord` (`packages/gate/src/receipt.ts:106-127`) ganan `retry?: { readonly firstEnvironmentFailure: string; readonly firstDurationMs: number }`, opcional, ausente cuando no hubo reintento (C2, C9).
+  4. Reintento en `evaluateWithCommands` (`packages/gate-command/src/command.ts:484`): donde el representante corre solo (`:552`, rama sin resultado agrupado), si el check es de criterio (`esCriterio`) y el resultado trae `environmentFailure`, se llama `runCommandCheck` una vez más. El desenlace pasa a ser el segundo resultado con `retry` = motivo y duración del primero y `durationMs` = suma de los dos. Si el segundo intento lanza `CommandError`, el desenlace es el primer resultado con `retry` y el motivo del segundo agregado a `environmentFailure`, para que el criterio quede en revisión. Los duplicados copian el desenlace del representante como hoy, sin reintentar otra vez. No se reintenta el `CommandError` del primer intento (D-001), una prueba que corrió y falló (sin `environmentFailure`) ni un check que no es de criterio (C1, C3, C4, C5, C9, C10, C11).
+  5. Recibo y salida del gate en `packages/engine/src/gate.ts`: la nota por criterio de `:1203-1205` dice «se reintentó una vez» cuando el resultado trae `retry`; una nota nueva, junto a ella, anota el criterio que aprobó en el reintento con el motivo del primer intento; la línea impresa de `:1407-1409` agrega `reintento tras: <motivo>` (C12, C13, C14, C15).
+  6. Regresión: `npx vitest run tests/comando-fallo-entorno.test.ts`, `npx vitest run tests/comando-corrida-agrupada.test.ts`, `npx vitest run tests/comando-unico-ngtest.test.ts`, `npx vitest run tests/preparacion-ambiente.test.ts` y `npx vitest run tests/evaluators.test.ts` en verde sin editarlas; `npx vitest run tests/gate-reuso-arbol.test.ts` en verde con solo el cambio declarado arriba. Si otra prueba existente se pone en rojo se detiene y se reporta en el ticket (C16, C17).
+  7. Compilación: `npx tsc --build tsconfig.build.json` sin errores (C18).
+  8. Entrega: `## Pruebas` con los comandos de los pasos 1, 6 y 7 desde la raíz del worktree, y la validación manual C19 para el responsable: en SaiOpenCloud, con la red de Docker caída en el primer arranque (o un `docker network rm` entre intentos), `valmen gate qa-mechanical` imprime `reintento tras:` y el recibo aprueba (C19).
+- Pseudocódigo del paso 4:
+  ```text
+  desenlace = agrupados[rep] ?? intentar(runCommandCheck(rep))
+  si desenlace es resultado y esCriterio(rep) y resultado.environmentFailure:
+    segundo = intentar(runCommandCheck(rep))
+    si segundo es resultado: desenlace = {...segundo, durationMs: primero.durationMs + segundo.durationMs,
+                                         retry: {firstEnvironmentFailure: primero.environmentFailure,
+                                                 firstDurationMs: primero.durationMs}}
+    si segundo es CommandError: desenlace = {...primero, environmentFailure: primero.ef + "; reintento: " + error.message,
+                                            retry: {...}}
+  responder(check, desenlace)   # mismo camino de hoy: environmentFailure → revisión; passed → 1; si no → 0
+  ```
+- Impactos declarados: ninguno de sincronización, migración ni contenedores; el ticket no los declara y el cambio no toca datos, esquemas ni imágenes de un proyecto (los mensajes de Docker solo se leen en la salida).
+- Tamaño previsto: unas 320 líneas (70 de producción, 250 de pruebas), 19 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket con `git revert`; no hay datos que migrar, y los recibos escritos con el campo `retry` se siguen leyendo porque el campo es opcional.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -94,7 +103,44 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-CAR-002: El gate DEBE reintentar una vez un comando que falló por el ambiente
+- [ ] C1 (R-CAR-002): Si el comando de un criterio falla con «failed to set up container networking» al primer intento, el criterio responde 1 cuando el segundo pasa.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C1:" -->
+- [ ] C2 (R-CAR-002): El resultado de un criterio que pasó en el reintento guarda en `retry` el motivo de la falla del primer intento.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C2:" -->
+- [ ] C3 (R-CAR-002): Un comando de criterio que falla por el entorno se invoca exactamente dos veces.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C3:" -->
+- [ ] C4 (R-CAR-002): Tras fallar por el entorno en los dos intentos, el criterio responde con la banda de revisión.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C4:" -->
+- [ ] C5 (R-CAR-002): Tras correr su suite con una aserción fallida, el comando del criterio se invoca una sola vez.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C5:" -->
+- [ ] C6 (R-CAR-002): Con salida distinta de la esperada, el mensaje «failed to set up container networking» se clasifica como falla del entorno.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C6:" -->
+- [ ] C7 (R-CAR-002): Un host de base de datos sin resolver («could not translate host name») se clasifica como falla del entorno.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C7:" -->
+- [ ] C8 (R-CAR-002): Una imagen inexistente («pull access denied») se clasifica como falla del entorno.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C8:" -->
+- [ ] C9 (R-CAR-002): Con un comando de criterio que pasa al primer intento, el resultado no trae `retry`.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C9:" -->
+- [ ] C10 (R-CAR-002): Un comando de criterio que agota su tiempo se invoca una sola vez.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C10:" -->
+- [ ] C11 (R-CAR-002): Un check que no es de criterio con falla del entorno se invoca una sola vez.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C11:" -->
+- [ ] C12 (R-CAR-002): Cuando el criterio aprobó en el reintento, el recibo de `qa-mechanical` sale `approve`.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C12:" -->
+- [ ] C13 (R-CAR-002): Cuando el criterio aprobó en el reintento, una nota del recibo de `qa-mechanical` nombra el reintento.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C13:" -->
+- [ ] C14 (R-CAR-002): Cuando el criterio falló por el entorno en los dos intentos, el recibo de `qa-mechanical` sale `review`.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C14:" -->
+- [ ] C15 (R-CAR-002): Cuando el criterio falló por el entorno en los dos intentos, la nota del recibo dice que se reintentó una vez.
+      <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C15:" -->
+- [ ] C16: La reutilización del recibo por árbol conserva su comportamiento, con el conteo del caso de falla del entorno ajustado al reintento.
+      <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
+- [ ] C17: Las pruebas existentes del evaluador por comandos siguen en verde sin editarse.
+      <!-- test: npx vitest run tests/comando-fallo-entorno.test.ts tests/comando-corrida-agrupada.test.ts tests/comando-unico-ngtest.test.ts tests/preparacion-ambiente.test.ts tests/evaluators.test.ts -->
+- [ ] C18: El monorepo compila sin errores de tipos.
+      <!-- test: npx tsc --build tsconfig.build.json -->
+- [ ] C19 (R-CAR-002): Tras un tropiezo de la red de Docker en el primer intento, `valmen gate qa-mechanical` en SaiOpenCloud imprime `reintento tras:`.
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -165,6 +211,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:28:28.345Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Qué fallas del entorno se reintentan?\",\"eleccion\":\"Solo la falla clasificada por la salida (environmentFailure de runCommandCheck); no el CommandError de comando inexistente ni el de tiempo agotado\",\"alternativas\":[\"Reintentar también ENOENT y tiempo agotado\"],\"criterio\":\"Conservadora: un comando inexistente no se arregla solo y reintentar un tiempo agotado duplica hasta test-timeout (420 s)\",\"fuente\":\"packages/gate-command/src/command.ts:312; packages/gate-command/src/command.ts:319; .valmen/config.yaml:31\",\"reversion\":\"Revertir el commit del ticket en evaluateWithCommands\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:28:28.745Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿El reintento espera entre intentos y alcanza a la corrida agrupada?\",\"eleccion\":\"Reintento inmediato, solo en la corrida individual de cada representante; el grupo que cae ya se rehace por criterio\",\"alternativas\":[\"Pausa fija entre intentos; reintentar también la corrida agrupada\"],\"criterio\":\"La spec no pide pausa; reintentar el grupo sumaría un tercer arranque porque correrGrupo ya recae en corridas individuales\",\"fuente\":\"packages/gate-command/src/command.ts:460; packages/gate-command/src/command.ts:536; .valmen/features/corrida-liviana/spec/p1-carril/spec.md:30\",\"reversion\":\"Revertir el commit del ticket\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:31:35.938Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
