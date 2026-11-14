@@ -63,19 +63,30 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente; lo decide la política por defecto del PO (`valmen approve-by-authorization` si la compuerta da APPROVE) o el revisor (`valmen review-agent --record` si da REVIEW), no el subagente que planifica.
-- Modo de trabajo: harness completo (feature corrida-liviana, sprint S1); toca el motor del gate y su consumidor en el servidor.
-- Alcance: `packages/engine/src/gate.ts` (rama de repetición de `runGate` y su tipo de retorno), `packages/server/src/gates.ts` (`runTicketGate`) y una prueba nueva, `tests/gate-mismo-estado.test.ts`. Exclusiones: `code-review` (su control propio en `packages/engine/src/code-review.ts:562`), `qa-mechanical` (reutilización por árbol de `FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109`), el formato del recibo, `packages/cli/src/delegation.ts` y `packages/cli/src/ceremony.ts` (ya releen el recibo vigente) y la bandera `--force-reason`, que no cambia.
+- Gate de plan y aprobación: pendiente; lo decide la política por defecto del PO (`valmen approve-by-authorization` si la compuerta da APPROVE) o el revisor (`valmen review-agent --record` si da REVIEW), no el subagente que planifica. Corrida 1 (recibo `GR-20261113-IMPROVEMENT-GATE-ANALYSIS-PLAN-MISMO-ESTADO-20261113-plan-1`) en REVIEW y rechazada por el revisor por criterio_08 y compatibilidad_hacia_atras; este plan responde a las dos.
+- Modo de trabajo: harness completo (feature corrida-liviana, sprint S1); toca el motor del gate y dos consumidores (servidor y MCP).
+- Alcance: `packages/engine/src/gate.ts` (rama de repetición de `runGate` y su tipo de retorno), `packages/server/src/gates.ts` (`runTicketGate`), `packages/mcp/src/tools.ts` (caso `evaluar_compuerta`) y una prueba nueva, `tests/gate-mismo-estado.test.ts`. Exclusiones: `code-review` (su control propio en `packages/engine/src/code-review.ts:562`), `qa-mechanical` (reutilización por árbol de `FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109`), el formato del recibo, la rama forzada, `packages/cli/src/delegation.ts`, `packages/cli/src/ceremony.ts`, `packages/server/web/index.html` y la bandera `--force-reason`, que no cambian.
 - Decisiones del agente: D-001 (se conserva `--force-reason «motivo»` como el `--force` del requisito) y D-002 (se devuelve el recibo existente, sin anexar uno nuevo), registradas con `valmen agent-decision`; se ratifican antes de cerrar.
-- Prueba existente que cambia a propósito: `tests/compuerta-repetida.test.ts:83` y `tests/compuerta-repetida.test.ts:159` esperan código 3 en una repetición cuyo recibo anterior es `approve` (el evaluador simulado responde 0.95). Con R-CTX-004 la repetición sale con el veredicto del recibo devuelto, así que esas dos aserciones pasan a esperar 0. Es el comportamiento que el pedido cambia a propósito; el resto de las aserciones de ese archivo (una sola llamada al modelo, cita del recibo y de `--force-reason` en stderr, un solo recibo) se conserva sin editar (C12).
+- La rama forzada ya cumple «`--force` lo salta y queda anotado», y no cambia: con motivo no vacío `packages/engine/src/gate.ts:675-678` arma `forzado = { reason, receiptId: previo.id }`, `packages/engine/src/gate.ts:1164-1169` lo pasa a `forzadoFinal`, `packages/engine/src/gate.ts:1278` lo escribe en el campo `forced` del recibo nuevo (tipo en `packages/gate/src/receipt.ts:280`) y `packages/engine/src/gate.ts:1473-1477` imprime «Repetición forzada del recibo …». Lo prueba hoy `tests/compuerta-repetida.test.ts:122-146` (`recibos[1]?.forced` igual a `{ reason, receiptId: primero.id }`); C7 y C8 lo vuelven a afirmar sobre la compuerta `plan` en `review` y pasan desde el principio.
+- Compatibilidad hacia atrás: qué hace cada consumidor del código 3 y del aviso de repetición tras el cambio (la repetición sale con el veredicto del recibo devuelto, su resumen en stdout, el mismo aviso en stderr y `reusedReceiptId`):
+  - CLI `valmen gate` (`packages/cli/src/main.ts:1676`): imprime stdout y stderr del motor y sale con su código. Antes, 3 y solo el aviso; después, el resumen del recibo, el aviso y 0 si el recibo aprueba o 3 si es `review`/`block`. Sin cambio de código.
+  - `delegation advance` (`packages/cli/src/delegation.ts:353-364`): no mira el código de `runGate`; relee el recibo vigente con `veredictoDeCompuerta` y decide por él. Igual que antes: con un `review` repetido sigue saliendo REVIEW con 3 (`packages/cli/src/delegation.ts:385-387`). Sin cambio.
+  - Ceremonia de aprobación (`packages/cli/src/ceremony.ts:119-125`): relee el recibo vigente tras `runGate`; tampoco mira el código. Con `siempre = true` sobre un recibo aprobado antes recibía un 3 que ignoraba; ahora recibe 0. Sin cambio.
+  - MCP `evaluar_compuerta` (`packages/mcp/src/tools.ts:3736-3747`): pasa el resultado por `delMotor` (`packages/mcp/src/tools.ts:2332`), que trata **cualquier stderr como error**. Antes la repetición salía como error de la herramienta; si solo cambiara el motor seguiría así, porque el aviso queda en stderr. Se ajusta en el paso 5: con `reusedReceiptId` devuelve stdout más el aviso como informe y `recibo_id` del recibo reutilizado.
+  - MCP de la delegación (`packages/mcp/src/tools.ts:3521` y `:3558`): pasan por `advanceDelegated`, que relee el recibo (como el CLI de delegación). Sin cambio.
+  - Servidor `runTicketGate` (`packages/server/src/gates.ts:498-507`) y su ruta `POST /api/tickets/<id>/gates/<gate>/run` (`packages/server/src/server.ts:1643-1654`): antes `ok: false`, `receipt: null` y el aviso en `error`; después `ok: true` con el recibo reutilizado (paso 4). La pantalla (`packages/server/web/index.html:8033-8037`) solo pinta `r.error` cuando `!r.ok`; con `ok: true` recarga y muestra el recibo vigente, que es el mismo. Sin cambio en la pantalla.
+  - `packages/engine/src/autonomous-run.ts:600` y `:641`: solo corren `qa-mechanical` y `code-review`, fuera de esta rama. Sin cambio.
+  - Skills, reglas y scripts: `grep -rn "ya se evaluó\|force-reason" .valmen/skills .valmen/rules .claude/skills scripts` no devuelve nada; solo citan `--force-reason` registros históricos de features (`.valmen/features/autonomia-confiable/verify.md:66`), que no se ejecutan. Sin cambio.
+- Pruebas existentes que cambian a propósito: `tests/compuerta-repetida.test.ts:83` (`expect(segunda.exitCode).toBe(3)` en «se rechaza sin llamar al modelo…») y `tests/compuerta-repetida.test.ts:159` (`expect(vacio.exitCode).toBe(3)` en «un motivo vacío o de solo espacios no fuerza»). En los dos casos el recibo anterior es `approve` (el evaluador simulado responde 0.95), y R-CTX-004 pide devolver ese recibo: la repetición sale con su veredicto, así que esperarán 0. Motivo: un 3 decía que la compuerta no aprobó cuando el recibo vigente sí aprueba. Solo cambian esas dos expectativas; las demás de ese archivo (una sola llamada al modelo, cita del recibo y de `--force-reason` en stderr, un solo recibo, la rama forzada de `:122-146`) se conservan sin editar, y `tests/statehash-archivos-citados.test.ts:211-222` sigue igual porque el aviso no sale de stderr (C13, C14).
 - Pasos ordenados:
-  1. Prueba primero: crear `tests/gate-mismo-estado.test.ts` con el evaluador simulado que cuenta llamadas (como `tests/compuerta-repetida.test.ts:43-64`), uno que responde para dar `review` y otro para `approve`, sobre un ticket de fixture (`writeFixtureTicket`). Un `it` por criterio con el nombre que filtra su anotación («C1:» … «C11:»). C1–C6 y C10 llaman `runGate` de `plan` y `analysis` dos veces; C7–C8 la segunda con `forceReason`; C9 cambia el ticket entre corridas; C11 llama `runTicketGate` del servidor dos veces con `jev` inyectado. Correr `npx vitest run tests/gate-mismo-estado.test.ts` y ver en rojo C3, C5 y C11; C1, C2, C4, C6, C7, C8, C9 y C10 describen lo que ya se cumple (el rechazo actual ya evita la llamada y sale con 3) y pasan desde el principio (C1–C11).
-  2. Tipo de retorno: en `packages/engine/src/gate.ts`, `GateRunResult extends RunnerResult` con `readonly reusedReceiptId?: string`; `runGate` lo declara como su retorno. `RunnerResult` (`packages/engine/src/result.ts:8`) no cambia (C11).
-  3. Reutilización en `runGate`: en la rama `esRepeticion && motivoDeForzado === ""` (`packages/engine/src/gate.ts:663-674`) se devuelve `{ stdout, stderr, exitCode, reusedReceiptId: previo.id }`: stdout con `Gate <id> — <ticket>`, la línea `Recibo reutilizado: <previo.id> (<outcome>) — mismo estado y mismo evaluador; no se llamó al modelo.` y `summarizeReceipt(previo)` (`packages/gate/src/receipt.ts:702`); stderr con el aviso actual («ya se evaluó sobre este mismo estado … --force-reason»); `exitCode` 0 si `previo.outcome === "approve"` y `EXIT_INVARIANT` si no, como `packages/engine/src/gate.ts:1521`. No se anexa recibo. La rama forzada (`:675-678`) no cambia (C1, C2, C3, C4, C5, C6, C7, C8, C10).
+  1. Prueba primero: crear `tests/gate-mismo-estado.test.ts` con el evaluador simulado que cuenta llamadas (como `tests/compuerta-repetida.test.ts:43-64`), uno que da `review` y otro que da `approve`, sobre un ticket de fixture (`writeFixtureTicket`). Un `it` por criterio con el nombre que filtra su anotación («C1:» … «C12:»). C1–C6 y C10 llaman `runGate` de `plan` y `analysis` dos veces; C7 y C8, la segunda con `forceReason`; C9 cambia el ticket entre corridas; C11 llama `runTicketGate` del servidor dos veces con `jev` inyectado; C12 llama dos veces la herramienta `evaluar_compuerta` por el despacho de `packages/mcp/src/tools.ts` con `jev` en el contexto. Correr `npx vitest run tests/gate-mismo-estado.test.ts` y ver en rojo C3, C5, C11 y C12; C1, C2, C4, C6, C7, C8, C9 y C10 describen lo que ya se cumple (el rechazo actual ya evita la llamada y sale con 3; la rama forzada ya anota `forced`) y pasan desde el principio (C1–C12).
+  2. Tipo de retorno: en `packages/engine/src/gate.ts`, `GateRunResult extends RunnerResult` con `readonly reusedReceiptId?: string`; `runGate` lo declara como su retorno. `RunnerResult` (`packages/engine/src/result.ts:8`) no cambia (C11, C12).
+  3. Reutilización en `runGate`: en la rama `esRepeticion && motivoDeForzado === ""` (`packages/engine/src/gate.ts:663-674`) se devuelve `{ stdout, stderr, exitCode, reusedReceiptId: previo.id }`: stdout con `Gate <id> — <ticket>`, la línea `Recibo reutilizado: <previo.id> (<outcome>) — mismo estado y mismo evaluador; no se llamó al modelo.` y `summarizeReceipt(previo)` (`packages/gate/src/receipt.ts:702`); stderr con el aviso actual («ya se evaluó sobre este mismo estado … --force-reason»); `exitCode` 0 si `previo.outcome === "approve"` y `EXIT_INVARIANT` si no, como `packages/engine/src/gate.ts:1521`. No se anexa recibo. La rama forzada (`:675-678`) no cambia (C1, C2, C3, C4, C5, C6, C9, C10).
   4. Servidor: en `runTicketGate` (`packages/server/src/gates.ts:498`), si no se anexó recibo y `result.reusedReceiptId` es el `id` del recibo vigente del gate, se responde `ok: true` con `projectReceipt` de ese recibo y el `report` de stdout, como la rama de recibo nuevo de `:509-518` (C11).
-  5. Regresión: `npx vitest run tests/compuerta-repetida.test.ts` en verde con solo el cambio declarado arriba; `npx vitest run tests/statehash-archivos-citados.test.ts`, `npx vitest run tests/receipt-identity.test.ts`, `npx vitest run tests/gate-view.test.ts`, `npx vitest run tests/delegation-fase.test.ts` y `npx vitest run tests/delegation.test.ts` en verde sin editarlas. Si otra prueba existente se pone en rojo se detiene y se reporta en el ticket (C12, C13).
-  6. Compilación: `npx tsc --build tsconfig.build.json` sin errores (C14).
-  7. Entrega: `## Pruebas` con los comandos de los pasos 1, 5 y 6 desde la raíz del worktree, y la validación manual C15 para el responsable: sobre un ticket en `planned` con recibo `plan`, `valmen gate plan --id <ID> --evaluator cascade` dos veces seguidas; la segunda imprime `Recibo reutilizado:` sin coste ni latencia del modelo (C15).
+  5. MCP: en el caso `evaluar_compuerta` (`packages/mcp/src/tools.ts:3736-3747`), si `resultado.reusedReceiptId` está definido, el informe es stdout más el aviso de stderr (no pasa por `delMotor`, que lo tomaría por error), y el dato estructurado lleva `recibo_id` del recibo reutilizado en vez del último del registro (C12).
+  6. Regresión: `npx vitest run tests/compuerta-repetida.test.ts` en verde con solo las dos expectativas declaradas arriba; `npx vitest run tests/statehash-archivos-citados.test.ts`, `npx vitest run tests/receipt-identity.test.ts`, `npx vitest run tests/gate-view.test.ts`, `npx vitest run tests/mcp-server.test.ts`, `npx vitest run tests/delegation-fase.test.ts` y `npx vitest run tests/delegation.test.ts` en verde sin editarlas. Si otra prueba existente se pone en rojo se detiene y se reporta en el ticket (C13, C14).
+  7. Compilación: `npx tsc --build tsconfig.build.json` sin errores (C15).
+  8. Entrega: `## Pruebas` con los comandos de los pasos 1, 6 y 7 desde la raíz del worktree, y la validación manual C16 para el responsable: sobre un ticket en `planned` con recibo `plan`, `valmen gate plan --id <ID> --evaluator cascade` dos veces seguidas; la segunda imprime `Recibo reutilizado:` sin coste ni latencia del modelo (C16).
 - Pseudocódigo del paso 3:
   ```text
   si esRepeticion y motivo vacío:
@@ -84,7 +95,7 @@ Ninguno.
     return { stdout, stderr, exitCode: previo.outcome == "approve" ? 0 : 3, reusedReceiptId: previo.id }
   ```
 - Impactos declarados: ninguno de sincronización, migración ni contenedores; el ticket no los declara y el cambio no toca datos, esquemas ni el formato del recibo.
-- Tamaño previsto: unas 260 líneas (40 de producción, 220 de pruebas), 15 criterios.
+- Tamaño previsto: unas 300 líneas (55 de producción, 245 de pruebas), 16 criterios.
 - Si excede el tope: no excede el tope (`delivery-budget` 900).
 - Rollback (obligatorio): revertir el commit del ticket con `git revert`; vuelve el rechazo con código 3 y no hay recibos ni datos que migrar, porque la reutilización no escribe nada.
 
@@ -95,21 +106,21 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-CTX-004): Con un recibo `plan` en `review` y el ticket sin cambios, volver a correr la compuerta `plan` no llama al modelo.
+- [ ] C1 (R-CTX-004): Con un recibo `plan` en `review`, sin cambios en el ticket, volver a correr la compuerta `plan` no llama al modelo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C1:" -->
-- [ ] C2 (R-CTX-004): Con un recibo `plan` en `review` y el ticket sin cambios, la segunda corrida de `plan` sale con código 3.
+- [ ] C2 (R-CTX-004): Con un recibo `plan` en `review`, sin cambios en el ticket, la segunda corrida de `plan` sale con código 3.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C2:" -->
 - [ ] C3 (R-CTX-004): La segunda corrida de `plan` sobre el mismo estado imprime en stdout el identificador del recibo anterior.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C3:" -->
 - [ ] C4 (R-CTX-004): La segunda corrida de `plan` sobre el mismo estado no anexa un recibo nuevo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C4:" -->
-- [ ] C5 (R-CTX-004): Con un recibo `analysis` en `approve` y el ticket sin cambios, la segunda corrida de `analysis` sale con código 0.
+- [ ] C5 (R-CTX-004): Con un recibo `analysis` en `approve`, sin cambios en el ticket, la segunda corrida de `analysis` sale con código 0.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C5:" -->
-- [ ] C6 (R-CTX-004): Con un recibo `analysis` en `approve` y el ticket sin cambios, la segunda corrida de `analysis` no llama al modelo.
+- [ ] C6 (R-CTX-004): Con un recibo `analysis` en `approve`, sin cambios en el ticket, la segunda corrida de `analysis` no llama al modelo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C6:" -->
-- [ ] C7 (R-CTX-004): Con `forceReason` no vacío, la segunda corrida sobre el mismo estado llama al modelo.
+- [ ] C7 (R-CTX-004): Con `forceReason` no vacío, la segunda corrida de `plan` sobre el mismo estado llama al modelo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C7:" -->
-- [ ] C8 (R-CTX-004): El recibo de una corrida forzada guarda en `forced` el motivo y el recibo que se pudo reutilizar.
+- [ ] C8 (R-CTX-004): El recibo de una corrida forzada guarda en `forced` el motivo junto al identificador del recibo que se pudo reutilizar.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C8:" -->
 - [ ] C9 (R-CTX-004): Tras cambiar el texto del ticket, la compuerta `plan` vuelve a llamar al modelo.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C9:" -->
@@ -117,13 +128,15 @@ Ninguno.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C10:" -->
 - [ ] C11 (R-CTX-004): `runTicketGate` del servidor, en la segunda corrida sobre el mismo estado, responde `ok: true` con el recibo anterior.
       <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C11:" -->
-- [ ] C12 (R-CTX-004): La suite de la compuerta repetida pasa con solo las dos aserciones de código de salida declaradas en el plan.
+- [ ] C12 (R-CTX-004): La herramienta MCP `evaluar_compuerta`, en la segunda corrida sobre el mismo estado, devuelve sin error el `recibo_id` del recibo anterior.
+      <!-- test: npx vitest run tests/gate-mismo-estado.test.ts -t "C12:" -->
+- [ ] C13 (R-CTX-004): La suite de la compuerta repetida pasa con solo las dos expectativas de código de salida declaradas en el plan.
       <!-- test: npx vitest run tests/compuerta-repetida.test.ts -->
-- [ ] C13 (R-CTX-004): Las pruebas del estado con archivos citados siguen en verde sin editarlas.
+- [ ] C14 (R-CTX-004): Las pruebas del estado con archivos citados siguen en verde sin editarlas.
       <!-- test: npx vitest run tests/statehash-archivos-citados.test.ts -->
-- [ ] C14 (R-CTX-004): El monorepo compila sin errores.
+- [ ] C15 (R-CTX-004): El monorepo compila sin errores.
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C15 (R-CTX-004): Correr `valmen gate plan --evaluator cascade` dos veces seguidas sobre un ticket sin cambios imprime `Recibo reutilizado:` en la segunda.
+- [ ] C16 (R-CTX-004): Correr `valmen gate plan --evaluator cascade` dos veces seguidas sobre un ticket sin cambios imprime `Recibo reutilizado:` en la segunda.
       <!-- verify: manual -->
 
 ## Puntos
@@ -222,6 +235,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:46:07.572Z",
+    "action": "reviewer-rejected",
+    "actor": "cli",
+    "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-IMPROVEMENT-GATE-ANALYSIS-PLAN-MISMO-ESTADO-20261113-plan-1\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"reviewerModel\":\"claude-sonnet-5-5\",\"reason\":\"C10, la cobertura de criterios y la correspondencia con el diagnóstico están respaldadas. C8 no lo está, porque el plan no muestra que la rama forzada ya guarde el recibo reutilizable. La compatibilidad hacia atrás tampoco lo está: el plan cambia a propósito el código de salida, el stdout y la respuesta del servidor, y reescribe dos aserciones existentes. Con dos proposiciones sin respaldo, la decisión es reject.\"}"
   }
 ]
 ```
