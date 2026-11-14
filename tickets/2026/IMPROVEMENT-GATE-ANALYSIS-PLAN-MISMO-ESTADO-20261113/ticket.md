@@ -4,8 +4,8 @@ id: IMPROVEMENT-GATE-ANALYSIS-PLAN-MISMO-ESTADO-20261113
 title: Analysis y plan no vuelven a llamar al modelo sobre el mismo estado
 type: IMPROVEMENT
 module: GATE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -13,7 +13,7 @@ migration_impact: false
 docker_impact: false
 risk_level: normal
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-11-14
 related_ticket: null
 target_release: null
 released_in: null
@@ -136,7 +136,7 @@ Ninguno.
       <!-- test: npx vitest run tests/statehash-archivos-citados.test.ts -->
 - [x] C15 (R-CTX-004): El monorepo compila sin errores.
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C16 (R-CTX-004): Correr `valmen gate plan --evaluator cascade` dos veces seguidas sobre un ticket sin cambios imprime `Recibo reutilizado:` en la segunda.
+- [x] C16 (R-CTX-004): Correr `valmen gate plan --evaluator cascade` dos veces seguidas sobre un ticket sin cambios imprime `Recibo reutilizado:` en la segunda.
       <!-- verify: manual -->
 
 ## Puntos
@@ -163,10 +163,33 @@ Directorio: raíz del worktree. Sin requisitos de ambiente (evaluador simulado).
 - `npx tsc --build tsconfig.build.json` — sin errores.
 - Manual (C16): sobre un ticket en `planned` con recibo `plan`, `valmen gate plan --id <ID> --evaluator cascade` dos veces seguidas; la segunda imprime `Recibo reutilizado:` sin coste del modelo.
 
+- Resultado del PO: Si ya hiciste las pruebas y pasaron ratifica y cierra — Pruébalos tú. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: tests/gate-mismo-estado.test.ts 12/12 y regresión; C16 manual ejercido con cascade (dos corridas, recibo reutilizado); suite completa del sprint S1; E2E de la feature 10/10
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-14",
+    "build_reference": "commit:e2e98ef708e0c64b9b86151a4162eb2ec31b2c48",
+    "environment": "checkout principal, Node 24, main en e2e98ef7; C16 en copia aislada",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-14",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Si ya hiciste las pruebas y pasaron ratifica y cierra — Pruébalos tú"
+  }
+]
 ```
 
 ## Evidencia
@@ -188,6 +211,27 @@ Directorio: raíz del worktree. Sin requisitos de ambiente (evaluador simulado).
     "description": ".valmen/features/corrida-liviana/e2e/e2e-feature-20261113.md: 10 de 10 flujos OK sobre un clon; no verificado: cierre sin manual: (exige confirmación del PO), evaluador cascade en R-CTX-004 (se ejerció con jev) y la etiqueta integrado de delegation finish",
     "reference": "commit:1c791c3a631df5a107967a93e38128c1d7aa7113",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-14",
+    "kind": "x-manual",
+    "description": "C16 ejercido por el agente a pedido del PO: en una copia aislada del ticket en planned (commit ba4c15a5, recibo plan-2), valmen gate plan --evaluator cascade dos veces seguidas; las dos imprimen «Recibo reutilizado: …plan-2 (approve) — mismo estado y mismo evaluador; no se llamó al modelo», salida 0 y el archivo de recibos sigue en 4 líneas.",
+    "reference": "commit:e2e98ef708e0c64b9b86151a4162eb2ec31b2c48",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-14",
+    "kind": "automated-test",
+    "description": "tests/gate-mismo-estado.test.ts 12/12 y regresión; C16 manual ejercido con cascade (dos corridas, recibo reutilizado); suite completa del sprint S1; E2E de la feature 10/10",
+    "reference": "worktree:sha256:81bc979ae3793492625b9180660b2cdce92d0540d6a9a7e8f16fe15ddfcab420",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/gate.ts",
+      "packages/server/src/gates.ts",
+      "packages/mcp/src/tools.ts"
+    ]
   }
 ]
 ```
@@ -201,7 +245,19 @@ Directorio: raíz del worktree. Sin requisitos de ambiente (evaluador simulado).
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-14",
+    "technical_summary": "La repetición de analysis o plan sobre el mismo estado y evaluador devuelve el recibo vigente con reusedReceiptId, sin llamar al modelo ni anexar recibo; CLI, MCP y servidor lo muestran; --force-reason vuelve a correr.",
+    "functional_summary": "Volver a pasar una compuerta sin haber cambiado el ticket no gasta otra llamada al modelo.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: cambio del harness, sin despliegue."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -222,6 +278,36 @@ Directorio: raíz del worktree. Sin requisitos de ambiente (evaluador simulado).
     "source": "manual:subagente-implementacion",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-14",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a50f6223df9ba894b",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a50f6223df9ba894b, leído de su transcripción. claude-opus-5-5: entrada 106, escritura de caché 119847, lectura de caché 5919441, salida 32617. El total incluye la caché leída.",
+    "input_tokens": 119953,
+    "output_tokens": 32617,
+    "total_tokens": 6072011,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a50f6223df9ba894b",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-14",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-af6bfc3b65fd683b4",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-af6bfc3b65fd683b4, leído de su transcripción. claude-sonnet-5-5: entrada 68, escritura de caché 101393, lectura de caché 3745361, salida 19685. El total incluye la caché leída.",
+    "input_tokens": 101461,
+    "output_tokens": 19685,
+    "total_tokens": 3866507,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-af6bfc3b65fd683b4",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -368,6 +454,105 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:24.984Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:25.746Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Si ya hiciste las pruebas y pasaron ratifica y cierra\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"EVENT-007\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:26.240Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:26.463Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:26.672Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:26.911Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:27.225Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:27.409Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:27.594Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:27.781Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:27.970Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

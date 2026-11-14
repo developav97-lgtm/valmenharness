@@ -13,7 +13,7 @@ migration_impact: false
 docker_impact: false
 risk_level: normal
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-11-14
 related_ticket: null
 target_release: null
 released_in: null
@@ -191,6 +191,14 @@ Validación manual (C19, del responsable): en SaiOpenCloud, con la red de Docker
     "description": ".valmen/features/corrida-liviana/e2e/e2e-feature-20261113.md: 10 de 10 flujos OK sobre un clon; no verificado: cierre sin manual: (exige confirmación del PO), evaluador cascade en R-CTX-004 (se ejerció con jev) y la etiqueta integrado de delegation finish",
     "reference": "commit:1c791c3a631df5a107967a93e38128c1d7aa7113",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-14",
+    "kind": "x-manual",
+    "description": "C19 NO ejecutado en vivo (Docker apagado; provocar un tropiezo de red de un solo intento es una carrera). En su lugar, reproducción con datos reales: las 110 salidas de comandos de los recibos de SaiOpenCloud con fallo de Docker (55 de red de contenedores, 46 de host sin resolver, 9 de imagen inexistente) pasadas por classifyEnvironmentFailure del código integrado: 110 de 110 reconocidas como falla de ambiente reintentable. Script: .valmen/features/corrida-liviana/e2e/replay-c19-fallos-reales.mjs. C19 queda sin marcar.",
+    "reference": "commit:e2e98ef708e0c64b9b86151a4162eb2ec31b2c48",
+    "point_id": null
   }
 ]
 ```
@@ -362,6 +370,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-14",
+    "at": "2026-11-14T05:12:42.680Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```
