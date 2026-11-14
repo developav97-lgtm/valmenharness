@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113
 title: Verificador de pantallas antes de entregar un ticket de pantalla
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -241,6 +241,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:27:03.683Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:8d04136f6c7e2f3242a07396da4aaf46008c9b440f7aac9e5a904b7edcc13b82\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113-plan-1\",\"receiptStateHash\":\"sha256:c92338abd74e94ab19cdeccf18aabc3442c269f050a474a21dead4e2d1a6e0df\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:27:04.119Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:8d04136f6c7e2f3242a07396da4aaf46008c9b440f7aac9e5a904b7edcc13b82."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:27:04.119Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
