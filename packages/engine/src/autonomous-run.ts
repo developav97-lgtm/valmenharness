@@ -43,6 +43,7 @@ import {
 import { registrarFase, resolverDespachoDeFase } from "./journey-phases.js";
 import { UNATTENDED_ENV, aprobacionDePlanVigente } from "./plan-approval.js";
 import { codeReviewExigida } from "./discovery.js";
+import { verificacionDePantallaPendiente } from "./e2e-visual.js";
 import { type GateRunOptions, runGate } from "./gate.js";
 import { revisionPendiente } from "./revision-exigida.js";
 import { transition } from "./transition.js";
@@ -662,6 +663,20 @@ async function runAutonomousInner(
         request.now?.() ?? new Date(),
       );
     }
+  }
+  // Un ticket de pantalla se entrega con su verificación de un subagente (R-CTX-005).
+  const pantalla = despues === undefined
+    ? null
+    : verificacionDePantallaPendiente(request.paths.root, parseTicket(despues.ticket.text));
+  if (pantalla !== null) {
+    return stopResult(
+      request.paths,
+      selected.id,
+      command,
+      "verification-failed",
+      pantalla.motivo.replace(/\s+/g, " ").slice(0, 400),
+      request.now?.() ?? new Date(),
+    );
   }
   transition({
     paths: request.paths,

@@ -54,6 +54,7 @@ import {
   ticketPathFor,
   transition,
   veredictoDeCompuerta,
+  verificacionDePantallaPendiente,
 } from "@valmen/engine";
 import { recordHumanDecision } from "@valmen/server";
 
@@ -556,6 +557,11 @@ export async function closeDelegated(
             return parada(paths, delegation, ticketId, stopRevision);
         }
       }
+      const pantalla = verificacionDePantallaPendiente(
+        paths.root,
+        parseTicket(leer(paths, ticketId)),
+      );
+      if (pantalla !== null) return parada(paths, delegation, ticketId, pantalla.motivo);
       transition({ paths, ticketId, entity: "ticket", to: "awaiting_user_tests" });
       avisarFase(paths, ticketId, "awaiting_user_tests");
 

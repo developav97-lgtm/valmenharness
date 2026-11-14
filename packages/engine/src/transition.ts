@@ -48,6 +48,7 @@ import {
 import { hashState } from "@valmen/gate";
 
 import { motivoDeArbolNoVigente } from "./arbol-probado.js";
+import { verificacionDePantallaPendiente } from "./e2e-visual.js";
 import {
   deferredMessage,
   deferredWithoutFollowUp,
@@ -588,6 +589,8 @@ function applyTicket(
       new Date(request.now?.() ?? new Date()),
     );
     exigirVerificacionMecanica(document, request.paths);
+    const pantalla = verificacionDePantallaPendiente(request.paths.root, document);
+    if (pantalla !== null) fail(pantalla.motivo, EXIT_INVARIANT);
     if (codeReviewExigida(request.paths.root)) {
       exigirRevisionDeCodigo(document, request.paths);
     }

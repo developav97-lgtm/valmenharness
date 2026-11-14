@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113
 title: Verificador de pantallas antes de entregar un ticket de pantalla
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -95,45 +95,45 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: En `in_progress` con la verificación mecánica vigente, `computeNextStep` de un ticket de pantalla sin `x-e2e-visual` da la fase «verificación de pantalla» con el rol `agent-verification` (R-CTX-005)
+- [x] C1: En `in_progress` con la verificación mecánica vigente, `computeNextStep` de un ticket de pantalla sin `x-e2e-visual` da la fase «verificación de pantalla» con el rol `agent-verification` (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C2: El texto de ese paso pide las tres capturas «tema claro, tema oscuro, 390 px» (R-CTX-005)
+- [x] C2: El texto de ese paso pide las tres capturas «tema claro, tema oscuro, 390 px» (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C3: El texto de ese paso cita `### Referencias de diseño` (R-CTX-005)
+- [x] C3: El texto de ese paso cita `### Referencias de diseño` (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C4: Ese paso declara un alto que deja el lanzamiento del verificador al orquestador (R-CTX-005)
+- [x] C4: Ese paso declara un alto que deja el lanzamiento del verificador al orquestador (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C5: Un ticket que solo cita rutas de backend sigue recibiendo el paso «entrega» con la verificación mecánica vigente (R-CTX-005)
+- [x] C5: Un ticket que solo cita rutas de backend sigue recibiendo el paso «entrega» con la verificación mecánica vigente (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C6: `transition` a `awaiting_user_tests` rechaza un ticket de pantalla sin evidencia `x-e2e-visual` (R-CTX-005)
+- [x] C6: `transition` a `awaiting_user_tests` rechaza un ticket de pantalla sin evidencia `x-e2e-visual` (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C7: `transition` rechaza un ticket de pantalla cuya última `x-e2e-visual` no cita «oscuro», con un mensaje que nombra «oscuro» (R-CTX-005)
+- [x] C7: `transition` rechaza un ticket de pantalla cuya última `x-e2e-visual` no cita «oscuro», con un mensaje que nombra «oscuro» (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C8: `transition` rechaza un ticket de pantalla con un punto agregado después de su última `x-e2e-visual`, con un mensaje que nombra ese punto (R-CTX-005)
+- [x] C8: `transition` rechaza un ticket de pantalla con un punto agregado después de su última `x-e2e-visual`, con un mensaje que nombra ese punto (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C9: `transition` acepta el ticket de pantalla con una `x-e2e-visual` nueva, posterior al punto, que cita «claro, oscuro, 390» (R-CTX-005)
+- [x] C9: `transition` acepta el ticket de pantalla con una `x-e2e-visual` nueva, posterior al punto, que cita «claro, oscuro, 390» (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C10: `transition` acepta un ticket que solo cita rutas de backend sin evidencia visual (R-CTX-005)
+- [x] C10: `transition` acepta un ticket que solo cita rutas de backend sin evidencia visual (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C11: Sin `e2e-visual-paths` declarado, `transition` acepta el ticket que cita rutas de pantalla sin evidencia visual (R-CTX-005)
+- [x] C11: Sin `e2e-visual-paths` declarado, `transition` acepta el ticket que cita rutas de pantalla sin evidencia visual (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C12: `runAutonomous` se detiene con `verification-failed` ante un ticket de pantalla sin verificación, con el ticket todavía en `in_progress` (R-CTX-005)
+- [x] C12: `runAutonomous` se detiene con `verification-failed` ante un ticket de pantalla sin verificación, con el ticket todavía en `in_progress` (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C13: `closeDelegated` devuelve una parada ante un ticket de pantalla sin verificación, con el ticket todavía en `in_progress` (R-CTX-005)
+- [x] C13: `closeDelegated` devuelve una parada ante un ticket de pantalla sin verificación, con el ticket todavía en `in_progress` (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C14: `referencias/subagentes-por-fase.md` manda verificar un ticket de pantalla antes de `awaiting_user_tests` con un subagente del rol `agent-verification` (R-CTX-005)
+- [x] C14: `referencias/subagentes-por-fase.md` manda verificar un ticket de pantalla antes de `awaiting_user_tests` con un subagente del rol `agent-verification` (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C15: La referencia manda anexar esa evidencia `x-e2e-visual` en el worktree del ticket (R-CTX-005)
+- [x] C15: La referencia manda anexar esa evidencia `x-e2e-visual` en el worktree del ticket (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C16: La referencia manda repetir las capturas tras devolver un defecto como punto al subagente de implementación (R-CTX-005)
+- [x] C16: La referencia manda repetir las capturas tras devolver un defecto como punto al subagente de implementación (R-CTX-005)
       <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
-- [ ] C17: La copia de `.valmen/skills/corrida-orquestada/` es idéntica al catálogo, referencias incluidas (R-CTX-005)
+- [x] C17: La copia de `.valmen/skills/corrida-orquestada/` es idéntica al catálogo, referencias incluidas (R-CTX-005)
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -->
-- [ ] C18: `skills/corrida-orquestada/SKILL.md` no pasa de 6335 bytes (R-CTX-005)
+- [x] C18: `skills/corrida-orquestada/SKILL.md` no pasa de 6335 bytes (R-CTX-005)
       <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
-- [ ] C19: Las pruebas existentes que nombra el comando de este criterio pasan sin editarse (R-CTX-005)
+- [x] C19: Las pruebas existentes que nombra el comando de este criterio pasan sin editarse (R-CTX-005)
       <!-- test: npx vitest run tests/next-step.test.ts tests/transitions.test.ts tests/e2e-visual-por-ticket.test.ts tests/code-review-exigida-entregas.test.ts tests/skill-corrida-e2e-visual.test.ts -->
-- [ ] C20: El monorepo compila sin errores de tipos (R-CTX-005)
+- [x] C20: El monorepo compila sin errores de tipos (R-CTX-005)
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -144,11 +144,19 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan: `verificacionDePantallaPendiente` en `packages/engine/src/e2e-visual.ts`; rechazo de `transition` a `awaiting_user_tests` (`packages/engine/src/transition.ts`); paso «verificación de pantalla» con su alto en `packages/engine/src/next-step.ts`; parada `verification-failed` en `packages/engine/src/autonomous-run.ts` y en `packages/cli/src/delegation.ts`; párrafo nuevo en `skills/corrida-orquestada/referencias/subagentes-por-fase.md`. `valmen sync` no copia a `.valmen/skills/`: la referencia se copió a mano y `diff -r` queda idéntico. `SKILL.md` sin cambios (6314 B). Pruebas primero: sin la producción fallan 9 de 14 (C9 y las de regresión C5, C10, C11 pasan antes y después, como fija el plan).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (worktree del ticket). Requisitos de ambiente: Node 24, sin red.
+
+- `npx vitest run tests/verificador-pantallas.test.ts` — esperado: 14 en verde (C1–C16).
+- `npx vitest run tests/skill-corrida-relevo-retomar.test.ts` — esperado: en verde (C17).
+- `npx vitest run tests/solapa-suite-sprint.test.ts` — esperado: en verde (C18).
+- `npx vitest run tests/next-step.test.ts tests/transitions.test.ts tests/e2e-visual-por-ticket.test.ts tests/code-review-exigida-entregas.test.ts tests/skill-corrida-e2e-visual.test.ts` — esperado: en verde sin editar (C19).
+- `npx tsc --build tsconfig.build.json` — esperado: sin errores (C20).
+
+Validación manual: ninguna; el ticket no toca interfaz.
 
 ## QA
 
@@ -268,6 +276,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:27:22.022Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:30:14.362Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

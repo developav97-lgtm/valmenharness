@@ -85,3 +85,61 @@ export function evidenciaVisual(doc: ParsedTicket): EvidenciaVisual | null {
     faltan: CAPTURAS.filter((c) => !minusculas.includes(c.cita)).map((c) => c.nombre),
   };
 }
+
+/**
+ * La verificación de pantalla que un ticket de pantalla debe traer antes de entregarse
+ * (R-CTX-005): `null` si no aplica (sin `e2e-visual-paths` o sin rutas de interfaz) o si ya está;
+ * si no, las rutas y el motivo. Vigente es la última `x-e2e-visual` con las tres capturas y anexada
+ * después del último punto agregado.
+ */
+export function verificacionDePantallaPendiente(
+  root: string,
+  doc: ParsedTicket,
+): { rutas: string[]; motivo: string } | null {
+  const patrones = patronesDeE2EVisual(root);
+  if (patrones.length === 0) return null;
+  const rutas = rutasDeInterfaz(doc, patrones);
+  if (rutas.length === 0) return null;
+  const listado = rutas.map((r) => `\`${r}\``).join(", ");
+  const evidencia = evidenciaVisual(doc);
+  if (evidencia === null) {
+    return {
+      rutas,
+      motivo:
+        `El ticket toca la interfaz (${listado}) y falta la verificación de pantalla de un ` +
+        "subagente `agent-verification`: evidencia `x-e2e-visual` con capturas en tema claro, " +
+        "tema oscuro y 390 px.",
+    };
+  }
+  if (evidencia.faltan.length > 0) {
+    return {
+      rutas,
+      motivo:
+        `La última evidencia \`${KIND_E2E_VISUAL}\` no cita ${evidencia.faltan.join(", ")}: ` +
+        `repite las capturas de ${listado} en tema claro, tema oscuro y 390 px.`,
+    };
+  }
+  const eventos = (doc.blocks.Eventos ?? []) as readonly { action?: unknown; details?: unknown }[];
+  const evidencias = (doc.blocks.Evidencia ?? []).filter((e) => e["kind"] === KIND_E2E_VISUAL);
+  const idUltima = String(evidencias[evidencias.length - 1]?.["id"] ?? "");
+  let posEvidencia = -1;
+  let posPunto = -1;
+  let punto = "";
+  eventos.forEach((evento, i) => {
+    const detalle = String(evento.details ?? "");
+    if (evento.action === "evidence-added" && detalle.includes(idUltima)) posEvidencia = i;
+    if (evento.action === "point-added") {
+      posPunto = i;
+      punto = /POINT-\d{3}/.exec(detalle)?.[0] ?? "un punto";
+    }
+  });
+  if (posPunto > posEvidencia) {
+    return {
+      rutas,
+      motivo:
+        `Se agregó ${punto} después de la última verificación de pantalla: repite las capturas ` +
+        `de ${listado} en tema claro, tema oscuro y 390 px y anexa una evidencia \`${KIND_E2E_VISUAL}\` nueva.`,
+    };
+  }
+  return null;
+}

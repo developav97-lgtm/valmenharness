@@ -28,6 +28,8 @@ El E2E de la feature (`referencias/cierre.md` §1) y el E2E visual (§2) los nav
 
 Sin ambiente de pruebas declarado no se lanza: queda para la persona. Al terminar, el orquestador lee solo su informe y la ruta de la evidencia, no las capturas ni el recorrido. El `valmen add-evidence` de esa verificación lo corre el orquestador, en el checkout principal, citando las rutas del informe; el subagente no anexa evidencia.
 
+Un ticket de pantalla (con `e2e-visual-paths` y rutas de interfaz en su plan) se verifica antes de `awaiting_user_tests`, y no después: cuando el subagente de implementación se detiene en el alto «verificación de pantalla», el orquestador lanza un subagente nuevo del rol `agent-verification` con ese brief. La evidencia `x-e2e-visual` de esa verificación se anexa en el worktree del ticket, para que viaje en su commit y `transition` la vea. Un defecto vuelve como punto al subagente de implementación y, corregido, las capturas se repiten; una evidencia anterior al punto no vale. Sin ambiente de pruebas el ticket queda en `in_progress` para una persona.
+
 ## Registrar la transcripción de cada subagente
 
 Al recibir el `agentId` de un subagente, el orquestador registra su transcripción en la fase que hizo: `valmen delegation transcript --id <ID> --phase analysis|plan|implementation --subagent-id <agentId>`. Solo guarda la referencia `<madre>/agent-<id>` en `fases.jsonl`; con ella el cierre (`valmen close`, `delegation close`) escribe una entrada con números por subagente en `## Consumo de IA` y no un `manual:`. El subagente no registra su propio consumo: no ve su transcripción mientras corre. Sin transcripción utilizable el comando sale con error y el cierre cae al `manual:`.

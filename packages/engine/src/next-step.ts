@@ -51,6 +51,7 @@ import { motivoDeArbolNoVigente } from "./arbol-probado.js";
 import { POLITICA_POR_DEFECTO_ID } from "./approval-authorization.js";
 import { elegibilidadDeAprobacion } from "./approval-eligibility.js";
 import { type RegistryPaths, codeReviewExigida } from "./discovery.js";
+import { verificacionDePantallaPendiente } from "./e2e-visual.js";
 import { e2ePropioPendiente, textoDelPasoE2EPropio } from "./e2e-ticket.js";
 import { aprobacionDePlanVigente } from "./plan-approval.js";
 import { currentReceipts, veredictoDeCompuerta } from "./receipts.js";
@@ -470,12 +471,19 @@ export function computeNextStep(
         noHacer: [NO_GIT_NI_ALCANCE],
       };
 
+      const pantalla = verificacionDePantallaPendiente(paths.root, ticket);
       if (mecanica === undefined) {
         return paso(
           "implementación y verificación",
           [
             "Implementa el plan aprobado paso por paso y corre las pruebas de los criterios.",
             `Deja el ticket terminado (criterios, \`## Pruebas\` e \`## Implementación\` al día) y corre ${comando}.`,
+            ...(pantalla === null
+              ? []
+              : [
+                  "Es un ticket de pantalla: antes de entregar lo verifica un subagente " +
+                    "`agent-verification` (lo lanza el orquestador).",
+                ]),
             `Si pasa, ${entregar}.`,
           ],
           base,
@@ -508,6 +516,28 @@ export function computeNextStep(
       const motivoDeArbol = motivoDeArbolNoVigente(mecanica, paths, id, "qa-mechanical");
       if (motivoDeArbol !== null) {
         return paso("verificación", [motivoDeArbol], base);
+      }
+      // Un ticket de pantalla se verifica en el navegador antes de entregar (R-CTX-005).
+      if (pantalla !== null) {
+        return paso(
+          "verificación de pantalla",
+          [
+            pantalla.motivo,
+            "Un subagente nuevo del rol `agent-verification` (el alias de la fila `verification` de " +
+              `«Modelos por fase») revisa cada pantalla (${pantalla.rutas.join(", ")}) contra ` +
+              "`### Referencias de diseño` en tema claro, tema oscuro y 390 px.",
+            `Anexa la evidencia en el worktree del ticket: \`valmen add-evidence --id ${id} --kind x-e2e-visual ` +
+              '--description "claro: <ruta>; oscuro: <ruta>; 390 px: <ruta>"`.',
+            "Un defecto se registra como punto y vuelve a implementación; después se repiten las capturas.",
+            `Con la verificación al día, ${entregar}.`,
+          ],
+          {
+            ...base,
+            alto:
+              "la verificación de pantalla la lanza el orquestador: si eres el subagente de " +
+              "implementación, entrega aquí tu informe.",
+          },
+        );
       }
       // Con `code-review: exigida` la revisión del diff va antes de entregar (R-REV-004): la misma
       // lectura que impone `transition`.
