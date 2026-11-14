@@ -1503,7 +1503,7 @@ export function armarParte(request: BriefRequest): BriefInput {
       fases: [...porFase.entries()].map(([fase, lista]) => ({
         fase,
         sesiones: lista.length,
-        modelos: [...new Set(lista.map((s2) => s2.modelo))],
+        modelos: [...new Set(lista.map((s2) => s2.modelo).filter((m) => m !== ""))],
         duracionMs: lista.reduce((total, s2) => total + s2.duracionMs, 0),
         // La suma de lo que el cliente reportó (costo equivalente, no factura); si ninguna sesión
         // lo reportó queda null y el parte dice «sin reportar»: no se inventa.

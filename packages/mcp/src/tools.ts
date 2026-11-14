@@ -122,6 +122,7 @@ import {
   resolveAuthorizedProject,
   EXECUTION_ACTIVITY_STATES,
   type ExecutionActivityState,
+  anotarFaseTrasTransicion,
 } from "@valmen/engine";
 import { GATES, gateFor, gateById, SIN_INTERFAZ } from "@valmen/gate";
 import {
@@ -3717,6 +3718,10 @@ async function ejecutarHerramienta(
           to,
           reason: texto(args, "motivo", false),
         });
+
+        // La fila medida de la fase que este movimiento cierra (R-MED-001).
+        const { aviso: avisoDeFase } = anotarFaseTrasTransicion(paths, id, to);
+        if (avisoDeFase !== null) process.stderr.write(`${avisoDeFase}\n`);
 
         // Cerrar guarda el consumo en el ticket, igual que desde el CLI y desde la
         // pantalla: el ticket tiene que poder auditarse cuando la contabilidad del

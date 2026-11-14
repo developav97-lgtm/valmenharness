@@ -1884,6 +1884,8 @@ export async function handleApi(
       for (const registro of registros) {
         if (
           registro.fase === fase.fase &&
+          // La fila medida no trae modelo: no dice cuál se usó (R-MED-001).
+          registro.modelo !== "" &&
           (ultimo === null || registro.registradoEn >= ultimo.registradoEn)
         )
           ultimo = registro;
