@@ -1,1 +1,9 @@
 {"kind":"grant","id":"DEL-20261113-001","at":"2026-11-14T02:25:00.595Z","actor":"PO","quote":"Si abre la feature y ejecutemos ahora mismo","scope":{"feature":"corrida-liviana","tickets":[]}}
+{"kind":"close","ticketId":"FEATURE-CLI-CONSUMO-DESDE-TRANSCRIPCION-20261113","detail":"QA aprobado y ticket cerrado","at":"2026-11-14T04:48:45.944Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113","detail":"QA aprobado y ticket cerrado","at":"2026-11-14T04:49:13.232Z"}
+{"kind":"close","ticketId":"FEATURE-CORE-ROUTING-MODELO-POR-TIPO-20261113","detail":"QA aprobado y ticket cerrado","at":"2026-11-14T04:49:15.726Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-FASES-DURACION-REAL-20261113","detail":"QA aprobado y ticket cerrado","at":"2026-11-14T04:49:18.186Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113","detail":"QA aprobado y ticket cerrado","at":"2026-11-14T04:49:20.680Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-DELEGACION-DEPENDENCIA-INTEGRADA-20261113","detail":"QA aprobado y ticket cerrado","at":"2026-11-14T04:49:23.153Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113","detail":"QA aprobado y ticket cerrado","at":"2026-11-14T04:49:25.601Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113","detail":"QA aprobado y ticket cerrado","at":"2026-11-14T04:49:28.080Z"}

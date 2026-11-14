@@ -4,8 +4,8 @@ id: FEATURE-CORE-ROUTING-MODELO-POR-TIPO-20261113
 title: Modelo de fase por tipo de ticket y aviso del modelo del orquestador
 type: FEATURE
 module: CORE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -182,10 +182,33 @@ Validación manual para el responsable: en una copia del proyecto, agregar a `.v
 
 Desvío del plan: la línea 18 de `.valmen/skills/corrida-orquestada/SKILL.md` no se tocó. El catálogo (`skills/corrida-orquestada/SKILL.md`) ya excede el tope de 6 500 B por 141 B (cambio de otro ticket, previo a este), así que no admite la frase; la bandera queda en la ayuda de `main.ts`, como declara el plan.
 
+- Resultado del PO: Si ya hiciste las pruebas y pasaron ratifica y cierra. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: tests/routing-por-tipo.test.ts 18/18 y 567 de regresión; suite completa del sprint (2 fallos conocidos, vencidos por fecha); E2E de la feature 10/10
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-13",
+    "build_reference": "commit:be6d9cc430d7e4552ae4dbe0be51e5f334bfe492",
+    "environment": "checkout principal, Node 24, main en be6d9cc4",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-13",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Si ya hiciste las pruebas y pasaron ratifica y cierra"
+  }
+]
 ```
 
 ## Evidencia
@@ -207,6 +230,19 @@ Desvío del plan: la línea 18 de `.valmen/skills/corrida-orquestada/SKILL.md` n
     "description": ".valmen/features/corrida-liviana/e2e/e2e-feature-20261113.md: 10 de 10 flujos OK sobre un clon; no verificado: cierre sin manual: (exige confirmación del PO), evaluador cascade en R-CTX-004 (se ejerció con jev) y la etiqueta integrado de delegation finish",
     "reference": "commit:1c791c3a631df5a107967a93e38128c1d7aa7113",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-13",
+    "kind": "automated-test",
+    "description": "tests/routing-por-tipo.test.ts 18/18 y 567 de regresión; suite completa del sprint (2 fallos conocidos, vencidos por fecha); E2E de la feature 10/10",
+    "reference": "worktree:sha256:8cd1705251be13077bd53e3e622a9ba8cc23d7d36f5cea5ef23d1398efcfd5b3",
+    "point_id": null,
+    "affected_files": [
+      "packages/adapter/src/routing.ts",
+      "packages/engine/src/resume.ts",
+      "packages/cli/src/main.ts"
+    ]
   }
 ]
 ```
@@ -220,7 +256,19 @@ Desvío del plan: la línea 18 de `.valmen/skills/corrida-orquestada/SKILL.md` n
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-13",
+    "technical_summary": "Sección por-tipo: en routing.yaml que los escritores conservan, resolución del modelo con el tipo del ticket y aviso con --modelo-sesion.",
+    "functional_summary": "El modelo de cada fase se puede fijar por tipo de ticket y la corrida avisa si el orquestador no usa el del routing.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: cambio del harness, sin despliegue."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -241,6 +289,36 @@ Desvío del plan: la línea 18 de `.valmen/skills/corrida-orquestada/SKILL.md` n
     "source": "manual:subagente-implementacion-sonnet",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aee7a007a2e24bda9",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aee7a007a2e24bda9, leído de su transcripción. claude-opus-5-5: entrada 118, escritura de caché 145802, lectura de caché 7642039, salida 34119. El total incluye la caché leída.",
+    "input_tokens": 145920,
+    "output_tokens": 34119,
+    "total_tokens": 7822078,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aee7a007a2e24bda9",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aa5c3625de4ce9103",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aa5c3625de4ce9103, leído de su transcripción. claude-sonnet-5-5: entrada 110, escritura de caché 180921, lectura de caché 8035124, salida 34262. El total incluye la caché leída.",
+    "input_tokens": 181031,
+    "output_tokens": 34262,
+    "total_tokens": 8250417,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aa5c3625de4ce9103",
+    "confidence": "high",
+    "id": "CONSUMO-003"
   }
 ]
 ```
@@ -387,6 +465,96 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:13.389Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Si ya hiciste las pruebas y pasaron ratifica y cierra\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-007\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:13.883Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:14.097Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:14.291Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:14.517Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:14.808Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:14.994Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:15.176Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:15.363Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:15.546Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

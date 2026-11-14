@@ -4,8 +4,8 @@ id: FEATURE-CLI-CONSUMO-DESDE-TRANSCRIPCION-20261113
 title: El cierre lee el consumo de la transcripción del subagente
 type: FEATURE
 module: CLI
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -194,10 +194,33 @@ Corridos en el worktree: la regresión del paso 6 (7 archivos, 111 de 111 en ver
 
 Validación manual del PO: en la próxima corrida orquestada, el orquestador corre `valmen delegation transcript --id <ID> --phase implementation --subagent-id <agentId>` por cada subagente; al cerrar el ticket, `## Consumo de IA` trae una entrada `claude:<madre>/agent-<id>` con números por subagente y ninguna `manual:`.
 
+- Resultado del PO: Si ya hiciste las pruebas y pasaron ratifica y cierra. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: tests/consumo-desde-fases.test.ts 14/14; suite completa del sprint S1 (6201 pasan, 2 conocidas vencidas por fecha); E2E de la feature 10/10
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-13",
+    "build_reference": "commit:be6d9cc430d7e4552ae4dbe0be51e5f334bfe492",
+    "environment": "checkout principal, Node 24, main en be6d9cc4",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-13",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Si ya hiciste las pruebas y pasaron ratifica y cierra"
+  }
+]
 ```
 
 ## Evidencia
@@ -219,6 +242,19 @@ Validación manual del PO: en la próxima corrida orquestada, el orquestador cor
     "description": ".valmen/features/corrida-liviana/e2e/e2e-feature-20261113.md: 10 de 10 flujos OK sobre un clon; no verificado: cierre sin manual: (exige confirmación del PO), evaluador cascade en R-CTX-004 (se ejerció con jev) y la etiqueta integrado de delegation finish",
     "reference": "commit:1c791c3a631df5a107967a93e38128c1d7aa7113",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-13",
+    "kind": "automated-test",
+    "description": "tests/consumo-desde-fases.test.ts 14/14; suite completa del sprint S1 (6201 pasan, 2 conocidas vencidas por fecha); E2E de la feature 10/10",
+    "reference": "worktree:sha256:01e6e01867de7c9612d4320809c1a87327cfc741e96d5d0decc4b021c3ad178f",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/phase-transcripts.ts",
+      "packages/cli/src/delegation.ts",
+      "packages/engine/src/journey-brief.ts"
+    ]
   }
 ]
 ```
@@ -232,13 +268,56 @@ Validación manual del PO: en la próxima corrida orquestada, el orquestador cor
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-13",
+    "technical_summary": "Fila journey-phase-transcript en fases.jsonl, comando valmen delegation transcript y cierre que lee el consumo de la transcripción registrada; manual: queda como respaldo.",
+    "functional_summary": "El consumo de IA de un ticket sale de la transcripción de cada subagente, con números, en lugar de una entrada manual sin cifras.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: cambio del harness, sin despliegue."
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a2280ca8319116cd1",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a2280ca8319116cd1, leído de su transcripción. claude-opus-5-5: entrada 130, escritura de caché 352576, lectura de caché 8561220, salida 38892. El total incluye la caché leída.",
+    "input_tokens": 352706,
+    "output_tokens": 38892,
+    "total_tokens": 8952818,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a2280ca8319116cd1",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a7ea8650e1523b157",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a7ea8650e1523b157, leído de su transcripción. claude-sonnet-5-5: entrada 78, escritura de caché 174752, lectura de caché 5432278, salida 29097. El total incluye la caché leída.",
+    "input_tokens": 174830,
+    "output_tokens": 29097,
+    "total_tokens": 5636205,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a7ea8650e1523b157",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -392,6 +471,96 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:48:43.507Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Si ya hiciste las pruebas y pasaron ratifica y cierra\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"D-005\",\"EVENT-009\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:48:44.083Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:48:44.303Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:48:44.498Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:48:44.731Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:48:45.024Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:48:45.213Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:48:45.395Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:48:45.580Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:48:45.765Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

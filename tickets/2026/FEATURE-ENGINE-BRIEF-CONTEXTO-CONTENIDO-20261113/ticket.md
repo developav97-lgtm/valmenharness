@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113
 title: Brief con subagente nuevo, tabla de comandos y presupuesto de contexto
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -168,10 +168,33 @@ Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente.
 - `npx tsc --build tsconfig.build.json` → sin errores.
 - Validación manual: `valmen journey brief --id <ID>` en un ticket `approved` muestra el bloque de presupuesto.
 
+- Resultado del PO: Si ya hiciste las pruebas y pasaron ratifica y cierra. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: tests/brief-contexto-contenido.test.ts 13/13 y 595 de regresión; suite completa del sprint (2 fallos conocidos, vencidos por fecha); E2E de la feature 10/10
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-13",
+    "build_reference": "commit:be6d9cc430d7e4552ae4dbe0be51e5f334bfe492",
+    "environment": "checkout principal, Node 24, main en be6d9cc4",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-13",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Si ya hiciste las pruebas y pasaron ratifica y cierra"
+  }
+]
 ```
 
 ## Evidencia
@@ -193,6 +216,18 @@ Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente.
     "description": ".valmen/features/corrida-liviana/e2e/e2e-feature-20261113.md: 10 de 10 flujos OK sobre un clon; no verificado: cierre sin manual: (exige confirmación del PO), evaluador cascade en R-CTX-004 (se ejerció con jev) y la etiqueta integrado de delegation finish",
     "reference": "commit:1c791c3a631df5a107967a93e38128c1d7aa7113",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-13",
+    "kind": "automated-test",
+    "description": "tests/brief-contexto-contenido.test.ts 13/13 y 595 de regresión; suite completa del sprint (2 fallos conocidos, vencidos por fecha); E2E de la feature 10/10",
+    "reference": "worktree:sha256:3b1fac67142ca8565fcee690e4e9bbccf5d304f13c4a4c363cce06830f8511a8",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/journey-brief.ts",
+      "packages/mcp/src/tools.ts"
+    ]
   }
 ]
 ```
@@ -206,13 +241,56 @@ Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-13",
+    "technical_summary": "Bloque de presupuesto de contexto en el brief (150 k) con el relevo, y parámetro seccion en ver_ticket.",
+    "functional_summary": "Cada subagente sabe su tope de contexto y puede leer una sola sección del ticket.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: cambio del harness, sin despliegue."
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a002e419a258067de",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a002e419a258067de, leído de su transcripción. claude-opus-5-5: entrada 100, escritura de caché 158268, lectura de caché 5762526, salida 28216. El total incluye la caché leída.",
+    "input_tokens": 158368,
+    "output_tokens": 28216,
+    "total_tokens": 5949110,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a002e419a258067de",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aec8350a1eefadb47",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aec8350a1eefadb47, leído de su transcripción. claude-sonnet-5-5: entrada 32, escritura de caché 114040, lectura de caché 1525625, salida 10152. El total incluye la caché leída.",
+    "input_tokens": 114072,
+    "output_tokens": 10152,
+    "total_tokens": 1649849,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aec8350a1eefadb47",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -339,6 +417,96 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:23.304Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Si ya hiciste las pruebas y pasaron ratifica y cierra\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"EVENT-006\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:23.790Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:24.001Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:24.197Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:24.411Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:24.675Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:24.860Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:25.046Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:25.234Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:25.418Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

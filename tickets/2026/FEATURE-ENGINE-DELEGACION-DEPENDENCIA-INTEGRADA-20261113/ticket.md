@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-DELEGACION-DEPENDENCIA-INTEGRADA-20261113
 title: La delegación sigue con dependencias integradas y reporta lo que queda
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -162,10 +162,33 @@ Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Sin
 - Validación manual: ninguna.
 
 
+- Resultado del PO: Si ya hiciste las pruebas y pasaron ratifica y cierra. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: tests/delegacion-dependencia-integrada.test.ts 18/18 y 247 de regresión; suite completa del sprint (2 fallos conocidos, vencidos por fecha); E2E de la feature 10/10
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-13",
+    "build_reference": "commit:be6d9cc430d7e4552ae4dbe0be51e5f334bfe492",
+    "environment": "checkout principal, Node 24, main en be6d9cc4",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-13",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Si ya hiciste las pruebas y pasaron ratifica y cierra"
+  }
+]
 ```
 
 ## Evidencia
@@ -187,6 +210,19 @@ Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Sin
     "description": ".valmen/features/corrida-liviana/e2e/e2e-feature-20261113.md: 10 de 10 flujos OK sobre un clon; no verificado: cierre sin manual: (exige confirmación del PO), evaluador cascade en R-CTX-004 (se ejerció con jev) y la etiqueta integrado de delegation finish",
     "reference": "commit:1c791c3a631df5a107967a93e38128c1d7aa7113",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-13",
+    "kind": "automated-test",
+    "description": "tests/delegacion-dependencia-integrada.test.ts 18/18 y 247 de regresión; suite completa del sprint (2 fallos conocidos, vencidos por fecha); E2E de la feature 10/10",
+    "reference": "worktree:sha256:6cdd37784520344958fd9bcef39670158d8d709ea2eba609150a958fed38cefd",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/delegation.ts",
+      "packages/engine/src/limpieza.ts",
+      "packages/cli/src/delegation.ts"
+    ]
   }
 ]
 ```
@@ -200,13 +236,56 @@ Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Sin
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-13",
+    "technical_summary": "El cierre delegado deja en qa_approved al ticket con dependencia sin cerrar y lo retoma después; delegation finish lista worktrees y libera reservas huérfanas.",
+    "functional_summary": "La delegación ya no se corta por una dependencia entregada e integrada y al cerrar dice qué worktrees quedan.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: cambio del harness, sin despliegue."
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-ad048a6cde734e621",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-ad048a6cde734e621, leído de su transcripción. claude-opus-5-5: entrada 132, escritura de caché 145783, lectura de caché 8338911, salida 30316. El total incluye la caché leída.",
+    "input_tokens": 145915,
+    "output_tokens": 30316,
+    "total_tokens": 8515142,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-ad048a6cde734e621",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aacd34d07d7609839",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aacd34d07d7609839, leído de su transcripción. claude-sonnet-5-5: entrada 56, escritura de caché 171566, lectura de caché 3593626, salida 25629. El total incluye la caché leída.",
+    "input_tokens": 171622,
+    "output_tokens": 25629,
+    "total_tokens": 3790877,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aacd34d07d7609839",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -333,6 +412,96 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:20.827Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Si ya hiciste las pruebas y pasaron ratifica y cierra\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"EVENT-006\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:21.315Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:21.526Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:21.720Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:21.939Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:22.227Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:22.415Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:22.599Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:22.786Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:22.971Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113
 title: Guion único de pruebas del PO por sprint con registro en lote
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -139,10 +139,33 @@ Pendiente.
 - Requisitos de ambiente: Node 24, dependencias instaladas; sin red.
 - Pruebas existentes cambiadas a propósito (plan, paso 7): `tests/mcp-server.test.ts`, `tests/mcp-anotaciones.test.ts` (catálogo 57 herramientas, `guion_pruebas_po` de solo lectura) y `tests/journey-ola-cli.test.ts` (texto de «journey admite»).
 
+- Resultado del PO: Si ya hiciste las pruebas y pasaron ratifica y cierra. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: tests/guion-pruebas-po.test.ts y 185 pruebas del ticket en verde; suite completa del sprint (2 fallos conocidos, vencidos por fecha); E2E de la feature 10/10
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-13",
+    "build_reference": "commit:be6d9cc430d7e4552ae4dbe0be51e5f334bfe492",
+    "environment": "checkout principal, Node 24, main en be6d9cc4",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-13",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Si ya hiciste las pruebas y pasaron ratifica y cierra"
+  }
+]
 ```
 
 ## Evidencia
@@ -164,6 +187,19 @@ Pendiente.
     "description": ".valmen/features/corrida-liviana/e2e/e2e-feature-20261113.md: 10 de 10 flujos OK sobre un clon; no verificado: cierre sin manual: (exige confirmación del PO), evaluador cascade en R-CTX-004 (se ejerció con jev) y la etiqueta integrado de delegation finish",
     "reference": "commit:1c791c3a631df5a107967a93e38128c1d7aa7113",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-13",
+    "kind": "automated-test",
+    "description": "tests/guion-pruebas-po.test.ts y 185 pruebas del ticket en verde; suite completa del sprint (2 fallos conocidos, vencidos por fecha); E2E de la feature 10/10",
+    "reference": "worktree:sha256:1dc74622996f3586cda7f6905efb04591b160b94689dd2d5a5d3af68e2dea018",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/guion-pruebas.ts",
+      "packages/cli/src/journey-guion.ts",
+      "packages/mcp/src/tools.ts"
+    ]
   }
 ]
 ```
@@ -177,13 +213,56 @@ Pendiente.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-13",
+    "technical_summary": "journey tests-guide arma un guion único por sprint o delegación y journey tests-result registra el resultado en lote con la frase del PO; el lote se niega en sesión desatendida.",
+    "functional_summary": "El PO prueba una vez por sprint con un solo guion y declara el resultado de varios tickets a la vez.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: cambio del harness, sin despliegue."
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a4bea844e920104ff",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a4bea844e920104ff, leído de su transcripción. claude-opus-5-5: entrada 166, escritura de caché 153315, lectura de caché 10925914, salida 34377. El total incluye la caché leída.",
+    "input_tokens": 153481,
+    "output_tokens": 34377,
+    "total_tokens": 11113772,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a4bea844e920104ff",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a7b5bca4b559ce8f6",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a7b5bca4b559ce8f6, leído de su transcripción. claude-sonnet-5-5: entrada 70, escritura de caché 125394, lectura de caché 4565371, salida 27251. El total incluye la caché leída.",
+    "input_tokens": 125464,
+    "output_tokens": 27251,
+    "total_tokens": 4718086,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a7b5bca4b559ce8f6",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -346,6 +425,96 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:18.347Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Si ya hiciste las pruebas y pasaron ratifica y cierra\",\"source\":\"cli\",\"ratifica\":[\"EVENT-003\",\"D-001\",\"D-002\",\"D-003\",\"EVENT-010\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:18.836Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:19.052Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:19.244Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:19.468Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:19.759Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:19.939Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:20.124Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:20.308Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:20.491Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

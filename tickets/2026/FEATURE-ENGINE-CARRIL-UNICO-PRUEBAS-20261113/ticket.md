@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113
 title: Carril único de pruebas pesadas y tope de subagentes simultáneos
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -199,10 +199,33 @@ Directorio: raíz del worktree. Ambiente: Node 24, `npm run build` para la valid
 
 Validación manual del PO: con `test-lane: [node]` en un proyecto de prueba, dos terminales con `valmen test-lane run -- node -e "setTimeout(()=>{},5000)"` a la vez: la segunda espera a la primera; `valmen journey next --wave` en esta máquina (8 GB) sin tope declarado dice «tope de 2 simultáneos» y de dónde sale.
 
+- Resultado del PO: Si ya hiciste las pruebas y pasaron ratifica y cierra. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: tests/carril-pruebas.test.ts y tests/ola-tope-memoria.test.ts en verde; suite completa del sprint (2 fallos conocidos, vencidos por fecha); E2E de la feature 10/10
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-13",
+    "build_reference": "commit:be6d9cc430d7e4552ae4dbe0be51e5f334bfe492",
+    "environment": "checkout principal, Node 24, main en be6d9cc4",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-13",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Si ya hiciste las pruebas y pasaron ratifica y cierra"
+  }
+]
 ```
 
 ## Evidencia
@@ -224,6 +247,19 @@ Validación manual del PO: con `test-lane: [node]` en un proyecto de prueba, dos
     "description": ".valmen/features/corrida-liviana/e2e/e2e-feature-20261113.md: 10 de 10 flujos OK sobre un clon; no verificado: cierre sin manual: (exige confirmación del PO), evaluador cascade en R-CTX-004 (se ejerció con jev) y la etiqueta integrado de delegation finish",
     "reference": "commit:1c791c3a631df5a107967a93e38128c1d7aa7113",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-13",
+    "kind": "automated-test",
+    "description": "tests/carril-pruebas.test.ts y tests/ola-tope-memoria.test.ts en verde; suite completa del sprint (2 fallos conocidos, vencidos por fecha); E2E de la feature 10/10",
+    "reference": "worktree:sha256:f92de368ea8c4d12044ac73df1b6fbc969203839a71a2cf6c9809f5ef2ec568a",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/test-lane.ts",
+      "packages/engine/src/journey-wave.ts",
+      "packages/gate-command/src/command.ts"
+    ]
   }
 ]
 ```
@@ -237,7 +273,19 @@ Validación manual del PO: con `test-lane: [node]` en un proyecto de prueba, dos
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-13",
+    "technical_summary": "Candado único fuera del worktree (test-lane), comando valmen test-lane run y tope de la ola por tope declarado o por memoria; --concurrency explícito solo se recorta contra un tope declarado (D-006).",
+    "functional_summary": "Las pruebas pesadas corren de a una en toda la máquina y la ola no lanza más subagentes de los que la memoria aguanta.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: cambio del harness, sin despliegue."
+  }
+]
 ```
 
 ## Consumo de IA
@@ -258,6 +306,51 @@ Validación manual del PO: con `test-lane: [node]` en un proyecto de prueba, dos
     "source": "manual:subagente-implementacion-alineacion-d006",
     "confidence": "low",
     "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a92d8e4dd41e5a945",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a92d8e4dd41e5a945, leído de su transcripción. claude-opus-5-5: entrada 118, escritura de caché 304671, lectura de caché 7342145, salida 35543. El total incluye la caché leída.",
+    "input_tokens": 304789,
+    "output_tokens": 35543,
+    "total_tokens": 7682477,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-a92d8e4dd41e5a945",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-acbcc4720da14324a",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-acbcc4720da14324a, leído de su transcripción. claude-sonnet-5-5: entrada 158, escritura de caché 191147, lectura de caché 13489981, salida 47551. El total incluye la caché leída.",
+    "input_tokens": 191305,
+    "output_tokens": 47551,
+    "total_tokens": 13728837,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-acbcc4720da14324a",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": "9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aa62aa1d9eeb65c2a",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aa62aa1d9eeb65c2a, leído de su transcripción. claude-sonnet-5-5: entrada 40, escritura de caché 76077, lectura de caché 1947649, salida 9244. El total incluye la caché leída.",
+    "input_tokens": 76117,
+    "output_tokens": 9244,
+    "total_tokens": 2033010,
+    "estimated_cost_usd": null,
+    "source": "claude:9599b495-a511-43fd-8ea5-e99b5a0976d8/agent-aa62aa1d9eeb65c2a",
+    "confidence": "high",
+    "id": "CONSUMO-004"
   }
 ]
 ```
@@ -467,6 +560,105 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:10.657Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Si ya hiciste las pruebas y pasaron ratifica y cierra\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"D-005\",\"EVENT-009\",\"D-006\",\"EVENT-017\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:11.146Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:11.372Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:11.594Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:11.797Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:12.032Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:12.317Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:12.501Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:12.685Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:12.865Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:49:13.049Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
