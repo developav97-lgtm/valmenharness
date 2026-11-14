@@ -359,6 +359,8 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
       },
       brief: { conValor: ["--id", "--cliente", "--project", "--out"] },
       handoff: { conValor: ["--id", "--project", "--to"], booleanas: ["--saved"] },
+      "tests-guide": { conValor: ["--feature", "--sprint", "--delegacion", "--project"] },
+      "tests-result": { conValor: ["--actor", "--from", "--project"] },
       report: { conValor: ["--id", "--project"] },
       "notify-plans": { conValor: ["--project", "--journey", "--to"] },
       "approve-eligible": { conValor: ["--journey", "--project"] },

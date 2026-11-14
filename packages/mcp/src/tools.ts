@@ -58,6 +58,10 @@ import {
   completeFeature,
   grantDelegation,
   resolveDelegation,
+  armarGuionDePruebas,
+  renderGuionDePruebas,
+  ticketsDeLaDelegacion,
+  ticketsDelSprint,
   writeFeatureVerify,
   detachTicketFromFeature,
   renderAttachedTicket,
@@ -2128,6 +2132,24 @@ const DEFINICIONES: readonly ToolDefinition[] = [
     }),
   },
   {
+    name: "guion_pruebas_po",
+    annotations: SOLO_LEE,
+    title: "Guion único de pruebas del PO",
+    description:
+      "Arma el guion de pruebas del PO: los pasos de los tickets de un sprint de una feature " +
+      "(`feature` y `sprint`) o del alcance de una delegación (`delegacion`) que están en " +
+      "`awaiting_user_tests`, agrupados por módulo y sin repetir los pasos que varios tickets " +
+      "comparten. Solo lee: el resultado del PO se registra con `valmen journey tests-result`, " +
+      "no con una herramienta.",
+    inputSchema: conRoot({
+      properties: {
+        feature: { type: "string", description: "El slug de la feature; va con `sprint`." },
+        sprint: { type: "string", description: "El id del sprint, por ejemplo S1." },
+        delegacion: { type: "string", description: "El identificador DEL-…; alternativa a feature y sprint." },
+      },
+    }),
+  },
+  {
     name: "ver_delegacion",
     annotations: SOLO_LEE,
     title: "Ver dónde va una delegación y qué ticket sigue",
@@ -3503,6 +3525,20 @@ async function ejecutarHerramienta(
           actor: texto(args, "actor", false),
         });
         return bien(`Delegación ${d.id} registrada en .valmen/delegations/${d.id}.jsonl.`);
+      }
+
+      case "guion_pruebas_po": {
+        const feature = texto(args, "feature", false);
+        const sprint = texto(args, "sprint", false);
+        const delegacion = texto(args, "delegacion", false);
+        const porSprint = feature !== undefined && sprint !== undefined;
+        if (porSprint === (delegacion !== undefined)) {
+          return mal("Pasa `feature` y `sprint`, o `delegacion` (una de las dos formas).");
+        }
+        const ids = porSprint
+          ? ticketsDelSprint(paths.root, feature, sprint)
+          : ticketsDeLaDelegacion(paths, delegacion as string);
+        return bien(renderGuionDePruebas(armarGuionDePruebas({ paths, ticketIds: ids })));
       }
 
       case "ver_delegacion": {

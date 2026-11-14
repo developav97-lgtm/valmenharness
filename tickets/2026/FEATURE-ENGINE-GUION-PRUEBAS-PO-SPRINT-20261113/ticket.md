@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113
 title: Guion único de pruebas del PO por sprint con registro en lote
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -75,45 +75,45 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: `journey tests-guide --feature <slug> --sprint <id>` incluye solo los tickets de ese sprint que están en awaiting_user_tests.
+- [x] C1: `journey tests-guide --feature <slug> --sprint <id>` incluye solo los tickets de ese sprint que están en awaiting_user_tests.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C1:" -->
-- [ ] C2: Con `--delegacion <DEL-…>` el guion incluye los tickets del alcance de la delegación que están en awaiting_user_tests.
+- [x] C2: Con `--delegacion <DEL-…>` el guion incluye los tickets del alcance de la delegación que están en awaiting_user_tests.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C2:" -->
-- [ ] C3: El guion agrupa los pasos bajo el module de cada ticket.
+- [x] C3: El guion agrupa los pasos bajo el module de cada ticket.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C3:" -->
-- [ ] C4: Un paso repetido en tres tickets del mismo módulo aparece una sola vez en el guion.
+- [x] C4: Un paso repetido en tres tickets del mismo módulo aparece una sola vez en el guion.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C4:" -->
-- [ ] C5: Cada paso del guion nombra los identificadores de los tickets que lo cubren.
+- [x] C5: Cada paso del guion nombra los identificadores de los tickets que lo cubren.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C5:" -->
-- [ ] C6: Un sprint sin tickets en awaiting_user_tests responde que no hay nada que probar con código de salida 0.
+- [x] C6: Un sprint sin tickets en awaiting_user_tests responde que no hay nada que probar con código de salida 0.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C6:" -->
-- [ ] C7: Armar el guion deja los archivos de los tickets idénticos byte a byte.
+- [x] C7: Armar el guion deja los archivos de los tickets idénticos byte a byte.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C7:" -->
-- [ ] C8: Un contrato de pruebas con un secreto se omite del guion nombrando el tipo de hallazgo.
+- [x] C8: Un contrato de pruebas con un secreto se omite del guion nombrando el tipo de hallazgo.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C8:" -->
-- [ ] C9: La herramienta MCP `guion_pruebas_po` devuelve el mismo texto que el CLI para el mismo sprint.
+- [x] C9: La herramienta MCP `guion_pruebas_po` devuelve el mismo texto que el CLI para el mismo sprint.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C9:" -->
-- [ ] C10: La herramienta `guion_pruebas_po` se declara de solo lectura.
+- [x] C10: La herramienta `guion_pruebas_po` se declara de solo lectura.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C10:" -->
-- [ ] C11: `journey tests-result --actor <PO> --from <archivo>` anota en cada ticket que pasó la línea «Resultado del PO: pasaron» con su frase literal.
+- [x] C11: `journey tests-result --actor <PO> --from <archivo>` anota en cada ticket que pasó la línea «Resultado del PO: pasaron» con su frase literal.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C11:" -->
-- [ ] C12: Cada ticket con resultado declarado en el archivo pasa a in_qa.
+- [x] C12: Cada ticket con resultado declarado en el archivo pasa a in_qa.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C12:" -->
-- [ ] C13: El ticket declarado con fallo queda con un punto open cuyo actual es la frase del PO.
+- [x] C13: El ticket declarado con fallo queda con un punto open cuyo actual es la frase del PO.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C13:" -->
-- [ ] C14: Un ticket en awaiting_user_tests sin entrada en el archivo queda sin cambios.
+- [x] C14: Un ticket en awaiting_user_tests sin entrada en el archivo queda sin cambios.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C14:" -->
-- [ ] C15: Un archivo con una entrada sin frase sale con error sin escribir en ningún ticket.
+- [x] C15: Un archivo con una entrada sin frase sale con error sin escribir en ningún ticket.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C15:" -->
-- [ ] C16: Con VALMEN_UNATTENDED el registro en lote se niega sin escribir en ningún ticket.
+- [x] C16: Con VALMEN_UNATTENDED el registro en lote se niega sin escribir en ningún ticket.
       <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C16:" -->
-- [ ] C17: El catálogo MCP no expone ninguna herramienta que registre el resultado del PO en lote.
+- [x] C17: El catálogo MCP no expone ninguna herramienta que registre el resultado del PO en lote.
       <!-- test: npx vitest run tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts -->
-- [ ] C18: Regresión: `journey handoff` arma el parte de la jornada como antes.
+- [x] C18: Regresión: `journey handoff` arma el parte de la jornada como antes.
       <!-- test: npx vitest run tests/jornada-handoff.test.ts -->
-- [ ] C19: Regresión: el resultado de las pruebas por ticket desde «Te toca» se anota como antes.
+- [x] C19: Regresión: el resultado de las pruebas por ticket desde «Te toca» se anota como antes.
       <!-- test: npx vitest run tests/turno-ticket.test.ts -->
-- [ ] C20: Regresión: un subcomando desconocido de `journey` sale con EXIT_SCHEMA listando los subcomandos admitidos.
+- [x] C20: Regresión: un subcomando desconocido de `journey` sale con EXIT_SCHEMA listando los subcomandos admitidos.
       <!-- test: npx vitest run tests/journey-ola-cli.test.ts -->
 
 ## Puntos
@@ -128,7 +128,16 @@ Pendiente.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del worktree del ticket, con `node_modules`.
+- `npx vitest run tests/guion-pruebas-po.test.ts`: 16 pruebas pasan (C1–C16: guion, delegación, módulos, deduplicación, secretos, MCP de solo lectura, registro en lote).
+- `npx vitest run tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts`: pasan; el catálogo suma `guion_pruebas_po` y no expone herramienta de lote (C17).
+- `npx vitest run tests/jornada-handoff.test.ts`: pasan (C18, regresión de `journey handoff`).
+- `npx vitest run tests/turno-ticket.test.ts`: pasan (C19, regresión de «Te toca»).
+- `npx vitest run tests/journey-ola-cli.test.ts`: pasan (C20, `journey` desconocido lista los subcomandos).
+- `npx tsc -p tsconfig.json --noEmit`: sin errores en los archivos del ticket (los errores de otras pruebas ya existían).
+- Validación manual: con un sprint con tickets en awaiting_user_tests, `valmen journey tests-guide --feature <slug> --sprint <id>` imprime el guion por módulo; `valmen journey tests-result --actor <tu nombre> --from <archivo.json>` con `[{"id":"…","resultado":"pasaron","frase":"…"}]` pasa cada ticket a in_qa.
+- Requisitos de ambiente: Node 24, dependencias instaladas; sin red.
+- Pruebas existentes cambiadas a propósito (plan, paso 7): `tests/mcp-server.test.ts`, `tests/mcp-anotaciones.test.ts` (catálogo 57 herramientas, `guion_pruebas_po` de solo lectura) y `tests/journey-ola-cli.test.ts` (texto de «journey admite»).
 
 ## QA
 
@@ -275,6 +284,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:43:28.700Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:47:27.982Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

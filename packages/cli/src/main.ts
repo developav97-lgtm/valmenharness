@@ -58,6 +58,7 @@ import {
   validateOne,
 } from "./commands.js";
 import { journeyHandoffCommand } from "./journey-handoff.js";
+import { journeyTestsGuideCommand, journeyTestsResultCommand } from "./journey-guion.js";
 import { journeyReportCommand } from "./journey-report.js";
 import { cleanupCommand } from "./limpieza.js";
 import { journeyWorktreeCommand } from "./worktree.js";
@@ -302,6 +303,14 @@ Comandos:
                             El parte final de la corrida: qué probar y cómo en cada ticket
                             que espera tus pruebas, los cerrados por política y los sin
                             entregar. Lo guarda y cierra la jornada (journey-closed); con --to lo envía una vez.
+  journey tests-guide (--feature <slug> --sprint <id> | --delegacion <DEL-…>) [--project <id>]
+                            El guion único de pruebas del PO: los pasos de los tickets del sprint (o
+                            de la delegación) que esperan tus pruebas, por módulo y sin repetir los
+                            que varios tickets comparten. Solo lectura.
+  journey tests-result --actor <PO> --from <archivo.json> [--project <id>]
+                            Registra en lote lo que declaraste: una lista de {id, resultado
+                            (pasaron|fallo|omitir), frase}. Cada ticket anota tu resultado y pasa a
+                            in_qa; un fallo abre un punto. Una sesión desatendida no puede.
   journey report --id <jornada> [--project <id>]
                             El reporte final de la corrida: qué quedó implementado, cómo funciona,
                             cómo revisarlo, las decisiones del agente, los REVIEW resueltos y lo que
@@ -2189,32 +2198,40 @@ export async function run(argv: readonly string[]): Promise<number> {
                   ? journeyHandoffCommand(options.flags, {
                       root: resolvePaths(options).root,
                     })
-                  : rest[0] === "report"
-                    ? journeyReportCommand(options.flags, {
+                  : rest[0] === "tests-guide"
+                    ? journeyTestsGuideCommand(options.flags, {
                         root: resolvePaths(options).root,
                       })
-                    : rest[0] === "install-trigger"
-                      ? journeyInstallTriggerCommand(options.flags)
-                      : rest[0] === "notify-plans"
-                        ? journeyNotifyPlansCommand(options.flags)
-                        : rest[0] === "approve-eligible"
-                          ? journeyApproveEligibleCommand(options.flags, {
-                              root: resolvePaths(options).root,
-                            })
-                          : rest[0] === "clear-stop"
-                            ? journeyClearStopCommand(options.flags)
-                            : rest[0] === "worktree"
-                              ? journeyWorktreeCommand(
-                                  resolvePaths(options),
-                                  rest.slice(1),
-                                  options.flags,
-                                )
-                              : {
-                                  stdout: "",
-                                  stderr:
-                                    "journey admite: plan, advance (solo --fase preparacion), next, brief, handoff, report, notify-plans, approve-eligible, clear-stop, worktree e install-trigger (retirado).\n",
-                                  exitCode: EXIT_SCHEMA,
-                                };
+                    : rest[0] === "tests-result"
+                      ? journeyTestsResultCommand(options.flags, {
+                          root: resolvePaths(options).root,
+                        })
+                      : rest[0] === "report"
+                        ? journeyReportCommand(options.flags, {
+                            root: resolvePaths(options).root,
+                          })
+                        : rest[0] === "install-trigger"
+                          ? journeyInstallTriggerCommand(options.flags)
+                          : rest[0] === "notify-plans"
+                            ? journeyNotifyPlansCommand(options.flags)
+                            : rest[0] === "approve-eligible"
+                              ? journeyApproveEligibleCommand(options.flags, {
+                                  root: resolvePaths(options).root,
+                                })
+                              : rest[0] === "clear-stop"
+                                ? journeyClearStopCommand(options.flags)
+                                : rest[0] === "worktree"
+                                  ? journeyWorktreeCommand(
+                                      resolvePaths(options),
+                                      rest.slice(1),
+                                      options.flags,
+                                    )
+                                  : {
+                                      stdout: "",
+                                      stderr:
+                                        "journey admite: plan, advance (solo --fase preparacion), next, brief, handoff, tests-guide, tests-result, report, notify-plans, approve-eligible, clear-stop, worktree e install-trigger (retirado).\n",
+                                      exitCode: EXIT_SCHEMA,
+                                    };
     } else if (command === "review-agent") {
       result = await reviewAgentCommand(resolvePaths(options), options.flags);
     } else if (command === "qa-shadow") {
