@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113
 title: Brief con subagente nuevo, tabla de comandos y presupuesto de contexto
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -70,27 +70,27 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código del motor y del MCP, y su veredicto cierra `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisiones del agente: D-001 el `valmen ticket show --id` del spec es el `valmen show <ID> --section` que ya existe (`packages/cli/src/command-table.ts:108`); D-002 el tope del subagente es una constante de unos 150 k para toda fase, la mitad del relevo del orquestador (`skills/corrida-orquestada/SKILL.md:57`).
+- Alcance y exclusiones: solo lo que falta de cada requisito.
+  - R-MOD-002: sin cambio de producción; ya lo hacen `packages/engine/src/journey-brief.ts:168-172` (subagente nuevo), `:198-203` (modelo y alias de la fase), `:210-218` (plan aprobado como traspaso) y `skills/corrida-orquestada/SKILL.md:26` (la skill lo repite). Se agrega una prueba del escenario entero (C1).
+  - R-CTX-001: la tabla ya está en `packages/engine/src/journey-brief.ts:246-260` con los comandos de `:294-380`, probada en `tests/journey-brief-comandos.test.ts`; falta solo la línea que nombra `valmen show <ID> --section <Sección>` (C3).
+  - R-CTX-002: falta el presupuesto entero en el brief (C4–C9) y, en la skill, qué hace el orquestador cuando un subagente vuelve por presupuesto (C10). El relevo del orquestador a unos 300 k ya está en `skills/corrida-orquestada/SKILL.md:57` y `skills/corrida-orquestada/referencias/relevo-y-retomar.md:7`.
+  - R-CTX-003: el CLI ya lo hace (`packages/cli/src/commands.ts:692-703`, probado en `tests/show-seccion.test.ts`); falta el parámetro `seccion` de `ver_ticket` (`packages/mcp/src/tools.ts:523-535`, `:2890-2913`) (C13–C16).
+  - Fuera del alcance: `skills/corrida-orquestada/SKILL.md` no se toca (6314 B, tope 6335 B que exige `tests/solapa-suite-sprint.test.ts:234-236`); no se cambia la salida de `valmen resume`, ni `next-step.ts`, ni la forma de los campos existentes de `BriefDeSubagente`; no se crea `valmen ticket show` ni una clave de configuración del tope; R-CTX-004 y R-CTX-005 son de otros tickets.
+- Pruebas existentes que cambian a propósito: ninguna. Las del brief afirman con `toContain`/`toEqual` sobre fragmentos (`tests/journey-brief-comandos.test.ts:88-102`, `tests/contexto-orquestador.test.ts:106-111`), las de la skill sobre frases que se conservan (`tests/skill-corrida-relevo-retomar.test.ts:123-202`), y las de `ver_ticket` llaman sin `seccion` (`tests/mcp-server.test.ts:460-466`, `:571-577`). Si una se pone en rojo, se detiene y se reporta en el ticket.
+- Consumidores cuyo comportamiento cambia: `journeyBriefCommand` (`packages/cli/src/commands.ts:4529-4534`) imprime el brief con el bloque nuevo en los estados lanzables; `ver_ticket` (`packages/mcp/src/tools.ts:2890-2913`) acepta `seccion`, y sin ella devuelve lo mismo. Ningún otro módulo llama a `renderBriefDeSubagente` ni a `armarBriefDeSubagente`.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo. Nuevo `tests/brief-contexto-contenido.test.ts`: con `crearEntornoOla` (`tests/helpers/ola.js`) y `writeFixtureTicket` (`tests/helpers/fixtures.js`), como `tests/journey-brief-comandos.test.ts:21-30`, arma el brief en `intake`, `analyzed`, `approved` y `planned` para C1, C3–C9; lee `skills/corrida-orquestada/referencias/relevo-y-retomar.md` para C10; con `TOOLS`/`callTool` de `packages/mcp/src/tools.js` y un ticket creado con `crear_ticket`, como `tests/mcp-server.test.ts:460-466`, llama a `ver_ticket` con `seccion` para C13–C16. Correr `npx vitest run tests/brief-contexto-contenido.test.ts` y verlas en rojo; C1 ya pasa y queda como fijación de R-MOD-002. (C1, C3–C10, C13–C16)
+  2. `packages/engine/src/journey-brief.ts`: constante exportada `PRESUPUESTO_DE_CONTEXTO_K = 150`; función `seccionDelRelevo(estado)` que da `Diagnóstico` en `intake`, `Plan` en `analyzed` e `Implementación` en `approved`, `in_progress` y `changes_requested`; campo nuevo `presupuesto: { readonly k: number; readonly seccion: string } | null` en `BriefDeSubagente`, lleno en `armarBriefDeSubagente` solo si el ticket es lanzable. (C4–C7, C9)
+  3. Mismo archivo, `renderBriefDeSubagente`: si `presupuesto` no es `null`, bloque «Presupuesto de contexto:» tras «Skills a cargar» con tres líneas: «Tope: unos 150 k de contexto en esta fase.»; «Al alcanzarlo: deja en `## <sección>` lo hecho junto con lo que falta, haz el commit WIP en la rama del worktree, termina con el informe diciendo «relevo por presupuesto»; el orquestador sigue con un subagente nuevo.»; «Para leer una sección sin abrir el ticket entero: `valmen show <ID> --section <Sección>`.» con el id puesto. (C3–C9)
+  4. `skills/corrida-orquestada/referencias/relevo-y-retomar.md`: párrafo nuevo bajo «## El relevo» que dice que un subagente que vuelve con «relevo por presupuesto» se releva con un subagente nuevo armado con `valmen journey brief --id <ID>`, sin `SendMessage` al anterior; sin tocar las frases que exigen `tests/skill-corrida-relevo-retomar.test.ts:125-179`. Después `valmen sync` copia la referencia a `.valmen/skills/` (lo exige `tests/skill-corrida-relevo-retomar.test.ts:199-202`). `SKILL.md` no se toca. (C10, C11, C12)
+  5. `packages/mcp/src/tools.ts`: `ver_ticket` declara `seccion: { type: "string" }` opcional con su descripción (`:533-534`); el manejador (`:2890-2913`) pasa `{ section }` a `showTicket` cuando viene, y devuelve el cuerpo con el mismo `{ id, ruta, campos }` estructurado; una sección inexistente vuelve como `isError` con el mensaje de `showTicket`, que lista las 15. (C13–C17)
+  6. Regresión y compilación, sin editar nada existente: `npx vitest run tests/brief-contexto-contenido.test.ts tests/journey-brief.test.ts tests/journey-brief-comandos.test.ts tests/journey-brief-wip.test.ts tests/journey-brief-worktree.test.ts tests/brief-pruebas-puntuales.test.ts tests/contexto-orquestador.test.ts tests/show-seccion.test.ts tests/mcp-server.test.ts tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-orquestada.test.ts tests/solapa-suite-sprint.test.ts`, y `npx tsc --build tsconfig.build.json`. (C2, C11, C12, C17–C20)
+  7. Entrega: contrato en `## Pruebas`, criterios marcados, `valmen secrets` y commit WIP en la rama con `git add` explícito de `packages/engine/src/journey-brief.ts`, `packages/mcp/src/tools.ts`, `skills/corrida-orquestada/referencias/relevo-y-retomar.md`, su copia en `.valmen/skills/`, la prueba nueva y el ticket.
+- Impactos declarados: ninguno. `sync_impact`, `migration_impact` y `docker_impact` están en falso: no hay datos sincronizados ni clientes desactualizados, no hay migración que ordenar ni revertir, y no hay imagen que publicar.
+- Tamaño previsto: unas 260 líneas (60 de producción, 200 de pruebas), 20 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): revertir el commit del ticket; el brief vuelve a salir sin el bloque de presupuesto y `ver_ticket` ignora `seccion`. No hay datos persistidos que deshacer: el brief se genera al pedirlo.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -99,10 +99,46 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-MOD-002: El brief de implementación DEBE exigir un subagente nuevo con el plan aprobado como único traspaso
-- [ ] R-CTX-001: El brief DEBE traer la tabla de comandos exactos de su fase
-- [ ] R-CTX-002: El brief DEBE declarar un presupuesto de contexto y qué hacer al alcanzarlo
-- [ ] R-CTX-003: El motor DEBERÍA mostrar una sola sección de un ticket
+- [ ] C1: El brief de un ticket `approved` muestra en orden la línea de subagente nuevo, «Modelo de tu fase (implementation)», «Plan aprobado:» (R-MOD-002)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C2: El brief de un ticket `analyzed` sigue listando en orden los comandos de la fase plan con el id puesto (R-CTX-001)
+      <!-- test: npx vitest run tests/journey-brief-comandos.test.ts -->
+- [ ] C3: El brief de un ticket lanzable nombra `valmen show <ID> --section <Sección>` con el id puesto (R-CTX-001)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C4: El brief de un ticket lanzable declara un tope de unos 150 k de contexto (R-CTX-002)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C5: El brief de un ticket `intake` manda dejar el relevo en `## Diagnóstico` (R-CTX-002)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C6: El brief de un ticket `analyzed` manda dejar el relevo en `## Plan` (R-CTX-002)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C7: El brief de un ticket `approved` manda dejar el relevo en `## Implementación` (R-CTX-002)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C8: El brief de un ticket lanzable manda terminar con el informe «relevo por presupuesto» tras el commit WIP (R-CTX-002)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C9: El brief de un ticket `planned` no trae el bloque «Presupuesto de contexto:» (control de R-CTX-002)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C10: `referencias/relevo-y-retomar.md` de `corrida-orquestada` releva al subagente que vuelve por presupuesto con un subagente nuevo de `valmen journey brief --id <ID>` (R-CTX-002)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C11: `skills/corrida-orquestada/SKILL.md` sigue sin pasar de 6335 bytes (regresión del tope)
+      <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
+- [ ] C12: Las pruebas de la referencia de relevo siguen en verde sin editarlas (regresión de la skill)
+      <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -->
+- [ ] C13: `ver_ticket` con `seccion: "Plan"` devuelve solo el cuerpo de `## Plan` (R-CTX-003)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C14: `ver_ticket` con una sección inexistente vuelve con `isError: true` (R-CTX-003)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C15: El error de `ver_ticket` por sección inexistente nombra las 15 secciones disponibles (R-CTX-003)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C16: `ver_ticket` con `seccion` devuelve el mismo contenido estructurado que sin ella (R-CTX-003)
+      <!-- test: npx vitest run tests/brief-contexto-contenido.test.ts -->
+- [ ] C17: `ver_ticket` sin `seccion` sigue devolviendo el resumen del ticket (regresión del MCP)
+      <!-- test: npx vitest run tests/mcp-server.test.ts -->
+- [ ] C18: `valmen show <ID> --section` sigue imprimiendo solo la sección pedida (regresión del CLI)
+      <!-- test: npx vitest run tests/show-seccion.test.ts -->
+- [ ] C19: Las pruebas existentes del brief siguen en verde sin editarlas (regresión de `journey brief`)
+      <!-- test: npx vitest run tests/journey-brief.test.ts tests/journey-brief-wip.test.ts tests/journey-brief-worktree.test.ts tests/brief-pruebas-puntuales.test.ts tests/contexto-orquestador.test.ts -->
+- [ ] C20: El monorepo compila sin errores de tipos (regresión de compilación)
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -191,6 +227,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:09:01.356Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
