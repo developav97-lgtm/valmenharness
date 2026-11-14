@@ -213,9 +213,12 @@ describe("R-QAG-003: se vuelve a correr", () => {
     resultadoPrevio: "approve" | "block" | "review";
     cambio: () => void;
     conGit?: boolean;
+    /** Invocaciones tras la primera corrida; la del entorno reintenta una vez (R-CAR-002). */
+    invocacionesPrevias?: number;
   }[] = [
     {
       nombre: "tras un review por falla del entorno sobre el mismo árbol (C6)",
+      invocacionesPrevias: 2,
       modoPrevio: "entorno",
       resultadoPrevio: "review",
       cambio: () => modo("ok"),
@@ -247,17 +250,18 @@ describe("R-QAG-003: se vuelve a correr", () => {
     },
   ];
 
-  it.each(casos)("$nombre", async ({ modoPrevio, resultadoPrevio, cambio, conGit }) => {
+  it.each(casos)("$nombre", async ({ modoPrevio, resultadoPrevio, cambio, conGit, invocacionesPrevias }) => {
+    const previas = invocacionesPrevias ?? 1;
     armar({ conGit: conGit ?? true });
     modo(modoPrevio);
     await correr();
-    expect(invocaciones()).toBe(1);
+    expect(invocaciones()).toBe(previas);
     expect(ultimoRecibo().outcome).toBe(resultadoPrevio);
     cambio();
 
     await correr();
 
-    expect(invocaciones()).toBe(2);
+    expect(invocaciones()).toBe(previas + 1);
     expect(ultimoRecibo().reusedFrom).toBeUndefined();
   });
 });

@@ -1201,9 +1201,17 @@ export async function runGate(
       ),
     ...fallasDeEntorno.map(
       (resultado) =>
-        `${resultado.propositionId}: falla del entorno — ${resultado.environmentFailure}. ` +
+        `${resultado.propositionId}: falla del entorno — ${resultado.environmentFailure}` +
+        (resultado.retry === undefined ? ". " : " (se reintentó una vez). ") +
         "No es una prueba fallida: corrija el entorno y vuelva a correr.",
     ),
+    ...(evaluation.commandResults ?? [])
+      .filter((r) => r.retry !== undefined && r.environmentFailure === undefined && r.passed)
+      .map(
+        (r) =>
+          `${r.propositionId}: aprobó en el reintento tras una falla del entorno en el primer ` +
+          `intento: ${r.retry?.firstEnvironmentFailure}.`,
+      ),
     // Más criterios que una tanda: se evaluaron todos, repartidos. Sin esta nota el
     // recibo no diría que el evaluador respondió en más de una llamada.
     ...((evaluation.tandas ?? 1) > 1
@@ -1406,6 +1414,9 @@ export async function runGate(
       );
       if (resultado.environmentFailure !== undefined) {
         lines.push(`       falla del entorno: ${resultado.environmentFailure}`);
+      }
+      if (resultado.retry !== undefined) {
+        lines.push(`       reintento tras: ${resultado.retry.firstEnvironmentFailure}`);
       }
     }
   }

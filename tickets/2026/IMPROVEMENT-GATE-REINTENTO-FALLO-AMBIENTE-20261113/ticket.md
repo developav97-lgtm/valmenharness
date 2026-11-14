@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-REINTENTO-FALLO-AMBIENTE-20261113
 title: El gate reintenta una vez el comando que falló por el ambiente
 type: IMPROVEMENT
 module: GATE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -103,41 +103,41 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-CAR-002): Si el comando de un criterio falla con «failed to set up container networking» al primer intento, el criterio responde 1 cuando el segundo pasa.
+- [x] C1 (R-CAR-002): Si el comando de un criterio falla con «failed to set up container networking» al primer intento, el criterio responde 1 cuando el segundo pasa.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C1:" -->
-- [ ] C2 (R-CAR-002): El resultado de un criterio que pasó en el reintento guarda en `retry` el motivo de la falla del primer intento.
+- [x] C2 (R-CAR-002): El resultado de un criterio que pasó en el reintento guarda en `retry` el motivo de la falla del primer intento.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C2:" -->
-- [ ] C3 (R-CAR-002): Un comando de criterio que falla por el entorno se invoca exactamente dos veces.
+- [x] C3 (R-CAR-002): Un comando de criterio que falla por el entorno se invoca exactamente dos veces.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C3:" -->
-- [ ] C4 (R-CAR-002): Tras fallar por el entorno en los dos intentos, el criterio responde con la banda de revisión.
+- [x] C4 (R-CAR-002): Tras fallar por el entorno en los dos intentos, el criterio responde con la banda de revisión.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C4:" -->
-- [ ] C5 (R-CAR-002): Tras correr su suite con una aserción fallida, el comando del criterio se invoca una sola vez.
+- [x] C5 (R-CAR-002): Tras correr su suite con una aserción fallida, el comando del criterio se invoca una sola vez.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C5:" -->
-- [ ] C6 (R-CAR-002): Con salida distinta de la esperada, el mensaje «failed to set up container networking» se clasifica como falla del entorno.
+- [x] C6 (R-CAR-002): Con salida distinta de la esperada, el mensaje «failed to set up container networking» se clasifica como falla del entorno.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C6:" -->
-- [ ] C7 (R-CAR-002): Un host de base de datos sin resolver («could not translate host name») se clasifica como falla del entorno.
+- [x] C7 (R-CAR-002): Un host de base de datos sin resolver («could not translate host name») se clasifica como falla del entorno.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C7:" -->
-- [ ] C8 (R-CAR-002): Una imagen inexistente («pull access denied») se clasifica como falla del entorno.
+- [x] C8 (R-CAR-002): Una imagen inexistente («pull access denied») se clasifica como falla del entorno.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C8:" -->
-- [ ] C9 (R-CAR-002): Con un comando de criterio que pasa al primer intento, el resultado no trae `retry`.
+- [x] C9 (R-CAR-002): Con un comando de criterio que pasa al primer intento, el resultado no trae `retry`.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C9:" -->
-- [ ] C10 (R-CAR-002): Un comando de criterio que agota su tiempo se invoca una sola vez.
+- [x] C10 (R-CAR-002): Un comando de criterio que agota su tiempo se invoca una sola vez.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C10:" -->
-- [ ] C11 (R-CAR-002): Un check que no es de criterio con falla del entorno se invoca una sola vez.
+- [x] C11 (R-CAR-002): Un check que no es de criterio con falla del entorno se invoca una sola vez.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C11:" -->
-- [ ] C12 (R-CAR-002): Cuando el criterio aprobó en el reintento, el recibo de `qa-mechanical` sale `approve`.
+- [x] C12 (R-CAR-002): Cuando el criterio aprobó en el reintento, el recibo de `qa-mechanical` sale `approve`.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C12:" -->
-- [ ] C13 (R-CAR-002): Cuando el criterio aprobó en el reintento, una nota del recibo de `qa-mechanical` nombra el reintento.
+- [x] C13 (R-CAR-002): Cuando el criterio aprobó en el reintento, una nota del recibo de `qa-mechanical` nombra el reintento.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C13:" -->
-- [ ] C14 (R-CAR-002): Cuando el criterio falló por el entorno en los dos intentos, el recibo de `qa-mechanical` sale `review`.
+- [x] C14 (R-CAR-002): Cuando el criterio falló por el entorno en los dos intentos, el recibo de `qa-mechanical` sale `review`.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C14:" -->
-- [ ] C15 (R-CAR-002): Cuando el criterio falló por el entorno en los dos intentos, la nota del recibo dice que se reintentó una vez.
+- [x] C15 (R-CAR-002): Cuando el criterio falló por el entorno en los dos intentos, la nota del recibo dice que se reintentó una vez.
       <!-- test: npx vitest run tests/comando-reintento-entorno.test.ts -t "C15:" -->
-- [ ] C16: La reutilización del recibo por árbol conserva su comportamiento, con el conteo del caso de falla del entorno ajustado al reintento.
+- [x] C16: La reutilización del recibo por árbol conserva su comportamiento, con el conteo del caso de falla del entorno ajustado al reintento.
       <!-- test: npx vitest run tests/gate-reuso-arbol.test.ts -->
-- [ ] C17: Las pruebas existentes del evaluador por comandos siguen en verde sin editarse.
+- [x] C17: Las pruebas existentes del evaluador por comandos siguen en verde sin editarse.
       <!-- test: npx vitest run tests/comando-fallo-entorno.test.ts tests/comando-corrida-agrupada.test.ts tests/comando-unico-ngtest.test.ts tests/preparacion-ambiente.test.ts tests/evaluators.test.ts -->
-- [ ] C18: El monorepo compila sin errores de tipos.
+- [x] C18: El monorepo compila sin errores de tipos.
       <!-- test: npx tsc --build tsconfig.build.json -->
 - [ ] C19 (R-CAR-002): Tras un tropiezo de la red de Docker en el primer intento, `valmen gate qa-mechanical` en SaiOpenCloud imprime `reintento tras:`.
       <!-- verify: manual -->
@@ -150,11 +150,21 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/gate-command/src/command.ts`: patrones de entorno nuevos (red de contenedores, host sin resolver, imagen inexistente), campo `retry` en `CommandCheckResult` y `correrConReintento`, usada en la corrida individual del representante de un criterio.
+- `packages/gate/src/receipt.ts`: `retry?` opcional en `CommandResultRecord`.
+- `packages/engine/src/gate.ts`: nota «se reintentó una vez», nota del criterio que aprobó en el reintento y línea `reintento tras:` en la salida.
+- Pruebas: `tests/comando-reintento-entorno.test.ts` nueva (C1–C15; C14 ya pasaba antes del cambio porque el resultado «review» no cambia, solo el conteo y la nota); en `tests/gate-reuso-arbol.test.ts` solo el conteo del caso C6 del `it.each` (declarado en el plan: 2 y 3 en vez de 1 y 2).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: la raíz del worktree (o del repositorio tras integrar). Requisito: Node 24, sin servicios externos.
+
+- `npx vitest run tests/comando-reintento-entorno.test.ts` — esperado: 15 pruebas en verde.
+- `npx vitest run tests/gate-reuso-arbol.test.ts` — esperado: 14 en verde (solo cambió el conteo del caso de falla del entorno).
+- `npx vitest run tests/comando-fallo-entorno.test.ts tests/comando-corrida-agrupada.test.ts tests/comando-unico-ngtest.test.ts tests/preparacion-ambiente.test.ts tests/evaluators.test.ts` — esperado: 73 en verde sin editarlas.
+- `npx tsc --build tsconfig.build.json` — esperado: sin errores.
+
+Validación manual (C19, del responsable): en SaiOpenCloud, con la red de Docker caída en el primer arranque (o un `docker network rm` entre intentos), `valmen gate qa-mechanical` imprime `reintento tras:` y el recibo aprueba.
 
 ## QA
 
@@ -183,7 +193,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -265,6 +291,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:35:06.670Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:37:16.329Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:37:48.303Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

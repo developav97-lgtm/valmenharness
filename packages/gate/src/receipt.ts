@@ -122,6 +122,11 @@ export interface CommandResultRecord {
   readonly stderrBytes?: number;
   /** Por qué el comando no llegó a probar nada, si ese fue el caso. */
   readonly environmentFailure?: string;
+  /** Si el primer intento falló por el entorno y se reintentó una vez: motivo y duración de aquel. */
+  readonly retry?: {
+    readonly firstEnvironmentFailure: string;
+    readonly firstDurationMs: number;
+  };
   /** La evidencia que la corrida dejó, si el check declaró sus directorios. */
   readonly artifacts?: readonly CommandArtifactRecord[];
 }
