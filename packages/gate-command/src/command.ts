@@ -108,6 +108,14 @@ export interface CommandCheckResult {
    * salida no trae el resumen del runner. Quien decide la trata como revisión.
    */
   readonly environmentFailure?: string;
+  /**
+   * Presente cuando el primer intento falló por el entorno y el comando se reintentó una
+   * vez (R-CAR-002): el motivo y la duración del primer intento. Ausente si no hubo reintento.
+   */
+  readonly retry?: {
+    readonly firstEnvironmentFailure: string;
+    readonly firstDurationMs: number;
+  };
   readonly durationMs: number;
   /**
    * La evidencia que la corrida dejó en los directorios que el check declara.
@@ -181,6 +189,19 @@ const MENSAJES_DE_ENTORNO: readonly { readonly patron: RegExp; readonly motivo: 
       motivo: "conexión rechazada",
     },
     { patron: /command not found|ENOENT/i, motivo: "comando no encontrado" },
+    {
+      patron: /failed to set up container networking/i,
+      motivo: "la red de contenedores no se pudo preparar",
+    },
+    {
+      patron:
+        /could not translate host name|Name or service not known|getaddrinfo ENOTFOUND|Temporary failure in name resolution/i,
+      motivo: "un host no se pudo resolver",
+    },
+    {
+      patron: /pull access denied|No such image|manifest unknown/i,
+      motivo: "la imagen del contenedor no existe o no se pudo bajar",
+    },
   ];
 
 /**
@@ -467,6 +488,37 @@ function correrGrupo(
 }
 
 /**
+ * Corre un check solo y, si es de criterio y falló por el entorno, lo reintenta una vez
+ * (R-CAR-002). No reintenta el `CommandError` del primer intento (comando inexistente o
+ * tiempo agotado) ni una prueba que corrió y falló. Si el reintento lanza `CommandError`, el
+ * desenlace es el primer resultado con su motivo y el del reintento, para que quede en revisión.
+ */
+function correrConReintento(
+  check: CommandCheck,
+  options: { readonly root: string },
+): CommandCheckResult {
+  const primero = runCommandCheck(check, options);
+  if (!esCriterio(check.propositionId) || primero.environmentFailure === undefined) {
+    return primero;
+  }
+  const retry = {
+    firstEnvironmentFailure: primero.environmentFailure,
+    firstDurationMs: primero.durationMs,
+  };
+  try {
+    const segundo = runCommandCheck(check, options);
+    return { ...segundo, durationMs: primero.durationMs + segundo.durationMs, retry };
+  } catch (caught) {
+    if (!(caught instanceof CommandError)) throw caught;
+    return {
+      ...primero,
+      environmentFailure: `${primero.environmentFailure}; reintento: ${caught.message}`,
+      retry,
+    };
+  }
+}
+
+/**
  * Evalúa las proposiciones resolubles por comando.
  *
  * Devuelve las respuestas en el formato que espera el motor de decisión, así
@@ -549,7 +601,10 @@ export function evaluateWithCommands(
     let desenlace = desenlaces.get(rep);
     if (desenlace === undefined) {
       try {
-        desenlace = { result: agrupados.get(rep) ?? runCommandCheck(rep, options) };
+        const agrupado = agrupados.get(rep);
+        desenlace = {
+          result: agrupado ?? correrConReintento(rep, options),
+        };
       } catch (caught) {
         desenlace = { error: caught };
       }
