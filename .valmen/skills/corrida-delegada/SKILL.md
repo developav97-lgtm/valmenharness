@@ -23,7 +23,7 @@ El PO pide una vez —«corre la feature», «haz estos cinco tickets»— y el 
 2. `valmen delegation advance --id <ID> [--reason "<por qué>"] [--evaluator cascade]`. Corre las compuertas `analysis` y `plan`, aprueba el plan citando la delegación y deja el ticket en `in_progress`. Una **REVIEW** se aprueba solo si el criterio dice que no debe bloquear: pasa ese porqué en `--reason`. Declara el evaluador (`cascade` con sustancia).
 3. Implementa. **Las pruebas por consola o Docker las ejecutas tú**, con su propia base de datos de pruebas si hay más de una sesión.
 4. `valmen secrets` y commit local del ticket. Sin push: solo cuando el PO lo ordene.
-5. Si dieron lo esperado: `valmen delegation close --id <ID> --files a,b --environment <dónde> --tests "<qué corrió y qué dio>" --tests-passed --technical-summary … --functional-summary … --release-impact …`. Anota el punto con sus archivos, arranca el QA con el HEAD vigente, aprueba, declara el consumo `manual:` y cierra.
+5. Si dieron lo esperado: `valmen delegation close --id <ID> --files a,b --environment <dónde> --tests "<qué corrió y qué dio>" --tests-passed --technical-summary … --functional-summary … --release-impact …`. Anota el punto con sus archivos, arranca el QA con el HEAD vigente, aprueba, escribe el consumo de cada subagente registrado con `valmen delegation transcript` (con números) y cierra; el `manual:` es solo sin transcripción.
 
 En el MCP: `avanzar_ticket_delegado` y `cerrar_ticket_delegado`.
 

@@ -323,6 +323,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
         booleanas: DE_LA_COMPUERTA.booleanas,
       },
       start: { conValor: ["--id", "--phase"] },
+      transcript: { conValor: ["--id", "--phase", "--subagent-id", "--transcript"] },
       close: {
         conValor: [
           "--delegation",

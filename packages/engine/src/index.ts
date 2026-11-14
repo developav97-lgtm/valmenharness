@@ -46,6 +46,7 @@ export * from "./worktree-registros.js";
 export * from "./journey-advance.js";
 export * from "./journey-limits.js";
 export * from "./journey-phases.js";
+export * from "./phase-transcripts.js";
 export * from "./journey-passes.js";
 export * from "./journey-plan.js";
 export * from "./journey-preparation.js";

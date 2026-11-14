@@ -4,7 +4,7 @@ id: FEATURE-CLI-CONSUMO-DESDE-TRANSCRIPCION-20261113
 title: El cierre lee el consumo de la transcripción del subagente
 type: FEATURE
 module: CLI
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -124,43 +124,43 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: `valmen delegation transcript --id <ID> --phase implementation --subagent-id <id>` anexa a `fases.jsonl` una fila `journey-phase-transcript` con la referencia `<madre>/agent-<id>`
+- [x] C1: `valmen delegation transcript --id <ID> --phase implementation --subagent-id <id>` anexa a `fases.jsonl` una fila `journey-phase-transcript` con la referencia `<madre>/agent-<id>`
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C2: La fila de transcripción no contiene la ruta absoluta del archivo
+- [x] C2: La fila de transcripción no contiene la ruta absoluta del archivo
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C3: `delegation transcript` con un subagente sin transcripción sale con código distinto de cero sin escribir `fases.jsonl`
+- [x] C3: `delegation transcript` con un subagente sin transcripción sale con código distinto de cero sin escribir `fases.jsonl`
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C4: `delegation transcript` con una fase que no es «analysis|plan|implementation» sale con código distinto de cero sin escribir `fases.jsonl`
+- [x] C4: `delegation transcript` con una fase que no es «analysis|plan|implementation» sale con código distinto de cero sin escribir `fases.jsonl`
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C5: Con filas de transcripción en el archivo, `leerFases` devuelve las mismas filas que sin ellas
+- [x] C5: Con filas de transcripción en el archivo, `leerFases` devuelve las mismas filas que sin ellas
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C6: (R-MED-002) Con tres subagentes registrados, `valmen close` deja tres entradas `claude:<madre>/agent-<id>` con `total_tokens`
+- [x] C6: (R-MED-002) Con tres subagentes registrados, `valmen close` deja tres entradas `claude:<madre>/agent-<id>` con `total_tokens`
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C7: (R-MED-002) Con tres subagentes registrados, `valmen close` no deja ninguna entrada `manual:`
+- [x] C7: (R-MED-002) Con tres subagentes registrados, `valmen close` no deja ninguna entrada `manual:`
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C8: (R-MED-002) Con tres subagentes registrados, `delegation close` deja tres entradas `claude:<madre>/agent-<id>` con `total_tokens`
+- [x] C8: (R-MED-002) Con tres subagentes registrados, `delegation close` deja tres entradas `claude:<madre>/agent-<id>` con `total_tokens`
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C9: (R-MED-002) Con tres subagentes registrados, `delegation close` no deja ninguna entrada `manual:`
+- [x] C9: (R-MED-002) Con tres subagentes registrados, `delegation close` no deja ninguna entrada `manual:`
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C10: Un subagente registrado en dos fases deja una sola entrada de consumo
+- [x] C10: Un subagente registrado en dos fases deja una sola entrada de consumo
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C11: Guardar el consumo dos veces sobre el mismo ticket no duplica las entradas de las transcripciones
+- [x] C11: Guardar el consumo dos veces sobre el mismo ticket no duplica las entradas de las transcripciones
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C12: La salida del guardado nombra al subagente con números en otro ticket, sin cargarlo a este
+- [x] C12: La salida del guardado nombra al subagente con números en otro ticket, sin cargarlo a este
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C13: Sin transcripción registrada, `delegation close` escribe el `manual:` con una nota que dice que no hubo transcripción en el registro de fases
+- [x] C13: Sin transcripción registrada, `delegation close` escribe el `manual:` con una nota que dice que no hubo transcripción en el registro de fases
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C14: Una transcripción registrada que ya no existe en disco no detiene `delegation close`
+- [x] C14: Una transcripción registrada que ya no existe en disco no detiene `delegation close`
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C15: El brief de un ticket en approved no lista `valmen add-ai-usage`
+- [x] C15: El brief de un ticket en approved no lista `valmen add-ai-usage`
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C16: El contrato de entrega del brief nombra `valmen delegation transcript`
+- [x] C16: El contrato de entrega del brief nombra `valmen delegation transcript`
       <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
-- [ ] C17: Las pruebas existentes del cierre delegado, del cierre corto, del consumo leído de transcripción, del consumo exigido al cierre siguen en verde
+- [x] C17: Las pruebas existentes del cierre delegado, del cierre corto, del consumo leído de transcripción, del consumo exigido al cierre siguen en verde
       <!-- test: npx vitest run tests/delegation.test.ts tests/approve-close-shortcut.test.ts tests/consumo-transcripcion.test.ts tests/cierre-consumo.test.ts -->
-- [ ] C18: Las pruebas existentes de `cli-tabla-comandos` con `journey-brief-comandos` siguen en verde
+- [x] C18: Las pruebas existentes de `cli-tabla-comandos` con `journey-brief-comandos` siguen en verde
       <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts tests/journey-brief-comandos.test.ts -->
-- [ ] C19: El monorepo compila sin errores de tipos
+- [x] C19: El monorepo compila sin errores de tipos
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -171,11 +171,28 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/phase-transcripts.ts` (nuevo, exportado desde el índice del motor): `registrarTranscripcionDeFase` anexa la fila `journey-phase-transcript` (solo la referencia `<madre>/agent-<id>`) a `fases.jsonl`; `transcripcionesDeFase` la lee sin repetir; `guardarConsumoDeFases` llama a `addAiUsage` por subagente aún no guardado y devuelve `{ entradas, omitidas }` sin propagar el error de una omitida.
+- `packages/cli/src/delegation.ts`: subcomando `delegation transcript` (sin delegación, como `start`), `DelegationDeps.home` opcional y `closeDelegated` guarda el consumo de las fases antes de `cerrarConQaDelPo`; la nota del `manual:` por defecto dice que no hubo transcripción utilizable en el registro de fases y cita los motivos de las omitidas. Banderas en `command-table.ts` y ayuda en `main.ts`.
+- `packages/cli/src/commands.ts`: `guardarConsumoDeSesiones` llama primero a `guardarConsumoDeFases` (lo heredan `valmen close`, `close-attempt`, la transición a closed y las herramientas MCP de cierre).
+- `packages/engine/src/journey-brief.ts`: la fase de implementación deja de listar `add-ai-usage` y el contrato dice que el orquestador registra la transcripción.
+- Skills `corrida-orquestada` (con su referencia `subagentes-por-fase.md`) y `corrida-delegada` en el catálogo `skills/`, proyectadas con `valmen sync`. Aviso: `corrida-orquestada` ya pasaba del presupuesto de 6 500 B antes de este cambio (6 574 B proyectados) y ahora queda en 6 641 B; recortarla es del catálogo.
+- Única prueba existente editada, la que el plan declara: `tests/journey-brief-comandos.test.ts` (se quita la línea de `add-ai-usage` de la secuencia de `approved`).
+- Prueba nueva: `tests/consumo-desde-fases.test.ts` (14 casos, C1–C16). Se observó en rojo (12 de 14 fallaban) antes de implementar.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (`/Users/juanandrade/Desktop/ValmenHarness`, tras integrar la rama). Ambiente: Node 24, `npm install` hecho, `npm run build` para el CLI.
+
+Comandos y resultado esperado (todo en verde):
+
+- `npx vitest run tests/consumo-desde-fases.test.ts` — 14 de 14 (C1–C16).
+- `npx vitest run tests/delegation.test.ts tests/approve-close-shortcut.test.ts tests/consumo-transcripcion.test.ts tests/cierre-consumo.test.ts` — C17.
+- `npx vitest run tests/cli-tabla-comandos.test.ts tests/journey-brief-comandos.test.ts` — C18.
+- `npx tsc --build tsconfig.build.json` — sin errores (C19).
+
+Corridos en el worktree: la regresión del paso 6 (7 archivos, 111 de 111 en verde, con `fases-duracion-real`), `tsc`, `eslint` y `prettier` sobre los archivos tocados.
+
+Validación manual del PO: en la próxima corrida orquestada, el orquestador corre `valmen delegation transcript --id <ID> --phase implementation --subagent-id <agentId>` por cada subagente; al cerrar el ticket, `## Consumo de IA` trae una entrada `claude:<madre>/agent-<id>` con números por subagente y ninguna `manual:`.
 
 ## QA
 
@@ -313,6 +330,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:38:26.855Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:42:19.377Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
