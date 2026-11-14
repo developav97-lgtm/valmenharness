@@ -294,6 +294,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:30:46.965Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":457,\"borradas\":0,\"total\":457,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/delegation.ts\",\"packages/engine/src/autonomous-run.ts\",\"packages/engine/src/e2e-visual.ts\",\"packages/engine/src/next-step.ts\",\"packages/engine/src/transition.ts\",\"skills/corrida-orquestada/referencias/subagentes-por-fase.md\",\"tests/verificador-pantallas.test.ts\"]}"
   }
 ]
 ```
