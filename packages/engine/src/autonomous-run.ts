@@ -448,7 +448,11 @@ async function runAutonomousInner(
   // R-PERF-004: el ejecutor y el modelo salen del proveedor del perfil, y el ejecutor tiene que
   // estar autorizado en `execution.dispatch-executors` justo al lanzar. Si no, no se lanza nada.
   const fase = request.fase ?? "implementation";
-  const despacho = resolverDespachoDeFase(request.paths.root, fase);
+  const despacho = resolverDespachoDeFase(
+    request.paths.root,
+    fase,
+    parseTicket(selected.text).fields.type,
+  );
   if (despacho !== null) contexto.despacho = despacho;
   if (despacho === null || !despacho.ok) {
     const detalle =

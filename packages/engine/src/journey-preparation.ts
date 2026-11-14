@@ -208,7 +208,11 @@ export function prepararTicket(request: PrepararTicketRequest): ResultadoDePrepa
     resultado.estado !== "no-autorizado" &&
     resultado.estado !== "ejecutor-fallo"
   ) {
-    const despacho = resolverDespachoDeFase(request.paths.root, "analysis");
+    const tipo = ((): string | undefined => {
+      const ubicado = findTicket(request.paths, request.ticketId);
+      return ubicado === undefined ? undefined : parseTicket(ubicado.text).fields.type;
+    })();
+    const despacho = resolverDespachoDeFase(request.paths.root, "analysis", tipo);
     if (despacho?.ok === true) {
       registrarFase(request.paths.root, {
         ticketId: request.ticketId,
@@ -254,7 +258,7 @@ function prepararTicketInner(
 
   // R-PERF-004: la preparación se lanza con el ejecutor del proveedor del rol agent-analysis y
   // su modelo; si ese ejecutor no está autorizado o el proveedor no es conocido, no se lanza nada.
-  const despacho = resolverDespachoDeFase(paths.root, "analysis");
+  const despacho = resolverDespachoDeFase(paths.root, "analysis", ticket.fields.type);
   if (despacho === null || !despacho.ok) {
     return {
       ticketId,

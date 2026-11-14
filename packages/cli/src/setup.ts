@@ -18,7 +18,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 
-import { EXIT_SCHEMA, toFailure } from "@valmen/core";
+import { EXIT_SCHEMA, TICKET_TYPES, toFailure } from "@valmen/core";
 import {
   EJECUTORES_CON_PERFIL,
   PRESETS,
@@ -344,7 +344,11 @@ export function routingCommand(
       };
     }
 
-    const texto = routingFromForm({ preset, roles });
+    const texto = routingFromForm({
+      preset,
+      roles,
+      ...(declarado.porTipo === undefined ? {} : { porTipo: declarado.porTipo }),
+    });
     const guardado = writeRouting(paths.root, texto);
     if (!guardado.written) {
       return fallo(`No se pudo escribir el routing: ${guardado.error}`);
@@ -373,7 +377,11 @@ export function routingCommand(
         `El rol ${rol} ya venía del preset ${declarado.preset}: no había nada que quitar.\n`,
       );
     }
-    const texto = routingFromForm({ preset: declarado.preset, roles });
+    const texto = routingFromForm({
+      preset: declarado.preset,
+      roles,
+      ...(declarado.porTipo === undefined ? {} : { porTipo: declarado.porTipo }),
+    });
     const guardado = writeRouting(paths.root, texto);
     if (!guardado.written) {
       return fallo(`No se pudo escribir el routing: ${guardado.error}`);
@@ -410,6 +418,16 @@ export function perfilesCommand(
       `"${cliente}" no es un ejecutor con perfil. Los vigentes son: ${EJECUTORES_CON_PERFIL.join(", ")}.`,
     );
   }
+  // `--tipo` resuelve las fases con la excepción `por-tipo:` de ese tipo de ticket.
+  const tipoPedido = bandera(flags, "tipo")?.toUpperCase();
+  if (
+    tipoPedido !== undefined &&
+    !(TICKET_TYPES as readonly string[]).includes(tipoPedido)
+  ) {
+    return fallo(
+      `"${bandera(flags, "tipo")}" no es un tipo de ticket. Los vigentes son: ${TICKET_TYPES.join(", ")}.`,
+    );
+  }
 
   try {
     if (accion === "list") {
@@ -435,10 +453,10 @@ export function perfilesCommand(
       lineas.push(
         "",
         ...renderFases(
-          fasesDeSesion(
-            paths.root,
-            cliente === undefined ? {} : { cliente: cliente as ClienteDeSesion },
-          ),
+          fasesDeSesion(paths.root, {
+            ...(cliente === undefined ? {} : { cliente: cliente as ClienteDeSesion }),
+            ...(tipoPedido === undefined ? {} : { tipo: tipoPedido }),
+          }),
         ),
         "",
         "  Ver uno:      valmen perfiles show <id>",

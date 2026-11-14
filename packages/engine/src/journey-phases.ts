@@ -120,11 +120,15 @@ export function leerFases(root: string): RegistroDeFase[] {
 export function resolverModeloDeFase(
   root: string,
   fase: FaseDelAgente,
+  tipo?: string,
 ): ModeloDeFase | null {
   const politica = autonomousConfig(root);
   if (politica.executor === null) return null;
   return modeloDeFase(
-    rutasDelProyecto(root, { ejecutor: politica.executor.id }),
+    rutasDelProyecto(root, {
+      ejecutor: politica.executor.id,
+      ...(tipo === undefined ? {} : { tipo }),
+    }),
     fase,
     politica.executor,
   );
@@ -138,6 +142,7 @@ export function resolverModeloDeFase(
 export function resolverDespachoDeFase(
   root: string,
   fase: FaseDelAgente,
+  tipo?: string,
 ): DespachoDeFase | null {
   const politica = autonomousConfig(root);
   if (politica.executor === null) return null;
@@ -146,7 +151,10 @@ export function resolverDespachoDeFase(
     ? readExecutionCapabilities(parseConfig(readFileSync(ruta, "utf8"))).dispatchExecutors
     : [];
   return despachoDeFase(
-    rutasDelProyecto(root, { ejecutor: politica.executor.id }),
+    rutasDelProyecto(root, {
+      ejecutor: politica.executor.id,
+      ...(tipo === undefined ? {} : { tipo }),
+    }),
     fase,
     politica.executor,
     autorizados,

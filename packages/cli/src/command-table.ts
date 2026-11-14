@@ -269,7 +269,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
     },
   },
   perfiles: {
-    conValor: ["--cliente"],
+    conValor: ["--cliente", "--tipo"],
     booleanas: [],
     subcomandoPorDefecto: "list",
     subcomandos: { list: {}, show: {}, elegir: {}, quitar: {} },
@@ -352,7 +352,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
       plan: { conValor: ["--project", "--feature", "--tickets", "--max", "--to"] },
       advance: { conValor: ["--project", "--fase", "--journey", "--to"] },
       next: {
-        conValor: ["--concurrency", "--journey", "--project"],
+        conValor: ["--concurrency", "--journey", "--project", "--modelo-sesion"],
         booleanas: ["--wave"],
       },
       brief: { conValor: ["--id", "--cliente", "--project", "--out"] },
