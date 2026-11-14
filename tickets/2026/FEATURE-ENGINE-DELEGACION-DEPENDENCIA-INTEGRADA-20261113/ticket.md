@@ -289,6 +289,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:06:55.060Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":620,\"borradas\":13,\"total\":633,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/delegation.ts\",\"packages/engine/src/delegation.ts\",\"packages/engine/src/limpieza.ts\",\"tests/delegacion-dependencia-integrada.test.ts\"]}"
   }
 ]
 ```
