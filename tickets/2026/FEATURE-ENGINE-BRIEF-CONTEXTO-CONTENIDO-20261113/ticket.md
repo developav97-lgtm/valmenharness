@@ -177,7 +177,16 @@ Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-13",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de corrida-liviana en verde: `npx vitest run` — 6232 pasan, 49 omitidas y 2 fallan: tests/qa-agent.test.ts y tests/qa-por-politica.test.ts, las de BUGFIX-TESTS-QA-AGENT-AUTORIZACION-VENCIDA-20261109 (vencen por fecha; decisión del PO del 2026-11-09 «Verde + BUGFIX aparte»). Ningún rojo causado por el sprint.",
+    "reference": "commit:4291e524fe9d03340d16aa2e44d8d6f08349b3c0",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -304,6 +313,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":191,\"borradas\":2,\"total\":193,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/journey-brief.ts\",\"packages/mcp/src/tools.ts\",\"skills/corrida-orquestada/referencias/relevo-y-retomar.md\",\"tests/brief-contexto-contenido.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:19:10.527Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
