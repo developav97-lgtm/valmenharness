@@ -324,6 +324,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:58:22.955Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":230,\"borradas\":9,\"total\":239,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/gate.ts\",\"packages/mcp/src/tools.ts\",\"packages/server/src/gates.ts\",\"tests/compuerta-repetida.test.ts\",\"tests/gate-mismo-estado.test.ts\"]}"
   }
 ]
 ```
