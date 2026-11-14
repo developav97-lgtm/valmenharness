@@ -4,7 +4,7 @@ id: FEATURE-CLI-CONSUMO-DESDE-TRANSCRIPCION-20261113
 title: El cierre lee el consumo de la transcripción del subagente
 type: FEATURE
 module: CLI
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -77,36 +77,91 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: compuerta `plan` con el evaluador `cascade`; la aprueba la política por defecto del PO si da APPROVE (`valmen approve-by-authorization`), y un REVIEW lo decide el revisor (`valmen review-agent --record`). No es SECURITY, migración, despliegue ni riesgo alto. El PO ratifica D-001 a D-005 y esta aprobación con `valmen ratify` antes de cerrar.
+- Alcance: R-MED-002 —el registro de fases guarda el subagente de cada fase y los cierres escriben una entrada con números por cada transcripción registrada; `manual:` solo sin transcripción utilizable, con el motivo en la nota—. Exclusiones: la duración de las fases y las filas `journey-phase`/`journey-phase-start` (R-MED-001, FEATURE-ENGINE-FASES-DURACION-REAL-20261113, que no se toca ni se reimplementa); la foto heurística de `guardarFotoEnTicket` (`packages/server/src/timeline.ts:1379`), que no cambia; el esquema de `## Consumo de IA`; una herramienta MCP nueva para registrar la transcripción (el orquestador usa el CLI); los `manual:` ya escritos, que son append-only.
+- Decisiones del agente: D-001 (fila `kind: "journey-phase-transcript"` en `fases.jsonl`), D-002 (`valmen delegation transcript`, lo corre el orquestador), D-003 (una transcripción inutilizable se omite y se dice), D-004 (solo la referencia, sin ruta absoluta), D-005 (el brief deja de pedir el `manual:` al subagente).
+- Responsables: implementación, el agente con el modelo de la fase (perfil `claude-code-completo`, claude-sonnet-5-5); pruebas del responsable y ratificación, el PO.
+- Dependencias: ninguna de código. La rama parte de `90bbe978`, anterior a la integración de FEATURE-ENGINE-FASES-DURACION-REAL-20261113; al integrar puede haber conflicto textual en `packages/cli/src/delegation.ts` (`runDelegation`), `packages/cli/src/command-table.ts` (subcomandos de `delegation`) y la ayuda de `packages/cli/src/main.ts`, donde aquel ticket agregó `delegation start`: las dos entradas conviven.
+- Pruebas existentes que el plan cambia a propósito (regla de pruebas en rojo):
+  - `tests/journey-brief-comandos.test.ts:75` — la secuencia de `approved` lista `valmen add-ai-usage --id ${ID} --source <origen>:<referencia> --confidence <high|medium|low>`; R-MED-002 y D-005 quitan ese comando del brief de implementación, así que la línea se quita de la lista esperada. Es el único cambio a una prueba existente.
+  - Cualquier otra prueba existente que se ponga en rojo detiene la implementación y se reporta en el ticket.
+- Pruebas existentes que fijan lo que se conserva y no se editan: `tests/delegation.test.ts:450` (sin transcripción registrada el cierre delegado sigue escribiendo `manual:sesión de Claude Code por delegación`), `tests/approve-close-shortcut.test.ts:313` (C16: `valmen close` sin `--source` ni consumo se detiene) y `:354` (la foto de sesiones antes de cerrar deja una sola entrada `claude:`), `tests/consumo-transcripcion.test.ts:227-496` (lectura de una transcripción, regla de sesión única), `tests/cierre-consumo.test.ts:109-240`, `tests/cli-tabla-comandos.test.ts` (banderas declaradas por subcomando).
+- Consumidores cuyo comportamiento cambia (compatibilidad hacia atrás):
+  - `guardarConsumoDeSesiones` (`packages/cli/src/commands.ts:2205-2212`): antes de la foto llama a `guardarConsumoDeFases`; sin filas `journey-phase-transcript` del ticket devuelve exactamente lo mismo que hoy. Lo heredan sin tocarse `valmen close` (`packages/cli/src/ceremony.ts:540`), `close-attempt` (`packages/cli/src/main.ts:1208`), `valmen transition --to closed` (`main.ts:1366`), `preparar_cierre` (`packages/mcp/src/tools.ts:3617`) y `mover_ticket` a `closed` (`tools.ts:3726`).
+  - `closeDelegated` (`packages/cli/src/delegation.ts:432-590`) y `cerrar_ticket_delegado` (`tools.ts:3540-3567`): llaman a `guardarConsumoDeFases` antes de `cerrarConQaDelPo`; el `manual:` por defecto conserva su fuente (`delegation.ts:572`) y su nota pasa a decir que no hubo transcripción utilizable en el registro de fases, con el motivo de cada omitida. `--usage-source` explícito se respeta igual que hoy.
+  - `leerFases` (`packages/engine/src/journey-phases.ts:89-117`): sin cambio de código ni de resultado; la fila nueva no pasa su filtro de `kind` (`journey-phases.ts:97`). Lo mismo para las marcas `journey-phase-start` de FEATURE-ENGINE-FASES-DURACION-REAL-20261113, que leen solo su propia clase.
+  - Brief de subagente (`packages/engine/src/journey-brief.ts:345` y `:372`): la fase de implementación deja de listar `add-ai-usage` y el contrato de entrega dice que el consumo lo registra el orquestador con `valmen delegation transcript` y lo lee el cierre.
+  - `runDelegation` (`packages/cli/src/delegation.ts:659-720`) y `COMANDOS.delegation` (`packages/cli/src/command-table.ts:307`): subcomando nuevo; `grant`, `advance`, `status`, `next`, `finish` y `close` no cambian.
+  - Skills `.valmen/skills/corrida-orquestada/SKILL.md` y `.valmen/skills/corrida-delegada/SKILL.md:26`: el orquestador corre `valmen delegation transcript` al recibir el `agentId` de cada subagente; se proyectan con `valmen sync`.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: `tests/consumo-desde-fases.test.ts` con un proyecto temporal (`writeFixtureTicket`, `tests/helpers/fixtures.ts`), un `home` temporal con transcripciones de fixture en `<home>/.claude/projects/<p>/<madre>/subagents/agent-<id>.jsonl` (mensajes con `message.id` y `usage`, como `tests/consumo-transcripcion.test.ts`), y `closeDelegated` con `deps` falsos como `tests/delegation.test.ts:400-430`. Casos de C1–C14. Se observan en rojo antes del paso 2. (C1–C14)
+  2. `packages/engine/src/phase-transcripts.ts` (nuevo, exportado desde `packages/engine/src/index.ts`): `registrarTranscripcionDeFase(root, { ticketId, fase, subagentId?, transcript?, home? })` valida la fase (`analysis|plan|implementation`), resuelve con `resolveSubagentTranscript` (`packages/engine/src/transcript-usage.ts:168`) y anexa `{kind: "journey-phase-transcript", version: 1, ticketId, fase, subagente: <madre>/agent-<id>, registradoEn}` a `fasesPath(root)`; `transcripcionesDeFase(root, ticketId)` lee solo esa clase y deduplica por `subagente`; `guardarConsumoDeFases(paths, ticketId, { home?, now? })` llama a `addAiUsage({ subagentId, confidence: "high", home })` (`packages/engine/src/append.ts:463`) por cada subagente cuya referencia el ticket no tenga ya como `session_reference`, y devuelve `{ entradas, omitidas: [{ subagente, motivo }] }` sin propagar el error de una omitida (sesión con números en otro ticket, transcripción que ya no existe). (C1–C5, C8–C12)
+  3. `packages/cli/src/delegation.ts` `runDelegation` (`:659`): subcomando `delegation transcript --id <ID> --phase <fase> (--subagent-id <id> | --transcript <ruta>)`, despachado antes de `resolveDelegation` como `advance --phase`, sin pedir delegación; responde una línea con la referencia registrada. `packages/cli/src/command-table.ts:307` declara sus banderas y la ayuda de `packages/cli/src/main.ts` (bloque de `delegation`, `:495-515`) lo documenta. (C1–C4)
+  4. Cierres: `guardarConsumoDeSesiones` (`packages/cli/src/commands.ts:2205`) llama primero a `guardarConsumoDeFases` y antepone su resumen al de la foto; `closeDelegated` (`packages/cli/src/delegation.ts:432`) la llama antes de `cerrarConQaDelPo` (`:566`) con `deps.home` (nuevo campo opcional de `DelegationDeps`, `delegation.ts:74`) y arma la nota del `manual:` por defecto con las omitidas. (C6–C13)
+  5. `packages/engine/src/journey-brief.ts`: quita el comando `add-ai-usage` de la fase de implementación (`:345`) y reescribe la línea del contrato (`:372`). `.valmen/skills/corrida-orquestada/SKILL.md` y `.valmen/skills/corrida-delegada/SKILL.md:26`: el paso del orquestador; `valmen sync` regenera la proyección. (C15, C16)
+  6. Regresión de lo tocado, sin editar pruebas salvo la declarada: `npx vitest run tests/delegation.test.ts tests/approve-close-shortcut.test.ts tests/consumo-transcripcion.test.ts tests/cierre-consumo.test.ts tests/cli-tabla-comandos.test.ts tests/journey-brief-comandos.test.ts tests/fases-duracion-real.test.ts` (C17, C18; `tests/fases-duracion-real.test.ts` solo existe tras integrar la rama de R-MED-001 y se corre si está). Después `npx tsc --build tsconfig.build.json` (C19), `npx eslint` y `npx prettier --check` sobre los archivos tocados, y `valmen secrets` antes del commit.
+- Pseudocódigo del cierre:
+  ```text
+  guardarConsumoDeFases(paths, ticketId, opts):
+    ya = session_reference de las entradas de "Consumo de IA" del ticket
+    para cada subagente en transcripcionesDeFase(root, ticketId) (único):
+      si subagente en ya: seguir
+      intentar addAiUsage({ subagentId: id(subagente), confidence: high, home })
+        → entradas += 1
+      si falla: omitidas += { subagente, motivo del error }
+    devolver { entradas, omitidas }
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
+  closeDelegated(...):
+    fases = guardarConsumoDeFases(...)
+    cerrarConQaDelPo(..., usageSource por defecto manual:…, notes por defecto =
+      "Sin transcripción utilizable en el registro de fases" + motivos de fases.omitidas)
+  ```
+- Impactos declarados: ninguno de sincronización, migración ni contenedores; `fases.jsonl` es un archivo local append-only del harness y no se construye ni publica ninguna imagen.
+- Tamaño previsto: unas 480 líneas (170 de producción, 310 de pruebas), 19 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Entrega prevista: desde la raíz del worktree, `npm run build` y `npx vitest run tests/consumo-desde-fases.test.ts` en verde, más la regresión del paso 6. Validación manual del PO: tras la próxima corrida orquestada, el orquestador corre `valmen delegation transcript --id <ID> --phase implementation --subagent-id <agentId>`; al cerrar el ticket, `## Consumo de IA` trae una entrada `claude:<madre>/agent-<id>` con números por cada subagente registrado y ninguna `manual:`.
+- Rollback (obligatorio): revertir el commit de implementación con `git revert`. Las filas `journey-phase-transcript` ya escritas quedan en `fases.jsonl` sin efecto (ningún lector las ve sin el código), y las entradas de consumo ya anexadas son válidas con el esquema de siempre.
+
 ## Criterios de aceptación
 
-- [ ] R-MED-002: El cierre DEBE leer el consumo de la transcripción del subagente cuando existe
+- [ ] C1: `valmen delegation transcript --id <ID> --phase implementation --subagent-id <id>` anexa a `fases.jsonl` una fila `journey-phase-transcript` con la referencia `<madre>/agent-<id>`
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C2: La fila de transcripción no contiene la ruta absoluta del archivo
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C3: `delegation transcript` con un subagente sin transcripción sale con código distinto de cero sin escribir `fases.jsonl`
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C4: `delegation transcript` con una fase que no es «analysis|plan|implementation» sale con código distinto de cero sin escribir `fases.jsonl`
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C5: Con filas de transcripción en el archivo, `leerFases` devuelve las mismas filas que sin ellas
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C6: (R-MED-002) Con tres subagentes registrados, `valmen close` deja tres entradas `claude:<madre>/agent-<id>` con `total_tokens`
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C7: (R-MED-002) Con tres subagentes registrados, `valmen close` no deja ninguna entrada `manual:`
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C8: (R-MED-002) Con tres subagentes registrados, `delegation close` deja tres entradas `claude:<madre>/agent-<id>` con `total_tokens`
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C9: (R-MED-002) Con tres subagentes registrados, `delegation close` no deja ninguna entrada `manual:`
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C10: Un subagente registrado en dos fases deja una sola entrada de consumo
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C11: Guardar el consumo dos veces sobre el mismo ticket no duplica las entradas de las transcripciones
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C12: La salida del guardado nombra al subagente con números en otro ticket, sin cargarlo a este
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C13: Sin transcripción registrada, `delegation close` escribe el `manual:` con una nota que dice que no hubo transcripción en el registro de fases
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C14: Una transcripción registrada que ya no existe en disco no detiene `delegation close`
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C15: El brief de un ticket en approved no lista `valmen add-ai-usage`
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C16: El contrato de entrega del brief nombra `valmen delegation transcript`
+      <!-- test: npx vitest run tests/consumo-desde-fases.test.ts -->
+- [ ] C17: Las pruebas existentes del cierre delegado, del cierre corto, del consumo leído de transcripción, del consumo exigido al cierre siguen en verde
+      <!-- test: npx vitest run tests/delegation.test.ts tests/approve-close-shortcut.test.ts tests/consumo-transcripcion.test.ts tests/cierre-consumo.test.ts -->
+- [ ] C18: Las pruebas existentes de `cli-tabla-comandos` con `journey-brief-comandos` siguen en verde
+      <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts tests/journey-brief-comandos.test.ts -->
+- [ ] C19: El monorepo compila sin errores de tipos
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -177,6 +232,60 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:27:44.449Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Dónde guarda el registro de fases la transcripción del subagente?\",\"eleccion\":\"Una fila nueva kind journey-phase-transcript en .valmen/journeys/fases.jsonl, con ticketId, fase, subagente (<madre>/agent-<id>) y registradoEn\",\"alternativas\":[\"campo opcional en RegistroDeFase\",\"archivo aparte\"],\"criterio\":\"leerFases filtra por kind y FEATURE-ENGINE-FASES-DURACION-REAL-20261113 ya modificó RegistroDeFase: otra clase de fila no lo contradice ni choca con su interfaz\",\"fuente\":\"packages/engine/src/journey-phases.ts:97\",\"reversion\":\"revertir el commit; las filas nuevas quedan ignoradas por leerFases\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:27:44.839Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Quién registra la transcripción de cada fase y con qué comando?\",\"eleccion\":\"El orquestador, con valmen delegation transcript --id <ID> --phase analysis|plan|implementation --subagent-id <agentId>, sin pedir delegación, como delegation start\",\"alternativas\":[\"el subagente al terminar\",\"deducirla al cerrar por heurística\"],\"criterio\":\"solo el orquestador recibe el agentId del subagente; la heurística ya existe y deja manual:\",\"fuente\":\"packages/engine/src/journey-brief.ts:372\",\"reversion\":\"revertir el commit; el subcomando desaparece y add-ai-usage --subagent-id sigue disponible\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:27:45.197Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Qué hace el cierre con una transcripción registrada que no se puede usar (ya con números en otro ticket o borrada)?\",\"eleccion\":\"La omite, lo dice en la salida y, si el bloque queda vacío, el manual: por defecto nombra el motivo\",\"alternativas\":[\"fallar el cierre\",\"escribirla sin números\"],\"criterio\":\"R-CTRL-005 prohíbe cargar una sesión a dos tickets y fallar el cierre por otro ticket castiga a este; opción conservadora y reversible\",\"fuente\":\"packages/server/src/timeline.ts:1379\",\"reversion\":\"revertir el commit\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:27:45.557Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿La fila guarda la ruta absoluta de la transcripción?\",\"eleccion\":\"No: solo la referencia <madre>/agent-<id>; la ruta se resuelve al cerrar con resolveSubagentTranscript\",\"alternativas\":[\"ruta absoluta\",\"ambas\"],\"criterio\":\"fases.jsonl está versionado y una ruta absoluta lleva la carpeta del usuario; el id ya resuelve una única transcripción\",\"fuente\":\"packages/engine/src/transcript-usage.ts:168-223\",\"reversion\":\"revertir el commit\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:27:45.916Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-005\",\"pregunta\":\"¿El subagente sigue registrando su consumo manual: antes de awaiting_user_tests?\",\"eleccion\":\"No: el brief deja de listar add-ai-usage en la implementación y el contrato dice que lo registra el orquestador con delegation transcript\",\"alternativas\":[\"mantener el manual: del subagente\"],\"criterio\":\"el escenario de R-MED-002 pide ninguna entrada manual: y el bloque es append-only; el motor no exige consumo antes de closed\",\"fuente\":\"packages/engine/src/journey-brief.ts:345\",\"reversion\":\"revertir el commit; el brief vuelve a pedir el manual:\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:29:25.731Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
