@@ -4,7 +4,7 @@ id: FEATURE-CORE-ROUTING-MODELO-POR-TIPO-20261113
 title: Modelo de fase por tipo de ticket y aviso del modelo del orquestador
 type: FEATURE
 module: CORE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -69,37 +69,96 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente; lo decide la política por defecto del PO (`valmen approve-by-authorization` si la compuerta da APPROVE) o el revisor (`valmen review-agent --record` si da REVIEW), no el subagente que planifica.
+- Modo de trabajo: harness completo (feature corrida-liviana, sprint S1); toca adaptador, motor, CLI, MCP y servidor.
+- Alcance: `packages/adapter/src/routing.ts` (formato `por-tipo:`, `resolveRouting`, `rutasDelProyecto`, `fasesDeSesion`, `modeloDeFase`, `despachoDeFase`, `renderRouting`, consumidor del rol `orchestrator`), `packages/engine/src/resume.ts` (`buildResumeContext`, `renderFases`), `packages/engine/src/journey-phases.ts` y sus llamadores, `packages/cli/src/setup.ts` (`valmen perfiles --tipo`, `routing set/clear`), `packages/cli/src/commands.ts` (`journeyNextCommand`), `packages/cli/src/command-table.ts` y la ayuda de `packages/cli/src/main.ts`, `packages/mcp/src/tools.ts` (`ver_perfiles`), `packages/server/src/routing.ts` (`routingFromForm`) y `packages/server/src/server.ts` (sus dos llamadores), la línea de la ola en `.valmen/skills/corrida-orquestada/SKILL.md:18` (y su proyección con `valmen sync`), y una prueba nueva, `tests/routing-por-tipo.test.ts`. Exclusiones: R-MOD-002 (ticket FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113), la pantalla de Mission Control (`packages/server/web/index.html`: no edita `por-tipo:`, solo lo conserva al guardar), `GET /api/modelos/fases` (sigue sin tipo), los presets y perfiles incorporados, y `.valmen/routing.yaml` del proyecto, que no se cambia.
+- Decisiones del agente: D-001 (sección `por-tipo:` de primer nivel con el tipo en minúsculas y solo roles `agent-*`), D-002 (bandera opcional `--modelo-sesion` en `journey next --wave`) y D-003 (el despacho desatendido también aplica la excepción), registradas con `valmen agent-decision`; se ratifican antes de cerrar.
+- Formato: `por-tipo:` → `<tipo en minúsculas>:` → `<rol agent-*>:` con la forma corta (`agent-implementation: <modelo>`) o la larga (`provider`, `model`, `effort`), igual que `roles:`. `Routing` gana el campo opcional `porTipo?: Record<TicketType, Record<rol, RoleRoute>>`, presente solo si el archivo declara la sección. La excepción gana sobre override, perfil y preset del rol, solo para ese tipo; la ruta resuelta lleva `source: "proyecto"` y el campo opcional `excepcionDeTipo: "SYNC"`. `RouteSource` no cambia.
+- Compatibilidad hacia atrás: qué hace cada consumidor tras el cambio.
+  - `parseRouting`/`parseRoutingTolerante` (`packages/adapter/src/routing.ts:909`, `:923`): sin `por-tipo:` devuelven el mismo objeto `{ preset, roles }` (no se agrega la clave), así que `tests/routing.test.ts:405-417` sigue igual. Un `por-tipo:` mal formado ahora falla al leer, como un rol inexistente (`packages/adapter/src/routing.ts:947`); hoy esa clave se ignoraba en silencio, y ningún archivo del repo la tiene.
+  - `resolveRouting` (`packages/adapter/src/routing.ts:993`) y `rutasDelProyecto` (`packages/adapter/src/routing.ts:1544`): parámetro nuevo opcional `tipo`; sin él, o sin excepción para ese tipo, el resultado es idéntico. Lo llaman sin tipo y sin cambio `gateRoutingFor`, `architectRoutingFor`, `cascadeRoutingFor`, `packages/engine/src/reviewer.ts:294`, `packages/engine/src/code-review.ts:427`, `packages/cli/src/setup.ts:252`, `packages/server/src/routing.ts:277-296` y `packages/server/src/chat.ts:150-151`.
+  - `fasesDeSesion` (`packages/adapter/src/routing.ts:1286`): opción nueva `tipo`. `buildResumeContext` (`packages/engine/src/resume.ts:122`) la pasa con `fields.type`: `valmen resume`, `reanudar_ticket` y `valmen journey brief` cambian solo con una excepción declarada para el tipo del ticket. `GET /api/modelos/fases` (`packages/server/src/server.ts:1872`) no la pasa: sin cambio.
+  - `renderFases` (`packages/engine/src/resume.ts:216`): con `origen.tipo` imprime «excepción del tipo SYNC» en lugar de la fuente; sin él, la misma línea de hoy, así que `tests/mcp-server.test.ts:1888-1889` y `tests/next-step.test.ts:733` no cambian.
+  - `modeloDeFase`/`despachoDeFase` (`packages/adapter/src/routing.ts:1102`, `:1158`): con una ruta de excepción, el motivo dice «excepción del tipo SYNC»; sin ella, el mismo texto. `resolverModeloDeFase`/`resolverDespachoDeFase` (`packages/engine/src/journey-phases.ts:120`, `:138`) ganan el `tipo` opcional; lo pasan `packages/engine/src/autonomous-run.ts:451` (`selected.fields.type`) y `packages/engine/src/journey-preparation.ts:211`, `:257` (`ticket.fields.type`).
+  - `valmen perfiles` (`packages/cli/src/setup.ts:438`) y `ver_perfiles` (`packages/mcp/src/tools.ts:2245`, `:3667`): bandera y propiedad opcionales `--tipo`/`tipo`; sin ellas, la salida de hoy (`tests/mcp-server.test.ts:1849-1890` sigue igual). Un tipo fuera de `TICKET_TYPES` es un error de uso.
+  - Escritores de `routing.yaml`: `renderRouting` (`packages/adapter/src/routing.ts:1774`) escribe `por-tipo:` después de `roles:` solo si existe, así que el texto sin la sección no cambia; `routingFromForm` (`packages/server/src/routing.ts:329`) acepta `porTipo` opcional; lo pasan `valmen routing set/clear` (`packages/cli/src/setup.ts:292`, `:364`) con lo declarado, y `PUT /api/routing` y la vista previa (`packages/server/src/server.ts:1796`, `:2014`) con el `porTipo` del archivo vigente; `migrateRouting` (`packages/cli/src/commands.ts:815`) lo conserva porque reescribe con `renderRouting`. `PUT /api/routing` con `text` crudo (`packages/server/src/server.ts:1788`) escribe lo que llega, como hoy.
+  - `journeyNextCommand` (`packages/cli/src/commands.ts:4407`): bandera nueva `--modelo-sesion <id>` en `packages/cli/src/command-table.ts:353`; sin ella la salida es byte a byte la de hoy (`tests/jornada-siguiente-paso.test.ts:313` sigue igual). Con ella, compara con `mismoModelo` (`packages/adapter/src/routing.ts:1385`) contra el rol `orchestrator` de `rutasDelProyecto(root, { ejecutor: "claude" })` —el cliente de la corrida orquestada— y antepone una línea `Aviso: la sesión orquestadora corre <declarado>; el routing pide <esperado> para orchestrator.`; el código de salida no cambia.
+  - Rol `orchestrator` (`packages/adapter/src/routing.ts:96`): su `consumer` pasa a «POST /api/chat/config, valmen journey next --wave»; `tests/routing.test.ts:130` solo exige que no esté vacío, y el chat de configuración (`tests/config-chat.test.ts:365-409`) no lee ese texto.
+  - Skill `corrida-orquestada`: la línea 18 nombra `--modelo-sesion <tu modelo>`; `tests/skill-corrida-orquestada.test.ts` y `tests/skills-catalogo-tope.test.ts` deben seguir verdes (C19). Si el tope de la skill no admite la frase, no se toca la skill y la bandera queda en la ayuda de `main.ts`.
+- Pruebas existentes que cambian a propósito: ninguna. Si alguna prueba existente se pone en rojo, se detiene y se reporta en el ticket con su salida.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/routing-por-tipo.test.ts` con un proyecto de fixture (`.valmen/profiles.yaml` con `claude-code-completo` elegido, `.valmen/routing.yaml` con `por-tipo: sync: agent-implementation` en `claude-code`/`claude-opus-5-5`) y tickets BUGFIX y SYNC en `approved`. Un `it` por criterio con el prefijo que filtra su anotación («C1:» … «C18:»). Correr `npx vitest run tests/routing-por-tipo.test.ts` y verlo en rojo; C10, C17 y C18 describen lo de hoy y pueden pasar desde el principio (C1–C18).
+  2. Formato: en `analizarRouting` (`packages/adapter/src/routing.ts:928`) leer `readMap(config, "por-tipo")`, validar cada tipo contra `TICKET_TYPES` (en mayúsculas) y cada rol contra los cuatro `agent-*` de `FASES_DEL_AGENTE`, con la misma lectura de forma corta y larga que `roles:`; agregar `porTipo` a `Routing` solo si hay entradas (C1, C2, C3).
+  3. Escritura: `renderRouting` (`packages/adapter/src/routing.ts:1774`) emite `por-tipo:` con los tipos en minúsculas y orden estable; `routingFromForm` (`packages/server/src/routing.ts:329`) acepta y pasa `porTipo`; `valmen routing set/clear` (`packages/cli/src/setup.ts:292`, `:364`) pasan `declarado.porTipo`; `packages/server/src/server.ts:1796` y `:2014` pasan el `porTipo` de `readProjectRouting(context.root)` leído con tolerancia (C4, C13, C14).
+  4. Resolución: `resolveRouting` recibe `tipo?: string`; si `routing.porTipo?.[tipo]?.[rol]` existe, gana con `source: "proyecto"` y `excepcionDeTipo: tipo`. `rutasDelProyecto` y `fasesDeSesion` reenvían `tipo`; `FaseDeSesion.origen` gana `tipo?` (C5, C7, C10).
+  5. Origen visible: `renderFases` (`packages/engine/src/resume.ts:216`) imprime «excepción del tipo <TIPO>» cuando `origen.tipo` existe; `modeloDeFase` y `despachoDeFase` lo dicen en su `motivo` (C6, C8).
+  6. Tipo del ticket: `buildResumeContext` (`packages/engine/src/resume.ts:122`) pasa `tipo: fields.type`, con lo que el brief (`packages/engine/src/journey-brief.ts:196`) y «Modelo de tu fase» salen con la excepción (C9).
+  7. Perfiles: `perfilesCommand` (`packages/cli/src/setup.ts:397`) acepta `--tipo` (validado contra `TICKET_TYPES`) y lo pasa a `fasesDeSesion`; `ver_perfiles` (`packages/mcp/src/tools.ts:2245`, `:3667`) agrega la propiedad `tipo` con `enum` de `TICKET_TYPES`; `perfiles` en `packages/cli/src/command-table.ts:271` suma `--tipo` y la ayuda de `main.ts` la nombra (C11).
+  8. Despacho: `resolverModeloDeFase` y `resolverDespachoDeFase` (`packages/engine/src/journey-phases.ts:120`, `:138`) reciben `tipo?` y lo pasan a `rutasDelProyecto`; los llamadores de `packages/engine/src/autonomous-run.ts:451` y `packages/engine/src/journey-preparation.ts:211`, `:257` pasan el tipo del ticket (C12).
+  9. Aviso del orquestador: `journeyNextCommand` (`packages/cli/src/commands.ts:4407`) lee `--modelo-sesion`; si `mismoModelo(declarado, orchestrator.model)` es falso, antepone la línea de aviso a `renderOlaDeJornada`; la bandera va en `packages/cli/src/command-table.ts:353` y en la ayuda de `main.ts:286`; el `consumer` del rol `orchestrator` (`packages/adapter/src/routing.ts:96-99`) la nombra; la línea 18 de `.valmen/skills/corrida-orquestada/SKILL.md` pide `--modelo-sesion <tu modelo>` y se proyecta con `valmen sync` (C15, C16, C17, C18).
+  10. Regresión: `npx vitest run tests/routing-por-tipo.test.ts` en verde, y el comando de C19 en verde sin editar ninguna de esas pruebas (C19).
+  11. Compilación: `npx tsc --build tsconfig.build.json` sin errores (C20).
+  12. Entrega: `## Pruebas` con los comandos de los pasos 10 y 11 desde la raíz del worktree; validación manual para el responsable: agregar a `.valmen/routing.yaml` de una copia `por-tipo: { sync: { agent-implementation: { provider: claude-code, model: claude-opus-5-5, effort: high } } }` y comparar `valmen journey brief --id <un SYNC en approved> --cliente claude` contra uno de un BUGFIX; correr `valmen journey next --wave --modelo-sesion claude-opus-5-5` y ver el aviso.
+- Pseudocódigo del paso 4:
+  ```text
+  para cada rol:
+    excepcion = tipo ? routing.porTipo?.[tipo]?.[rol] : undefined
+    si excepcion: ruta = excepcion, source = "proyecto", excepcionDeTipo = tipo
+    si no: precedencia de hoy (override → playwright → perfil → preset → sistema)
+  ```
+- Impactos declarados: ninguno de sincronización, migración ni contenedores; el ticket no los declara y el cambio solo agrega una sección opcional a la configuración del harness.
+- Tamaño previsto: unas 560 líneas (190 de producción, 370 de pruebas), 20 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket con `git revert`; un `routing.yaml` que ya declare `por-tipo:` debe perder esa sección antes, porque el parser anterior no la conoce y la ignoraría (no hay datos que migrar).
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
      verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
      sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
      criterio. Ejemplo en la skill planificacion. -->
+
 ## Criterios de aceptación
 
-- [ ] R-MOD-001: El routing DEBE poder fijar el modelo de una fase por tipo de ticket
-- [ ] R-MOD-003: La jornada DEBERÍA avisar cuando el modelo de la sesión orquestadora no es el del routing
+- [ ] C1 (R-MOD-001): `parseRouting` de un archivo con `por-tipo:` → `sync:` → `agent-implementation:` devuelve esa ruta como excepción del tipo `SYNC`.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C1:" -->
+- [ ] C2 (R-MOD-001): `parseRouting` rechaza una excepción por tipo sobre un rol que no es de fase (por ejemplo `gate-judge`).
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C2:" -->
+- [ ] C3 (R-MOD-001): `parseRouting` rechaza una excepción con un tipo que no está en `TICKET_TYPES`.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C3:" -->
+- [ ] C4 (R-MOD-001): `parseRouting(renderRouting(routing))` devuelve un routing igual al original cuando declara `por-tipo:`.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C4:" -->
+- [ ] C5 (R-MOD-001): Con `agent-implementation` en Sonnet por el perfil más la excepción SYNC en Opus, `fasesDeSesion` de un BUGFIX resuelve la implementación con `claude-sonnet-5-5`.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C5:" -->
+- [ ] C6 (R-MOD-001): En ese escenario, la línea de implementación de `renderFases` para el BUGFIX dice «perfil claude-code-completo».
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C6:" -->
+- [ ] C7 (R-MOD-001): En el mismo routing, `fasesDeSesion` de un SYNC resuelve la implementación con `claude-opus-5-5`.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C7:" -->
+- [ ] C8 (R-MOD-001): La línea de implementación de `renderFases` para el SYNC dice «excepción del tipo SYNC».
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C8:" -->
+- [ ] C9 (R-MOD-001): El brief de `valmen journey brief` de un SYNC en `approved` imprime «Modelo de tu fase (implementation): claude-opus-5-5».
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C9:" -->
+- [ ] C10 (R-MOD-001): Sin `por-tipo:` en el archivo, `fasesDeSesion` con tipo SYNC devuelve lo mismo que sin tipo.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C10:" -->
+- [ ] C11 (R-MOD-001): `ver_perfiles` con `tipo: "SYNC"` muestra «excepción del tipo SYNC» en la fase de implementación.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C11:" -->
+- [ ] C12 (R-MOD-001): `resolverDespachoDeFase` de la implementación con tipo SYNC despacha con `claude-opus-5-5`.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C12:" -->
+- [ ] C13 (R-MOD-001): `routingFromForm` con la sección `por-tipo` declarada escribe un texto que la conserva.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C13:" -->
+- [ ] C14 (R-MOD-001): `valmen routing set <rol>` sobre un archivo con `por-tipo:` deja la sección en el archivo.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C14:" -->
+- [ ] C15 (R-MOD-003): `valmen journey next --wave --modelo-sesion claude-opus-5-5` con `orchestrator` en Sonnet imprime una línea de aviso que nombra `claude-sonnet-5-5` como el modelo esperado.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C15:" -->
+- [ ] C16 (R-MOD-003): En ese caso `journey next --wave` sale con código 0.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C16:" -->
+- [ ] C17 (R-MOD-003): Con `--modelo-sesion` igual al del rol `orchestrator`, la salida de `journey next --wave` no lleva el aviso.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C17:" -->
+- [ ] C18 (R-MOD-003): Sin `--modelo-sesion`, la salida de `journey next --wave` no lleva el aviso.
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C18:" -->
+- [ ] C19 (regresión): Las pruebas existentes que lista el comando de este criterio pasan sin editarlas.
+      <!-- test: npx vitest run tests/routing.test.ts tests/roles-ejecucion.test.ts tests/journey-brief.test.ts tests/journey-brief-comandos.test.ts tests/next-step.test.ts tests/jornada-siguiente-paso.test.ts tests/journey-wave.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/cli-tabla-comandos.test.ts tests/vista-modelos-ajustes.test.ts tests/perfiles-pantalla.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-catalogo-tope.test.ts -->
+- [ ] C20 (regresión): El monorepo compila sin errores.
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -197,6 +256,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:08:07.807Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
