@@ -1,0 +1,120 @@
+feature: corrida-liviana
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "Bases del motor. Carril único de pruebas con tope de subagentes, compuertas que reintentan un fallo de ambiente y no repiten una corrida sobre el mismo estado, modelo por tipo de ticket en el routing, guion de pruebas del PO por sprint y medición real de fases y consumo"
+    tickets:
+      - id: FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113
+        title: Carril único de pruebas pesadas y tope de subagentes simultáneos
+        depends_on: []
+        estimated_lines: 650
+        estimated_criteria: 14
+      - id: IMPROVEMENT-GATE-REINTENTO-FALLO-AMBIENTE-20261113
+        title: El gate reintenta una vez el comando que falló por el ambiente
+        depends_on: []
+        estimated_lines: 350
+        estimated_criteria: 8
+      - id: IMPROVEMENT-GATE-ANALYSIS-PLAN-MISMO-ESTADO-20261113
+        title: Analysis y plan no vuelven a llamar al modelo sobre el mismo estado
+        depends_on: []
+        estimated_lines: 320
+        estimated_criteria: 7
+      - id: FEATURE-CORE-ROUTING-MODELO-POR-TIPO-20261113
+        title: Modelo de fase por tipo de ticket y aviso del modelo del orquestador
+        depends_on: []
+        estimated_lines: 550
+        estimated_criteria: 12
+      - id: FEATURE-ENGINE-FASES-DURACION-REAL-20261113
+        title: "El registro de fases guarda la duración real, incluida la implementación"
+        depends_on: []
+        estimated_lines: 420
+        estimated_criteria: 9
+      - id: FEATURE-CLI-CONSUMO-DESDE-TRANSCRIPCION-20261113
+        title: El cierre lee el consumo de la transcripción del subagente
+        depends_on: []
+        estimated_lines: 350
+        estimated_criteria: 8
+      - id: FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113
+        title: Guion único de pruebas del PO por sprint con registro en lote
+        depends_on: []
+        estimated_lines: 600
+        estimated_criteria: 13
+  - id: S2
+    goal: "Delegación sin altos por dependencias integradas y con cierre que reporta worktrees y reservas. Brief con contexto contenido (subagente nuevo, comandos exactos, presupuesto y sección única)"
+    tickets:
+      - id: FEATURE-ENGINE-DELEGACION-DEPENDENCIA-INTEGRADA-20261113
+        title: La delegación sigue con dependencias integradas y reporta lo que queda
+        depends_on:
+          - FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113
+        estimated_lines: 550
+        estimated_criteria: 12
+      - id: FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113
+        title: "Brief con subagente nuevo, tabla de comandos y presupuesto de contexto"
+        depends_on:
+          - FEATURE-CORE-ROUTING-MODELO-POR-TIPO-20261113
+        estimated_lines: 700
+        estimated_criteria: 15
+  - id: S3
+    goal: Los tickets de pantalla pasan por un subagente verificador antes de entregarse
+    tickets:
+      - id: FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113
+        title: Verificador de pantallas antes de entregar un ticket de pantalla
+        depends_on:
+          - FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113
+        estimated_lines: 450
+        estimated_criteria: 10
+coverage:
+  - requirement: R-CAR-001
+    covered_by:
+      - FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113
+  - requirement: R-CAR-002
+    covered_by:
+      - IMPROVEMENT-GATE-REINTENTO-FALLO-AMBIENTE-20261113
+  - requirement: R-CAR-003
+    covered_by:
+      - FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113
+  - requirement: R-ESP-001
+    covered_by:
+      - FEATURE-ENGINE-DELEGACION-DEPENDENCIA-INTEGRADA-20261113
+  - requirement: R-ESP-002
+    covered_by:
+      - FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113
+  - requirement: R-ESP-003
+    covered_by:
+      - FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113
+  - requirement: R-MOD-001
+    covered_by:
+      - FEATURE-CORE-ROUTING-MODELO-POR-TIPO-20261113
+  - requirement: R-MOD-002
+    covered_by:
+      - FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113
+  - requirement: R-MOD-003
+    covered_by:
+      - FEATURE-CORE-ROUTING-MODELO-POR-TIPO-20261113
+  - requirement: R-CTX-001
+    covered_by:
+      - FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113
+  - requirement: R-CTX-002
+    covered_by:
+      - FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113
+  - requirement: R-CTX-003
+    covered_by:
+      - FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113
+  - requirement: R-CTX-004
+    covered_by:
+      - IMPROVEMENT-GATE-ANALYSIS-PLAN-MISMO-ESTADO-20261113
+  - requirement: R-CTX-005
+    covered_by:
+      - FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113
+  - requirement: R-MED-001
+    covered_by:
+      - FEATURE-ENGINE-FASES-DURACION-REAL-20261113
+  - requirement: R-MED-002
+    covered_by:
+      - FEATURE-CLI-CONSUMO-DESDE-TRANSCRIPCION-20261113
+  - requirement: R-MED-003
+    covered_by:
+      - FEATURE-ENGINE-DELEGACION-DEPENDENCIA-INTEGRADA-20261113
+gaps: []
