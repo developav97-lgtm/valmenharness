@@ -122,6 +122,7 @@ export function buildResumeContext(
   const fases = fasesDeSesion(paths.root, {
     ...(cliente === undefined ? {} : { cliente }),
     estado: fields.workflow_status,
+    tipo: fields.type,
   });
 
   return {
@@ -218,7 +219,11 @@ export function renderFases(fases: FasesDeSesion): string[] {
   for (const f of fases.fases) {
     const marca = f.fase === fases.faseActual ? "→" : "-";
     const origen =
-      f.origen.perfil === undefined ? f.origen.source : `perfil ${f.origen.perfil.id}`;
+      f.origen.tipo !== undefined
+        ? `excepción del tipo ${f.origen.tipo}`
+        : f.origen.perfil === undefined
+          ? f.origen.source
+          : `perfil ${f.origen.perfil.id}`;
     const destino =
       f.subagente === null ? (f.aviso ?? "sin subagente") : `subagente ${f.subagente}`;
     lines.push(

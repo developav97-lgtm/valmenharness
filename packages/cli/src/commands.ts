@@ -59,6 +59,8 @@ import {
   RUNTIME_DIRS,
   EJECUTORES_CON_PERFIL,
   type ClienteDeSesion,
+  mismoModelo,
+  rutasDelProyecto,
   derivaPublicada,
   describeAgentsMdSize,
   descripcionDeDeriva,
@@ -4401,6 +4403,25 @@ function avisoDeArbolSucio(
 }
 
 /**
+ * La línea de aviso cuando el modelo declarado de la sesión orquestadora no es el del rol
+ * `orchestrator` del routing, o vacío si coincide, si no se declaró o si el routing no se lee.
+ * Solo avisa: la sesión no cambia de modelo ni el código de salida.
+ */
+function avisoDelOrquestador(root: string, declarado: string | true | undefined): string {
+  if (typeof declarado !== "string" || declarado.trim() === "") return "";
+  try {
+    const esperado = rutasDelProyecto(root, { ejecutor: "claude" }).find(
+      (ruta) => ruta.role === "orchestrator",
+    )?.model;
+    if (esperado === undefined || esperado === "" || mismoModelo(declarado, esperado))
+      return "";
+    return `Aviso: la sesión orquestadora corre ${declarado}; el routing pide ${esperado} para orchestrator.\n\n`;
+  } catch {
+    return "";
+  }
+}
+
+/**
  * `journey next --wave [--concurrency <n>] [--journey <id>] [--project <id>]`: los tickets de la
  * jornada que se pueden despachar ahora a subagentes. Solo lectura: no escribe en el registro.
  */
@@ -4444,7 +4465,10 @@ export function journeyNextCommand(
               siguientePasoDeJornada({ project, journey: jornada, ola }),
             );
       return ok(
-        renderOlaDeJornada(ola) + siguiente + avisoDeArbolSucio(project.root, propias),
+        avisoDelOrquestador(project.root, flags["modelo-sesion"]) +
+          renderOlaDeJornada(ola) +
+          siguiente +
+          avisoDeArbolSucio(project.root, propias),
       );
     });
   } catch (caught) {

@@ -45,6 +45,7 @@ import {
   comprobarPerfilContraCatalogo,
   gateRoutingFor,
   parseRouting,
+  parseRoutingTolerante,
   perfilesPath,
   readProjectPerfiles,
   renderPerfiles,
@@ -334,6 +335,8 @@ export function routingFromForm(input: {
       { readonly provider?: string; readonly model?: string; readonly effort?: Effort }
     >
   >;
+  /** Las excepciones por tipo que ya declara el archivo: se conservan tal cual al guardar. */
+  readonly porTipo?: Routing["porTipo"];
 }): string {
   presetById(input.preset);
   const roles: Record<string, { provider: string; model: string; effort: Effort }> = {};
@@ -346,7 +349,23 @@ export function routingFromForm(input: {
       effort: valor.effort ?? "auto",
     };
   }
-  return renderRouting({ preset: input.preset, roles });
+  return renderRouting({
+    preset: input.preset,
+    roles,
+    ...(input.porTipo === undefined ? {} : { porTipo: input.porTipo }),
+  });
+}
+
+/**
+ * Las excepciones `por-tipo:` del archivo vigente, o `undefined` si no hay archivo, no declara
+ * la sección o no se puede leer. La pantalla no las edita: las conserva al guardar.
+ */
+export function porTipoVigente(root: string): Routing["porTipo"] {
+  try {
+    return parseRoutingTolerante(readFileSync(routingPath(root), "utf8")).routing.porTipo;
+  } catch {
+    return undefined;
+  }
 }
 
 /** `true` si el proyecto ya tiene archivo de routing. */

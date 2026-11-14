@@ -4,7 +4,7 @@ id: FEATURE-CORE-ROUTING-MODELO-POR-TIPO-20261113
 title: Modelo de fase por tipo de ticket y aviso del modelo del orquestador
 type: FEATURE
 module: CORE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -119,45 +119,45 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1 (R-MOD-001): `parseRouting` de un archivo con `por-tipo:` → `sync:` → `agent-implementation:` devuelve esa ruta como excepción del tipo `SYNC`.
+- [x] C1 (R-MOD-001): `parseRouting` de un archivo con `por-tipo:` → `sync:` → `agent-implementation:` devuelve esa ruta como excepción del tipo `SYNC`.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C1:" -->
-- [ ] C2 (R-MOD-001): `parseRouting` rechaza una excepción por tipo sobre un rol que no es de fase (por ejemplo `gate-judge`).
+- [x] C2 (R-MOD-001): `parseRouting` rechaza una excepción por tipo sobre un rol que no es de fase (por ejemplo `gate-judge`).
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C2:" -->
-- [ ] C3 (R-MOD-001): `parseRouting` rechaza una excepción con un tipo que no está en `TICKET_TYPES`.
+- [x] C3 (R-MOD-001): `parseRouting` rechaza una excepción con un tipo que no está en `TICKET_TYPES`.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C3:" -->
-- [ ] C4 (R-MOD-001): `parseRouting(renderRouting(routing))` devuelve un routing igual al original cuando declara `por-tipo:`.
+- [x] C4 (R-MOD-001): `parseRouting(renderRouting(routing))` devuelve un routing igual al original cuando declara `por-tipo:`.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C4:" -->
-- [ ] C5 (R-MOD-001): Con `agent-implementation` en Sonnet por el perfil más la excepción SYNC en Opus, `fasesDeSesion` de un BUGFIX resuelve la implementación con `claude-sonnet-5-5`.
+- [x] C5 (R-MOD-001): Con `agent-implementation` en Sonnet por el perfil más la excepción SYNC en Opus, `fasesDeSesion` de un BUGFIX resuelve la implementación con `claude-sonnet-5-5`.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C5:" -->
-- [ ] C6 (R-MOD-001): En ese escenario, la línea de implementación de `renderFases` para el BUGFIX dice «perfil claude-code-completo».
+- [x] C6 (R-MOD-001): En ese escenario, la línea de implementación de `renderFases` para el BUGFIX dice «perfil claude-code-completo».
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C6:" -->
-- [ ] C7 (R-MOD-001): En el mismo routing, `fasesDeSesion` de un SYNC resuelve la implementación con `claude-opus-5-5`.
+- [x] C7 (R-MOD-001): En el mismo routing, `fasesDeSesion` de un SYNC resuelve la implementación con `claude-opus-5-5`.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C7:" -->
-- [ ] C8 (R-MOD-001): La línea de implementación de `renderFases` para el SYNC dice «excepción del tipo SYNC».
+- [x] C8 (R-MOD-001): La línea de implementación de `renderFases` para el SYNC dice «excepción del tipo SYNC».
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C8:" -->
-- [ ] C9 (R-MOD-001): El brief de `valmen journey brief` de un SYNC en `approved` imprime «Modelo de tu fase (implementation): claude-opus-5-5».
+- [x] C9 (R-MOD-001): El brief de `valmen journey brief` de un SYNC en `approved` imprime «Modelo de tu fase (implementation): claude-opus-5-5».
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C9:" -->
-- [ ] C10 (R-MOD-001): Sin `por-tipo:` en el archivo, `fasesDeSesion` con tipo SYNC devuelve lo mismo que sin tipo.
+- [x] C10 (R-MOD-001): Sin `por-tipo:` en el archivo, `fasesDeSesion` con tipo SYNC devuelve lo mismo que sin tipo.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C10:" -->
-- [ ] C11 (R-MOD-001): `ver_perfiles` con `tipo: "SYNC"` muestra «excepción del tipo SYNC» en la fase de implementación.
+- [x] C11 (R-MOD-001): `ver_perfiles` con `tipo: "SYNC"` muestra «excepción del tipo SYNC» en la fase de implementación.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C11:" -->
-- [ ] C12 (R-MOD-001): `resolverDespachoDeFase` de la implementación con tipo SYNC despacha con `claude-opus-5-5`.
+- [x] C12 (R-MOD-001): `resolverDespachoDeFase` de la implementación con tipo SYNC despacha con `claude-opus-5-5`.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C12:" -->
-- [ ] C13 (R-MOD-001): `routingFromForm` con la sección `por-tipo` declarada escribe un texto que la conserva.
+- [x] C13 (R-MOD-001): `routingFromForm` con la sección `por-tipo` declarada escribe un texto que la conserva.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C13:" -->
-- [ ] C14 (R-MOD-001): `valmen routing set <rol>` sobre un archivo con `por-tipo:` deja la sección en el archivo.
+- [x] C14 (R-MOD-001): `valmen routing set <rol>` sobre un archivo con `por-tipo:` deja la sección en el archivo.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C14:" -->
-- [ ] C15 (R-MOD-003): `valmen journey next --wave --modelo-sesion claude-opus-5-5` con `orchestrator` en Sonnet imprime una línea de aviso que nombra `claude-sonnet-5-5` como el modelo esperado.
+- [x] C15 (R-MOD-003): `valmen journey next --wave --modelo-sesion claude-opus-5-5` con `orchestrator` en Sonnet imprime una línea de aviso que nombra `claude-sonnet-5-5` como el modelo esperado.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C15:" -->
-- [ ] C16 (R-MOD-003): En ese caso `journey next --wave` sale con código 0.
+- [x] C16 (R-MOD-003): En ese caso `journey next --wave` sale con código 0.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C16:" -->
-- [ ] C17 (R-MOD-003): Con `--modelo-sesion` igual al del rol `orchestrator`, la salida de `journey next --wave` no lleva el aviso.
+- [x] C17 (R-MOD-003): Con `--modelo-sesion` igual al del rol `orchestrator`, la salida de `journey next --wave` no lleva el aviso.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C17:" -->
-- [ ] C18 (R-MOD-003): Sin `--modelo-sesion`, la salida de `journey next --wave` no lleva el aviso.
+- [x] C18 (R-MOD-003): Sin `--modelo-sesion`, la salida de `journey next --wave` no lleva el aviso.
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -t "C18:" -->
-- [ ] C19 (regresión): Las pruebas existentes que lista el comando de este criterio pasan sin editarlas.
+- [x] C19 (regresión): Las pruebas existentes que lista el comando de este criterio pasan sin editarlas.
       <!-- test: npx vitest run tests/routing.test.ts tests/roles-ejecucion.test.ts tests/journey-brief.test.ts tests/journey-brief-comandos.test.ts tests/next-step.test.ts tests/jornada-siguiente-paso.test.ts tests/journey-wave.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/cli-tabla-comandos.test.ts tests/vista-modelos-ajustes.test.ts tests/perfiles-pantalla.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-catalogo-tope.test.ts -->
-- [ ] C20 (regresión): El monorepo compila sin errores.
+- [x] C20 (regresión): El monorepo compila sin errores.
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -168,11 +168,19 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+`packages/adapter/src/routing.ts`: sección `por-tipo:` (parser `leerPorTipo`, campo `Routing.porTipo`, `renderRouting`), `resolveRouting`/`rutasDelProyecto`/`fasesDeSesion` con `tipo`, origen «excepción del tipo» en `modeloDeFase` y `despachoDeFase`, `consumer` del rol `orchestrator`. `packages/engine`: `resume.ts` (`tipo` del ticket, `renderFases`), `journey-phases.ts` y sus llamadores. `packages/cli`: `perfiles --tipo`, `routing set/clear` conservan la sección, `journey next --wave --modelo-sesion`. `packages/mcp`: `ver_perfiles.tipo`. `packages/server`: `routingFromForm` y `PUT /api/routing` conservan `por-tipo:`. Prueba nueva: `tests/routing-por-tipo.test.ts`. Prueba primero: 12 de 18 en rojo antes de implementar.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del worktree (o del repositorio tras integrar). Requisitos de ambiente: Node 24 y `npm install` hecho; sin red.
+
+1. `npx vitest run tests/routing-por-tipo.test.ts` — 18 pruebas en verde (C1–C18).
+2. `npx vitest run tests/routing.test.ts tests/roles-ejecucion.test.ts tests/journey-brief.test.ts tests/journey-brief-comandos.test.ts tests/next-step.test.ts tests/jornada-siguiente-paso.test.ts tests/journey-wave.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts tests/cli-tabla-comandos.test.ts tests/vista-modelos-ajustes.test.ts tests/perfiles-pantalla.test.ts tests/skill-corrida-orquestada.test.ts tests/skills-catalogo-tope.test.ts` — 14 archivos, 567 pruebas en verde, sin editar ninguna (C19).
+3. `npx tsc --build tsconfig.build.json` — sin errores (C20).
+
+Validación manual para el responsable: en una copia del proyecto, agregar a `.valmen/routing.yaml` `por-tipo:` → `sync:` → `agent-implementation:` con `provider: claude-code`, `model: claude-opus-5-5`, `effort: high`; comparar `valmen journey brief --id <un SYNC en approved> --cliente claude` contra el de un BUGFIX (el SYNC dice «Modelo de tu fase (implementation): claude-opus-5-5» y «excepción del tipo SYNC»); correr `valmen journey next --wave --modelo-sesion claude-opus-5-5` con `orchestrator` en Sonnet y ver la línea `Aviso:`.
+
+Desvío del plan: la línea 18 de `.valmen/skills/corrida-orquestada/SKILL.md` no se tocó. El catálogo (`skills/corrida-orquestada/SKILL.md`) ya excede el tope de 6 500 B por 141 B (cambio de otro ticket, previo a este), así que no admite la frase; la bandera queda en la ayuda de `main.ts`, como declara el plan.
 
 ## QA
 
@@ -201,7 +209,23 @@ Pendiente de ejecución.
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-13",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:subagente-implementacion-sonnet",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -292,6 +316,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:12:29.724Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:19:11.626Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:19:12.378Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

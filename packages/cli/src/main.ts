@@ -283,10 +283,11 @@ Comandos:
                             Prepara a mano los planes de la jornada (intake hasta planned, sin aprobar
                             nada). Sin fase y con --fase ejecucion está RETIRADO: no hace nada; la
                             ejecución es de la sesión orquestadora (journey next --wave).
-  journey next --wave [--concurrency <n>] [--journey <id>] [--project <id>]
+  journey next --wave [--concurrency <n>] [--journey <id>] [--project <id>] [--modelo-sesion <id>]
                             Los tickets de la jornada listos para despachar ahora a subagentes
                             (3 a la vez por defecto, contando los que ya están en curso) y el siguiente
                             paso de la jornada: E2E, cierre de feature y reporte. Solo lectura.
+                            Con --modelo-sesion avisa si el modelo de la sesión no es el del rol orchestrator.
   journey brief --id <ID> [--cliente <c>] [--project <id>] [--out <ruta>]
                             El brief autocontenido de un ticket para un subagente: worktree, siguiente
                             paso, modelo, compuertas, contrato de entrega y prohibiciones. Con --out lo
@@ -616,7 +617,8 @@ Comandos:
   perfiles [list|show|elegir|quitar]
                             Los perfiles de modelos y cuál rige. "list" los muestra
                             con la elección y el modelo de cada fase (--cliente
-                            <ejecutor> lo resuelve para ese ejecutor); "show <id>"
+                            <ejecutor> lo resuelve para ese ejecutor; --tipo <TIPO>
+                            aplica la excepción por-tipo de ese tipo); "show <id>"
                             un perfil rol por rol; "elegir <id>" y "quitar" escriben
                             solo la elección en .valmen/profiles.yaml, y los corre
                             una persona (--cliente <ejecutor> para uno solo).

@@ -127,6 +127,7 @@ import {
   fetchCatalog,
   guardarPerfil,
   hasRouting,
+  porTipoVigente,
   readRouting,
   resetCatalogCache,
   routingFromForm,
@@ -1793,6 +1794,7 @@ export async function handleApi(
       datos.roles !== null
     ) {
       try {
+        const porTipo = porTipoVigente(context.root);
         texto = routingFromForm({
           preset: datos.preset,
           roles: datos.roles as Record<
@@ -1803,6 +1805,7 @@ export async function handleApi(
               effort?: "auto" | "low" | "medium" | "high";
             }
           >,
+          ...(porTipo === undefined ? {} : { porTipo }),
         });
       } catch (caught) {
         return {
@@ -2011,12 +2014,14 @@ export async function handleApi(
       return { status: 400, body: { error: "Se esperan `preset` y `roles`." } };
     }
     try {
+      const porTipo = porTipoVigente(context.root);
       const texto = routingFromForm({
         preset: datos.preset,
         roles: datos.roles as Record<
           string,
           { provider?: string; model?: string; effort?: "auto" | "low" | "medium" | "high" }
         >,
+        ...(porTipo === undefined ? {} : { porTipo }),
       });
       return {
         status: 200,

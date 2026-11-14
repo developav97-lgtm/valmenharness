@@ -2259,6 +2259,12 @@ const DEFINICIONES: readonly ToolDefinition[] = [
           enum: [...EJECUTORES_CON_PERFIL],
           description: "El ejecutor para el que se resuelven las fases.",
         },
+        tipo: {
+          type: "string",
+          enum: [...TICKET_TYPES],
+          description:
+            "El tipo de ticket: aplica la excepción `por-tipo:` del routing de ese tipo a las fases.",
+        },
       },
     }),
   },
@@ -3667,10 +3673,14 @@ async function ejecutarHerramienta(
       case "ver_perfiles": {
         const id = texto(args, "id", false);
         const cliente = texto(args, "cliente", false);
+        const tipo = texto(args, "tipo", false);
         return delCli(
           perfilesCommand(
             paths,
-            cliente === undefined ? {} : { cliente },
+            {
+              ...(cliente === undefined ? {} : { cliente }),
+              ...(tipo === undefined ? {} : { tipo }),
+            },
             id === undefined ? "list" : "show",
             id,
           ),

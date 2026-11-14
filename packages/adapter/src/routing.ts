@@ -25,10 +25,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { fail } from "@valmen/core";
+import { TICKET_TYPES, fail, type TicketType } from "@valmen/core";
 
 import {
   type ConfigMap,
+  type ConfigValue,
   type PlaywrightConfig,
   parseConfig,
   readMap,
@@ -95,7 +96,7 @@ export const ROLES: readonly RoleSpec[] = [
   {
     id: "orchestrator",
     description: "Propone cambios de configuración en el chat de Mission Control",
-    consumer: "POST /api/chat/config",
+    consumer: "POST /api/chat/config, valmen journey next --wave",
   },
   {
     // El rol que **descompone una feature en tickets**. Estaba en el formato del
@@ -843,6 +844,13 @@ export interface Routing {
   readonly preset: string;
   /** Solo los roles con override: el resto se resuelve por preset. */
   readonly roles: Readonly<Record<string, Partial<RoleRoute>>>;
+  /**
+   * Las excepciones de modelo por tipo de ticket: solo roles `agent-*`, y presente solo si el
+   * archivo declara la sección `por-tipo:`. Gana al override y al perfil, solo para ese tipo.
+   */
+  readonly porTipo?: Readonly<
+    Partial<Record<TicketType, Readonly<Record<string, RoleRoute>>>>
+  >;
 }
 
 /** De dónde salió el modelo de un rol. */
@@ -876,6 +884,8 @@ export interface ResolvedRoute {
   readonly perfil?: { readonly id: string; readonly alcance: "proyecto" | "ejecutor" };
   /** El id del perfil elegido cuando un override o `playwright:` gana a un rol que ese perfil declara. */
   readonly anulaPerfil?: string;
+  /** El tipo de ticket cuya excepción `por-tipo:` fijó este modelo. */
+  readonly excepcionDeTipo?: string;
   /**
    * `true` si el modelo de este rol es el único que emite probabilidades.
    *
@@ -924,6 +934,67 @@ export function parseRoutingTolerante(text: string): RoutingAnalizado {
   return analizarRouting(text, true);
 }
 
+/** Lee la ruta de un rol en la forma corta (`rol: modelo`) o larga (`provider`, `model`, `effort`). */
+function leerRuta(role: string, valor: ConfigValue): RoleRoute {
+  if (typeof valor === "string") {
+    // Forma corta: `architect: anthropic/claude-opus-4.6`.
+    return { provider: "openrouter", model: valor, effort: "auto" };
+  }
+  if (Array.isArray(valor)) {
+    fail(`routing.yaml: "${role}" debe ser un texto o un mapa, no una lista.`);
+  }
+  const effort = readString(valor, "effort", "auto");
+  if (!EFFORTS.includes(effort as Effort)) {
+    fail(
+      `routing.yaml: el esfuerzo de "${role}" es "${effort}" y debe ser uno de: ` +
+        `${EFFORTS.join(", ")}.`,
+    );
+  }
+  return {
+    provider: readString(valor, "provider", "openrouter"),
+    model: readString(valor, "model", ""),
+    effort: effort as Effort,
+  };
+}
+
+/**
+ * Lee la sección `por-tipo:`: `<tipo en minúsculas>:` → `<rol agent-*>:` → ruta.
+ *
+ * Rechaza un tipo que no existe y un rol que no es de fase: la sección existe para elegir el
+ * modelo de las fases del agente según el tipo de ticket, y guardar otra cosa en silencio haría
+ * creer que el proyecto configuró algo que nadie lee. `undefined` si no declara ninguna.
+ */
+function leerPorTipo(seccion: ConfigMap): Routing["porTipo"] {
+  const tipos = Object.entries(seccion);
+  if (tipos.length === 0) return undefined;
+  const rolesDeFase = FASES_DEL_AGENTE.map((fase) => `agent-${fase}`);
+  const porTipo: Partial<Record<TicketType, Record<string, RoleRoute>>> = {};
+  for (const [clave, valor] of tipos) {
+    const tipo = clave.toUpperCase() as TicketType;
+    if (clave !== clave.toLowerCase() || !TICKET_TYPES.includes(tipo)) {
+      fail(
+        `routing.yaml: "por-tipo: ${clave}" no es un tipo de ticket. ` +
+          `Los tipos vigentes, en minúsculas, son: ${TICKET_TYPES.map((t) => t.toLowerCase()).join(", ")}.`,
+      );
+    }
+    if (typeof valor === "string" || Array.isArray(valor)) {
+      fail(`routing.yaml: "por-tipo: ${clave}" debe ser un mapa de roles agent-*.`);
+    }
+    const rutas: Record<string, RoleRoute> = {};
+    for (const [rol, ruta] of Object.entries(valor)) {
+      if (!rolesDeFase.includes(rol)) {
+        fail(
+          `routing.yaml: "por-tipo: ${clave}: ${rol}" no es un rol de fase. ` +
+            `Solo se admiten: ${rolesDeFase.join(", ")}.`,
+        );
+      }
+      rutas[rol] = leerRuta(rol, ruta);
+    }
+    if (Object.keys(rutas).length > 0) porTipo[tipo] = rutas;
+  }
+  return Object.keys(porTipo).length === 0 ? undefined : porTipo;
+}
+
 /** El análisis, en los dos modos. Uno solo, para que no puedan discrepar. */
 function analizarRouting(text: string, tolerante: boolean): RoutingAnalizado {
   const config: ConfigMap = parseConfig(text);
@@ -952,29 +1023,15 @@ function analizarRouting(text: string, tolerante: boolean): RoutingAnalizado {
           `así que la clave no hace nada y solo impide leer el resto del archivo.`,
       );
     }
-    if (typeof valor === "string") {
-      // Forma corta: `architect: anthropic/claude-opus-4.6`.
-      roles[role] = { provider: "openrouter", model: valor, effort: "auto" };
-      continue;
-    }
-    if (Array.isArray(valor)) {
-      fail(`routing.yaml: "${role}" debe ser un texto o un mapa, no una lista.`);
-    }
-    const effort = readString(valor, "effort", "auto");
-    if (!EFFORTS.includes(effort as Effort)) {
-      fail(
-        `routing.yaml: el esfuerzo de "${role}" es "${effort}" y debe ser uno de: ` +
-          `${EFFORTS.join(", ")}.`,
-      );
-    }
-    roles[role] = {
-      provider: readString(valor, "provider", "openrouter"),
-      model: readString(valor, "model", ""),
-      effort: effort as Effort,
-    };
+    roles[role] = leerRuta(role, valor);
   }
 
-  return { routing: { preset, roles }, retirados };
+  const porTipo = leerPorTipo(readMap(config, "por-tipo"));
+
+  return {
+    routing: { preset, roles, ...(porTipo === undefined ? {} : { porTipo }) },
+    retirados,
+  };
 }
 
 /**
@@ -994,11 +1051,15 @@ export function resolveRouting(
   routing: Routing,
   playwright: PlaywrightConfig | null = null,
   perfil: PerfilElegido | null = null,
+  tipo?: string,
 ): ResolvedRoute[] {
   const preset = presetById(routing.preset);
+  const excepciones =
+    tipo === undefined ? undefined : routing.porTipo?.[tipo.toUpperCase() as TicketType];
 
   return ROLES.map((spec) => {
-    const override = routing.roles[spec.id];
+    const excepcion = excepciones?.[spec.id];
+    const override = excepcion ?? routing.roles[spec.id];
     const delPreset = preset.roles[spec.id];
     const delPerfil = perfil?.perfil.roles[spec.id];
 
@@ -1054,6 +1115,9 @@ export function resolveRouting(
       ...(source === "proyecto" && delPerfil !== undefined && perfil !== null
         ? { anulaPerfil: perfil.perfil.id }
         : {}),
+      ...(excepcion === undefined || tipo === undefined
+        ? {}
+        : { excepcionDeTipo: tipo.toUpperCase() }),
       // Los dos roles que **verifican** —el evaluador de un gate y el verificador
       // de la cascada— son los únicos de los que importa que emitan
       // probabilidades. Cambiarlos por un modelo de chat no rompe nada, pero la
@@ -1127,9 +1191,11 @@ export function modeloDeFase(
     effort: ruta.effort === "auto" ? ejecutor.effort : ruta.effort,
     origen: "rol",
     motivo:
-      ruta.perfil === undefined
-        ? `rol agent-${fase} (${ruta.source})`
-        : `rol agent-${fase} (perfil ${ruta.perfil.id}, ejecutor ${ejecutor.id})`,
+      ruta.excepcionDeTipo !== undefined
+        ? `rol agent-${fase} (excepción del tipo ${ruta.excepcionDeTipo})`
+        : ruta.perfil === undefined
+          ? `rol agent-${fase} (${ruta.source})`
+          : `rol agent-${fase} (perfil ${ruta.perfil.id}, ejecutor ${ejecutor.id})`,
   };
 }
 
@@ -1194,9 +1260,11 @@ export function despachoDeFase(
     effort: ruta.effort === "auto" ? politica.effort : ruta.effort,
     origen: "rol",
     motivo:
-      ruta.perfil === undefined
-        ? `rol agent-${fase} (${ruta.source}), ejecutor ${ejecutor}`
-        : `rol agent-${fase} (perfil ${ruta.perfil.id}), ejecutor ${ejecutor}`,
+      ruta.excepcionDeTipo !== undefined
+        ? `rol agent-${fase} (excepción del tipo ${ruta.excepcionDeTipo}), ejecutor ${ejecutor}`
+        : ruta.perfil === undefined
+          ? `rol agent-${fase} (${ruta.source}), ejecutor ${ejecutor}`
+          : `rol agent-${fase} (perfil ${ruta.perfil.id}), ejecutor ${ejecutor}`,
   };
 }
 
@@ -1239,6 +1307,8 @@ export interface FaseDeSesion {
   readonly origen: {
     readonly source: RouteSource;
     readonly perfil?: { readonly id: string; readonly alcance: "proyecto" | "ejecutor" };
+    /** El tipo de ticket cuya excepción `por-tipo:` fijó este modelo. */
+    readonly tipo?: string;
   };
   /** El alias con que el cliente lanza el subagente, o `null` si no se puede. */
   readonly subagente: string | null;
@@ -1285,7 +1355,12 @@ export function faseDelEstado(estado: string): FaseDelAgente | null {
  */
 export function fasesDeSesion(
   root: string,
-  opciones: { readonly cliente?: ClienteDeSesion; readonly estado?: string } = {},
+  opciones: {
+    readonly cliente?: ClienteDeSesion;
+    readonly estado?: string;
+    /** El tipo del ticket: aplica la excepción `por-tipo:` de ese tipo, si la hay. */
+    readonly tipo?: string;
+  } = {},
 ): FasesDeSesion {
   const cliente = opciones.cliente ?? null;
   const declaracion = cliente === null ? null : SUBAGENTES_DEL_CLIENTE[cliente];
@@ -1295,7 +1370,10 @@ export function fasesDeSesion(
 
   let rutas: ResolvedRoute[];
   try {
-    rutas = rutasDelProyecto(root, cliente === null ? {} : { ejecutor: cliente });
+    rutas = rutasDelProyecto(root, {
+      ...(cliente === null ? {} : { ejecutor: cliente }),
+      ...(opciones.tipo === undefined ? {} : { tipo: opciones.tipo }),
+    });
   } catch (cause) {
     return {
       ...base,
@@ -1334,6 +1412,7 @@ export function fasesDeSesion(
       origen: {
         source: ruta?.source ?? "sin-asignar",
         ...(ruta?.perfil === undefined ? {} : { perfil: ruta.perfil }),
+        ...(ruta?.excepcionDeTipo === undefined ? {} : { tipo: ruta.excepcionDeTipo }),
       },
       subagente,
       aviso,
@@ -1531,7 +1610,11 @@ export interface GateRouting {
  */
 function routingConPreset(routing: Routing, preset: string | undefined): Routing {
   if (preset === undefined || preset === routing.preset) return routing;
-  return { preset, roles: routing.roles };
+  return {
+    preset,
+    roles: routing.roles,
+    ...(routing.porTipo === undefined ? {} : { porTipo: routing.porTipo }),
+  };
 }
 
 /**
@@ -1543,7 +1626,12 @@ function routingConPreset(routing: Routing, preset: string | undefined): Routing
  */
 export function rutasDelProyecto(
   root: string,
-  options: { readonly ejecutor?: string; readonly preset?: string } = {},
+  options: {
+    readonly ejecutor?: string;
+    readonly preset?: string;
+    /** El tipo de ticket cuya excepción `por-tipo:` se aplica. Sin él, no hay excepción. */
+    readonly tipo?: string;
+  } = {},
 ): ResolvedRoute[] {
   const seleccion = readSeleccionDePerfil(root);
   const elegido =
@@ -1554,6 +1642,7 @@ export function rutasDelProyecto(
     routingConPreset(readProjectRouting(root), options.preset),
     playwrightConfigOf(root),
     elegido,
+    options.tipo,
   );
 }
 
@@ -1801,6 +1890,26 @@ export function renderRouting(routing: Routing): string {
     // para este parser: `roles:` sin nada debajo sería un mapa vacío, y el
     // parser lo admite, pero `{}` lo dice explícitamente.
     lineas[lineas.length - 1] = "roles: {}";
+  }
+
+  if (routing.porTipo !== undefined) {
+    const tipos = TICKET_TYPES.filter((tipo) => routing.porTipo?.[tipo] !== undefined);
+    if (tipos.length > 0) {
+      lineas.push("", "por-tipo:");
+      for (const tipo of tipos) {
+        const rutas = routing.porTipo[tipo] as Readonly<Record<string, RoleRoute>>;
+        lineas.push(`  ${tipo.toLowerCase()}:`);
+        for (const rol of Object.keys(rutas).sort()) {
+          const ruta = rutas[rol] as RoleRoute;
+          lineas.push(
+            `    ${rol}:`,
+            `      provider: ${ruta.provider}`,
+            `      model: ${ruta.model}`,
+            `      effort: ${ruta.effort}`,
+          );
+        }
+      }
+    }
   }
 
   return lineas.join("\n") + "\n";
