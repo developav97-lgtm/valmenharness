@@ -248,6 +248,15 @@ Sin publicar todavía.
     "action": "reviewer-rejected",
     "actor": "cli",
     "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113-plan-2\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"reviewerModel\":\"claude-sonnet-5-5\",\"reason\":\"El plan sigue al diagnóstico, pero C8 pide que el guion nombre el tipo de hallazgo y el artefacto no lo respalda. Con una proposición sin respaldo, la decisión es reject.\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:42:56.040Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"quote\":\"El plan cubre cada proposición en duda con pasos concretos y una prueba nombrada. Los pasos 2, 4, 6, 7 y 8 respaldan el comportamiento, las pruebas de regresión y los cambios a propósito en pruebas existentes. El plan es coherente con el diagnóstico.\",\"planHash\":\"sha256:3bb5efcb15a38bfc7c97d839e9e05724121eac5c3451cbee374fedfe47e2a27c\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"reviewerModel\":\"claude-sonnet-5-5\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113-plan-3\",\"receiptStateHash\":\"sha256:cfb47a91d9680634a7ce854f357ba687f99b6c5561c50b6e1c7631166d9cc83e\"}"
   }
 ]
 ```
