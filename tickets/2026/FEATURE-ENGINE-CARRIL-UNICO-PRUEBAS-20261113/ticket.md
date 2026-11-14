@@ -99,6 +99,12 @@ Ninguno.
 - Entrega prevista: desde la raíz del worktree, `npx vitest run tests/carril-pruebas.test.ts tests/ola-tope-memoria.test.ts` en verde, más la regresión del paso 8. Validación manual del PO: con `test-lane: [node]` en un proyecto de prueba, dos terminales con `valmen test-lane run -- node -e "setTimeout(()=>{},5000)"` a la vez: la segunda espera a la primera; `valmen journey next --wave` en esta máquina (8 GB) sin tope declarado dice «tope de 2 simultáneos» y de dónde sale. Requiere `npm run build`.
 - Rollback (obligatorio): revertir el commit del ticket y, si quedó, borrar `~/.valmen/test-lane.lock`. No hay datos, esquema ni registro que restaurar; sin `test-lane` el gate ya corre como hoy, así que quitar la clave de `config.yaml` desactiva el carril sin revertir código.
 
+### Enmienda E-001 (2026-11-13)
+
+- Motivo: D-005: --concurrency explícito gana sobre el tope derivado de la memoria; solo lo recorta el tope declarado (DEL-20261113-001)
+
+Enmienda de D-005 (R-CAR-003): un `--concurrency N` explícito gana sobre el tope derivado de la memoria (2 con menos de 16 GiB, 3 desde 16 GiB); solo un tope declarado por el proyecto (`autonomous.limits.max-concurrent` con la autonomía encendida) lo recorta, con aviso. Sin `--concurrency` y sin tope declarado rige el derivado de la memoria. Motivo: la skill `corrida-orquestada` dice que el PO cambia el tope «al pedir la corrida o con --concurrency N», y `tests/journey-wave.test.ts` («estados de arranque» y C11) describen ese comportamiento y no se editan. Efecto en el plan: el paso 6 recorta el `pedido` solo contra el tope declarado; C16 pasa a «un `--concurrency` mayor que el tope declarado se recorta con aviso» y C17 se mantiene; la skill (paso 7) dice que `--concurrency N` manda salvo contra un tope declarado. Código y `tests/ola-tope-memoria.test.ts` se ajustan después de la aprobación. Cita: DEL-20261113-001.
+
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
      verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
@@ -319,6 +325,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:48:05.553Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"D-005: --concurrency explícito gana sobre el tope derivado de la memoria; solo lo recorta el tope declarado (DEL-20261113-001)\",\"fecha\":\"2026-11-13\",\"planHashAnterior\":\"sha256:d7c4f105ca5b6d892ff3db0f1bd487451693c5ee6fdcfc1823a6a868f8ae8e56\",\"planHash\":\"sha256:25ebfa40d28feb65d51ae79c0b2a5540830ca1c06c78e1467364577cb9bfb527\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:48:05.927Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-006\",\"pregunta\":\"¿Un --concurrency mayor que el tope derivado de la memoria se recorta?\",\"eleccion\":\"No: un --concurrency explícito gana sobre el tope derivado de la memoria (2 o 3); solo lo recorta un tope declarado (limits.max-concurrent), con aviso\",\"alternativas\":[\"Recortar siempre al tope derivado (D-005 original)\",\"Ignorar --concurrency\"],\"criterio\":\"La skill vigente dice que el PO cambia el tope con --concurrency N y las pruebas existentes de journey-wave (estados de arranque, C11) describen ese comportamiento; no se editan (DEL-20261113-001)\",\"fuente\":\"skills/corrida-orquestada/SKILL.md sección «Pedir la ola»; tests/journey-wave.test.ts C11\",\"reversion\":\"Revertir la enmienda E-001 y volver a recortar contra el tope derivado en topeDeLaOla\"}"
   }
 ]
 ```
