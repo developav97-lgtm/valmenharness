@@ -172,7 +172,16 @@ Directorio: raíz del worktree. Sin requisitos de ambiente (evaluador simulado).
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-13",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de corrida-liviana en verde: `npx vitest run` — 6201 pasan, 49 omitidas y 2 fallan: tests/qa-agent.test.ts y tests/qa-por-politica.test.ts, las de BUGFIX-TESTS-QA-AGENT-AUTORIZACION-VENCIDA-20261109 (vencen por fecha; el PO decidió el 2026-11-09 «Verde + BUGFIX aparte»). La primera corrida tuvo 8 rojos causados por el sprint (skill corrida-orquestada sobre el tope, Hermes sin guion_pruebas_po, brief sin registrar_consumo_ia), corregidos en 76e0c56e y a8c2f5a4 sin editar pruebas existentes.",
+    "reference": "commit:a8c2f5a4c26bdc34888b622c4af24a364a285baa",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -333,6 +342,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":230,\"borradas\":9,\"total\":239,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/gate.ts\",\"packages/mcp/src/tools.ts\",\"packages/server/src/gates.ts\",\"tests/compuerta-repetida.test.ts\",\"tests/gate-mismo-estado.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:02:07.222Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

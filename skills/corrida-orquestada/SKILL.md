@@ -15,7 +15,7 @@ Antes de la primera ola, con la frase literal del PO que pidió la corrida: `val
 
 ## Pedir la ola
 
-`valmen journey next --wave [--concurrency N]` lista los tickets listos de la jornada. El tope de simultáneos lo da `journey next --wave`; `--concurrency N` manda, salvo contra un tope declarado. Sin jornada: `valmen journey plan --project <id> --feature <slug>` (o `--tickets a,b,c`, y `--max <n>` si el PO fija cuántos). No lances más de lo que devuelve.
+`valmen journey next --wave [--concurrency N]` lista los tickets listos. El tope de simultáneos lo da `journey next --wave`; `--concurrency N` manda, salvo contra un tope declarado. Sin jornada: `valmen journey plan --project <id> --feature <slug>` (o `--tickets a,b,c`; `--max <n>` fija cuántos). No lances más de lo que devuelve.
 
 ## Lanzar los subagentes
 
@@ -31,7 +31,7 @@ El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>`
 
 Con los planes de la ola listos, antes de pedirle nada al PO:
 
-1. `valmen journey approve-eligible --journey <id>` aprueba por autorización los planes elegibles —atribuidos a la autorización, nunca al modelo— y los deja en `approved`. `valmen approval-authorize list` muestra las vigentes.
+1. `valmen journey approve-eligible --journey <id>` aprueba por autorización los planes elegibles —atribuidos a la autorización, nunca al modelo— y los deja en `approved`. `valmen approval-authorize list` muestra las vigentes; `valmen approval-eligibility`, la de un plan.
 2. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope va con `valmen agent-decision`, sin preguntar.
 3. Lo que la política no cubre va en lote al PO, en la pregunta del inicio o del final, con AskUserQuestion: resume cada pendiente. El PO aprueba, por ticket, con `valmen approve-plan --id <ID> --actor <nombre> --quote "<su frase>"` (por código, `referencias/decisiones-e-ids.md`). Sin frase literal no hay aprobación.
 4. **SECURITY, despliegue y un `block` nunca se aprueban solos**: quedan pendientes para una persona.
@@ -62,7 +62,7 @@ En este orden: `valmen delegation status`, el archivo de estado, `valmen resume 
 
 ## Reglas duras
 
-- **Solo el orquestador toca el checkout principal.** Los subagentes escriben en su worktree y rama; un solo escritor por archivo.
+- **Solo el orquestador toca el checkout principal.** Los subagentes escriben en su worktree y rama.
 - Nunca `git push`, force, `--no-verify` ni tags.
 - Un **BLOCK**, una compuerta humana dura (SECURITY, despliegue, migraciones) y lo **fuera del alcance** del ticket se detienen: se reportan al PO, no se fuerzan ni se esquivan.
 - El estado vive en el registro: ante la duda, `valmen resume --id <ID> --quiet`.
