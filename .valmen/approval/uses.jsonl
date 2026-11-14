@@ -62,3 +62,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-ENGINE-MEMORIA-BUSCA-TICKETS-20261110","stage":"analysis","usedAt":"2026-11-11T03:59:30.205Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-ENGINE-MEMORIA-BUSCA-TICKETS-20261110","stage":"plan","usedAt":"2026-11-11T04:07:48.550Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113","stage":"plan","usedAt":"2026-11-14T02:37:45.854Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113","stage":"plan","usedAt":"2026-11-14T02:56:38.830Z"}

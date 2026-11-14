@@ -373,6 +373,15 @@ Sin publicar todavía.
     "action": "plan-amended",
     "actor": "cli",
     "details": "{\"id\":\"E-003\",\"motivo\":\"Parte el C16 compuesto para no pasar el tope de 20 afirmaciones del precheck\",\"fecha\":\"2026-11-13\",\"planHashAnterior\":\"sha256:424ea3d7e0f9e4cedb864e1497831839c4f8fec3bec5afd4cf8b0028eb823b24\",\"planHash\":\"sha256:d86c6729f165033d02deab2cc323ec6d7c85667ec289de61b203efbc12222078\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:56:38.830Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:d86c6729f165033d02deab2cc323ec6d7c85667ec289de61b203efbc12222078\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113-plan-3\",\"receiptStateHash\":\"sha256:62adfbc7300fbaac6e89bf22b2b49f851edaea3b68ea340271ce07db62c895f0\"}"
   }
 ]
 ```
