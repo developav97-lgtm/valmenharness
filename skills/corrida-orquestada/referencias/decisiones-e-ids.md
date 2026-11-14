@@ -23,3 +23,7 @@ El modelo y el esfuerzo son los que el brief declara para la fase. Análisis y p
 El subagente deja sus aprendizajes y decisiones en su ticket y no escribe `aprendizajes.md` ni `decisions.md`. El orquestador, no el subagente, asigna los ids `AP-…` y `ADR-…` de la corrida.
 
 El orquestador es el único escritor de `.valmen/memory/aprendizajes.md` y del archivo de decisiones del proyecto durante la corrida. `valmen memory save` numera `AP-<n+1>` contando el árbol donde corre: dos subagentes con la misma base obtendrían el mismo id. Por eso el subagente deja el aprendizaje o la decisión en su ticket, y tras integrar cada rama el orquestador, en el orden de integración, registra en el checkout principal `valmen memory save --title <t> --body <b> --tickets <ID>` y escribe el `ADR` siguiente. Dos tickets de la misma ola no reciben el mismo id.
+
+## Tope de la ola y elegibilidad
+
+El tope de simultáneos lo da `valmen journey next --wave` y dice de dónde sale: el de la política (`autonomous.limits.max-concurrent`) o el de la memoria; contra un tope declarado, `--concurrency N` se recorta con aviso. `valmen approval-eligibility` da la elegibilidad de un plan (`--id <ID> --stage plan`).
