@@ -51,6 +51,9 @@ function ola(extra: Partial<Parameters<typeof calcularOlaDeJornada>[0]> = {}) {
     journeyId: "dia",
     worktrees: [],
     ahora: () => new Date("2026-10-08T13:00:00.000Z"),
+    // El tope por defecto depende de la memoria de la máquina (R-CAR-003): se fija la de 16 GB
+    // para que estas pruebas describan el caso de 3 en cualquier equipo.
+    memoriaTotal: 16 * 1024 ** 3,
     ...extra,
   });
 }

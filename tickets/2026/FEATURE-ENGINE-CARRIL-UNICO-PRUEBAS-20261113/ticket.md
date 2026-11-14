@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113
 title: Carril único de pruebas pesadas y tope de subagentes simultáneos
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -155,7 +155,20 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Implementado el plan (pasos 1 a 7) con una detención en el paso 8: dos pruebas existentes quedan en rojo y el plan no las declara.
+
+- Pruebas primero, observadas en rojo: `tests/carril-pruebas.test.ts` (falló por el módulo `test-lane.ts` inexistente) y `tests/ola-tope-memoria.test.ts` (7 de 9 en rojo). Ahora en verde (18 de 18).
+- Producción: `packages/engine/src/test-lane.ts` (candado `<home>/.valmen/test-lane.lock`, `withTestLane`, `isLaneCommand`, `envolverConCarril`), `packages/gate-command/src/command.ts` (`envolver` opcional, `laneWaitMs`, `laneOrphanPid`), `packages/gate/src/receipt.ts`, `evaluators.ts`, `gate.ts`, `test-setup.ts`, CLI `test-lane run -- <comando>` (`main.ts`, `command-table.ts`, `commands.ts`), `journey-wave.ts` (`topeDeLaOla`, `origenDelTope`) y la skill `corrida-orquestada` (fuente en `skills/`).
+- Desvío menor del plan: no se agregó `readTestLane` al adaptador; el motor lee `test-lane` con `configList` (`discovery.ts`), el mismo lector de `test-commands`, para no tener un tercer parser.
+- Pruebas existentes tocadas por la declaración del plan: el helper `ola()` de `tests/journey-wave.test.ts` y `tests/journey-ola-cli.test.ts` inyectan 16 GB (los casos C1, C9 y C10 dependían de que la máquina tuviera 16 GB o más: con 8 GB daban 2); `tests/skill-corrida-orquestada.test.ts` C5 cita el tope de `journey next --wave`. Además, una línea en `DESPACHADOR` de `tests/cli-tabla-comandos.test.ts` registra el comando nuevo `test-lane`, como esa prueba pide.
+
+### Prueba existente en rojo no declarada (alto)
+
+- `tests/journey-wave.test.ts` «ofrece los estados de arranque: intake, analyzed, approved y changes_requested» y «C11: --concurrency cambia el tope».
+- Salida: `expected [ …(3) ] to deeply equal [ …(4) ]` y `[ …(3) ] to deeply equal [ …(5) ]`.
+- Hipótesis: piden `--concurrency 4` y `--concurrency 5` sin declarar tope; con D-005 (un `--concurrency` mayor que el tope se recorta, con aviso) el tope es 3 con 16 GB. Es la consecuencia directa de D-005, no una regresión, pero el plan no declara estas dos pruebas. No se editaron.
+- Decisión de una persona: autorizar que estas dos pruebas pasen a declarar `autonomous.limits.max-concurrent` (o inyectar un tope) para fijar su caso, o relajar D-005.
+
 
 ## Pruebas
 
@@ -297,6 +310,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:38:10.659Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```

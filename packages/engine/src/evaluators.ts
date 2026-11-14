@@ -35,6 +35,8 @@ import {
   type CommandCheck,
   isFullyMechanical,
 } from "@valmen/gate-command";
+import { homedir } from "node:os";
+
 import { evaluateWithJev } from "@valmen/gate-jev";
 import { evaluateWithJudge } from "@valmen/gate-llm-judge";
 
@@ -44,6 +46,7 @@ import {
   verifiedCascade,
   type CascadeOptions,
 } from "./cascade.js";
+import { envolverConCarril } from "./test-lane.js";
 
 /**
  * La cadena de la cascada y su error de selección viven en `cascade.ts`, que es
@@ -150,6 +153,8 @@ export interface SelectOptions {
   /** Comandos asociados a proposiciones, si el proyecto los declara. */
   readonly checks?: readonly CommandCheck[];
   readonly root: string;
+  /** La casa de la máquina, donde vive el carril de pruebas. Por defecto, la del usuario. */
+  readonly home?: string;
   /** Evaluador pedido. `auto` decide por las capacidades del gate. */
   readonly evaluator?: EvaluatorId;
   readonly sessionId?: string;
@@ -287,8 +292,10 @@ async function evaluateGateBase(options: SelectOptions): Promise<EvaluationOutco
   // restantes** se envían al evaluador semántico. Así un gate mixto gasta una
   // sola llamada, con las proposiciones que de verdad necesitan juicio.
   const cubiertas = new Set(checks.map((check) => check.propositionId));
+  const envolver = envolverConCarril(options.root, options.home ?? homedir());
   const outcome = evaluateWithCommands(options.gate.propositions, checks, {
     root: options.root,
+    ...(envolver === undefined ? {} : { envolver }),
   });
   if (outcome.failures.length > 0) {
     throw new NoEvaluatorError(

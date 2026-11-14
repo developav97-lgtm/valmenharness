@@ -11,6 +11,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, realpathSync } from "node:fs";
+import { totalmem } from "node:os";
 import { join, resolve } from "node:path";
 
 import {
@@ -21,6 +22,7 @@ import {
   slugDeTicket,
 } from "./dependencias.js";
 import { readExecutionEvents } from "./execution-events.js";
+import { autonomousConfig } from "./discovery.js";
 import { paradasActivas } from "./autonomous-stops.js";
 import { jornadaVigente } from "./journey-advance.js";
 import { faseDelTicket } from "./journey-roadmap.js";
@@ -34,6 +36,64 @@ import { lecturaDelRegistro, sprintsDeFeature, type SprintDeFeature } from "./sp
 
 /** Cuántos subagentes trabajan a la vez si la persona no pide otro número. */
 export const OLA_CONCURRENCIA_POR_DEFECTO = 3;
+
+/** Cuántos si la máquina tiene menos de `OLA_MEMORIA_PARA_TRES` de memoria (R-CAR-003). */
+export const OLA_CONCURRENCIA_POCA_MEMORIA = 2;
+
+/** Desde esta memoria total la máquina sostiene el tope por defecto: 16 GiB. */
+export const OLA_MEMORIA_PARA_TRES = 16 * 1024 ** 3;
+
+/** El tope de la ola y de dónde sale: la política del proyecto, la memoria o la persona. */
+export interface TopeDeLaOla {
+  readonly tope: number;
+  readonly origen: string;
+  readonly aviso: string | null;
+}
+
+/**
+ * El tope de simultáneos de la ola.
+ *
+ * Con la autonomía encendida manda `autonomous.limits.max-concurrent`; sin él, 2 con menos de
+ * 16 GiB y 3 desde 16 GiB. Un `pedido` (`--concurrency`) solo puede bajarlo: uno mayor se recorta
+ * al tope con un aviso.
+ */
+export function topeDeLaOla(request: {
+  readonly root: string;
+  readonly memoriaTotal: number;
+  readonly pedido?: number | undefined;
+}): TopeDeLaOla {
+  let tope: number;
+  let origen: string;
+  let aviso: string | null = null;
+  let declarado = 0;
+  try {
+    const politica = autonomousConfig(request.root);
+    if (politica.enabled) declarado = politica.limits.maxConcurrent;
+  } catch (caught) {
+    aviso = `La política autónoma no se pudo leer (${(caught as Error).message}): el tope sale de la memoria.`;
+  }
+  const gib = Math.round((request.memoriaTotal / 1024 ** 3) * 10) / 10;
+  if (declarado >= 1) {
+    tope = declarado;
+    origen = "autonomous.limits.max-concurrent de la política";
+  } else if (request.memoriaTotal < OLA_MEMORIA_PARA_TRES) {
+    tope = OLA_CONCURRENCIA_POCA_MEMORIA;
+    origen = `memoria: ${gib} GB, menos de 16 GB`;
+  } else {
+    tope = OLA_CONCURRENCIA_POR_DEFECTO;
+    origen = `memoria: ${gib} GB, 16 GB o más`;
+  }
+  if (request.pedido !== undefined) {
+    if (request.pedido > tope) {
+      const recorte = `--concurrency ${request.pedido} supera el tope de ${tope} (${origen}): se usa ${tope}.`;
+      aviso = aviso === null ? recorte : `${aviso} ${recorte}`;
+    } else {
+      tope = request.pedido;
+      origen = "--concurrency";
+    }
+  }
+  return { tope, origen, aviso };
+}
 
 export { ESTADOS_ENTREGADOS, slugDeTicket };
 
@@ -102,6 +162,8 @@ export interface OlaDeJornada {
   readonly projectId: string;
   readonly journeyId: string;
   readonly concurrency: number;
+  /** De dónde sale el tope: la política, la memoria de la máquina o `--concurrency`. */
+  readonly origenDelTope: string;
   readonly listos: readonly OlaListo[];
   readonly enCurso: readonly OlaEnCurso[];
   readonly enEspera: readonly OlaEnEspera[];
@@ -116,6 +178,8 @@ export interface CalcularOlaRequest {
   readonly ahora?: (() => Date) | undefined;
   /** Worktrees ya leídos; sin ellos se pregunta a git. */
   readonly worktrees?: readonly WorktreeDeGit[] | undefined;
+  /** La memoria total de la máquina, en bytes; sin ella, la del sistema. */
+  readonly memoriaTotal?: number | undefined;
 }
 
 /** La rama y la ruta de worktree que se sugieren para un ticket. */
@@ -192,10 +256,17 @@ export function listarWorktreesDeGit(raiz: string): {
 /** Clasifica los tickets de la jornada vigente (o de `journeyId`) y recorta los listos al tope. */
 export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada {
   const { project } = request;
-  const concurrency = request.concurrency ?? OLA_CONCURRENCIA_POR_DEFECTO;
-  if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
+  if (
+    request.concurrency !== undefined &&
+    (!Number.isSafeInteger(request.concurrency) || request.concurrency < 1)
+  ) {
     throw new Error("concurrency debe ser un entero de al menos 1.");
   }
+  const { tope: concurrency, origen: origenDelTope, aviso: avisoDelTope } = topeDeLaOla({
+    root: project.root,
+    memoriaTotal: request.memoriaTotal ?? totalmem(),
+    pedido: request.concurrency,
+  });
   const ahora = request.ahora?.() ?? new Date();
 
   const jornadas = readJourneys(project);
@@ -210,7 +281,7 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
     );
   }
 
-  const avisos: string[] = [];
+  const avisos: string[] = avisoDelTope === null ? [] : [avisoDelTope];
   let worktrees: readonly WorktreeDeGit[];
   if (request.worktrees !== undefined) {
     worktrees = request.worktrees;
@@ -446,6 +517,7 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
     projectId: project.projectId,
     journeyId: journey.journeyId,
     concurrency,
+    origenDelTope,
     listos: Object.freeze(
       ordenados.slice(0, cupo).map((ticket) =>
         Object.freeze({
@@ -467,7 +539,7 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
 /** La ola en texto, en orden estable: listos, en curso, en espera y entregados. */
 export function renderOlaDeJornada(ola: OlaDeJornada): string {
   const lineas = [
-    `Ola de la jornada ${ola.journeyId} (proyecto ${ola.projectId}): tope de ${ola.concurrency} simultáneos, ` +
+    `Ola de la jornada ${ola.journeyId} (proyecto ${ola.projectId}): tope de ${ola.concurrency} simultáneos (${ola.origenDelTope}), ` +
       `${ola.enCurso.length} en curso, ${ola.listos.length} para despachar ahora.`,
   ];
   for (const aviso of ola.avisos) lineas.push(`Aviso: ${aviso}`);

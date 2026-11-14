@@ -72,10 +72,12 @@ describe("lo que manda", () => {
     expect(t).toContain("`valmen journey next --wave");
   });
 
-  it("C5: 3 simultáneos por defecto, cambiable al pedirlo o con --concurrency", () => {
-    expect(t).toMatch(/3 simultáneos por defecto/);
+  it("C5: el tope lo da `journey next --wave` y `--concurrency N` solo lo baja", () => {
+    // Cambia a propósito (R-CAR-003): el número fijo de la skill ya no vale en una máquina de 8 GB.
+    expect(t).not.toMatch(/3 simultáneos por defecto/);
+    expect(t).toMatch(/tope de simultáneos lo da `journey next --wave`/);
     expect(t).toContain("--concurrency N");
-    expect(t).toMatch(/el PO los cambia al pedir la corrida/);
+    expect(t).toMatch(/solo lo baja/);
   });
 
   it("C6: un subagente por ticket, en segundo plano y en su propio worktree", () => {

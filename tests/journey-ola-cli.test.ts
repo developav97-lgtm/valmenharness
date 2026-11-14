@@ -37,7 +37,12 @@ const conProyecto = { project: "ola-lab", wave: true as const };
 describe("journey next --wave", () => {
   it("imprime la ola de la jornada con los listos en orden", () => {
     armar();
-    const resultado = journeyNextCommand(conProyecto, { home: entorno.home, ahora: AHORA });
+    // La memoria se fija en 16 GB: el tope por defecto depende de la máquina (R-CAR-003).
+    const resultado = journeyNextCommand(conProyecto, {
+      home: entorno.home,
+      ahora: AHORA,
+      memoriaTotal: 16 * 1024 ** 3,
+    });
     expect(resultado.exitCode).toBe(EXIT_OK);
     expect(resultado.stdout).toContain("Ola de la jornada dia");
     expect(resultado.stdout).toContain(`${A} [intake]`);

@@ -99,6 +99,7 @@ const DESPACHADOR: Readonly<Record<string, readonly string[]>> = {
   skills: ["main.ts"],
   "approval-authorize": ["main.ts", "commands.ts"],
   "qa-authorize": ["commands.ts"],
+  "test-lane": ["main.ts"],
 };
 
 /** Falla nombrando los comandos que `USAGE` cita y la tabla no declara. */

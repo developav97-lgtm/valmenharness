@@ -154,6 +154,7 @@ import {
   ratifyCommand,
   precheckCommand,
   precisionCommand,
+  testLaneRunCommand,
   thresholdsCommand,
   standardsCommand,
   memoryCommand,
@@ -267,6 +268,10 @@ Comandos:
   template show <nombre>    Imprime lo que una plantilla escribe. Leerla es el paso.
   template apply <nombre>   Escribe sus reglas en .valmen/ (no pisa lo que existe).
       --dry-run             Muestra qué escribiría, sin escribir.
+  test-lane run -- <comando> [args...]
+                            Corre el comando con el carril único de pruebas de la máquina
+                            (<home>/.valmen/test-lane.lock): si otro proceso lo tiene, espera
+                            hasta test-timeout. Devuelve el código de salida del comando.
   precision [--desde <f>] [--hasta <f>]
                             Precisión de las compuertas por evaluador: tasa de banda,
                             revisiones aprobadas sin cambios y bloqueos por tipo. Lee los
@@ -703,6 +708,8 @@ interface Options {
   readonly positionals: string[];
   /** Banderas y opciones reconocidas, normalizadas sin los guiones. */
   readonly flags: Readonly<Record<string, string | true>>;
+  /** Todo lo que sigue a `--`, sin interpretar: el comando que `test-lane run` ejecuta. */
+  readonly passthrough: readonly string[];
 }
 
 /**
@@ -751,6 +758,7 @@ function ubicarComando(
   const sueltas: string[] = [];
   for (let index = 0; index < argv.length && sueltas.length < 2; index += 1) {
     const arg = argv[index] as string;
+    if (arg === "--") break;
     if (arg === "-h" || arg === "--help") continue;
     if (!arg.startsWith("-")) {
       sueltas.push(arg);
@@ -804,9 +812,16 @@ export function parseArgs(
   let version = false;
   const positionals: string[] = [];
   const flags: Record<string, string | true> = {};
+  let passthrough: string[] = [];
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index] as string;
+
+    // Lo que sigue a `--` es el comando de otro programa: no se interpreta.
+    if (arg === "--") {
+      passthrough = argv.slice(index + 1);
+      break;
+    }
 
     if (arg === "-h" || arg === "--help") {
       help = true;
@@ -874,6 +889,7 @@ export function parseArgs(
     version,
     positionals,
     flags,
+    passthrough,
   };
 }
 
@@ -2127,6 +2143,15 @@ export async function run(argv: readonly string[]): Promise<number> {
         decide: recordHumanDecision,
         ...REAL_GIT,
       });
+    } else if (command === "test-lane") {
+      result =
+        rest[0] === "run"
+          ? testLaneRunCommand(options.passthrough, { root: resolvePaths(options).root })
+          : {
+              stdout: "",
+              stderr: "test-lane admite: run -- <comando>.\n",
+              exitCode: EXIT_SCHEMA,
+            };
     } else if (command === "precision") {
       result = precisionCommand(resolvePaths(options), options.flags);
     } else if (command === "thresholds") {

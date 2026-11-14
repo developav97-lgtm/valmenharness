@@ -204,6 +204,8 @@ export interface GateRunOptions {
   readonly ticketId: string;
   /** Solo evalúa e informa; no escribe el recibo. */
   readonly dryRun?: boolean;
+  /** La casa de la máquina, donde vive el carril de pruebas (R-CAR-001). Por defecto, la del usuario. */
+  readonly home?: string;
   /** Evaluador a usar. `auto` elige por las capacidades del gate. */
   readonly evaluator?: EvaluatorId;
   /** Comandos asociados a proposiciones, para el evaluador determinista. */
@@ -897,7 +899,7 @@ export async function runGate(
   // como falla del entorno (R-CDEF-007).
   const preparacion =
     definition.commandPropositions === true && !soloManual && origen === undefined
-      ? runTestSetup(paths.root)
+      ? runTestSetup(paths.root, undefined, options.home)
       : null;
 
   let decision: GateDecision;
@@ -1000,6 +1002,7 @@ export async function runGate(
         gate,
         state: estadoDelEvaluador,
         root: paths.root,
+        ...(options.home === undefined ? {} : { home: options.home }),
         ...(respuestasDeCodigo.length === 0 ? {} : { precomputed: respuestasDeCodigo }),
         ...(options.checks !== undefined
           ? { checks: options.checks }

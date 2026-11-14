@@ -112,6 +112,7 @@ export {
   type FaltaDeDependencia,
 } from "./dependencias.js";
 export * from "./test-setup.js";
+export * from "./test-lane.js";
 export * from "./revision-previa.js";
 export * from "./thresholds.js";
 export * from "./precision.js";
