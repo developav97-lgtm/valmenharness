@@ -531,7 +531,15 @@ const DEFINICIONES: readonly ToolDefinition[] = [
       "se abre la ruta que devuelve `crear_ticket`. El frontmatter va **además** como " +
       "dato, para ramificar por estado sin interpretar prosa.",
     inputSchema: conRoot({
-      properties: { id: { type: "string", description: "Identificador del ticket." } },
+      properties: {
+        id: { type: "string", description: "Identificador del ticket." },
+        seccion: {
+          type: "string",
+          description:
+            "Opcional: el nombre de una sección (`Plan`, `Diagnóstico`…). Devuelve solo su " +
+            "cuerpo, sin abrir el ticket entero; una inexistente lista las disponibles.",
+        },
+      },
       required: ["id"],
     }),
     // Esta es una de las dos herramientas con `outputSchema`, y la razón es la
@@ -2889,7 +2897,10 @@ async function ejecutarHerramienta(
 
       case "ver_ticket": {
         const id = texto(args, "id") as string;
-        const informe = delCli(showTicket(paths, id));
+        const seccion = texto(args, "seccion", false);
+        const informe = delCli(
+          showTicket(paths, id, seccion === undefined ? {} : { section: seccion }),
+        );
         // Si el resumen falló, la herramienta es un error y el protocolo no pide
         // contenido estructurado. Devolver `data` igualmente obligaría a inventar
         // una forma para un ticket que no se pudo leer.

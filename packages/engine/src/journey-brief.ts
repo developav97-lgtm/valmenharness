@@ -35,6 +35,21 @@ const ESTADOS_CON_TRASPASO: readonly string[] = [
   "changes_requested",
 ];
 
+/** El tope de contexto del subagente, en miles de tokens: la mitad del relevo del orquestador (D-002). */
+export const PRESUPUESTO_DE_CONTEXTO_K = 150;
+
+/** La sección del ticket donde el subagente deja el relevo al agotar su presupuesto. */
+export function seccionDelRelevo(estado: string): string {
+  switch (estado) {
+    case "intake":
+      return "Diagnóstico";
+    case "analyzed":
+      return "Plan";
+    default:
+      return "Implementación";
+  }
+}
+
 export interface CompuertaDelBrief {
   readonly fase: string;
   /** Los estados del ticket a los que aplica. */
@@ -82,6 +97,8 @@ export interface BriefDeSubagente {
   readonly traspaso: { readonly plan: string; readonly criterios: string } | null;
   /** Los comandos `test:` de los criterios, una vez cada uno; `null` fuera de la fase de implementación. */
   readonly pruebasPuntuales: PruebasPuntuales | null;
+  /** El tope de contexto y dónde dejar el relevo; `null` si el ticket no es lanzable. */
+  readonly presupuesto: { readonly k: number; readonly seccion: string } | null;
   readonly contratoDeEntrega: readonly string[];
   readonly prohibiciones: readonly string[];
   /** Solo en un ticket SECURITY: lo que queda para una persona. */
@@ -155,6 +172,10 @@ export function armarBriefDeSubagente(request: ArmarBriefRequest): BriefDeSubage
     compuertas: compuertasPorFase(ticketId, codeReviewExigida(project.root)),
     traspaso,
     pruebasPuntuales,
+    presupuesto:
+      motivoNoLanzable === null
+        ? Object.freeze({ k: PRESUPUESTO_DE_CONTEXTO_K, seccion: seccionDelRelevo(estado) })
+        : null,
     contratoDeEntrega: contratoDeEntrega(ticketId),
     prohibiciones: prohibiciones(project.root, worktree, nombreDeLaSuite(project.root)),
     bloqueSecurity: esSecurity ? bloqueSecurity() : [],
@@ -242,6 +263,17 @@ export function renderBriefDeSubagente(brief: BriefDeSubagente): string {
     brief.skills.length > 0
       ? `Skills a cargar: ${brief.skills.join(", ")}.`
       : "Skills a cargar: ninguna de proceso en esta fase.",
+  );
+  if (brief.presupuesto !== null) {
+    lineas.push(
+      "",
+      "Presupuesto de contexto:",
+      `- Tope: unos ${brief.presupuesto.k} k de contexto en esta fase.`,
+      `- Al alcanzarlo: deja en \`## ${brief.presupuesto.seccion}\` lo hecho junto con lo que falta, haz el commit WIP en la rama del worktree, termina con el informe diciendo «relevo por presupuesto»; el orquestador sigue con un subagente nuevo.`,
+      `- Para leer una sección sin abrir el ticket entero: \`valmen show ${brief.ticketId} --section <Sección>\`.`,
+    );
+  }
+  lineas.push(
     "",
     "Comandos por fase, en orden (con el id y las banderas puestas):",
   );
