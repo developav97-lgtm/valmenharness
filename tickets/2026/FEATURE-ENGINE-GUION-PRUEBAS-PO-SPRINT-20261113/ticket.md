@@ -302,6 +302,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:47:56.871Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":738,\"borradas\":30,\"total\":768,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/journey-guion.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/guion-pruebas.ts\",\"packages/engine/src/index.ts\",\"packages/mcp/src/tools.ts\",\"tests/guion-pruebas-po.test.ts\",\"tests/journey-ola-cli.test.ts\",\"tests/mcp-anotaciones.test.ts\",\"tests/mcp-server.test.ts\"]}"
   }
 ]
 ```
