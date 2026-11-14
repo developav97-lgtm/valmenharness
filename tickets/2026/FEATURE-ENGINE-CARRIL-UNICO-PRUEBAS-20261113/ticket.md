@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113
 title: Carril único de pruebas pesadas y tope de subagentes simultáneos
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -270,6 +270,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:37:45.854Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:d7c4f105ca5b6d892ff3db0f1bd487451693c5ee6fdcfc1823a6a868f8ae8e56\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261113-FEATURE-ENGINE-CARRIL-UNICO-PRUEBAS-20261113-plan-1\",\"receiptStateHash\":\"sha256:faff601d4cdafbfa9c9eba90caee18e34090c65f2776c5e0747cd3d681445d86\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:37:46.288Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:d7c4f105ca5b6d892ff3db0f1bd487451693c5ee6fdcfc1823a6a868f8ae8e56."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-13",
+    "at": "2026-11-14T02:37:46.288Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
