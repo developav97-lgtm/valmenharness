@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-DELEGACION-DEPENDENCIA-INTEGRADA-20261113
 title: La delegación sigue con dependencias integradas y reporta lo que queda
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -72,37 +72,70 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: compuerta `plan` con el evaluador `cascade`. La aprobación es de la política por defecto del PO (`valmen approve-by-authorization` en APPROVE, `valmen review-agent --record` en REVIEW) o de una persona; el subagente que planificó no la aprueba. D-001 y D-002 las ratifica la persona con `valmen ratify` antes de cerrar.
+- Alcance: el cierre delegado ante dependencias entregadas e integradas, la espera del dependiente en `qa_approved` dentro de `delegationProgress`, y el informe de worktrees y reservas en `delegation finish`. Exclusiones: la guarda R-DEP-002 de `packages/engine/src/transition.ts:657-670` no cambia (decisión del PO, `tickets/2026/BUGFIX-ENGINE-REGLA-DEPENDENCIA-UNICA-20261101/ticket.md:52`); `valmen cleanup` y `vistaDeLimpieza` no cambian; `finish` no borra worktrees.
+- Lo que ya hace el código y no se toca: el inicio del dependiente ya aplica «entregada e integrada» (`packages/engine/src/delegation.ts:432-449`, probado en `tests/regla-dependencia.test.ts:162` y `:228`); el motivo de un dependiente detenido ya nombra si falta entregar o integrar (`delegation.ts:447-448`); la clasificación de un worktree en sucio, sin integrar o integrado ya existe (`packages/engine/src/limpieza.ts:191-224`), igual que su tamaño (`limpieza.ts:110-120`) y la liberación del cupo de un worktree (`limpieza.ts:308-333`).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/delegacion-dependencia-integrada.test.ts` con un `it` por criterio, nombrado «Cn: …» con el texto del criterio, sobre un registro temporal con repositorio git, grafo `A → B` (B depende de A), delegación por feature y `machine-capacity.json` en un `home` temporal (el armado de proyecto y reservas sigue `tests/limpieza.test.ts`). Correr el archivo y verlas en rojo, salvo C19 y C20 (regresión). (C1–C18)
+  2. `packages/engine/src/delegation.ts`, `delegationProgress`: antes de evaluar dependencias, un ticket en `qa_approved` cuyas dependencias del grafo (`dependenciasDelTicket`) no están todas `closed` va a una lista nueva `waitingDependencies: { id, dependsOn }[]` y no a `next`; con todas `closed` sale como `next` con estado `qa_approved`. `done` cuenta esa lista como no detenida. (C7, C9)
+  3. `packages/cli/src/delegation.ts`, `statusDelegated`: una línea «Esperan su dependencia (n): B (espera A)» cuando la lista no está vacía. (C8)
+  4. `packages/cli/src/delegation.ts`, `closeDelegated`: aceptar `qa_approved` como estado de partida (hoy `:463-468` lo rechaza) y retomar con `cerrarConQaDelPo`, que ya retoma por estado (`packages/cli/src/ceremony.ts:341-369`). (C10)
+  5. `packages/cli/src/delegation.ts`, `closeDelegated`, rama `!cierre.cerrado` (`:606-607`): si el ticket quedó en `qa_approved` y el paso fallido es «paso a closed», evaluar cada dependencia del grafo no cerrada con `evaluarDependenciaDelRegistro` (`packages/engine/src/dependencias.ts:126`). Si todas están cumplidas, anexar un `note` «queda en qa_approved hasta que cierre <A>» y devolver `ok` (salida 0) con el mismo texto. Si alguna no lo está, `parada` con el motivo de `delegation.ts:447-448` («entregado sin integrar en <base>» o «que no está entregado»). (C1, C2, C3, C4, C5, C6)
+  6. `packages/engine/src/limpieza.ts`: exportar `inventarioDelCierre({ paths, home, git, procesoVivo })`, que reutiliza `worktreesDeLaCarpeta` y `clasificarWorktree` sin `exigirRamaBase`, lee las reservas del proyecto con `readMachineCapacity` y libera con `releaseMachineCapacity` solo la reserva de intento `worktree` cuyo PID no existe y cuya carpeta `.claude/worktrees/ticket-<slug>` no está (D-001). Si git falla devuelve el motivo en vez de lanzar. (C15, C16, C18)
+  7. `packages/cli/src/delegation.ts`, `finishDelegated`: llamar a `inventarioDelCierre` y añadir a la salida un bloque «Worktrees (n)» con ruta, tamaño legible y estado («integrado», «cambios sin commitear», «commits sin integrar», «ticket sin cerrar»), un bloque «Reservas de cupo (n)» con ticket y si se liberó o se conserva, y la línea «Limpieza: `valmen cleanup` (vista previa) y `valmen cleanup --confirm`». No borra nada. El evento `finish` de `packages/engine/src/delegation.ts:272-280` suma el campo `releasedReservations` sin cambiar `closed`, `remaining` ni `detail`. (C11, C12, C13, C14, C17)
+  8. Correr `npx vitest run tests/delegacion-dependencia-integrada.test.ts` hasta verde, las pruebas de regresión de los comandos tocados y `npx tsc --build tsconfig.build.json`. (C19, C20)
+- Pruebas existentes que cambian a propósito: ninguna. Las que cubren lo tocado y deben seguir en verde sin editarse: `tests/delegation.test.ts:222-251` («qué ticket sigue») y `:378-560` («cierre delegado»), `tests/regla-dependencia.test.ts:146-320` (C1–C14, incluida la guarda de cierre `:288-310`) y `tests/delegacion-cierre-corrida.test.ts:174-320` (`finish` y `status`, que buscan con `toContain` líneas que se conservan).
+- Consumidores cuyo comportamiento cambia:
+  - `valmen delegation close` (`packages/cli/src/delegation.ts:778-802`) y `cerrar_ticket_delegado` (`packages/mcp/src/tools.ts:3545`): con dependencia entregada e integrada salen 0 con `note` en vez de 1 con `stop`; aceptan un ticket en `qa_approved`.
+  - `valmen delegation next`/`status` (`packages/cli/src/delegation.ts:761-762`, `statusDelegated` `:650-682`) y `ver_delegacion` (`packages/mcp/src/tools.ts:3508-3511`): un `qa_approved` con dependencias abiertas deja de salir como siguiente; `status` suma una línea.
+  - `valmen delegation finish` (`packages/cli/src/delegation.ts:763`, `finishDelegated` `:626-639`): suma bloques a la salida, puede liberar reservas huérfanas en `~/.valmen/machine-capacity.json` y el evento suma un campo.
+- Impactos declarados: ninguno de sincronización, migración ni contenedores; el ticket los declara en `false`.
+- Tamaño previsto: unas 560 líneas (190 de producción, 370 de pruebas), 20 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): revertir el commit del ticket. No hay datos que migrar; una reserva liberada de más se vuelve a reclamar con `valmen worktree add` del ticket, y los eventos `note`/`finish` ya anexados quedan como historial válido.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-ESP-001: La delegación NO DEBE detenerse por una dependencia entregada e integrada
-- [ ] R-MED-003: El cierre de la delegación DEBE reportar los worktrees y las reservas que quedan
+- [ ] C1 (R-ESP-001): `delegation close` de un dependiente cuya dependencia está en `awaiting_user_tests` con su rama integrada sale con código 0
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C1:" -->
+- [ ] C2 (R-ESP-001): ese cierre deja al dependiente en `qa_approved`
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C2:" -->
+- [ ] C3 (R-ESP-001): ese cierre anexa a la delegación un evento `note` que nombra la dependencia
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C3:" -->
+- [ ] C4 (R-ESP-001): ese cierre no anexa ningún evento `stop`
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C4:" -->
+- [ ] C5 (R-ESP-001): con la dependencia entregada con commits fuera de la rama base, el `stop` del cierre dice «entregado sin integrar»
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C5:" -->
+- [ ] C6 (R-ESP-001): con la dependencia en `in_progress`, el `stop` del cierre dice «que no está entregado»
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C6:" -->
+- [ ] C7 (R-ESP-001): `delegation next` no devuelve como siguiente a un dependiente en `qa_approved` cuya dependencia no está `closed`
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C7:" -->
+- [ ] C8 (R-ESP-001): `delegation status` muestra al dependiente en `qa_approved` bajo «Esperan su dependencia» con la dependencia nombrada
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C8:" -->
+- [ ] C9 (R-ESP-001): con la dependencia `closed`, `delegation next` devuelve al dependiente en `qa_approved`
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C9:" -->
+- [ ] C10 (R-ESP-001): `delegation close` de un dependiente en `qa_approved` con su dependencia `closed` lo deja en `closed`
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C10:" -->
+- [ ] C11 (R-MED-003): la salida de `delegation finish` nombra cada worktree de `.claude/worktrees/` con su tamaño
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C11:" -->
+- [ ] C12 (R-MED-003): la salida de `delegation finish` marca con «cambios sin commitear» al worktree que tiene un archivo sin commitear
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C12:" -->
+- [ ] C13 (R-MED-003): la salida de `delegation finish` da el comando `valmen cleanup`
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C13:" -->
+- [ ] C14 (R-MED-003): después de `delegation finish` cada carpeta de worktree sigue en disco
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C14:" -->
+- [ ] C15 (R-MED-003): `delegation finish` libera la reserva de worktree cuyo proceso no existe cuando su carpeta ya no está
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C15:" -->
+- [ ] C16 (R-MED-003): `delegation finish` conserva la reserva de worktree cuya carpeta sigue en disco
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C16:" -->
+- [ ] C17 (R-MED-003): la salida de `delegation finish` nombra el ticket de cada reserva de cupo del proyecto
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C17:" -->
+- [ ] C18 (R-MED-003): `delegation finish` en un registro sin repositorio git sale con código 0
+      <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C18:" -->
+- [ ] C19: las pruebas existentes de los comandos de delegación tocados siguen en verde
+      <!-- test: npx vitest run tests/delegation.test.ts tests/regla-dependencia.test.ts tests/delegacion-cierre-corrida.test.ts -->
+- [ ] C20: el monorepo compila
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -191,6 +224,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:54:09.322Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
