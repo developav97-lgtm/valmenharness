@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113
 title: Guion único de pruebas del PO por sprint con registro en lote
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -57,37 +57,63 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente de la compuerta `plan`; la aprueba la política por defecto del PO (APPROVE con `valmen approve-by-authorization`, REVIEW con `valmen review-agent --record`) y la persona lo ratifica antes de cerrar.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: `tests/guion-pruebas-po.test.ts` nuevo, con un registro temporal (feature con `tickets.yaml` de dos sprints, cinco tickets en `awaiting_user_tests`, tres del mismo `module` con el mismo paso manual, una delegación en `.valmen/delegations/`), un caso por criterio C1–C17 nombrado «Cn: …»; se corre y se ve en rojo. (C1–C17)
+  2. `packages/engine/src/guion-pruebas.ts` nuevo: `ticketsDelSprint(root, slug, sprintId)` con `previewTicketsYaml` y `decompositionTickets` como `sprintsDeFeature` (`packages/engine/src/sprint-cierre.ts:50`); `armarGuionDePruebas({ paths, ticketIds })` que filtra `awaiting_user_tests`, lee cada contrato con `leerContrato` (`packages/engine/src/journey-handoff.ts:122`), omite el que tenga secreto con `scanSecrets` como `entradaDePruebas` (`journey-handoff.ts:156`), agrupa por `module` del frontmatter y deduplica cada paso por texto normalizado juntando los ids que lo cubren; `renderGuionDePruebas(guion)` con el texto «No hay nada que probar…» cuando está vacío. Solo lectura: no escribe nada. (C1, C2, C3, C4, C5, C6, C7, C8)
+  3. Mismo archivo: `registrarResultadosEnLote({ paths, actor, entradas, env })` que primero valida todo el lote (cada entrada con `id`, `resultado` en pasaron|fallo|omitir y `frase` no vacía; sin valor por defecto) y llama a `assertSesionAtendida` (`packages/engine/src/plan-approval.ts:244`) antes de escribir; después, por ticket, `anotarResultadoDelResponsable` (`packages/engine/src/append.ts:904`) sin cambiarla, en `fallo` además `addPoint` (`append.ts:162`) con la frase como `actual`, y `transition` a `in_qa` como el endpoint (`packages/server/src/server.ts:1466-1470`); devuelve por ticket «registrado» o el motivo, sin deshacer los ya registrados. Exportar desde `packages/engine/src/index.ts`. (C11, C12, C13, C14, C15, C16)
+  4. `packages/cli/src/journey-guion.ts` nuevo con `journeyTestsGuideCommand` (`--feature <slug> --sprint <id>` o `--delegacion <DEL-…>`, `--project`) y `journeyTestsResultCommand` (`--actor <PO> --from <archivo.json>`, `--project`), con `proyectoDeLaOla` como `packages/cli/src/journey-handoff.ts`; ramas `tests-guide` y `tests-result` en el despachador `packages/cli/src/main.ts:2173-2210`, su texto en `USAGE` (`main.ts:285-310`) y sus banderas en `packages/cli/src/command-table.ts:353-368`. El mensaje «journey admite: …» de `main.ts:2210` suma `tests-guide, tests-result`. (C1, C6, C11, C20)
+  5. `packages/mcp/src/tools.ts`: herramienta `guion_pruebas_po` con `annotations: SOLO_LEE` (`tools.ts:286`), `conRoot` y propiedades `feature`, `sprint`, `delegacion`, despachada a `armarGuionDePruebas` + `renderGuionDePruebas`. No se agrega herramienta MCP para el lote. (C9, C10, C17)
+  6. Pruebas existentes que cambian a propósito (el pedido agrega una herramienta MCP de lectura y dos subcomandos de `journey`): `tests/mcp-server.test.ts:241-303` (la lista exacta del catálogo suma `guion_pruebas_po` y el nombre pasa de «cincuenta y seis» a «cincuenta y siete»); `tests/mcp-anotaciones.test.ts:51-76` (`SOLO_LECTURA` suma `guion_pruebas_po`), `tests/mcp-anotaciones.test.ts:113-114` y `:192` (`toHaveLength(56)` pasa a 57) y `:129` (el nombre «veinticuatro» pasa a «veinticinco»); `tests/journey-ola-cli.test.ts:216-218` (el texto exacto de «journey admite: …» suma los dos subcomandos). Ninguna otra prueba existente se edita; si otra se pone en rojo, se detiene y se reporta en el ticket. (C17, C20)
+  7. Correr solo `npx vitest run tests/guion-pruebas-po.test.ts tests/jornada-handoff.test.ts tests/turno-ticket.test.ts tests/journey-ola-cli.test.ts tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts` y `npx tsc -p tsconfig.json --noEmit`; escribir el contrato en `## Pruebas`. (C18, C19, C20)
+- Impactos declarados: ninguno de sincronización, migración ni contenedores (`sync_impact`, `migration_impact` y `docker_impact` en false).
+- Consumidores cuyo comportamiento cambia (compatibilidad hacia atrás): el mensaje de subcomando desconocido de `journey` (`packages/cli/src/main.ts:2210`) cambia de texto, solo aditivo; `tools/list` del servidor MCP (`packages/mcp/src/tools.ts`, catálogo `TOOLS`) devuelve una herramienta más; la ayuda `USAGE` (`packages/cli/src/main.ts:285-310`) suma dos entradas. No cambian `journey handoff` (`packages/cli/src/journey-handoff.ts`), `armarParteDeJornada` (`packages/engine/src/journey-handoff.ts:197`), `anotarResultadoDelResponsable` (`packages/engine/src/append.ts:904`) ni el endpoint `POST /api/tickets/:id/pruebas-del-responsable` (`packages/server/src/server.ts:1428-1480`).
+- Tamaño previsto: unas 700 líneas (300 de producción: 170 motor, 90 CLI, 40 MCP; 400 de pruebas, de ellas 12 en pruebas existentes), 20 criterios.
+- Si excede el tope: no excede el tope (900 de `delivery-budget`).
+- Rollback (obligatorio): revertir el commit del ticket; los archivos nuevos (`guion-pruebas.ts`, `journey-guion.ts`, la prueba) se van con él y los existentes vuelven a su texto. Los resultados ya registrados con el lote quedan en los tickets como líneas append-only, igual que los del camino por ticket.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-ESP-002: El motor DEBE entregar un guion único de pruebas del PO por sprint
-- [ ] R-ESP-003: El resultado de las pruebas del PO DEBERÍA registrarse en lote
+- [ ] C1: `journey tests-guide --feature <slug> --sprint <id>` incluye solo los tickets de ese sprint que están en awaiting_user_tests.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C1:" -->
+- [ ] C2: Con `--delegacion <DEL-…>` el guion incluye los tickets del alcance de la delegación que están en awaiting_user_tests.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C2:" -->
+- [ ] C3: El guion agrupa los pasos bajo el module de cada ticket.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C3:" -->
+- [ ] C4: Un paso repetido en tres tickets del mismo módulo aparece una sola vez en el guion.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C4:" -->
+- [ ] C5: Cada paso del guion nombra los identificadores de los tickets que lo cubren.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C5:" -->
+- [ ] C6: Un sprint sin tickets en awaiting_user_tests responde que no hay nada que probar con código de salida 0.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C6:" -->
+- [ ] C7: Armar el guion deja los archivos de los tickets idénticos byte a byte.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C7:" -->
+- [ ] C8: Un contrato de pruebas con un secreto se omite del guion nombrando el tipo de hallazgo.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C8:" -->
+- [ ] C9: La herramienta MCP `guion_pruebas_po` devuelve el mismo texto que el CLI para el mismo sprint.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C9:" -->
+- [ ] C10: La herramienta `guion_pruebas_po` se declara de solo lectura.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C10:" -->
+- [ ] C11: `journey tests-result --actor <PO> --from <archivo>` anota en cada ticket que pasó la línea «Resultado del PO: pasaron» con su frase literal.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C11:" -->
+- [ ] C12: Cada ticket con resultado declarado en el archivo pasa a in_qa.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C12:" -->
+- [ ] C13: El ticket declarado con fallo queda con un punto open cuyo actual es la frase del PO.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C13:" -->
+- [ ] C14: Un ticket en awaiting_user_tests sin entrada en el archivo queda sin cambios.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C14:" -->
+- [ ] C15: Un archivo con una entrada sin frase sale con error sin escribir en ningún ticket.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C15:" -->
+- [ ] C16: Con VALMEN_UNATTENDED el registro en lote se niega sin escribir en ningún ticket.
+      <!-- test: npx vitest run tests/guion-pruebas-po.test.ts -t "C16:" -->
+- [ ] C17: El catálogo MCP no expone ninguna herramienta que registre el resultado del PO en lote.
+      <!-- test: npx vitest run tests/mcp-server.test.ts tests/mcp-anotaciones.test.ts -->
+- [ ] C18: Regresión: `journey handoff` arma el parte de la jornada como antes.
+      <!-- test: npx vitest run tests/jornada-handoff.test.ts -->
+- [ ] C19: Regresión: el resultado de las pruebas por ticket desde «Te toca» se anota como antes.
+      <!-- test: npx vitest run tests/turno-ticket.test.ts -->
+- [ ] C20: Regresión: un subcomando desconocido de `journey` sale con EXIT_SCHEMA listando los subcomandos admitidos.
+      <!-- test: npx vitest run tests/journey-ola-cli.test.ts -->
 
 ## Puntos
 
@@ -194,6 +220,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Qué es la pantalla o módulo por la que se ordena el guion?\",\"eleccion\":\"El campo module del frontmatter del ticket\",\"alternativas\":[\"rutas tocadas de los puntos\",\"título del ticket\"],\"criterio\":\"Todo ticket lo tiene y es el que el registro ya usa para agrupar\",\"fuente\":\"tickets/2026/FEATURE-ENGINE-GUION-PRUEBAS-PO-SPRINT-20261113/ticket.md:6\",\"reversion\":\"Cambiar la clave de agrupación en el armado del guion\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-13",
+    "at": "2026-11-14T03:31:57.387Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
