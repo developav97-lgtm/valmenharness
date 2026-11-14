@@ -8,7 +8,14 @@
  * y solo borra con `rmSync` dentro de `.valmen/backups/sync/<marca>`. El git sale de la lista
  * cerrada de `limpieza-git.ts`.
  */
-import { lstatSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { basename, join, relative, sep } from "node:path";
 
@@ -173,7 +180,11 @@ function slugsDeTicketsSinCerrar(paths: RegistryPaths): Set<string> {
   return abiertos;
 }
 
-function exigirRamaBase(root: string, git: EjecutorDeGit | undefined, ramaBase: string): void {
+function exigirRamaBase(
+  root: string,
+  git: EjecutorDeGit | undefined,
+  ramaBase: string,
+): void {
   exigirCheckoutPrincipal(root, git);
   const actual = ejecutarGitDeLimpieza(
     root,
@@ -447,4 +458,122 @@ export function aplicarLimpieza(request: LimpiezaRequest): LimpiezaAplicada {
   });
 
   return Object.freeze({ worktrees, respaldos, recibo, fallos });
+}
+
+/** Un worktree de `.claude/worktrees/` tal como lo ve el cierre de una delegación. */
+export interface WorktreeDelCierre {
+  readonly ruta: string;
+  readonly bytes: number;
+  readonly estado:
+    "integrado" | "cambios sin commitear" | "commits sin integrar" | "ticket sin cerrar";
+}
+
+/** Una reserva de cupo del proyecto y si el cierre la liberó. */
+export interface ReservaDelCierre {
+  readonly ticketId: string;
+  readonly liberada: boolean;
+}
+
+export interface InventarioDelCierre {
+  readonly worktrees: readonly WorktreeDelCierre[];
+  readonly reservas: readonly ReservaDelCierre[];
+  /** Por qué no se pudo leer algo (git falló, el proyecto no está declarado en la máquina), o `null`. */
+  readonly motivo: string | null;
+}
+
+function procesoExiste(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+const ESTADO_DEL_CIERRE: Readonly<Record<string, WorktreeDelCierre["estado"]>> = {
+  "árbol sucio": "cambios sin commitear",
+  "commits sin integrar": "commits sin integrar",
+  "ticket sin cerrar": "ticket sin cerrar",
+};
+
+/**
+ * Lo que queda al terminar una delegación: los worktrees y las reservas de cupo del proyecto.
+ *
+ * No exige estar en la rama base ni borra ningún worktree. Solo libera la reserva de intento
+ * `worktree` cuyo proceso ya no existe y cuya carpeta `.claude/worktrees/ticket-<slug>` ya no
+ * está: es un cupo que nadie usa. Si git falla devuelve el motivo en vez de lanzar.
+ */
+export function inventarioDelCierre(request: {
+  readonly paths: RegistryPaths;
+  readonly home?: string | undefined;
+  readonly git?: EjecutorDeGit | undefined;
+  readonly procesoVivo?: ((pid: number) => boolean) | undefined;
+}): InventarioDelCierre {
+  const { paths, git } = request;
+  const motivos: string[] = [];
+  let worktrees: WorktreeDelCierre[] = [];
+  try {
+    const ramaBase = ramaBaseDelProyecto(paths.root);
+    const sinCerrar = slugsDeTicketsSinCerrar(paths);
+    worktrees = worktreesDeLaCarpeta(paths.root, git).map((w) => {
+      const e = clasificarWorktree(paths, w, sinCerrar, git, ramaBase);
+      return {
+        ruta: e.ruta,
+        bytes: e.bytes,
+        estado:
+          e.accion === "quitar"
+            ? "integrado"
+            : (ESTADO_DEL_CIERRE[e.motivo] ?? "ticket sin cerrar"),
+      };
+    });
+  } catch (caught) {
+    motivos.push(
+      `worktrees sin leer: ${caught instanceof Error ? caught.message : String(caught)}`,
+    );
+  }
+
+  const reservas: ReservaDelCierre[] = [];
+  const home = request.home ?? homedir();
+  const project = proyectoDeLaMaquina(paths, home);
+  if (project === null) {
+    motivos.push("reservas sin leer: el proyecto no está declarado en esta máquina");
+  } else {
+    const vivo = request.procesoVivo ?? procesoExiste;
+    try {
+      for (const r of readMachineCapacity({ home, project }).reservations) {
+        if (r.projectId !== project.projectId) continue;
+        const slug = r.executionId.startsWith("worktree-")
+          ? r.executionId.slice("worktree-".length)
+          : null;
+        const huerfana =
+          r.attemptId === INTENTO_DE_WORKTREE &&
+          slug !== null &&
+          r.pid !== undefined &&
+          !vivo(r.pid) &&
+          !existsSync(join(paths.root, CARPETA_DE_WORKTREES, `ticket-${slug}`));
+        if (huerfana) {
+          releaseMachineCapacity({
+            home,
+            project,
+            identity: createExecutionIdentity({
+              projectId: project.projectId,
+              ticketId: r.ticketId,
+              executionId: r.executionId,
+            }),
+            attemptId: INTENTO_DE_WORKTREE,
+          });
+        }
+        reservas.push({ ticketId: r.ticketId, liberada: huerfana });
+      }
+    } catch (caught) {
+      motivos.push(
+        `reservas sin leer: ${caught instanceof Error ? caught.message : String(caught)}`,
+      );
+    }
+  }
+  return Object.freeze({
+    worktrees: Object.freeze(worktrees),
+    reservas: Object.freeze(reservas),
+    motivo: motivos.length === 0 ? null : motivos.join("; "),
+  });
 }
