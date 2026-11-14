@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113
 title: Verificador de pantallas antes de entregar un ticket de pantalla
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -72,36 +72,69 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código del motor y del CLI, y su veredicto cierra `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisiones del agente registradas: D-001 «capturas nuevas» = la última `x-e2e-visual` con su `evidence-added` después del último `point-added` (`packages/engine/src/append.ts:216`, `:310`); D-002 al verificador lo lanza el orquestador y su evidencia se anexa en el worktree del ticket; D-003 sin ambiente de pruebas el ticket de pantalla queda en `in_progress` para una persona.
+- Alcance y exclusiones: solo lo que falta de R-CTX-005.
+  - Ya lo hace, sin cambio: detectar el ticket de pantalla (`packages/engine/src/e2e-visual.ts:22-24` lee `e2e-visual-paths`, `:50-65` saca las rutas del Plan cuando no hay `delivery-size`); leer la última evidencia y las capturas que le faltan (`e2e-visual.ts:75-87`); el rol `agent-verification` (`packages/adapter/src/routing.ts:178-182`) y su modelo en «Modelos por fase» del brief; el paso de jornada `e2e-visual` posterior a la entrega (`packages/engine/src/journey-next-step.ts:169-202`), que se deja como está y deja de pedirse cuando la evidencia ya existe (`:183-185`).
+  - Falta: el paso por ticket en `in_progress` (`packages/engine/src/next-step.ts:459-528`), el rechazo de `transition` a `awaiting_user_tests` (`packages/engine/src/transition.ts:584-593`), la parada en la corrida autónoma (`packages/engine/src/autonomous-run.ts:641-671`) y en `delegation close` (`packages/cli/src/delegation.ts:538-560`), y la receta en `skills/corrida-orquestada/referencias/subagentes-por-fase.md:20-29`.
+  - Fuera del alcance: `skills/corrida-orquestada/SKILL.md` no se toca (6314 B, tope 6335 B en `tests/solapa-suite-sprint.test.ts:234-236`; frases de `tests/skill-corrida-relevo-retomar.test.ts:103-107`, `:191-193`); no cambia `journey-next-step.ts`, ni `journey-brief.ts`, ni `routing.ts`, ni la forma de la evidencia `x-e2e-visual`; no se agrega omisión de la verificación.
+- Pruebas existentes que cambian a propósito: ninguna. Sus fixtures no declaran `e2e-visual-paths` (las de `tests/next-step.test.ts:439-500`, `tests/transitions.test.ts`, `tests/code-review-exigida-entregas.test.ts:215-405`) o no llegan a `transition` (`tests/e2e-visual-por-ticket.test.ts:176-311`), así que la comprobación nueva devuelve `null` en todas. Si una se pone en rojo, se detiene y se reporta en el ticket.
+- Consumidores cuyo comportamiento cambia: `transition` (CLI `valmen transition`, MCP `mover_ticket`) rechaza la entrada a `awaiting_user_tests` de un ticket de pantalla sin verificación vigente; `computeNextStep` (CLI `valmen resume`, MCP `reanudar_ticket`) da en `in_progress` el paso «verificación de pantalla»; `runAutonomous` se detiene con `verification-failed` en vez de lanzar la excepción de `transition`; `closeDelegated` devuelve una parada con el motivo. Los cuatro, solo con `e2e-visual-paths` declarado y rutas de interfaz en el ticket.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo. Nuevo `tests/verificador-pantallas.test.ts`: un proyecto de laboratorio con `e2e-visual-paths: ["FrontEnd/src/**"]` en `.valmen/config.yaml` y un ticket que cita `FrontEnd/src/app/caja.component.ts` en `## Plan` (como `tests/e2e-visual-por-ticket.test.ts:176-228`), otro que cita solo `BackEnd/apps/caja/views.py`, y el mismo ticket de pantalla en un proyecto sin la clave. `computeNextStep` con un recibo `qa-mechanical` vigente (como `tests/next-step.test.ts:486-499`) para C1–C5; `transition` a `awaiting_user_tests` tras `addEvidence`/`addPoint` reales (`packages/engine/src/append.ts`) para C6–C11; `runAutonomous` y `closeDelegated` con el andamiaje de `tests/code-review-exigida-entregas.test.ts:215-242` y `:385-405` para C12–C13; lectura de `skills/corrida-orquestada/referencias/subagentes-por-fase.md` para C14–C16. Correr `npx vitest run tests/verificador-pantallas.test.ts` y verlas en rojo salvo C5, C10 y C11, que fijan lo de hoy. (C1–C16)
+  2. `packages/engine/src/e2e-visual.ts`: función exportada `verificacionDePantallaPendiente(root, doc): { rutas: string[]; motivo: string } | null`. Devuelve `null` sin patrones o sin rutas de interfaz (reusa `patronesDeE2EVisual` y `rutasDeInterfaz`); si no, el motivo cuando no hay `x-e2e-visual` («falta la verificación de pantalla de un subagente `agent-verification`»), cuando a la última le faltan capturas (las nombra, con `evidenciaVisual`) o cuando su `evidence-added` en `## Eventos` es anterior al último `point-added` (nombra el punto). (C6–C11)
+  3. `packages/engine/src/transition.ts`: `exigirVerificacionDePantalla(document, paths)` llamada en el bloque `to === "awaiting_user_tests"` (`:584-593`) tras `exigirVerificacionMecanica`; con motivo, `fail(motivo, EXIT_INVARIANT)`. (C6–C11)
+  4. `packages/engine/src/next-step.ts`, caso `in_progress` (`:459-528`): con la verificación mecánica vigente y `verificacionDePantallaPendiente` no nula, antes de la revisión del diff, devuelve `paso("verificación de pantalla", …)` con el texto: un subagente nuevo del rol `agent-verification` (alias de la fila `verification` de «Modelos por fase») revisa cada pantalla (las rutas) contra `### Referencias de diseño` en tema claro, tema oscuro y 390 px, y la evidencia se anexa en el worktree con `valmen add-evidence --kind x-e2e-visual`; un defecto se registra como punto y vuelve a implementación; y `alto`: «la verificación de pantalla la lanza el orquestador: si eres el subagente de implementación, entrega aquí tu informe». Sin recibo mecánico, la lista de `:472-482` suma una línea que anuncia esa verificación antes de entregar. (C1–C5)
+  5. `packages/engine/src/autonomous-run.ts`: antes de `transition` (`:666`), con `verificacionDePantallaPendiente` no nula, `stopResult(..., "verification-failed", motivo)`, como la revisión del diff (`:655-663`). `packages/cli/src/delegation.ts`: antes de `transition` (`:559`), `return parada(paths, delegation, ticketId, motivo)`, como la parada de la revisión en `:543-544`. (C12, C13)
+  6. `skills/corrida-orquestada/referencias/subagentes-por-fase.md`: párrafo nuevo en «## La verificación en el navegador» (`:20-29`), sin tocar las frases que exigen `tests/skill-corrida-relevo-retomar.test.ts:109-119`: un ticket de pantalla se verifica antes de `awaiting_user_tests` con un subagente nuevo del rol `agent-verification`, que lanza el orquestador cuando el de implementación se detiene en ese alto; la evidencia `x-e2e-visual` se anexa en el worktree del ticket; un defecto vuelve como punto al subagente de implementación y las capturas se repiten. Después `valmen sync` y comprobar que `.valmen/skills/corrida-orquestada/` queda idéntica. (C14–C17)
+  7. Regresión y compilación, sin editar nada existente: `npx vitest run tests/next-step.test.ts tests/transitions.test.ts tests/e2e-visual-por-ticket.test.ts tests/code-review-exigida-entregas.test.ts tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-e2e-visual.test.ts tests/solapa-suite-sprint.test.ts` y `npx tsc --build tsconfig.build.json`. (C17–C20)
+  8. Entrega: contrato en `## Pruebas`, criterios marcados, `valmen secrets` y commit WIP en la rama con `git add` explícito de los cuatro archivos de `packages/`, la referencia y su copia en `.valmen/skills/`, la prueba nueva y el ticket.
+- Impactos declarados: ninguno. `sync_impact`, `migration_impact` y `docker_impact` están en falso: no hay datos sincronizados ni clientes desactualizados, no hay migración que ordenar ni revertir, y no hay imagen que publicar.
+- Tamaño previsto: unas 330 líneas (80 de producción, 15 de la referencia, 235 de pruebas), 20 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): revertir el commit del ticket; `transition`, `computeNextStep`, la corrida autónoma y `delegation close` vuelven a entregar sin mirar la evidencia visual. No hay datos que deshacer: la evidencia ya anexada queda en los tickets y la sigue leyendo el paso de jornada.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-CTX-005: Un ticket de pantalla DEBE verificarse con un subagente verificador antes de entregarse
+- [ ] C1: En `in_progress` con la verificación mecánica vigente, `computeNextStep` de un ticket de pantalla sin `x-e2e-visual` da la fase «verificación de pantalla» con el rol `agent-verification` (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C2: El texto de ese paso pide las tres capturas «tema claro, tema oscuro, 390 px» (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C3: El texto de ese paso cita `### Referencias de diseño` (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C4: Ese paso declara un alto que deja el lanzamiento del verificador al orquestador (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C5: Un ticket que solo cita rutas de backend sigue recibiendo el paso «entrega» con la verificación mecánica vigente (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C6: `transition` a `awaiting_user_tests` rechaza un ticket de pantalla sin evidencia `x-e2e-visual` (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C7: `transition` rechaza un ticket de pantalla cuya última `x-e2e-visual` no cita «oscuro», con un mensaje que nombra «oscuro» (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C8: `transition` rechaza un ticket de pantalla con un punto agregado después de su última `x-e2e-visual`, con un mensaje que nombra ese punto (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C9: `transition` acepta el ticket de pantalla con una `x-e2e-visual` nueva, posterior al punto, que cita «claro, oscuro, 390» (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C10: `transition` acepta un ticket que solo cita rutas de backend sin evidencia visual (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C11: Sin `e2e-visual-paths` declarado, `transition` acepta el ticket que cita rutas de pantalla sin evidencia visual (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C12: `runAutonomous` se detiene con `verification-failed` ante un ticket de pantalla sin verificación, con el ticket todavía en `in_progress` (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C13: `closeDelegated` devuelve una parada ante un ticket de pantalla sin verificación, con el ticket todavía en `in_progress` (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C14: `referencias/subagentes-por-fase.md` manda verificar un ticket de pantalla antes de `awaiting_user_tests` con un subagente del rol `agent-verification` (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C15: La referencia manda anexar esa evidencia `x-e2e-visual` en el worktree del ticket (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C16: La referencia manda repetir las capturas tras devolver un defecto como punto al subagente de implementación (R-CTX-005)
+      <!-- test: npx vitest run tests/verificador-pantallas.test.ts -->
+- [ ] C17: La copia de `.valmen/skills/corrida-orquestada/` es idéntica al catálogo, referencias incluidas (R-CTX-005)
+      <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -->
+- [ ] C18: `skills/corrida-orquestada/SKILL.md` no pasa de 6335 bytes (R-CTX-005)
+      <!-- test: npx vitest run tests/solapa-suite-sprint.test.ts -->
+- [ ] C19: Las pruebas existentes que nombra el comando de este criterio pasan sin editarse (R-CTX-005)
+      <!-- test: npx vitest run tests/next-step.test.ts tests/transitions.test.ts tests/e2e-visual-por-ticket.test.ts tests/code-review-exigida-entregas.test.ts tests/skill-corrida-e2e-visual.test.ts -->
+- [ ] C20: El monorepo compila sin errores de tipos (R-CTX-005)
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -172,6 +205,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:22:50.956Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo se decide en código que las capturas son nuevas tras un defecto?\",\"eleccion\":\"La última evidencia x-e2e-visual vale solo si su evento evidence-added va después del último point-added del ticket\",\"alternativas\":[\"Comparar fechas de la evidencia (solo día, no alcanza); atar la evidencia al árbol probado de qa-mechanical (campo nuevo)\"],\"criterio\":\"Usa eventos append-only que ya existen, sin campos nuevos; el defecto se registra como punto\",\"fuente\":\"packages/engine/src/append.ts:216, packages/engine/src/append.ts:310\",\"reversion\":\"Quitar la comparación de orden en verificacionDePantallaPendiente\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:22:51.351Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Quién lanza al subagente verificador y dónde se anexa su evidencia?\",\"eleccion\":\"Lo lanza el orquestador al ver el alto del subagente de implementación; la evidencia x-e2e-visual se anexa en el worktree del ticket\",\"alternativas\":[\"Que el subagente de implementación lance al verificador (re-delegaría); anexar en el checkout principal (transition no la vería)\"],\"criterio\":\"Un subagente no re-delega; transition lee el registro del worktree donde vive el ticket en in_progress\",\"fuente\":\"skills/corrida-orquestada/referencias/subagentes-por-fase.md:29, skills/corrida-orquestada/SKILL.md:28\",\"reversion\":\"Revertir el párrafo de la referencia y el alto del paso\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:22:51.716Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Qué pasa con un ticket de pantalla sin ambiente de pruebas para el verificador?\",\"eleccion\":\"Queda en in_progress hasta que una persona anexe la evidencia; no hay omisión automática\",\"alternativas\":[\"Permitir entregar con un aviso (contradice el DEBE de R-CTX-005)\"],\"criterio\":\"Opción conservadora; la referencia ya deja para la persona lo que no tiene ambiente\",\"fuente\":\".valmen/features/corrida-liviana/spec/p4-contexto/spec.md:49, skills/corrida-orquestada/referencias/subagentes-por-fase.md:29\",\"reversion\":\"Agregar una omisión explícita en un ticket posterior\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:24:32.092Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
