@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-DELEGACION-DEPENDENCIA-INTEGRADA-20261113
 title: La delegación sigue con dependencias integradas y reporta lo que queda
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -96,45 +96,45 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1 (R-ESP-001): `delegation close` de un dependiente cuya dependencia está en `awaiting_user_tests` con su rama integrada sale con código 0
+- [x] C1 (R-ESP-001): `delegation close` de un dependiente cuya dependencia está en `awaiting_user_tests` con su rama integrada sale con código 0
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C1:" -->
-- [ ] C2 (R-ESP-001): ese cierre deja al dependiente en `qa_approved`
+- [x] C2 (R-ESP-001): ese cierre deja al dependiente en `qa_approved`
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C2:" -->
-- [ ] C3 (R-ESP-001): ese cierre anexa a la delegación un evento `note` que nombra la dependencia
+- [x] C3 (R-ESP-001): ese cierre anexa a la delegación un evento `note` que nombra la dependencia
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C3:" -->
-- [ ] C4 (R-ESP-001): ese cierre no anexa ningún evento `stop`
+- [x] C4 (R-ESP-001): ese cierre no anexa ningún evento `stop`
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C4:" -->
-- [ ] C5 (R-ESP-001): con la dependencia entregada con commits fuera de la rama base, el `stop` del cierre dice «entregado sin integrar»
+- [x] C5 (R-ESP-001): con la dependencia entregada con commits fuera de la rama base, el `stop` del cierre dice «entregado sin integrar»
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C5:" -->
-- [ ] C6 (R-ESP-001): con la dependencia en `in_progress`, el `stop` del cierre dice «que no está entregado»
+- [x] C6 (R-ESP-001): con la dependencia en `in_progress`, el `stop` del cierre dice «que no está entregado»
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C6:" -->
-- [ ] C7 (R-ESP-001): `delegation next` no devuelve como siguiente a un dependiente en `qa_approved` cuya dependencia no está `closed`
+- [x] C7 (R-ESP-001): `delegation next` no devuelve como siguiente a un dependiente en `qa_approved` cuya dependencia no está `closed`
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C7:" -->
-- [ ] C8 (R-ESP-001): `delegation status` muestra al dependiente en `qa_approved` bajo «Esperan su dependencia» con la dependencia nombrada
+- [x] C8 (R-ESP-001): `delegation status` muestra al dependiente en `qa_approved` bajo «Esperan su dependencia» con la dependencia nombrada
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C8:" -->
-- [ ] C9 (R-ESP-001): con la dependencia `closed`, `delegation next` devuelve al dependiente en `qa_approved`
+- [x] C9 (R-ESP-001): con la dependencia `closed`, `delegation next` devuelve al dependiente en `qa_approved`
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C9:" -->
-- [ ] C10 (R-ESP-001): `delegation close` de un dependiente en `qa_approved` con su dependencia `closed` lo deja en `closed`
+- [x] C10 (R-ESP-001): `delegation close` de un dependiente en `qa_approved` con su dependencia `closed` lo deja en `closed`
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C10:" -->
-- [ ] C11 (R-MED-003): la salida de `delegation finish` nombra cada worktree de `.claude/worktrees/` con su tamaño
+- [x] C11 (R-MED-003): la salida de `delegation finish` nombra cada worktree de `.claude/worktrees/` con su tamaño
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C11:" -->
-- [ ] C12 (R-MED-003): la salida de `delegation finish` marca con «cambios sin commitear» al worktree que tiene un archivo sin commitear
+- [x] C12 (R-MED-003): la salida de `delegation finish` marca con «cambios sin commitear» al worktree que tiene un archivo sin commitear
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C12:" -->
-- [ ] C13 (R-MED-003): la salida de `delegation finish` da el comando `valmen cleanup`
+- [x] C13 (R-MED-003): la salida de `delegation finish` da el comando `valmen cleanup`
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C13:" -->
-- [ ] C14 (R-MED-003): después de `delegation finish` cada carpeta de worktree sigue en disco
+- [x] C14 (R-MED-003): después de `delegation finish` cada carpeta de worktree sigue en disco
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C14:" -->
-- [ ] C15 (R-MED-003): `delegation finish` libera la reserva de worktree cuyo proceso no existe cuando su carpeta ya no está
+- [x] C15 (R-MED-003): `delegation finish` libera la reserva de worktree cuyo proceso no existe cuando su carpeta ya no está
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C15:" -->
-- [ ] C16 (R-MED-003): `delegation finish` conserva la reserva de worktree cuya carpeta sigue en disco
+- [x] C16 (R-MED-003): `delegation finish` conserva la reserva de worktree cuya carpeta sigue en disco
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C16:" -->
-- [ ] C17 (R-MED-003): la salida de `delegation finish` nombra el ticket de cada reserva de cupo del proyecto
+- [x] C17 (R-MED-003): la salida de `delegation finish` nombra el ticket de cada reserva de cupo del proyecto
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C17:" -->
-- [ ] C18 (R-MED-003): `delegation finish` en un registro sin repositorio git sale con código 0
+- [x] C18 (R-MED-003): `delegation finish` en un registro sin repositorio git sale con código 0
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -t "C18:" -->
-- [ ] C19: las pruebas existentes de los comandos de delegación tocados siguen en verde
+- [x] C19: las pruebas existentes de los comandos de delegación tocados siguen en verde
       <!-- test: npx vitest run tests/delegation.test.ts tests/regla-dependencia.test.ts tests/delegacion-cierre-corrida.test.ts -->
-- [ ] C20: el monorepo compila
+- [x] C20: el monorepo compila
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -145,11 +145,22 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/delegation.ts`: `delegationProgress` suma `waitingDependencies` (un `qa_approved` con dependencias del grafo sin cerrar no es `next` ni detiene); con todas `closed` sale como `next`. `finishDelegation` acepta `releasedReservations` y lo anexa al evento `finish`.
+- `packages/cli/src/delegation.ts`: `closeDelegated` acepta `qa_approved` y, si solo lo frena R-DEP-002 y toda dependencia abierta está entregada e integrada, anexa un `note` y sale 0 (`esperaPorDependencia`); si no, `stop` con el motivo de siempre. `statusDelegated` muestra «Esperan su dependencia». `finishDelegated` informa worktrees (ruta, tamaño, estado), reservas de cupo y el comando `valmen cleanup`; no borra nada.
+- `packages/engine/src/limpieza.ts`: `inventarioDelCierre` reutiliza `worktreesDeLaCarpeta` y `clasificarWorktree`, y libera solo la reserva `worktree` con PID muerto y sin carpeta (D-001); una reserva sin PID se conserva.
+- Pruebas: `tests/delegacion-dependencia-integrada.test.ts` (C1-C18), escritas primero; en rojo 14 de 18 (C2, C4, C14 y C18 describen un efecto que ya se cumplía por no hacer nada).
+
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Sin servicios ni datos externos: los repositorios git y el `home` son temporales.
+
+- `npx vitest run tests/delegacion-dependencia-integrada.test.ts` — esperado: 18 pruebas en verde (C1-C18).
+- `npx vitest run tests/delegation.test.ts tests/regla-dependencia.test.ts tests/delegacion-cierre-corrida.test.ts` — esperado: en verde sin editarlas (C19).
+- `npx tsc --build tsconfig.build.json` — esperado: sin salida (C20).
+- También en verde: `tests/limpieza.test.ts`, `tests/hermes.test.ts`, `tests/journey-brief.test.ts`, `tests/cli-mensajes-coherencia.test.ts`, `tests/cli-tabla-comandos.test.ts`, `tests/mcp-server.test.ts`.
+- Validación manual: ninguna.
+
 
 ## QA
 
@@ -260,6 +271,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:02:38.536Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-13",
+    "at": "2026-11-14T04:06:41.496Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
