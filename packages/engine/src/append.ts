@@ -51,8 +51,9 @@ import { documentsForReport, finalizeMutation, readAndValidate } from "./mutate.
 import {
   declaredFunctionalFiles,
   encuadrarArchivo,
+  expandirRutasDeclaradas,
   resolveReference,
-  validateFunctionalFile,
+  validarRutaDeclarada,
 } from "./references.js";
 import {
   resolveSubagentTranscript,
@@ -189,7 +190,7 @@ export function addPoint(request: AddPointRequest): string {
     const afectados = [
       ...new Set(
         (request.affectedFiles ?? []).map((crudo) =>
-          validateFunctionalFile(crudo, contexto.ticketPath, contexto.paths.root),
+          validarRutaDeclarada(crudo, contexto.ticketPath, contexto.paths.root),
         ),
       ),
     ];
@@ -261,7 +262,7 @@ export function addEvidence(request: AddEvidenceRequest): string {
       request.affectedFiles === undefined
         ? undefined
         : request.affectedFiles.map((crudo) =>
-            validateFunctionalFile(crudo, contexto.ticketPath, contexto.paths.root),
+            validarRutaDeclarada(crudo, contexto.ticketPath, contexto.paths.root),
           );
     if (archivos !== undefined && archivos.length === 0) {
       fail("affected_files de la evidencia no puede ir vacío.", EXIT_REFERENCE);
@@ -665,8 +666,14 @@ export function qaStart(request: QaStartRequest): string {
           EXIT_REFERENCE,
         );
       }
-      const archivos = declaredFunctionalFiles(
-        contexto.document,
+      // Las carpetas se expanden igual que en el hash del disco, o la igualdad
+      // compararía listas distintas.
+      const archivos = expandirRutasDeclaradas(
+        declaredFunctionalFiles(
+          contexto.document,
+          contexto.ticketPath,
+          contexto.paths.root,
+        ),
         contexto.ticketPath,
         contexto.paths.root,
       );

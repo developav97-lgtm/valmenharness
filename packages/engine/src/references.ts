@@ -156,6 +156,24 @@ export function validateFunctionalFile(
   return partes.join("/");
 }
 
+/**
+ * La validación del alta de un punto o una evidencia: la de `validateFunctionalFile`
+ * y, si la ruta es una carpeta, que tenga archivos versionados. La carpeta se
+ * guarda tal cual y el hash la expande; rechazarla aquí y no allá dejaría un
+ * ticket que se declara bien y no se puede hashear.
+ */
+export function validarRutaDeclarada(
+  crudo: unknown,
+  ticketPath: string,
+  root: string,
+): string {
+  const relativa = validateFunctionalFile(crudo, ticketPath, root);
+  for (const archivo of archivosDeCarpetaDeclarada(root, relativa) ?? []) {
+    validateFunctionalFile(archivo, ticketPath, root);
+  }
+  return relativa;
+}
+
 export function declaredFunctionalFiles(
   document: ParsedTicket,
   ticketPath: string,
@@ -197,7 +215,9 @@ export function declaredFunctionalFiles(
  */
 function modifiedFunctionalFiles(root: string, ticketPath: string): string[] {
   // `ticketPath` es `<registro>/AAAA/<ID>/ticket.md`: de ahí sale el registro.
-  const registro = relative(root, dirname(dirname(dirname(ticketPath)))).split(sep).join("/");
+  const registro = relative(root, dirname(dirname(dirname(ticketPath))))
+    .split(sep)
+    .join("/");
   const prefijos = ["tickets/", ".valmen/"];
   if (registro !== "" && !registro.startsWith("..")) prefijos.push(`${registro}/`);
   const cambiados = (desde: string): string[] => {
@@ -210,12 +230,16 @@ function modifiedFunctionalFiles(root: string, ticketPath: string): string[] {
     return result.stdout
       .split("\n")
       .map((path) => path.trim())
-      .filter((path) => path !== "" && !prefijos.some((prefijo) => path.startsWith(prefijo)))
+      .filter(
+        (path) => path !== "" && !prefijos.some((prefijo) => path.startsWith(prefijo)),
+      )
       .map((path) => validateFunctionalFile(path, ticketPath, root))
       .sort();
   };
   const enElArbol = cambiados("HEAD");
-  return enElArbol.length > 0 ? enElArbol : cambiados(`${ramaBaseDelProyecto(root)}...HEAD`);
+  return enElArbol.length > 0
+    ? enElArbol
+    : cambiados(`${ramaBaseDelProyecto(root)}...HEAD`);
 }
 
 /**
@@ -249,7 +273,7 @@ export function calculateWorktreeReference(
   }
 
   const hash = createHash("sha256");
-  for (const relativa of archivos) {
+  for (const relativa of expandirRutasDeclaradas(archivos, ticketPath, root)) {
     const absoluta = join(root, ...relativa.split("/"));
     // `allowMissing`: un archivo borrado no es un escape ni un enlace, y los
     // componentes que sí existen se siguen revisando contra enlaces simbólicos.
@@ -284,6 +308,79 @@ export function calculateWorktreeReference(
   }
 
   return `worktree:sha256:${hash.digest("hex")}`;
+}
+
+/**
+ * Los archivos versionados bajo una carpeta declarada, o `null` si la ruta no es
+ * una carpeta en el disco.
+ *
+ * `lstat` no sigue enlaces: un enlace simbólico a una carpeta no cuenta como
+ * carpeta y sigue el camino de un archivo, donde `ensureSecurePath` lo rechaza.
+ * Una carpeta sin archivos versionados falla aquí, al declararla o al hashear:
+ * expandida a nada, no describiría ningún estado del árbol.
+ */
+function archivosDeCarpetaDeclarada(
+  root: string,
+  relativa: string,
+): string[] | null {
+  let esCarpeta = false;
+  try {
+    esCarpeta = lstatSync(join(root, ...relativa.split("/"))).isDirectory();
+  } catch {
+    return null;
+  }
+  if (!esCarpeta) return null;
+
+  const resultado = spawnSync(
+    "git",
+    ["--literal-pathspecs", "ls-files", "-z", "--", relativa],
+    {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
+  const archivos =
+    resultado.status === 0
+      ? resultado.stdout.split("\0").filter((ruta) => ruta !== "")
+      : [];
+  if (archivos.length === 0) {
+    fail(
+      `Una carpeta declarada en affected_files no tiene archivos versionados: ${relativa}.`,
+      EXIT_REFERENCE,
+    );
+  }
+  return archivos;
+}
+
+/**
+ * Reemplaza cada carpeta declarada por sus archivos versionados y devuelve la
+ * lista ordenada y sin repetidos.
+ *
+ * Un ticket que solo declara archivos sale con la misma lista que entró —ya viene
+ * ordenada y sin repetidos de `declaredFunctionalFiles`—, así que su hash no
+ * cambia. Una carpeta da el mismo hash que declarar sus archivos uno por uno: cada
+ * archivo expandido pasa por la misma validación que uno declarado suelto.
+ */
+export function expandirRutasDeclaradas(
+  archivos: readonly string[],
+  ticketPath: string,
+  root: string,
+): string[] {
+  const expandidos = new Set<string>();
+  for (const relativa of archivos) {
+    ensureSecurePath(root, join(root, ...relativa.split("/")), { allowMissing: true });
+    const deLaCarpeta = archivosDeCarpetaDeclarada(root, relativa);
+    if (deLaCarpeta === null) {
+      expandidos.add(relativa);
+      continue;
+    }
+    for (const archivo of deLaCarpeta) {
+      expandidos.add(validateFunctionalFile(archivo, ticketPath, root));
+    }
+  }
+  return [...expandidos].sort();
 }
 
 /**
