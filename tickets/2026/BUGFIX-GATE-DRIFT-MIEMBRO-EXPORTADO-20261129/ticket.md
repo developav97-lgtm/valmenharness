@@ -4,7 +4,7 @@ id: BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129
 title: El drift reconoce miembros de un objeto exportado y no bloquea por ellos
 type: BUGFIX
 module: GATE
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -68,6 +68,12 @@ Ninguno.
 - Si excede el tope: no excede el tope (`delivery-budget` 900).
 - Rollback (obligatorio): revertir el commit del ticket; solo cambian `packages/engine/src/drift.ts` y `tests/drift.test.ts`, sin datos ni migraciones, y volver al comportamiento anterior solo reintroduce los falsos positivos de drift.
 
+### Enmienda E-001 (2026-11-29)
+
+- Motivo: Revisión final de la corrida: POINT-001. El PO aprobó la enmienda con «Apruebo las enmiendas (Recomendado)» (AskUserQuestion 2026-11-29).
+
+POINT-001: en `packages/engine/src/drift.ts`, `declara` deja de aceptar una llamada precedida de punto (`.miembro(`) como declaración del miembro, de modo que una cita a `Cfg.missing` en un archivo que llama a `Cfg.missing()` se sigue marcando como `miembro-ausente`. Prueba en rojo primero en `tests/drift.test.ts`; C1 a C6 siguen en verde.
+
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
      verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
@@ -91,7 +97,26 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "drift acepta una llamada .miembro( como declaración",
+    "status": "open",
+    "severity": "normal",
+    "actual": "drift.ts:291: si el ticket cita Cfg.missing y el mismo archivo llama a Cfg.missing(), declara la acepta y el símbolo ausente pasa sin hallazgo",
+    "expected": "Una llamada precedida de punto no cuenta como declaración del miembro",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/drift.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -108,11 +133,36 @@ Ninguno.
 - Por criterio: `npx vitest run tests/drift.test.ts -t "<texto>"` con los textos declarados en C1 a C6.
 - `npx tsc` sin errores; `node packages/cli/dist/main.js drift --id BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129` — esperado: nada que avisar.
 - Validaciones manuales: ninguna.
+- Resultado del PO: cambios solicitados antes de su QA — «Puntos en los tickets ahora (Recomendado)» (2026-11-29, AskUserQuestion), por la revisión final de la corrida: POINT-001. Las enmiendas las aprobó con «Apruebo las enmiendas (Recomendado)».
 
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:72e8592a0b81107d42142ac5856480674b2d908fbf2379d7a4bd2ca6076839ef",
+    "environment": "revisión final de código (Opus) en el checkout principal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "La QA funcional del PO no se hizo: el ciclo devuelve el ticket por POINT-001 de la revisión final, por decisión del PO"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -271,6 +321,87 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:28:22.760Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:01.244Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:18.997Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:19.533Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:20.048Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:33.361Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo las enmiendas (Recomendado)\",\"planHash\":\"sha256:ce410f8889d36edadae5610233069248ba974deadcb52dec79abf093b541b646\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:45.683Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:46.713Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"Revisión final de la corrida: POINT-001. El PO aprobó la enmienda con «Apruebo las enmiendas (Recomendado)» (AskUserQuestion 2026-11-29).\",\"fecha\":\"2026-11-29\",\"planHashAnterior\":\"sha256:ce410f8889d36edadae5610233069248ba974deadcb52dec79abf093b541b646\",\"planHash\":\"sha256:a1760bcadc1d3f9d5ddc46c23b48fa0413977f581af5a49499faf652d79216ec\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:47.650Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo las enmiendas (Recomendado)\",\"planHash\":\"sha256:a1760bcadc1d3f9d5ddc46c23b48fa0413977f581af5a49499faf652d79216ec\"}"
   }
 ]
 ```

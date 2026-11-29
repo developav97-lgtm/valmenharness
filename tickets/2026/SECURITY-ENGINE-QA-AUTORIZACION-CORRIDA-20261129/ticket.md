@@ -4,7 +4,7 @@ id: SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
 title: delegation grant crea la autorización de QA acotada a la corrida y vence con ella
 type: SECURITY
 module: ENGINE
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -121,6 +121,17 @@ El pedido nombra una «autorización de QA de la corrida» que el código no tie
 
 Cambio de comportamiento declarado de una prueba existente (segunda): en `tests/plantillas-compactas.test.ts`, `TOPE_BYTES` pasa de 11 500 a 11 700 B y el título de la prueba «suman 11 500 B o menos» pasa a «suman 11 700 B o menos», con una línea en el comentario del tope que cita R-QAC-007, los 11 659 B medidos y la frase del PO «Subir el tope a 11 700 B (Recomendado)» (2026-11-29). No se cambia ninguna otra aserción. (C16)
 
+### Enmienda E-002 (2026-11-29)
+
+- Motivo: Revisión final de la corrida: POINT-001 a POINT-004. El PO eligió «Opt-in en config.yaml (Recomendado)» para POINT-001 y aprobó la enmienda con «Apruebo las enmiendas (Recomendado)» (AskUserQuestion 2026-11-29).
+
+Corrección de los puntos de la revisión final, cada uno con una prueba en rojo primero en `tests/autorizacion-qa-corrida.test.ts`:
+1. POINT-001: `valmen delegation grant` crea la autorización v2 solo si `.valmen/config.yaml` declara `qa-run-authorization: true` (lectura nueva en `packages/adapter/src/config.ts`, por defecto false). Sin la clave, registra la delegación sin autorización y la salida lo avisa y nombra la clave, igual que la sesión desatendida (D2). El agente no escribe esa clave: la declara la persona. Cambio de comportamiento declarado de las pruebas nuevas de este ticket y de los arreglos de `tests/qa-corrida-cierre.test.ts` que crean la v2 por `grant`: su armado declara la clave; ninguna aserción se relaja.
+2. POINT-002: `autorizacionQueCubre` (`packages/engine/src/qa-authorization.ts`) da prioridad a una v2 vigente cuyo `tickets` contiene el id sobre cualquier v1 que también cubra.
+3. POINT-003: el estado de una v2 es `vencida` también cuando su delegación tiene un evento `stop` con `at <= ahora`.
+4. POINT-004: la lectura de la delegación para el estado de la v2 tolera líneas corruptas: esa v2 queda `vencida` (cerrada por defecto) y las demás autorizaciones, v1 incluidas, se leen igual.
+Se corren solo los archivos de prueba del ticket y los de `tests/qa-corrida-cierre.test.ts`. (C1–C17)
+
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
      verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
@@ -166,7 +177,83 @@ Cambio de comportamiento declarado de una prueba existente (segunda): en `tests/
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "La v2 solo se frena con VALMEN_UNATTENDED vacía",
+    "status": "open",
+    "severity": "high",
+    "actual": "packages/cli/src/delegation.ts:822-835 y qa-authorization.ts:269: un agente que corre delegation grant --quote por Bash crea la autorización v2 sin otra barrera; no pasa por ninguna fuente declarada por la persona",
+    "expected": "La creación de la v2 exige además una condición que el agente no controle en la misma corrida (p. ej. una opción declarada por la persona en .valmen/config.yaml o confirmación interactiva), con el diseño aprobado por el PO",
+    "evidence": [],
+    "affected_files": [
+      "packages/cli/src/delegation.ts",
+      "packages/engine/src/qa-authorization.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "Una v1 anterior tapa a la v2 al buscar cobertura",
+    "status": "open",
+    "severity": "normal",
+    "actual": "qa-authorization.ts:415 y qa-policy-close.ts:69: find toma la primera vigente; una v1 del mismo módulo antes en el archivo gana, el recibo la cita, porCorrida es false y el cierre falla por sombra",
+    "expected": "Cuando el ticket está en tickets de una v2 vigente, esa v2 tiene prioridad",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/qa-authorization.ts",
+      "packages/engine/src/qa-policy-close.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-003",
+    "title": "La v2 no vence cuando la delegación se detiene",
+    "status": "open",
+    "severity": "normal",
+    "actual": "qa-authorization.ts:370: solo el evento finish vence la v2; tras un stop sigue vigente hasta 30 días",
+    "expected": "Un stop de la delegación también deja la v2 vencida",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/qa-authorization.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-004",
+    "title": "Un DEL-….jsonl corrupto rompe la lectura de todas las autorizaciones",
+    "status": "open",
+    "severity": "normal",
+    "actual": "delegation.ts:159: JSON.parse lanza dentro de leerAutorizaciones y cae también la lectura de las v1",
+    "expected": "Una línea corrupta deja la v2 de esa delegación como vencida (cerrada por defecto) sin afectar a las demás",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/delegation.ts",
+      "packages/engine/src/qa-authorization.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -190,11 +277,36 @@ Directorio: raíz del repositorio. Requisito: `npm run build` hecho.
 - `node packages/cli/dist/main.js secrets`: sin secretos.
 
 Validación manual: ninguna.
+- Resultado del PO: cambios solicitados antes de su QA — «Puntos en los tickets ahora (Recomendado)» (2026-11-29, AskUserQuestion), por la revisión final de la corrida: POINT-001 a POINT-004. Las enmiendas las aprobó con «Apruebo las enmiendas (Recomendado)».
 
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:bb3cad38cbbed2634b7ad2bb5ac4c85e3c7f0dacd378ea5928ed739c3da8a913",
+    "environment": "revisión final de código (Opus) en el checkout principal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "La QA funcional del PO no se hizo: el ciclo devuelve el ticket por POINT-001 a POINT-004 de la revisión final, por decisión del PO"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -398,6 +510,114 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:28:07.024Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:28:20.960Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:28:21.549Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:28:22.180Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:00.424Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:07.931Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:13.064Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:18.474Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:32.770Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo las enmiendas (Recomendado)\",\"planHash\":\"sha256:dbf079423a5be98897f82b3738ec82b25098db8a3de272f2fcd167d0aeb2d258\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:45.068Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:46.214Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-002\",\"motivo\":\"Revisión final de la corrida: POINT-001 a POINT-004. El PO eligió «Opt-in en config.yaml (Recomendado)» para POINT-001 y aprobó la enmienda con «Apruebo las enmiendas (Recomendado)» (AskUserQuestion 2026-11-29).\",\"fecha\":\"2026-11-29\",\"planHashAnterior\":\"sha256:dbf079423a5be98897f82b3738ec82b25098db8a3de272f2fcd167d0aeb2d258\",\"planHash\":\"sha256:e6b03f33a63565b403dba4fd7b1bbfa73ab35be371b2a3f0d4fa4505b395c218\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:43:47.173Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo las enmiendas (Recomendado)\",\"planHash\":\"sha256:e6b03f33a63565b403dba4fd7b1bbfa73ab35be371b2a3f0d4fa4505b395c218\"}"
   }
 ]
 ```
