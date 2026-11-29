@@ -120,6 +120,9 @@ import {
   revocarAutorizacion,
   armarJornada,
   planDeTramosDeFeature,
+  type OpcionesDelRelevo,
+  escribirRelevo,
+  leerRelevo,
   topeDeLaOla,
   aprobarPlanesElegiblesDeJornada,
   emitirAprobacionesDeJornada,
@@ -4643,6 +4646,54 @@ export function journeyPlanCommand(
       );
     }
     return ok(`${lineas.join("\n")}\n`);
+  } catch (caught) {
+    const failure = toFailure(caught);
+    return error(failure.message, failure.exitCode);
+  }
+}
+
+/**
+ * `journey relevo --journey <id> (--escribir [--tramo <n>] | --leer) [--project <id>]`.
+ *
+ * `--escribir` deja el estado del tramo en `.valmen/journeys/<id>/tramo-<n>.{json,md}` y
+ * `--leer` arma el brief del tramo siguiente con el último tramo escrito. Una jornada con tickets
+ * de dos features falla con el código 6 en las dos banderas (D-005, D-006).
+ */
+export function journeyRelevoCommand(
+  flags: Readonly<Record<string, string | true>>,
+  opciones: OpcionesDelRelevo & { readonly home?: string; readonly root?: string } = {},
+): CommandResult {
+  const jornada = typeof flags["journey"] === "string" ? flags["journey"] : undefined;
+  if (jornada === undefined) return error("journey relevo requiere --journey <id>.", EXIT_SCHEMA);
+  const escribir = flags["escribir"] === true;
+  const leer = flags["leer"] === true;
+  if (escribir === leer)
+    return error("journey relevo requiere exactamente una de --escribir o --leer.", EXIT_SCHEMA);
+  let tramo: number | undefined;
+  if (flags["tramo"] !== undefined) {
+    const crudo = flags["tramo"];
+    tramo = typeof crudo === "string" && /^\d+$/.test(crudo) ? Number(crudo) : Number.NaN;
+    if (!Number.isSafeInteger(tramo) || tramo < 1)
+      return error("--tramo debe ser un entero positivo.", EXIT_SCHEMA);
+    if (leer)
+      return error("--tramo solo va con --escribir: --leer toma el último tramo escrito.", EXIT_SCHEMA);
+  }
+  try {
+    const project = proyectoDeLaOla(flags, opciones);
+    if (leer) {
+      const brief = withAccessMode("ask", () => leerRelevo({ project, journeyId: jornada }));
+      return ok(brief.texto);
+    }
+    const r = escribirRelevo({
+      project,
+      journeyId: jornada,
+      ...(tramo === undefined ? {} : { tramo }),
+      ...(opciones.git === undefined ? {} : { git: opciones.git }),
+      ...(opciones.topes === undefined ? {} : { topes: opciones.topes }),
+      ...(opciones.concurrencia === undefined ? {} : { concurrencia: opciones.concurrencia }),
+      ...(opciones.ahora === undefined ? {} : { ahora: opciones.ahora }),
+    });
+    return ok(`Relevo del tramo ${r.tramo} escrito en ${r.json} y ${r.md}.\n`);
   } catch (caught) {
     const failure = toFailure(caught);
     return error(failure.message, failure.exitCode);

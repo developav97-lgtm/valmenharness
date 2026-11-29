@@ -136,6 +136,7 @@ import {
   journeyApproveEligibleCommand,
   journeyNotifyPlansCommand,
   journeyPlanCommand,
+  journeyRelevoCommand,
   planApproveCommand,
   approvalAuthorizeCommand,
   approvalAuthorizationApprovalsCommand,
@@ -289,6 +290,10 @@ Comandos:
   journey plan --project <id> --feature <slug> --tramos [--max-tickets <n>] [--max-olas <n>] [--max-tokens <n>]
                             Vista previa: parte la feature en tramos dentro del presupuesto
                             (12 tickets, 3 olas, 350000 tokens por defecto). No escribe nada.
+  journey relevo --journey <id> (--escribir [--tramo <n>] | --leer) [--project <id>]
+                            --escribir deja el estado del tramo en .valmen/journeys/<id>/tramo-<n>.json
+                            y .md (reescribe el mismo tramo); --leer arma el brief del tramo
+                            siguiente con el último tramo escrito. Una jornada de dos features falla.
   journey advance --project <id> --fase preparacion [--journey <id>] [--to <destino>]
                             Prepara a mano los planes de la jornada (intake hasta planned, sin aprobar
                             nada). Sin fase y con --fase ejecucion está RETIRADO: no hace nada; la
@@ -2191,7 +2196,9 @@ export async function run(argv: readonly string[]): Promise<number> {
       result =
         rest[0] === "plan"
           ? journeyPlanCommand(options.flags)
-          : rest[0] === "advance"
+          : rest[0] === "relevo"
+            ? journeyRelevoCommand(options.flags, { root: resolvePaths(options).root })
+            : rest[0] === "advance"
             ? await journeyAdvanceCommand(options.flags)
             : rest[0] === "next"
               ? journeyNextCommand(options.flags, { root: resolvePaths(options).root })
@@ -2232,7 +2239,7 @@ export async function run(argv: readonly string[]): Promise<number> {
                                   : {
                                       stdout: "",
                                       stderr:
-                                        "journey admite: plan, advance (solo --fase preparacion), next, brief, handoff, tests-guide, tests-result, report, notify-plans, approve-eligible, clear-stop, worktree e install-trigger (retirado).\n",
+                                        "journey admite: plan, relevo, advance (solo --fase preparacion), next, brief, handoff, tests-guide, tests-result, report, notify-plans, approve-eligible, clear-stop, worktree e install-trigger (retirado).\n",
                                       exitCode: EXIT_SCHEMA,
                                     };
     } else if (command === "review-agent") {
