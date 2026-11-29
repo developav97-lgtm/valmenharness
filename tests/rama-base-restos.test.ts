@@ -255,7 +255,7 @@ describe("la receta de compilación solo corre en el proyecto que la tiene (C12,
     writeFileSync(join(wt, "a.txt"), "a\n");
     lab.gitEn(wt, "add", "--", "a.txt");
     lab.gitEn(wt, "commit", "-q", "-m", "rama");
-    const integrada = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A }, opciones);
+    const integrada = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A, conservar: true }, opciones);
     expect(integrada.stderr).toBe("");
     expect(integrada.exitCode).toBe(0);
     expect(lab.git("merge-base", "--is-ancestor", "valmen/ticket-uno", "main")).toBe("");
