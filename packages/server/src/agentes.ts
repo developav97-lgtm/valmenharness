@@ -98,7 +98,11 @@ export interface AgenteDeCorrida {
 }
 
 /** La fila pública más el conteo de herramientas, que solo usa el resumen de la corrida. */
-export type AgenteConHerramientas = AgenteDeCorrida & { readonly herramientas: number };
+export type AgenteConHerramientas = AgenteDeCorrida & {
+  readonly herramientas: number;
+  /** Llamadas por nombre de herramienta; solo lo usa el resumen de la corrida. */
+  readonly llamadas: Readonly<Record<string, number>>;
+};
 
 /** Un identificador de sesión simple: sin separadores de ruta ni puntos. */
 const SESION_RE = /^[A-Za-z0-9_-]{1,128}$/;
@@ -131,6 +135,8 @@ interface Lectura {
   preguntaRespuesta: string | null;
   /** Bloques `tool_use` del transcript: cuántas herramientas llamó. */
   herramientas: number;
+  /** Las mismas llamadas, contadas por nombre de herramienta. */
+  llamadas: Record<string, number>;
 }
 
 const CACHE = new Map<string, Lectura>();
@@ -184,6 +190,7 @@ function leerTranscript(contenido: string): Lectura {
     preguntaTexto: null,
     preguntaRespuesta: null,
     herramientas: 0,
+    llamadas: {},
   };
   const abiertas = new Set<string>();
   /** Solo las `AskUserQuestion`: id del tool_use → hora del evento. Nunca su entrada. */
@@ -274,6 +281,7 @@ function leerTranscript(contenido: string): Lectura {
             lectura.herramientas += 1;
             const nombre = texto(dato["name"]);
             if (nombre !== null) {
+              lectura.llamadas[nombre] = (lectura.llamadas[nombre] ?? 0) + 1;
               lectura.ultimaHerramienta = nombre;
               lectura.ultimaHerramientaEn = tieneMarca
                 ? marca
@@ -643,7 +651,7 @@ export function leerAgentesDeCorrida(
   opciones: OpcionesDeLectura = {},
 ): AgenteDeCorrida[] {
   return leerAgentesConHerramientas(root, opciones).map(
-    ({ herramientas: _herramientas, ...fila }) => fila,
+    ({ herramientas: _herramientas, llamadas: _llamadas, ...fila }) => fila,
   );
 }
 
@@ -684,6 +692,7 @@ export function leerAgentesConHerramientas(
       faseInferida: null,
       pregunta: preguntaDe(principal, ahora, conTexto),
       herramientas: principal.herramientas,
+      llamadas: principal.llamadas,
     });
   }
 
@@ -728,6 +737,7 @@ export function leerAgentesConHerramientas(
       faseInferida: faseConfirmada === null ? inferirFase(lectura.ultimaHerramienta) : null,
       pregunta: preguntaDe(lectura, ahora, conTexto),
       herramientas: lectura.herramientas,
+      llamadas: lectura.llamadas,
     });
   }
   return filas;
