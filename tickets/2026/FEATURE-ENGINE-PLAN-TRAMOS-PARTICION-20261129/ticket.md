@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129
 title: journey plan --tramos parte la feature en tramos dentro del presupuesto
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -57,27 +57,19 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código del motor y del CLI y su veredicto cierra `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisiones del agente: D-001 los archivos salen de `Puntos[].affected_files` vía `declaredFunctionalFiles` (`packages/engine/src/references.ts:177`); D-002 `--tramos` es vista previa de solo lectura y `tramos.json` es del ticket de calibración.
+- Modo: harness completo (funcionalidad nueva que toca motor y CLI, parte de la feature orquestacion-tramos).
+- Alcance: R-TRAMO-001 y R-TRAMO-002. Fuera de alcance: calibración con `fases.jsonl`, duración y costo por tramo, `--json` y `tramos.json` (FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/journey-tramos.test.ts` con un caso por criterio C1–C16 (función pura con grafos sintéticos y el comando sobre un proyecto de prueba armado con `writeFixtureTicket` como en `tests/jornada-topes.test.ts`), y observarlas fallar con `npx vitest run tests/journey-tramos.test.ts`. (C1–C16)
+  2. Crear `packages/engine/src/journey-tramos.ts` con la función pura `partirEnTramos({ tickets: {id, dependsOn, sprint, archivos}[], topes: {tickets, olas, tokens}, concurrencia, tokensPorTicket })`: (a) agrupa con unión-búsqueda los tickets que comparten un archivo; (b) condensa los grupos en nodos y funde los que forman ciclo por dependencias cruzadas; (c) ordena los nodos topológicamente, desempatando por el orden de sprint del grafo; (d) empaqueta en orden: un bloque de sprint que cabe en el resto del tramo entra entero, uno que no cabe abre tramo nuevo, uno que no cabe ni en un tramo vacío se corta nodo a nodo y deja un aviso «el sprint <S> se corta entre los tramos <a> y <b>»; un nodo que solo pasa el tope va solo en su tramo con aviso. Cada tramo se cierra al llegar al primero de los tres topes. Las olas de un tramo son sus niveles de dependencia internos, cada uno partido por `concurrencia`; los tokens, `tokensPorTicket` por ticket con la constante `TOKENS_POR_TICKET_POR_DEFECTO = 25000` (sin calibrar) y los topes por defecto `TOPES_DE_TRAMO_POR_DEFECTO = { tickets: 12, olas: 3, tokens: 350000 }`. (C2, C3, C4, C9, C10, C11, C12, C13)
+  3. En el mismo archivo, `planDeTramosDeFeature(project, slug, opciones)`: lee el grafo con `ordenDelGrafo` (`packages/engine/src/delegation.ts:294`) y el sprint con `readDecomposition` (`packages/engine/src/materialize.ts:223`); omite los cerrados con `findTicket` + `parseTicket` como `armarJornada` (`packages/engine/src/journey-plan.ts:148-157`); toma los archivos con `declaredFunctionalFiles`; y `renderPlanDeTramos` escribe «<slug>: N tickets → M tramos», una línea por tramo con sus tickets, olas, tokens y sprints, y los avisos. No escribe nada en disco. Exportarlo desde `packages/engine/src/index.ts`. (C1, C14, C16)
+  4. En `journeyPlanCommand` (`packages/cli/src/commands.ts:4567`): con `--tramos` exige `--feature`, valida `--max-tickets`, `--max-olas` y `--max-tokens` como enteros positivos (si no, código de esquema), toma la concurrencia de `topeDeLaOla({ root, memoriaTotal: totalmem() })` (`packages/engine/src/journey-wave.ts:65`), llama a `planDeTramosDeFeature` y devuelve su texto sin llamar a `armarJornada` ni avisar; sin `--tramos` el camino actual no cambia. Añadir la línea de `--tramos` a la ayuda de `packages/cli/src/main.ts:286`. (C1, C5, C6, C7, C8, C14, C15)
+  5. Verde: correr `npx vitest run tests/journey-tramos.test.ts` hasta que pase y `npx tsc -b` sin errores; refactorizar con las pruebas en verde. (C1–C16)
+- Impactos declarados: ninguno; sin sincronización, migración ni contenedores (`sync_impact`, `migration_impact` y `docker_impact` en `false`).
+- Tamaño previsto: unas 600 líneas (230 de producción, 370 de pruebas), 16 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket; `--tramos` no escribe en el registro ni en `.valmen/journeys/`, así que no deja datos que limpiar.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -86,8 +78,38 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-TRAMO-001: `journey plan --tramos` DEBE partir la feature en tramos que caben en un presupuesto
-- [ ] R-TRAMO-002: Los cortes NO DEBEN romper una dependencia ni separar tickets que comparten archivos
+- [ ] C1 R-TRAMO-001: con una feature de 53 tickets pendientes, `journey plan --tramos` imprime en su primera línea «<slug>: 53 tickets → N tramos»
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C2 R-TRAMO-001: con los topes por defecto ningún tramo lleva más de 12 tickets
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C3 R-TRAMO-001: con los topes por defecto ningún tramo pasa de 3 olas
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C4 R-TRAMO-001: con los topes por defecto ningún tramo pasa de 350 000 tokens estimados
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C5 R-TRAMO-001: `--max-tickets 5` deja todos los tramos en 5 tickets o menos
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C6 R-TRAMO-001: `--max-olas 1` deja todos los tramos en una ola
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C7 R-TRAMO-001: `--max-tokens 100000` deja todos los tramos en 100 000 tokens estimados o menos
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C8 R-TRAMO-001: un tope que no es entero positivo sale con el código de esquema
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C9 R-TRAMO-002: ningún ticket queda en un tramo anterior al de una de sus `depends_on`
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C10 R-TRAMO-002: dos tickets sin dependencia que declaran el mismo archivo en `affected_files` quedan en el mismo tramo
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C11 R-TRAMO-002: un sprint de 15 tickets con tope de 12 se reparte en dos tramos consecutivos
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C12 R-TRAMO-002: la salida avisa del corte del sprint que pasa el tope
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C13 R-TRAMO-002: un sprint que cabe en un tramo vacío pero no en el resto del actual abre un tramo nuevo sin cortarse
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C14 R-TRAMO-001: `journey plan --tramos` deja el registro de jornadas sin cambios
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C15 R-TRAMO-001: `journey plan` sin `--tramos` sigue escribiendo la jornada del día
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C16 R-TRAMO-001: los tickets cerrados de la feature no entran en ningún tramo
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
 
 ## Puntos
 
@@ -185,6 +207,15 @@ Sin publicar todavía.
     "action": "analysis-approved",
     "actor": "cli",
     "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"quote\":\"El diagnóstico identifica la causa con precisión: es una capacidad que falta, no un defecto. La respalda con referencias concretas de ruta y línea. Las hipótesis pendientes están separadas de los hechos comprobados.\",\"planHash\":\"sha256:427a8846fa19ac9cd212aced044ceb82b91286f266997afe1ada4a979c414aa8\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"reviewerModel\":\"claude-sonnet-5-5\",\"stage\":\"analysis\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129-analysis-1\",\"receiptStateHash\":\"sha256:73271d8fcfa9aa48012f995d5dac66b03b5453b8159a262a61aa87a0a637cae8\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T15:57:08.318Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```

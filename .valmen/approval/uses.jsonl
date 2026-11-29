@@ -73,3 +73,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-DELEGACION-DEPENDENCIA-INTEGRADA-20261113","stage":"plan","usedAt":"2026-11-14T03:56:51.994Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113","stage":"plan","usedAt":"2026-11-14T04:13:40.043Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113","stage":"plan","usedAt":"2026-11-14T04:27:03.683Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129","stage":"analysis","usedAt":"2026-11-29T15:55:24.537Z"}
