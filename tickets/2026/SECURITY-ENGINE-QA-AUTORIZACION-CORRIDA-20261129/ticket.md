@@ -335,6 +335,14 @@ Validación manual: ninguna.
     "description": "E2E por CLI de la feature (mismo método que aceptó el PO en orquestacion-tramos) en un repositorio temporal con HOME aislado. 7 flujos pasan: 1) grant crea la autorización v2 ligada a la DEL, qa-authorize list la muestra y create --source delegacion sale con 3; 2) la cobertura solo alcanza al ticket de la corrida (no al ajeno, SECURITY, sync_impact ni riesgo alto), por script porque no hay comando CLI; 3) un grant con VALMEN_UNATTENDED=1 no crea la autorización y avisa; 4) qa-agent más qa-policy-close cierran en sombra citando la autorización de la corrida, ratify lo lista y el ticket ajeno no cierra; 5) delegation finish la vence y deja de cerrar; 6) revoke la revoca; 7) drift no marca MutationLock.run ni Cfg.load y sí marca Cfg.nada. Log: scratchpad/e2e-qac/e2e.log",
     "reference": "commit:6462fa9a37edd6a956dc77241bfb468e4d4500f6",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de qa-autorizada-por-corrida en verde: `npx vitest run`",
+    "reference": "commit:a106fb45dd3f6111401041ff571f1d34f9ce7d9a",
+    "point_id": null
   }
 ]
 ```
@@ -751,6 +759,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":162,\"borradas\":29,\"total\":191,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/adapter/src/config.ts\",\"packages/cli/src/delegation.ts\",\"packages/engine/src/delegation.ts\",\"packages/engine/src/discovery.ts\",\"packages/engine/src/qa-authorization.ts\",\"tests/autorizacion-qa-corrida.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-044",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:52:15.253Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```
