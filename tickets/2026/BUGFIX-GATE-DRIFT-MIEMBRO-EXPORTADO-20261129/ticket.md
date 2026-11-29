@@ -4,7 +4,7 @@ id: BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129
 title: El drift reconoce miembros de un objeto exportado y no bloquea por ellos
 type: BUGFIX
 module: GATE
-workflow_status: intake
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -40,43 +40,33 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el detector de drift (`valmen drift`, y el chequeo `drift` de la elegibilidad de QA por agente) al contrastar citas `Nombre.miembro` de un plan o diagnóstico contra el código.
+- Usuario o rol afectado: el agente que planifica y el responsable de la QA; un hallazgo falso de drift impide que un ticket sea elegible para QA por agente.
+- Comportamiento actual: una cita `Nombre.miembro` cuyo miembro sí existe se marca como `simbolo-ausente` o `miembro-ausente` cuando el contenedor es un objeto o espacio de nombres exportado, o cuando el método declara parámetros de tipo (`run<T>(`).
+- Comportamiento esperado: la cita no produce hallazgo si el miembro existe como propiedad o método de una clase, objeto o espacio de nombres exportado con ese nombre; una cita a un miembro o un contenedor que no existen se sigue marcando (R-QAC-006).
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): dos huecos independientes en `packages/engine/src/drift.ts`. (1) `indexar` solo reconoce como contenedor `class|interface|struct|enum|trait` (`drift.ts:221`); un `export const Cfg = {...}`, un `export namespace Ns {...}` o un `export function Util` nunca entran a `indice.clases`, y la cita cae en `simbolo-ausente` (`drift.ts:370-378`). (2) `declara` exige que tras el nombre venga `=`, `:`, `(` o `?:` (`drift.ts:279`); un método genérico como `static run<T>(` (`packages/core/src/fs.ts:232`) no cumple, y `MutationLock.run` se marca `miembro-ausente` (`drift.ts:386-398`) aunque `MutationLock` está declarada en `packages/core/src/fs.ts:161`. El resultado alimenta la regla `drift` de `packages/engine/src/qa-eligibility.ts:235-242`, que exige cero hallazgos.
+- Reproducción con datos reales: se copió `packages/core/src/fs.ts` a un laboratorio con un ticket `in_progress` que cita `MutationLock.run`, `MutationLock.acquire`, `Cfg.load`, `Cfg.nombre`, `Ns.hacer`, `Ns.k`, `Util.extra` y `Cfg.nada`. `scanDrift` devolvió `miembro-ausente MutationLock.run` (el único falso positivo de la clase; `acquire` pasa) y `simbolo-ausente` para las seis citas del objeto, el espacio de nombres y la función; solo `Cfg.nada` debía marcarse. Prueba descartable, ya borrada.
+- Hipótesis pendientes: los miembros de forma abreviada (`{ a, b }`, `export { X }` y `export default`) tampoco los reconoce `declara`; no los pide R-QAC-006 y quedan fuera, con el riesgo de seguir marcándolos.
+- Consumidores afectados: `scanDrift` lo usan `packages/engine/src/qa-eligibility.ts:235`, `packages/cli/src/commands.ts` (`valmen drift`) y `packages/mcp/src/tools.ts` (`revisar_drift`); todos solo leen `findings`, ninguno cambia de contrato. Pruebas existentes: `tests/drift.test.ts`.
+- Archivos y flujo investigados: `packages/engine/src/drift.ts` completo (`indexar` → `scanDrift` → `declara`), `packages/engine/src/qa-eligibility.ts:185-245`, `packages/core/src/fs.ts:161,232`, spec `.valmen/features/qa-autorizada-por-corrida/spec/q1-autorizacion/spec.md:68-76`, `tests/drift.test.ts`. Memoria (`buscar_memoria`): sin antecedentes del síntoma.
+- Riesgos y compatibilidad: aflojar el índice puede dejar de marcar un miembro realmente ausente; se mitiga conservando los casos de marca existentes (miembro ausente de clase, clase ausente, comentario no declara) y acotando el nuevo contenedor a declaraciones `export` de `const|let|var|namespace|module|function`. Aceptar `<...>(` tras el nombre es más estricto que aceptar `<` suelto, para no confundir comparaciones. Sin cambio de tipos públicos ni de formato del informe.
+- Impactos de sync, migración, Docker o despliegue: ninguno (código del motor y pruebas; sin datos, migraciones, contenedores ni despliegue).
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate de plan con evaluador `cascade` (el plan toca código del motor y su veredicto cierra una transición); la aprobación la da la política por defecto del PO si el gate da APPROVE, o una persona si da REVIEW o BLOCK. Sin SECURITY ni despliegue.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo, en `tests/drift.test.ts`: un `describe("miembros de un contenedor exportado")` con un laboratorio que copia la forma real de `packages/core/src/fs.ts` (`export class MutationLock` con `static run<T>(...)`), un `export const Cfg = { load(x) {}, nombre: 1 }` y un `export namespace Ns { export function hacer() {} }`; los casos de C1 a C3 deben fallar sin el arreglo. Los casos de C4 a C6 son de regresión y ya pasan. (C1, C2, C3, C4, C5, C6)
+  2. En `packages/engine/src/drift.ts`, `declara` (línea 279): ampliar el patrón para aceptar parámetros de tipo entre el nombre y el paréntesis, `<[^>\n]*>\s*\(`, sin aceptar `<` suelto. (C1)
+  3. En `packages/engine/src/drift.ts`, `indexar` (línea 221): registrar también como contenedor `export (declare)? (const|let|var|namespace|module|function) Nombre` con inicial mayúscula, en el mismo mapa `clases`; `scanDrift` no cambia, porque ya busca el miembro con `declara` en el archivo. Actualizar el comentario del encabezado de `indexar` y de `declara`. (C2, C3)
+  4. Correr `npx vitest run tests/drift.test.ts` hasta verde y `npx tsc` sin errores; comprobar con `node packages/cli/dist/main.js drift --id BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129` (tras compilar) que el ticket no se marca a sí mismo. (C1 a C6)
+- Impactos declarados: sincronización: ninguno, no hay datos sincronizados ni clientes que actualizar; migración: ninguna; contenedores: ninguno, no cambia imagen ni publicación. El único efecto de comportamiento es que `qa-eligibility` (`packages/engine/src/qa-eligibility.ts:235`) cuenta menos hallazgos falsos.
+- Tamaño previsto: unas 120 líneas (20 de producción, 100 de pruebas), 6 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket; solo cambian `packages/engine/src/drift.ts` y `tests/drift.test.ts`, sin datos ni migraciones, y volver al comportamiento anterior solo reintroduce los falsos positivos de drift.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -85,7 +75,18 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-QAC-006: El drift NO DEBE bloquear la QA por un miembro exportado de un objeto
+- [ ] C1: R-QAC-006: una cita a un método genérico de una clase exportada (`MutationLock.run`) no produce hallazgo, y el recuento de hallazgos que usa `qa-eligibility` queda en cero
+      <!-- test: npx vitest run tests/drift.test.ts -t "método genérico" -->
+- [ ] C2: R-QAC-006: una cita a un miembro de un objeto exportado con `export const` no produce hallazgo
+      <!-- test: npx vitest run tests/drift.test.ts -t "objeto exportado" -->
+- [ ] C3: R-QAC-006: una cita a un miembro de un espacio de nombres exportado no produce hallazgo
+      <!-- test: npx vitest run tests/drift.test.ts -t "espacio de nombres" -->
+- [ ] C4: una cita a un miembro que el objeto exportado no declara se sigue marcando como `miembro-ausente`
+      <!-- test: npx vitest run tests/drift.test.ts -t "miembro que el objeto no declara" -->
+- [ ] C5: una cita a una clase que no existe en ninguna parte se sigue marcando como `simbolo-ausente`
+      <!-- test: npx vitest run tests/drift.test.ts -t "no existe en ninguna parte" -->
+- [ ] C6: un nombre que solo aparece en un comentario sigue sin contar como declaración
+      <!-- test: npx vitest run tests/drift.test.ts -t "comentario no declara" -->
 
 ## Puntos
 
@@ -147,6 +148,24 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:27:56.931Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:28:54.728Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
