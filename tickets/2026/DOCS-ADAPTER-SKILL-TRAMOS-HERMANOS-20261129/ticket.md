@@ -149,6 +149,14 @@ Validación manual: ninguna. Ambiente: Node 24.
     "description": "Suite del sprint S3 de orquestacion-tramos en verde: `npx vitest run` — npx vitest run: 369 archivos y 6363 pruebas en verde, 0 fallos; npx tsc -b sin errores. Tras integrar BUGFIX-CLI-ROJOS-PREEXISTENTES-SUITE-20261129.",
     "reference": "commit:9aa86173e5c29d6318efeab6cc7b3068f584a68d",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-29",
+    "kind": "x-e2e",
+    "description": "E2E por CLI de la feature (aceptado por el PO) sobre un repositorio temporal con HOME aislado: journey plan --tramos/--json/--journey, journey relevo --escribir/--leer con --transcript, journey report, journey worktree integrate (retiro por defecto y --conservar), worktree prune, journey handoff con retiro de worktrees y sync --check. 7 flujos pasan; sync --check se arregló con valmen sync en el principal. Log: scratchpad/e2e-tramos/e2e.log",
+    "reference": "commit:903f39afa2b9f8440203ff8f9da43f331d3fcb7a",
+    "point_id": null
   }
 ]
 ```
@@ -277,6 +285,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:51:21.675Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```

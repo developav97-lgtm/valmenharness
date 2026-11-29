@@ -220,6 +220,14 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente.
     "description": "Suite del sprint S2 de orquestacion-tramos en rojo: `npx vitest run` — npx vitest run: 4 fallos de 6412. cli-tabla-comandos C6 y R-MSG-003 los causó CALIBRACION (corregido en 9982a554). qa-agent y qa-por-politica ya fallaban en la base 2f5eeab7, antes de la corrida.",
     "reference": "commit:20ca0a669be056c64b333f7af37c0bd658c2885d",
     "point_id": "POINT-002"
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-29",
+    "kind": "x-e2e",
+    "description": "E2E por CLI de la feature (aceptado por el PO) sobre un repositorio temporal con HOME aislado: journey plan --tramos/--json/--journey, journey relevo --escribir/--leer con --transcript, journey report, journey worktree integrate (retiro por defecto y --conservar), worktree prune, journey handoff con retiro de worktrees y sync --check. 7 flujos pasan; sync --check se arregló con valmen sync en el principal. Log: scratchpad/e2e-tramos/e2e.log",
+    "reference": "commit:903f39afa2b9f8440203ff8f9da43f331d3fcb7a",
+    "point_id": null
   }
 ]
 ```
@@ -510,6 +518,15 @@ Sin publicar todavía.
     "action": "agent-decisions-ratified",
     "actor": "cli",
     "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Ratificar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"EVENT-008\",\"D-005\",\"EVENT-014\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:51:19.079Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
