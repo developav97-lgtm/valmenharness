@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-RELEVO-TRAMO-20261129
 title: journey relevo escribe el estado del tramo y lee el brief del siguiente
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -84,38 +84,58 @@ Sin síntoma de defecto: es una capacidad nueva de la feature orquestacion-tramo
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente — compuerta de plan con evaluador `cascade`; la aprobación es de la política por defecto o del PO, no del agente que planifica.
+- Modo: harness completo (FEATURE de la feature orquestacion-tramos, comando nuevo en motor y CLI).
+- Decisiones del agente que el plan aplica: D-001 (numeración estable con el plan guardado en el JSON), D-002 (tramo por defecto), D-003 (ventana del tramo), D-004 (pendientes del PO), D-005 (dos features → error). Las ratifica la persona antes de cerrar.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: `tests/journey-relevo.test.ts` con un proyecto de prueba (patrón de `tests/journey-tramos.test.ts:1-40` y `tests/helpers/fixtures.js`): jornada en `.valmen/journeys/events.jsonl`, feature con `tickets.yaml` de 4 tramos, tickets en `closed`, `awaiting_user_tests`, `blocked` y `planned`, una delegación con `quote`, una decisión `agent-decision`, una lección `AP-…` y un ejecutor de git falso para `worktree list --porcelain`. Se corre y se ve en rojo (C1–C15).
+  2. `packages/engine/src/journey-tramos.ts`: `OpcionesDePlanDeTramos` gana `incluirCerrados?: boolean` (por defecto `false`); `planDeTramosDeFeature` deja de saltar los `closed` solo con esa opción (`journey-tramos.ts:272`). La salida de `journey plan --tramos` no cambia (C10, C16).
+  3. `packages/engine/src/journey-relevo.ts` (nuevo), exportado en `packages/engine/src/index.ts:52`:
+     - `estadoDelTramo({ project, journeyId, tramo, git? })`, solo lectura: tickets de `readJourneys` agrupados por `workflow_status` (`closed`; `ESTADOS_ENTREGADOS` de `dependencias.ts:17`; `blocked`; el resto pendientes); worktrees con `listarWorktreesDeGit` + `esWorktreeDelTicket` (`journey-wave.ts:211-266`) y el `aviso` si git falla; decisiones del PO de la delegación abierta cuyo alcance es la feature (`quote` del `grant` y eventos `decision`); decisiones del agente (eventos `agent-decision`) y lecciones (`listLearnings`) con fecha dentro de la ventana de D-003; pendientes del PO según D-004; y el plan de la feature con `incluirCerrados` (D-001), con la feature deducida por `featurePorTicket` y el error de D-005 (C1, C3–C7, C14).
+     - `renderResumenDelTramo(estado)`: el md con un apartado por grupo, sin fechas de anexado (C2, C8).
+     - `escribirRelevo(...)`: bajo `MutationLock.run` (como `journeys.ts:298`), escribe `.valmen/journeys/<JOR>/tramo-<N>.json` y `.md` con temporal + `renameSync` (reemplazo, no anexado), pasa el md por `scanSecrets` y decide N con D-002 leyendo los `tramo-*.json` existentes (C1, C2, C8, C9).
+     - `leerRelevo(...)` y `renderBriefDelTramo(...)`: toma el último `tramo-<N>.json` escrito y su `plan`; el tramo N+1 sin los tickets ya cerrados; lo heredado (pendientes del PO, worktrees vivos, lecciones) y los comandos de arranque: `valmen delegation status --delegation <DEL>`, `valmen resume --id <ID>` por worktree vivo, `valmen journey next --journey <JOR> --wave` y `valmen journey brief --id <ID>`; sin tramo siguiente, el mensaje y salida 0; sin tramo escrito, el error que pide `--escribir` (C10–C13, C15).
+  4. CLI: `packages/cli/src/command-table.ts:350-385` declara `relevo: { conValor: ["--journey", "--project", "--tramo"], booleanas: ["--escribir", "--leer"] }`; `packages/cli/src/commands.ts` suma `journeyRelevoCommand` junto a `journeyPlanCommand` (`:4569`), que exige `--journey` y exactamente una de `--escribir`/`--leer` y valida `--tramo` como entero positivo; `packages/cli/src/main.ts:2190-2232` lo despacha y `main.ts:289` suma su línea de ayuda (C1, C9, C10, C13).
+  5. Verde y refactor: `npx vitest run tests/journey-relevo.test.ts tests/journey-tramos.test.ts`, `npx tsc -p tsconfig.build.json --noEmit` y `npm run build`; prueba funcional sobre esta jornada con `node packages/cli/dist/main.js journey relevo --journey <JOR> --escribir` en el worktree, sin commitear la carpeta generada (C1–C16).
+- Impactos declarados: sincronización, migración y contenedores: ninguno (`sync_impact`, `migration_impact` y `docker_impact` en `false`); el cambio es un comando local que lee el registro y escribe dos archivos en `.valmen/journeys/<JOR>/`.
+- Tamaño previsto: unas 700 líneas (320 de producción, 380 de pruebas), 16 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`, `.valmen/config.yaml:33`).
+- Rollback (obligatorio): revertir el commit del ticket (el comando y la opción `incluirCerrados` desaparecen y `journey plan --tramos` sigue igual); las carpetas `.valmen/journeys/<JOR>/tramo-*` son generadas y se borran sin perder historial, que vive en los registros append-only.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-RELEVO-001: `journey relevo --escribir` DEBE generar el estado del tramo desde el registro
-- [ ] R-RELEVO-002: El resumen del tramo DEBE reescribirse, no anexarse
-- [ ] R-RELEVO-003: `journey relevo --leer` DEBE devolver el brief del tramo siguiente
+- [ ] C1. R-RELEVO-001: `journey relevo --escribir` deja en `tramo-<N>.json` cada ticket de la jornada en su grupo: «cerrados, en awaiting_user_tests, bloqueados, pendientes»
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C2. R-RELEVO-001: el resumen `tramo-<N>.md` lista los mismos grupos de tickets que el JSON
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C3. R-RELEVO-001: el JSON trae cada worktree vivo de un ticket de la jornada con «ruta, rama»
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C4. R-RELEVO-001: el JSON trae las decisiones del PO con su frase literal, leída de la delegación
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C5. R-RELEVO-001: el JSON trae las decisiones del agente registradas dentro de la ventana del tramo (D-003)
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C6. R-RELEVO-001: el JSON trae las lecciones `AP-…` guardadas dentro de la ventana del tramo (D-003)
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C7. R-RELEVO-001: el JSON trae los pendientes del PO definidos en D-004
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C8. R-RELEVO-002: una segunda escritura del mismo tramo deja en el md solo el estado nuevo, sin apéndices por fecha
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C9. R-RELEVO-002: sin `--tramo`, `--escribir` reescribe el tramo que elige D-002
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C10. R-RELEVO-003: `journey relevo --leer` con el tramo 1 escrito y un plan de 4 tramos devuelve el brief del tramo 2 con sus tickets (D-001)
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C11. R-RELEVO-003: el brief trae lo heredado del tramo anterior: «pendientes del PO, worktrees vivos, lecciones»
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C12. R-RELEVO-003: el brief trae los comandos con que arranca el tramo siguiente
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C13. R-RELEVO-003: sin tramo siguiente, `--leer` sale con 0 diciendo que no hay tramo siguiente
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C14. `--leer` sobre una jornada con tickets de dos features falla nombrando las features encontradas (D-005)
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C15. `--leer` sin ningún tramo escrito falla pidiendo correr antes `--escribir`
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C16. Regresión: `journey plan --tramos` mantiene su salida actual sin la opción de incluir cerrados
+      <!-- test: npx vitest run tests/journey-tramos.test.ts -->
 
 ## Puntos
 
@@ -195,6 +215,60 @@ Sin publicar todavía.
     "action": "analysis-approved",
     "actor": "cli",
     "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"quote\":\"El artefacto da una causa concreta con referencias ruta:línea (falta el comando, sin fuente en el registro, numeración inestable por saltar cerrados) y lista los consumidores afectados con sus riesgos y compatibilidad. Ambas proposiciones están respaldadas.\",\"planHash\":\"sha256:427a8846fa19ac9cd212aced044ceb82b91286f266997afe1ada4a979c414aa8\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"reviewerModel\":\"claude-sonnet-5-5\",\"stage\":\"analysis\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-RELEVO-TRAMO-20261129-analysis-1\",\"receiptStateHash\":\"sha256:b8691064bdbedec16b6f1a36d69647c8ac72425bbc0b84f2552f2c3fcb038273\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:11:21.680Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"H1: ¿cómo se numera de forma estable el tramo si el plan salta los cerrados?\",\"eleccion\":\"planDeTramosDeFeature admite incluirCerrados (por defecto false) y tramo-<N>.json guarda el plan con que se escribió; --leer toma el tramo N+1 de ese plan\",\"alternativas\":[\"recalcular el plan en cada --leer sin cerrados; numerar por orden de escritura\"],\"criterio\":\"con los cerrados fuera el plan renumera al cerrar el tramo 1; guardar el plan hace que --leer no dependa de lo que cerró después\",\"fuente\":\"packages/engine/src/journey-tramos.ts:272\",\"reversion\":\"quitar la opción incluirCerrados y el campo plan del JSON\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:11:22.209Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"H2: ¿qué tramo escribe --escribir sin --tramo?\",\"eleccion\":\"el último tramo escrito de la jornada, o el 1 si no hay ninguno\",\"alternativas\":[\"exigir --tramo siempre\"],\"criterio\":\"R-RELEVO-002 reescribe el mismo tramo; el registro no tiene otro dato que diga en qué tramo va la corrida\",\"fuente\":\".valmen/features/orquestacion-tramos/spec/t2-relevo/spec.md\",\"reversion\":\"volver obligatorio --tramo\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:11:22.664Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"H3: ¿desde cuándo cuentan las decisiones del agente y las lecciones del tramo?\",\"eleccion\":\"desde el escritoEn del tramo anterior; en el tramo 1, desde el alta de la jornada (altaDeJornada)\",\"alternativas\":[\"todas las de los tickets de la jornada\"],\"criterio\":\"la spec dice del tramo; sin ventana el relevo repetiría las del tramo anterior\",\"fuente\":\"packages/engine/src/journeys.ts:247\",\"reversion\":\"listar todas las de los tickets de la jornada\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:11:23.112Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"H4: ¿qué cuenta como pendiente del PO en el relevo?\",\"eleccion\":\"tickets en planned sin aprobación, paradas stop de la delegación abierta y decisiones o aprobaciones del agente sin ratificar (decisionesPorRatificar)\",\"alternativas\":[\"solo las paradas de la delegación\"],\"criterio\":\"son los tres altos que el AGENTS.md deja a una persona y que el registro ya guarda\",\"fuente\":\"packages/engine/src/agent-decisions.ts:118\",\"reversion\":\"reducir la lista a las paradas de la delegación\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:11:23.566Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-005\",\"pregunta\":\"H5: ¿qué hace --leer si la jornada mezcla tickets de dos features?\",\"eleccion\":\"falla con el motivo y las features encontradas, sin elegir una\",\"alternativas\":[\"tomar la feature con más tickets\"],\"criterio\":\"opción conservadora: elegir a ciegas armaría el brief con el plan equivocado\",\"fuente\":\"packages/engine/src/provenance.ts:97\",\"reversion\":\"elegir la feature mayoritaria\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:15:30.157Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
