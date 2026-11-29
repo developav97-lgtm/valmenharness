@@ -4,8 +4,8 @@ id: FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129
 title: La QA de la corrida cierra tickets elegibles sin promoción y entra en ratify
 type: FEATURE
 module: GATE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -131,11 +131,33 @@ Directorio: raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claud
 - `npx vitest run tests/qa-sombra.test.ts tests/qa-por-politica.test.ts tests/decisiones-del-agente.test.ts tests/jornada-reporte.test.ts`: siguen en verde, sin editarlas (C11).
 - Cada criterio corre con el comando que lleva debajo.
 - Validación manual: ninguna.
+- Resultado del PO: aprobado — «si dale la A porfa» (2026-11-29, en la sesión de la corrida), que autorizó la opción A: el orquestador corre por CLI los comandos de los criterios y cierra el ticket. Los 35 comandos `test:` de los tres tickets dieron rc=0 en el checkout principal (scratchpad/qa-cli.log).
 
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "commit:44d70e1d0a3821a7c2d9e86887dcb153f1a978f4",
+    "environment": "checkout principal, Node 24, CLI compilado",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "si dale la A porfa"
+  }
+]
 ```
 
 ## Evidencia
@@ -165,6 +187,23 @@ Directorio: raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claud
     "description": "E2E por CLI repetido tras corregir los puntos de la revisión final, en un repositorio temporal con HOME aislado. Pasan los 7 flujos y las 5 comprobaciones nuevas: 0) sin qa-run-authorization el grant no crea la v2 y avisa; 1 y 6) con la clave el grant crea la v2, list la muestra, create --source delegacion falla y revoke la revoca; 2) solo cubre el ticket de la corrida y gana sobre una v1 anterior; 3) un grant desatendido no la crea; 4) el cierre por política cita la v2 y entra en ratify, y el ajeno no cierra; 5) vence con finish, con stop y con un DEL corrupto, y list no se rompe; 7) el drift no marca MutationLock.run ni Cfg.load y sí marca Cfg.nada y Cfg.missing. Log: scratchpad/e2e-qac-2/e2e.log",
     "reference": "commit:0342416abc9ebcb24b001d36e222551c9f8aca22",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "12 comandos test: de los criterios en verde (rc=0); suite completa 371 archivos / 6400 pruebas en verde; E2E por CLI repetido en verde",
+    "reference": "worktree:sha256:d31bf99bd922ee42618ccbb46b71cf97e949cb4c180854dcc0819bb9fa62aa5f",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/commands.ts",
+      "packages/engine/src/agent-decisions.ts",
+      "packages/engine/src/append.ts",
+      "packages/engine/src/index.ts",
+      "packages/engine/src/qa-corrida-accion.ts",
+      "packages/engine/src/qa-policy-close.ts",
+      "tests/qa-corrida-cierre.test.ts"
+    ]
   }
 ]
 ```
@@ -178,13 +217,56 @@ Directorio: raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claud
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "cerrarQaPorPolitica omite la sombra solo con una autorización v2 de corrida; evento qa-approved-by-run-authorization; decisionesPorRatificar lista esos cierres",
+    "functional_summary": "La QA por agente de los tickets de una corrida delegada cierra sin qa-promote y lo cerrado entra en valmen ratify",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: motor y CLI locales, sin despliegue"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a523c08c49e96e30f",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a523c08c49e96e30f, leído de su transcripción. claude-sonnet-5-5: entrada 58, escritura de caché 111729, lectura de caché 3404476, salida 20913. El total incluye la caché leída.",
+    "input_tokens": 111787,
+    "output_tokens": 20913,
+    "total_tokens": 3537176,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a523c08c49e96e30f",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a82799f721fc88244",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a82799f721fc88244, leído de su transcripción. claude-sonnet-5-5: entrada 86, escritura de caché 172449, lectura de caché 5737362, salida 30096. El total incluye la caché leída.",
+    "input_tokens": 172535,
+    "output_tokens": 30096,
+    "total_tokens": 5939993,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a82799f721fc88244",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -338,6 +420,96 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:38.459Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"si dale la A porfa\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:41.291Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:08.470Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:08.792Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:10.651Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:11.225Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:11.467Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:11.756Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:12.020Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:53.057Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

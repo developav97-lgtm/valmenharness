@@ -4,8 +4,8 @@ id: SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
 title: delegation grant crea la autorización de QA acotada a la corrida y vence con ella
 type: SECURITY
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -181,7 +181,7 @@ Se corren solo los archivos de prueba del ticket y los de `tests/qa-corrida-cier
   {
     "id": "POINT-001",
     "title": "La v2 solo se frena con VALMEN_UNATTENDED vacía",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "high",
     "actual": "packages/cli/src/delegation.ts:822-835 y qa-authorization.ts:269: un agente que corre delegation grant --quote por Bash crea la autorización v2 sin otra barrera; no pasa por ninguna fuente declarada por la persona",
     "expected": "La creación de la v2 exige además una condición que el agente no controle en la misma corrida (p. ej. una opción declarada por la persona en .valmen/config.yaml o confirmación interactiva), con el diseño aprobado por el PO",
@@ -193,14 +193,16 @@ Se corren solo los archivos de prueba del ticket y los de `tests/qa-corrida-cier
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-002",
     "title": "Una v1 anterior tapa a la v2 al buscar cobertura",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "normal",
     "actual": "qa-authorization.ts:415 y qa-policy-close.ts:69: find toma la primera vigente; una v1 del mismo módulo antes en el archivo gana, el recibo la cita, porCorrida es false y el cierre falla por sombra",
     "expected": "Cuando el ticket está en tickets de una v2 vigente, esa v2 tiene prioridad",
@@ -212,14 +214,16 @@ Se corren solo los archivos de prueba del ticket y los de `tests/qa-corrida-cier
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-003",
     "title": "La v2 no vence cuando la delegación se detiene",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "normal",
     "actual": "qa-authorization.ts:370: solo el evento finish vence la v2; tras un stop sigue vigente hasta 30 días",
     "expected": "Un stop de la delegación también deja la v2 vencida",
@@ -230,14 +234,16 @@ Se corren solo los archivos de prueba del ticket y los de `tests/qa-corrida-cier
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-004",
     "title": "Un DEL-….jsonl corrupto rompe la lectura de todas las autorizaciones",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "normal",
     "actual": "delegation.ts:159: JSON.parse lanza dentro de leerAutorizaciones y cae también la lectura de las v1",
     "expected": "Una línea corrupta deja la v2 de esa delegación como vencida (cerrada por defecto) sin afectar a las demás",
@@ -249,7 +255,9 @@ Se corren solo los archivos de prueba del ticket y los de `tests/qa-corrida-cier
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -285,6 +293,7 @@ Directorio: raíz del repositorio. Requisito: `npm run build` hecho.
 
 Validación manual: ninguna.
 - Resultado del PO: cambios solicitados antes de su QA — «Puntos en los tickets ahora (Recomendado)» (2026-11-29, AskUserQuestion), por la revisión final de la corrida: POINT-001 a POINT-004. Las enmiendas las aprobó con «Apruebo las enmiendas (Recomendado)».
+- Resultado del PO: aprobado — «si dale la A porfa» (2026-11-29, en la sesión de la corrida), que autorizó la opción A: el orquestador corre por CLI los comandos de los criterios y cierra el ticket. Los 35 comandos `test:` de los tres tickets dieron rc=0 en el checkout principal (scratchpad/qa-cli.log).
 
 ## QA
 
@@ -312,6 +321,27 @@ Validación manual: ninguna.
     "not_covered": [
       "La QA funcional del PO no se hizo: el ciclo devuelve el ticket por POINT-001 a POINT-004 de la revisión final, por decisión del PO"
     ]
+  },
+  {
+    "id": "QA-003",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:389ee08413aa56ae75fdb5959e6e2ff7839d26d4ced30ecf5e9739feb18a1f2e",
+    "environment": "checkout principal, Node 24, CLI compilado",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-004",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "si dale la A porfa",
+    "not_covered": []
   }
 ]
 ```
@@ -358,19 +388,140 @@ Validación manual: ninguna.
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-11-29",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "si dale la A porfa"
+  },
+  {
+    "id": "RETEST-002",
+    "date": "2026-11-29",
+    "point_id": "POINT-002",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "si dale la A porfa"
+  },
+  {
+    "id": "RETEST-003",
+    "date": "2026-11-29",
+    "point_id": "POINT-003",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "si dale la A porfa"
+  },
+  {
+    "id": "RETEST-004",
+    "date": "2026-11-29",
+    "point_id": "POINT-004",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "si dale la A porfa"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "Autorización de QA v2 ligada a la delegación (delegation y tickets en el hash, v1 intacta); la crea solo delegation grant por CLI, en sesión atendida y con qa-run-authorization: true; vence con finish, stop, DEL ilegible o a 30 días; regla de AGENTS.md con la excepción",
+    "functional_summary": "Una corrida delegada con la frase del PO tiene su propia autorización de QA acotada a sus tickets, que vence con la delegación",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": "si dale la A porfa",
+    "release_impact": "ninguno: motor y CLI locales, sin despliegue; los proyectos reciben la regla nueva con valmen sync"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a9a5692d199e7fa04",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a9a5692d199e7fa04, leído de su transcripción. claude-opus-5-5: entrada 72, escritura de caché 147469, lectura de caché 3773105, salida 18253. El total incluye la caché leída.",
+    "input_tokens": 147541,
+    "output_tokens": 18253,
+    "total_tokens": 3938899,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a9a5692d199e7fa04",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a378e941ef3a30419",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a378e941ef3a30419, leído de su transcripción. claude-sonnet-5-5: entrada 30, escritura de caché 116276, lectura de caché 1300600, salida 15004. El total incluye la caché leída.",
+    "input_tokens": 116306,
+    "output_tokens": 15004,
+    "total_tokens": 1431910,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a378e941ef3a30419",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a0ae8b7c3b39125fa",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a0ae8b7c3b39125fa, leído de su transcripción. claude-sonnet-5-5: entrada 52, escritura de caché 100819, lectura de caché 2852796, salida 19473. El total incluye la caché leída.",
+    "input_tokens": 100871,
+    "output_tokens": 19473,
+    "total_tokens": 2973140,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a0ae8b7c3b39125fa",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a99574e96cf1d2b8a",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a99574e96cf1d2b8a, leído de su transcripción. claude-sonnet-5-5: entrada 54, escritura de caché 123853, lectura de caché 2810840, salida 12736. El total incluye la caché leída.",
+    "input_tokens": 123907,
+    "output_tokens": 12736,
+    "total_tokens": 2947483,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a99574e96cf1d2b8a",
+    "confidence": "high",
+    "id": "CONSUMO-004"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 2 tickets (SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129 ×105, BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129 ×86), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 48925586 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Corrida orquestada: qa-autorizada-por-corrida\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2",
+    "confidence": "high",
+    "id": "CONSUMO-005"
+  }
+]
 ```
 
 ## Release
@@ -785,6 +936,177 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-046",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:39.108Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-047",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:39.789Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-048",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:42.000Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-049",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:42.470Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-002 para POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-050",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:42.952Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-003 para POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-051",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:43.459Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-004 para POINT-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-052",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:26.190Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-004 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-053",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:26.664Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-054",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:27.284Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-055",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:27.603Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-056",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:27.882Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-057",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:28.158Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-058",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:29.817Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-059",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:30.056Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-060",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:34.568Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-061",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:35.036Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-062",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:35.538Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-063",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:36.032Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-064",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:37.034Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

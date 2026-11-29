@@ -4,8 +4,8 @@ id: BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129
 title: El drift reconoce miembros de un objeto exportado y no bloquea por ellos
 type: BUGFIX
 module: GATE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -101,18 +101,22 @@ POINT-001: en `packages/engine/src/drift.ts`, `declara` deja de aceptar una llam
   {
     "id": "POINT-001",
     "title": "drift acepta una llamada .miembro( como declaración",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "normal",
     "actual": "drift.ts:291: si el ticket cita Cfg.missing y el mismo archivo llama a Cfg.missing(), declara la acepta y el símbolo ausente pasa sin hallazgo",
     "expected": "Una llamada precedida de punto no cuenta como declaración del miembro",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-005"
+    ],
     "affected_files": [
       "packages/engine/src/drift.ts"
     ],
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -135,6 +139,7 @@ POINT-001: en `packages/engine/src/drift.ts`, `declara` deja de aceptar una llam
 - `npx tsc` sin errores; `node packages/cli/dist/main.js drift --id BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129` — esperado: nada que avisar.
 - Validaciones manuales: ninguna.
 - Resultado del PO: cambios solicitados antes de su QA — «Puntos en los tickets ahora (Recomendado)» (2026-11-29, AskUserQuestion), por la revisión final de la corrida: POINT-001. Las enmiendas las aprobó con «Apruebo las enmiendas (Recomendado)».
+- Resultado del PO: aprobado — «si dale la A porfa» (2026-11-29, en la sesión de la corrida), que autorizó la opción A: el orquestador corre por CLI los comandos de los criterios y cierra el ticket. Los 35 comandos `test:` de los tres tickets dieron rc=0 en el checkout principal (scratchpad/qa-cli.log).
 
 ## QA
 
@@ -162,6 +167,26 @@ POINT-001: en `packages/engine/src/drift.ts`, `declara` deja de aceptar una llam
     "not_covered": [
       "La QA funcional del PO no se hizo: el ciclo devuelve el ticket por POINT-001 de la revisión final, por decisión del PO"
     ]
+  },
+  {
+    "id": "QA-003",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:09558cae3fcd5357a09628efcfca63d2d0c0be9b93c5c2110a1a2336392fcded",
+    "environment": "checkout principal, Node 24, CLI compilado",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-004",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "si dale la A porfa"
   }
 ]
 ```
@@ -201,6 +226,14 @@ POINT-001: en `packages/engine/src/drift.ts`, `declara` deja de aceptar una llam
     "description": "E2E por CLI repetido tras corregir los puntos de la revisión final, en un repositorio temporal con HOME aislado. Pasan los 7 flujos y las 5 comprobaciones nuevas: 0) sin qa-run-authorization el grant no crea la v2 y avisa; 1 y 6) con la clave el grant crea la v2, list la muestra, create --source delegacion falla y revoke la revoca; 2) solo cubre el ticket de la corrida y gana sobre una v1 anterior; 3) un grant desatendido no la crea; 4) el cierre por política cita la v2 y entra en ratify, y el ajeno no cierra; 5) vence con finish, con stop y con un DEL corrupto, y list no se rompe; 7) el drift no marca MutationLock.run ni Cfg.load y sí marca Cfg.nada y Cfg.missing. Log: scratchpad/e2e-qac-2/e2e.log",
     "reference": "commit:0342416abc9ebcb24b001d36e222551c9f8aca22",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "6 comandos test: de los criterios en verde (rc=0); retest de POINT-001 aprobado; suite completa 371 archivos / 6400 pruebas en verde; E2E por CLI repetido en verde",
+    "reference": "worktree:sha256:09558cae3fcd5357a09628efcfca63d2d0c0be9b93c5c2110a1a2336392fcded",
+    "point_id": "POINT-001"
   }
 ]
 ```
@@ -208,19 +241,101 @@ POINT-001: en `packages/engine/src/drift.ts`, `declara` deja de aceptar una llam
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-11-29",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "si dale la A porfa"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "drift.ts: declara acepta métodos genéricos y no cuenta .miembro( como declaración; indexar reconoce export const/let/var/namespace/module/function como contenedores",
+    "functional_summary": "El drift deja de bloquear por miembros de objetos exportados como MutationLock.run y sigue avisando de los miembros ausentes",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: motor local, sin despliegue"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a9e3122f470427b82",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a9e3122f470427b82, leído de su transcripción. claude-sonnet-5-5: entrada 22, escritura de caché 58118, lectura de caché 907425, salida 5795. El total incluye la caché leída.",
+    "input_tokens": 58140,
+    "output_tokens": 5795,
+    "total_tokens": 971360,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a9e3122f470427b82",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a81f51cc9e376b0b6",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a81f51cc9e376b0b6, leído de su transcripción. claude-sonnet-5-5: entrada 44, escritura de caché 110473, lectura de caché 1920041, salida 12010. El total incluye la caché leída.",
+    "input_tokens": 110517,
+    "output_tokens": 12010,
+    "total_tokens": 2042568,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a81f51cc9e376b0b6",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a7b45407fd32452a0",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a7b45407fd32452a0, leído de su transcripción. claude-sonnet-5-5: entrada 44, escritura de caché 58406, lectura de caché 1904332, salida 6984. El total incluye la caché leída.",
+    "input_tokens": 58450,
+    "output_tokens": 6984,
+    "total_tokens": 1969766,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2/agent-a7b45407fd32452a0",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "8d08ce85-918b-4c97-9de0-0f3d7d7da3d2",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 2 tickets (SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129 ×106, BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129 ×88), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 49439330 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Corrida orquestada: qa-autorizada-por-corrida\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:8d08ce85-918b-4c97-9de0-0f3d7d7da3d2",
+    "confidence": "high",
+    "id": "CONSUMO-004"
+  }
+]
 ```
 
 ## Release
@@ -482,6 +597,123 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:40.296Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:40.788Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:18:43.940Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:36.524Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:47.974Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:48.271Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:48.547Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:50.243Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:50.506Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-038",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:50.742Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-004 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-039",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:51.012Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-040",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:51.284Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-041",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:19:51.552Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
