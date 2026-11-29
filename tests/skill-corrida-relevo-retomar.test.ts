@@ -122,10 +122,10 @@ describe("un subagente nuevo por fase (R-SUB-001, R-SUB-004)", () => {
 describe("el relevo y la sesión por feature (R-ORQ-001, R-ORQ-002)", () => {
   const relevo = (): string => referencia("relevo-y-retomar.md");
 
-  it("C9: el cuerpo manda el relevo tras dos olas o con unos 300 k de contexto", () => {
+  it("C9: el cuerpo manda lanzar cada tramo con el brief de `valmen journey relevo --journey <JOR> --leer`", () => {
     expect(CUERPO).toContain("## Relevo y sesión por feature");
     const s = seccion(CUERPO, "Relevo y sesión por feature");
-    expect(s).toMatch(/Tras dos olas, o con unos 300 k de contexto/);
+    expect(s).toContain("`valmen journey relevo --journey <JOR> --leer`");
     expect(s).toContain("`referencias/relevo-y-retomar.md`");
   });
 
@@ -135,8 +135,8 @@ describe("el relevo y la sesión por feature (R-ORQ-001, R-ORQ-002)", () => {
     );
   });
 
-  it("C11: el archivo de estado vive en `~/.valmen/corridas/<proyecto>-<JORNADA>.md`", () => {
-    expect(relevo()).toContain("`~/.valmen/corridas/<proyecto>-<JORNADA>.md`");
+  it("C11: el archivo de estado vive en `.valmen/journeys/<JOR>/tramo-<N>.md`", () => {
+    expect(relevo()).toContain("`.valmen/journeys/<JOR>/tramo-<N>.md`");
   });
 
   it("C12: la sesión nueva lee el archivo de estado antes de `journey next --wave`", () => {
@@ -188,8 +188,8 @@ describe("el tamaño, la versión y la copia", () => {
     expect(r.stdout).not.toContain("La skill `corrida-orquestada` pasa del presupuesto");
   });
 
-  it("C18: la skill declara `version: 1.10.0`", () => {
-    expect(SKILL).toMatch(/^version:\s*1\.10\.0$/m);
+  it("C18: la skill declara `version: 1.11.0`", () => {
+    expect(SKILL).toMatch(/^version:\s*1\.11\.0$/m);
   });
 
   it("C19: la copia de .valmen/skills es idéntica al catálogo, referencias incluidas", () => {
