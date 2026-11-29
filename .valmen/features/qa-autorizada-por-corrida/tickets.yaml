@@ -1,0 +1,50 @@
+feature: qa-autorizada-por-corrida
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "La delegación crea, acota y vence sola la autorización de QA por agente de la corrida, con la regla del proyecto reescrita, y el drift deja de bloquear por miembros exportados de un objeto"
+    tickets:
+      - id: SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
+        title: delegation grant crea la autorización de QA acotada a la corrida y vence con ella
+        depends_on: []
+        estimated_lines: 650
+        estimated_criteria: 15
+      - id: BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129
+        title: El drift reconoce miembros de un objeto exportado y no bloquea por ellos
+        depends_on: []
+        estimated_lines: 300
+        estimated_criteria: 7
+  - id: S2
+    goal: La QA por agente de los tickets de la corrida cierra sin sombra ni qa-promote y lo cerrado entra en la ratificación en lote
+    tickets:
+      - id: FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129
+        title: La QA de la corrida cierra tickets elegibles sin promoción y entra en ratify
+        depends_on:
+          - SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
+        estimated_lines: 600
+        estimated_criteria: 13
+coverage:
+  - requirement: R-QAC-001
+    covered_by:
+      - SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
+  - requirement: R-QAC-002
+    covered_by:
+      - SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
+  - requirement: R-QAC-003
+    covered_by:
+      - SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
+  - requirement: R-QAC-004
+    covered_by:
+      - FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129
+  - requirement: R-QAC-005
+    covered_by:
+      - FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129
+  - requirement: R-QAC-006
+    covered_by:
+      - BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129
+  - requirement: R-QAC-007
+    covered_by:
+      - SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
+gaps: []

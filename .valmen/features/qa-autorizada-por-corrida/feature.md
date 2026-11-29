@@ -2,7 +2,7 @@
 schema_version: 2
 id: qa-autorizada-por-corrida
 title: Autorización de QA por agente automática dentro de una corrida delegada
-state: draft
+state: decomposed
 created: 2026-11-29
 updated: 2026-11-29
 ---
