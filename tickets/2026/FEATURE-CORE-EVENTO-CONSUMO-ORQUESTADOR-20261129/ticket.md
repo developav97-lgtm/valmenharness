@@ -4,7 +4,7 @@ id: FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129
 title: Evento de consumo del orquestador separado del consumo de los tickets
 type: FEATURE
 module: CORE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -220,6 +220,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:00:04.279Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:30521ca86e7b26184e5601bc6347e9dda8e6b96de769a3de799ed2d977b2237e\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129-plan-1\",\"receiptStateHash\":\"sha256:bbe5e88145eeff2b2c212ae9f7cd9b7709287d3cc63f05b9c7f2c498dfd1d694\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:00:05.291Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:30521ca86e7b26184e5601bc6347e9dda8e6b96de769a3de799ed2d977b2237e."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:00:05.291Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
