@@ -42,6 +42,8 @@ import {
 } from "./journey-wave.js";
 import { type TopesDeTramo, planDeTramosDeFeature } from "./journey-tramos.js";
 import { listLearnings } from "./learnings.js";
+import { type EjecutorDeGit } from "./integration-rules.js";
+import { type RetiroDeJornada, renderRetiroDeJornada, retirarWorktreesDeLaJornada } from "./jornada-retiro.js";
 import { type AuthorizedProject } from "./project-resolution.js";
 import { featurePorTicket } from "./provenance.js";
 import { scanSecrets } from "./secrets.js";
@@ -58,6 +60,12 @@ export interface OpcionesDelRelevo {
   readonly topes?: Partial<TopesDeTramo>;
   readonly concurrencia?: number;
   readonly ahora?: () => Date;
+  /** Cómo se retiran los worktrees integrados al escribir el relevo; costuras de prueba. */
+  readonly retiro?: {
+    readonly git?: EjecutorDeGit;
+    readonly home?: string;
+    readonly procesoVivo?: (pid: number) => boolean;
+  };
 }
 
 export interface PendienteDelPo {
@@ -82,6 +90,8 @@ export interface TramoGuardado {
   };
   readonly worktrees: readonly { readonly ticketId: string; readonly ruta: string; readonly rama: string }[];
   readonly avisoWorktrees: string | null;
+  /** Lo que el relevo retiró al escribirse; ausente en un tramo escrito antes de que lo retirara. */
+  readonly retiro?: RetiroDeJornada;
   readonly delegacion: string | null;
   readonly decisionesDelPo: readonly {
     readonly delegacion: string;
@@ -359,6 +369,9 @@ export function renderResumenDelTramo(estado: TramoGuardado): string {
     "## Worktrees vivos",
     ...lista(estado.worktrees.map((w) => `${w.ticketId}: ${w.ruta} (${w.rama})`)),
     ...(estado.avisoWorktrees === null ? [] : ["", `Aviso: ${estado.avisoWorktrees}`]),
+    ...(estado.retiro === undefined
+      ? []
+      : ["", "## Worktrees retirados", ...renderRetiroDeJornada(estado.retiro)]),
     "",
     "## Decisiones del PO",
     ...lista(estado.decisionesDelPo.map((d) => `${d.delegacion}${d.ticketId === null ? "" : ` · ${d.ticketId}`}: «${d.frase}»`)),
@@ -384,11 +397,27 @@ export function renderResumenDelTramo(estado: TramoGuardado): string {
  */
 export function escribirRelevo(
   request: { readonly project: AuthorizedProject; readonly journeyId: string; readonly tramo?: number } & OpcionesDelRelevo,
-): { readonly tramo: number; readonly json: string; readonly md: string; readonly estado: TramoGuardado } {
+): {
+  readonly tramo: number;
+  readonly json: string;
+  readonly md: string;
+  readonly estado: TramoGuardado;
+  readonly retiro: RetiroDeJornada;
+} {
   const { project, journeyId } = request;
   return MutationLock.run(project.root, () => {
     const tramo = request.tramo ?? tramoPorDefecto(project, journeyId);
-    const estado = estadoDelTramo({ ...request, tramo });
+    // Valida la jornada (D-005) antes de tocar nada; después retira, y el estado lista lo que quedó.
+    featureDeLaJornada(project, journeyId);
+    const retiro = retirarWorktreesDeLaJornada({
+      project,
+      journeyId,
+      ...(request.retiro?.git === undefined ? {} : { git: request.retiro.git }),
+      ...(request.retiro?.home === undefined ? {} : { home: request.retiro.home }),
+      ...(request.retiro?.procesoVivo === undefined ? {} : { procesoVivo: request.retiro.procesoVivo }),
+      ...(request.ahora === undefined ? {} : { ahora: request.ahora() }),
+    });
+    const estado = { ...estadoDelTramo({ ...request, tramo }), retiro };
     const md = renderResumenDelTramo(estado);
     const texto = `${JSON.stringify(estado, null, 2)}\n`;
     const hallazgos = [...scanSecrets(md), ...scanSecrets(texto)];
@@ -404,7 +433,7 @@ export function escribirRelevo(
     const mdRuta = join(carpeta, `tramo-${tramo}.md`);
     atomicWrite(json, texto);
     atomicWrite(mdRuta, md);
-    return { tramo, json, md: mdRuta, estado };
+    return { tramo, json, md: mdRuta, estado, retiro };
   });
 }
 

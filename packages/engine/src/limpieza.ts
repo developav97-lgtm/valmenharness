@@ -411,8 +411,20 @@ export function aplicarLimpieza(request: LimpiezaRequest): LimpiezaAplicada {
 }
 
 /** Quita los worktrees retirables de `prune`, con el mismo recibo y el mismo git que `aplicarLimpieza`. */
-export function aplicarPoda(request: LimpiezaRequest): LimpiezaAplicada {
-  return aplicarVista(request, { ...vistaDePoda(request), respaldos: [] });
+export function aplicarPoda(
+  request: LimpiezaRequest,
+  acotar?: (carpeta: string) => string | null,
+): LimpiezaAplicada {
+  const vista = vistaDePoda(request);
+  const worktrees =
+    acotar === undefined
+      ? vista.worktrees
+      : vista.worktrees.map((w): ElementoDeLimpieza => {
+          if (w.accion !== "quitar") return w;
+          const motivo = acotar(basename(w.ruta));
+          return motivo === null ? w : { ...w, accion: "conservar", motivo };
+        });
+  return aplicarVista(request, { worktrees, respaldos: [] });
 }
 
 function aplicarVista(request: LimpiezaRequest, vista: VistaDeLimpieza): LimpiezaAplicada {

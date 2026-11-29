@@ -122,6 +122,7 @@ import {
   guardarPlanDeTramos,
   planDeTramosDeFeature,
   type OpcionesDelRelevo,
+  renderRetiroDeJornada,
   escribirRelevo,
   registrarConsumoDelTramo,
   resolveSessionTranscript,
@@ -4700,8 +4701,10 @@ export function journeyRelevoCommand(
         EXIT_SCHEMA,
       );
   }
-  const transcript = typeof flags["transcript"] === "string" ? flags["transcript"] : undefined;
-  const sessionId = typeof flags["session-id"] === "string" ? flags["session-id"] : undefined;
+  const transcript =
+    typeof flags["transcript"] === "string" ? flags["transcript"] : undefined;
+  const sessionId =
+    typeof flags["session-id"] === "string" ? flags["session-id"] : undefined;
   if (flags["transcript"] === true || flags["session-id"] === true)
     return error("--transcript y --session-id llevan un valor.", EXIT_SCHEMA);
   if (transcript !== undefined || sessionId !== undefined) {
@@ -4711,7 +4714,10 @@ export function journeyRelevoCommand(
         EXIT_SCHEMA,
       );
     if (transcript !== undefined && sessionId !== undefined)
-      return error("Indica la sesión con --transcript o con --session-id, no con las dos.", EXIT_SCHEMA);
+      return error(
+        "Indica la sesión con --transcript o con --session-id, no con las dos.",
+        EXIT_SCHEMA,
+      );
   }
   try {
     const project = proyectoDeLaOla(flags, opciones);
@@ -4736,8 +4742,17 @@ export function journeyRelevoCommand(
         ? {}
         : { concurrencia: opciones.concurrencia }),
       ...(opciones.ahora === undefined ? {} : { ahora: opciones.ahora }),
+      retiro: {
+        ...(opciones.retiro?.git === undefined ? {} : { git: opciones.retiro.git }),
+        ...(opciones.retiro?.procesoVivo === undefined
+          ? {}
+          : { procesoVivo: opciones.retiro.procesoVivo }),
+        ...((opciones.retiro?.home ?? opciones.home) === undefined
+          ? {}
+          : { home: (opciones.retiro?.home ?? opciones.home) as string }),
+      },
     });
-    const base = `Relevo del tramo ${r.tramo} escrito en ${r.json} y ${r.md}.\n`;
+    const base = `Relevo del tramo ${r.tramo} escrito en ${r.json} y ${r.md}.\n${renderRetiroDeJornada(r.retiro).join("\n")}\n`;
     if (sesion === null) return ok(base);
     const c = registrarConsumoDelTramo({
       project,

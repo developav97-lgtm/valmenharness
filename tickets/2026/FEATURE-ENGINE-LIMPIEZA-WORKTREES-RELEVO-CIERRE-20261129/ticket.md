@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129
 title: Relevo y cierre de jornada retiran worktrees integrados y reportan espacio
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -109,45 +109,45 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 R-WT-002: `valmen journey handoff --id <JOR>` retira los tres worktrees integrados, limpios, de tickets entregados de la jornada.
+- [x] C1 R-WT-002: `valmen journey handoff --id <JOR>` retira los tres worktrees integrados, limpios, de tickets entregados de la jornada.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C2 R-WT-002: `journey handoff` borra la rama de cada worktree retirado.
+- [x] C2 R-WT-002: `journey handoff` borra la rama de cada worktree retirado.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C3 R-WT-002: la salida de `journey handoff` dice el número de worktrees retirados junto al espacio liberado en bytes.
+- [x] C3 R-WT-002: la salida de `journey handoff` dice el número de worktrees retirados junto al espacio liberado en bytes.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C4 R-WT-002: `valmen journey relevo --journey <JOR> --escribir` retira los tres worktrees integrados, limpios, de tickets entregados de la jornada.
+- [x] C4 R-WT-002: `valmen journey relevo --journey <JOR> --escribir` retira los tres worktrees integrados, limpios, de tickets entregados de la jornada.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C5 R-WT-002: la salida de `relevo --escribir` dice el número de worktrees retirados junto al espacio liberado en bytes.
+- [x] C5 R-WT-002: la salida de `relevo --escribir` dice el número de worktrees retirados junto al espacio liberado en bytes.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C6 R-WT-002: el `tramo-<N>.json` escrito no lista en `worktrees` los worktrees que retiró.
+- [x] C6 R-WT-002: el `tramo-<N>.json` escrito no lista en `worktrees` los worktrees que retiró.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C7 R-WT-003: `journey handoff` conserva un worktree integrado con un archivo modificado sin commit, listado como «árbol sucio».
+- [x] C7 R-WT-003: `journey handoff` conserva un worktree integrado con un archivo modificado sin commit, listado como «árbol sucio».
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C8 R-WT-003: los dos comandos conservan un worktree cuya reserva tiene un proceso vivo, listado como «sesión viva».
+- [x] C8 R-WT-003: los dos comandos conservan un worktree cuya reserva tiene un proceso vivo, listado como «sesión viva».
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C9 R-WT-003: `journey handoff` conserva el worktree integrado, limpio, de un ticket de la jornada en `planned`, con el motivo «ticket sin entregar».
+- [x] C9 R-WT-003: `journey handoff` conserva el worktree integrado, limpio, de un ticket de la jornada en `planned`, con el motivo «ticket sin entregar».
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C10 R-WT-003: `journey handoff` conserva un worktree integrado, limpio, ajeno a los tickets de la jornada, con el motivo «fuera de la jornada».
+- [x] C10 R-WT-003: `journey handoff` conserva un worktree integrado, limpio, ajeno a los tickets de la jornada, con el motivo «fuera de la jornada».
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C11 R-WT-003: ninguna invocación de git del retiro de `journey handoff` lleva alguna de las banderas `--force`, `-D`.
+- [x] C11 R-WT-003: ninguna invocación de git del retiro de `journey handoff` lleva alguna de las banderas `--force`, `-D`.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C12 `journey handoff` sobre una raíz sin git cierra la jornada con salida 0, con un aviso de que no revisó los worktrees.
+- [x] C12 `journey handoff` sobre una raíz sin git cierra la jornada con salida 0, con un aviso de que no revisó los worktrees.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C13 `relevo --escribir` con git fallando escribe `tramo-<N>.json` con el aviso del retiro.
+- [x] C13 `relevo --escribir` con git fallando escribe `tramo-<N>.json` con el aviso del retiro.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C14 `journey handoff` retira los worktrees retirables con `CLAUDECODE=1` en el entorno.
+- [x] C14 `journey handoff` retira los worktrees retirables con `CLAUDECODE=1` en el entorno.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts -->
-- [ ] C15 Regresión de `journey handoff`: sus pruebas existentes siguen en verde sin editarlas.
+- [x] C15 Regresión de `journey handoff`: sus pruebas existentes siguen en verde sin editarlas.
       <!-- test: npx vitest run tests/jornada-handoff.test.ts -->
-- [ ] C16 Regresión de `journey relevo`: sus pruebas existentes siguen en verde sin editarlas.
+- [x] C16 Regresión de `journey relevo`: sus pruebas existentes siguen en verde sin editarlas.
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C17 Regresión del motor de limpieza (`worktree prune`, `cleanup`): sus pruebas existentes siguen en verde sin editarlas.
+- [x] C17 Regresión del motor de limpieza (`worktree prune`, `cleanup`): sus pruebas existentes siguen en verde sin editarlas.
       <!-- test: npx vitest run tests/worktree-prune.test.ts tests/limpieza.test.ts tests/limpieza-solo-persona.test.ts -->
-- [ ] C18 Regresión de `delegation finish`: sigue sin retirar worktrees.
+- [x] C18 Regresión de `delegation finish`: sigue sin retirar worktrees.
       <!-- test: npx vitest run tests/delegacion-dependencia-integrada.test.ts -->
-- [ ] C19 Tras `valmen sync`, la copia instalada de la skill `corrida-orquestada` coincide con la del catálogo, que dice que `journey handoff` retira los worktrees integrados.
+- [x] C19 Tras `valmen sync`, la copia instalada de la skill `corrida-orquestada` coincide con la del catálogo, que dice que `journey handoff` retira los worktrees integrados.
       <!-- test: npx vitest run tests/jornada-retiro-worktrees.test.ts tests/skill-corrida-orquestada.test.ts tests/skill-corrida-relevo-retomar.test.ts -->
-- [ ] C20 El monorepo compila sin errores de tipos.
+- [x] C20 El monorepo compila sin errores de tipos.
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 Cobertura: R-WT-002 en C1–C6; R-WT-003 (la parte de estos dos comandos) en C7–C11, con «sesión viva» en los dos; D-004 en C12 y C13; D-003 en C14; regresiones en C15–C18.
@@ -160,11 +160,25 @@ Cobertura: R-WT-002 en C1–C6; R-WT-003 (la parte de estos dos comandos) en C7�
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan, con la prueba primero (`tests/jornada-retiro-worktrees.test.ts` observada en rojo: 6 de 6 fallaban).
+
+- `packages/engine/src/limpieza.ts`: `aplicarPoda(request, acotar?)` pasa a «conservar» lo que `acotar` rechaza.
+- `packages/engine/src/jornada-retiro.ts` (nuevo): `retirarWorktreesDeLaJornada` y `renderRetiroDeJornada`; el fallo del retiro es un aviso (D-004) y no pasa por la guarda de agente (D-003).
+- `packages/engine/src/journey-relevo.ts` y `packages/cli/src/commands.ts`: `escribirRelevo` valida la jornada, retira y luego lee el estado; el tramo guarda `retiro` y el apartado «Worktrees retirados».
+- `packages/cli/src/journey-handoff.ts`: retira tras `cerrarJornada`, fuera de su candado; `--saved` no cambia.
+- Skill `corrida-orquestada` 1.10.0 (cierre.md y relevo-y-retomar.md), proyectada con `valmen sync`.
+- Pruebas existentes cambiadas, las declaradas por el plan: `tests/skill-corrida-orquestada.test.ts:57` y `tests/skill-corrida-relevo-retomar.test.ts:191-192` (versión 1.10.0; en main ya esperaban 1.9.0).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree del ticket, con `node_modules` y `npm run build` hecho. Requisitos: git y Node 24; todo corre en repositorios temporales.
+
+- `npx vitest run tests/jornada-retiro-worktrees.test.ts`: 6 pruebas en verde.
+- `npx vitest run tests/jornada-handoff.test.ts`, `tests/journey-relevo.test.ts`, `tests/delegacion-dependencia-integrada.test.ts`: en verde sin editarlas.
+- `npx vitest run tests/worktree-prune.test.ts tests/limpieza.test.ts tests/limpieza-solo-persona.test.ts`: en verde sin editarlas.
+- `npx vitest run tests/jornada-retiro-worktrees.test.ts tests/skill-corrida-orquestada.test.ts tests/skill-corrida-relevo-retomar.test.ts`: en verde.
+- `npx tsc --build tsconfig.build.json`: sin salida.
+- Validación manual: ninguna.
 
 ## QA
 
@@ -302,6 +316,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:05:06.133Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:08:43.146Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
