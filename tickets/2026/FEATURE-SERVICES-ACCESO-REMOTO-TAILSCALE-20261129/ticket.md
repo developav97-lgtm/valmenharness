@@ -4,7 +4,7 @@ id: FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129
 title: Opción Acceso remoto en ValmenServices sobre la IP de Tailscale
 type: FEATURE
 module: SERVICES
-workflow_status: intake
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -41,43 +41,48 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: la app de menú ValmenServices (`/Users/juanandrade/Desktop/ValMenTech/00-Operacion/valmen-services/app/Sources/`, SwiftUI, fuera de este repositorio y sin git). Cada servicio que arranca `valmen serve` ofrece la opción «Acceso remoto», que lo reinicia con `--host <IP de Tailscale>`. Fuera de alcance: el token de escritura (R-REM-003, ticket SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129), el servidor y su vista para el celular.
+- Usuario o rol afectado: el PO, que quiere abrir Mission Control desde el celular por la red Tailscale.
+- Comportamiento actual: todo servicio arranca con el comando guardado en `services.json`; los de Mission Control escuchan solo en 127.0.0.1 (`Models.swift:47-48`) y el panel lo declara fijo con «127.0.0.1 · SOLO LOCAL» (`WebPanel.swift:68`). No existe ninguna opción de acceso remoto ni la app consulta a Tailscale.
+- Comportamiento esperado: con Tailscale conectado, el menú del servicio permite activar «Acceso remoto»: el servicio se reinicia con `valmen serve --host <IP>` y el panel muestra `http://<IP>:<puerto>/`. Sin Tailscale conectado la opción queda deshabilitada con «Tailscale no está conectado» y el servicio sigue en 127.0.0.1; nunca se usa 0.0.0.0. La elección se recuerda por servicio y desactivarla devuelve el servicio a 127.0.0.1.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
+- Causa comprobada (con `ruta:línea`): no es un defecto: falta la capacidad, y el código existente no sirve tal cual por cinco motivos comprobados.
+  1. El comando se guarda como texto fijo y se ejecuta tal cual con `exec <command>` bajo `/bin/zsh -lc` (`ServiceManager.swift:283-285`, `:73-75`); no hay dónde insertar un `--host` por servicio sin reescribir el comando en el arranque. Los dos servicios de Mission Control (`Models.swift:47`, `:48`) terminan en `serve --port <n>`; el servidor toma `--host` de `options.flags["host"]` y por defecto usa 127.0.0.1 (`packages/cli/src/main.ts:1838-1839`).
+  2. La URL está atada a loopback: `Service.url` devuelve `healthURL` o `http://127.0.0.1:<port>` (`Models.swift:22-26`) y `healthURL` trae `127.0.0.1` escrito (`Models.swift:47-48`). Con el servidor en la IP de Tailscale, `checkHealth` (`ServiceManager.swift:172-183`) pegaría a 127.0.0.1, no conectaría y dejaría el servicio en `unhealthy`; el navegador embebido (`WebPanel.swift:177`) y «Abrir en el navegador» (`ServiceManager.swift:127-130`) abrirían una dirección donde no escucha nadie.
+  3. La persistencia es `Codable` sincrónica: `services.json` se decodifica con `JSONDecoder` (`ServiceManager.swift:27`) y, si falla, la app cae a `ServiceDefaults.all` (`:29`) y pierde los servicios personalizados. Un campo nuevo no opcional rompería la lectura de todos los `services.json` existentes (la sintetizada exige la clave aunque tenga valor por defecto).
+  4. El panel dice «SOLO LOCAL» con un texto literal (`WebPanel.swift:68`) y no sabe en qué dirección escucha cada servicio; `reconcileProcesses` (`ServiceManager.swift:158-170`) adopta un proceso ya vivo sin saber con qué `--host` nació.
+  5. La app no consulta a Tailscale. Comprobado en esta máquina: `/usr/local/bin/tailscale` existe (también `/Applications/Tailscale.app`) y `tailscale ip -4` devuelve `100.87.144.45`, dentro de 100.64.0.0/10 (primer octeto 100, segundo 64–127). Un `Process` de la app no hereda el PATH de login (el shell sí lo hace por `-lc`, la app no), así que la ruta del ejecutable debe ser absoluta.
 - Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
+  - H1 (por comprobar al implementar): el comportamiento de `tailscale ip -4` con Tailscale apagado (código de salida y texto). Se trata igual en los tres casos —ejecutable ausente, código distinto de 0, salida que no es una IP de 100.64.0.0/10— como «no conectado», así que la regla no depende de la respuesta.
+  - H2 (por comprobar): `valmen serve --host 100.x.y.z` en `~/.local/bin/valmen` imprime el token generado por stdout, y la app redirige stdout al registro en disco (`ServiceManager.swift:77-78`, `:223-231`). Con acceso remoto el token generado terminaría en `~/Library/Application Support/ValmenServices/logs/`, contra la regla de que no se guarda. Es el alcance del ticket SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129 (depende de este); aquí solo se deja constancia y no se invade.
+  - H3: la política de si «Acceso remoto» aplica a servicios que no son `valmen serve` (Angular, Hermes con su propio `--host 127.0.0.1`, la migración). Decisión del análisis: solo aplica a los que ejecutan `valmen … serve`; el resto no muestra la opción. La spec dice «cada servicio de Mission Control» y el servidor es el único que entiende `--host` de esta forma.
+- Consumidores afectados: `ServiceManager.start/restart/checkHealth/openURL/reconcileProcesses` (`ServiceManager.swift`), `Service`/`ServiceRuntime`/`ServiceDefaults` (`Models.swift`), el menú del popover (`MenuViews.swift:56-61`, fila `ServiceRow` `:128-172`) y el panel (`WebPanel.swift:68`, `:129`, `:177`). No hay otros consumidores: el servidor (`packages/server`, `packages/cli/src/main.ts:1805-1900`) no cambia.
+- Archivos y flujo investigados: `Models.swift` completo, `ServiceManager.swift` completo, `WebPanel.swift` completo, `MenuViews.swift:25-172`, `ValmenServicesApp.swift`, `ValmenServices.xcodeproj/project.pbxproj` (lista cerrada de seis archivos de código; un archivo `.swift` nuevo exigiría editar el `pbxproj`, por eso el plan no crea archivos). Flujo: el menú llama `manager.start(service)` (`MenuViews.swift:162`), que arma `shellLine` y lanza zsh; el estado se mide con `lsof` por puerto (`ServiceManager.swift:233-240`) y con una petición a `service.url` cada 2 s (`:145`). Servidor: `serve` en `main.ts:1805-1900`, `esAnfitrionLocal` en `packages/server/src/server.ts:238`. Memoria: `buscar_memoria` no devuelve nada de ValmenServices; los tickets parecidos son SECURITY-MC-ESCRITURAS-AUTENTICADAS-20261005 (origen del token fuera de loopback) y no cambian.
 - Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+  - Abrir la interfaz equivocada es el riesgo mayor: la IP se valida en código (cuatro octetos, 100 y 64–127) y se usa solo si pasa; nunca `0.0.0.0` ni una IP que no venga de `tailscale ip -4`. Sin IP válida el arranque cae a 127.0.0.1 y avisa; no hay un camino que enlace otra interfaz.
+  - Compatibilidad de `services.json`: el campo nuevo es opcional (`Bool?`) para que los archivos existentes se sigan leyendo; con el campo ausente, el comportamiento es el de hoy.
+  - La IP puede cambiar o Tailscale caerse con el servicio ya activo: si la IP guardada deja de existir, `listen` falla (EADDRNOTAVAIL) y el servicio queda `failed`, es decir, cierra en falso y no abre nada; el reinicio revalida.
+  - Sin acceso remoto el panel y los servicios existentes deben comportarse igual que hoy (regresión por cada comando tocado: iniciar, detener, reiniciar, abrir en navegador, salud).
+  - Cualquier equipo de la tailnet puede LEER el registro en el modo remoto (lo declara el propio `valmen serve`); las escrituras exigen el token. No se mitiga aquí.
+  - Verificación: `xcodebuild build` es la única verificación automática posible; el proyecto no tiene objetivo de pruebas y el prefijo `xcodebuild` no está en `test-commands`, así que los criterios se verifican como `verify: manual`.
+- Impactos de sync, migración, Docker o despliegue: ninguno de sync, migración ni Docker; despliegue: la app se recompila y se reinstala en la máquina del PO (no hay despliegue a producción) y el campo opcional de `services.json` es retrocompatible.
 
 ## Plan
 
-- Gate de plan y aprobación:
-- Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+- Gate de plan y aprobación: política por defecto del PO (APPROVE → `valmen approve-by-authorization`; REVIEW → `valmen review-agent --record`); sin SECURITY ni despliegue a producción. El token (R-REM-003) queda fuera: es del ticket SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129.
+- Pasos ordenados (la app vive en `/Users/juanandrade/Desktop/ValMenTech/00-Operacion/valmen-services/app`, sin git; rutas relativas a esa carpeta; no se crean archivos `.swift` para no tocar `ValmenServices.xcodeproj/project.pbxproj`):
+  1. Respaldo previo: `cp -R Sources <scratchpad>/Sources.antes-remoto` y copia de `~/Library/Application Support/ValmenServices/services.json`; sirve de rollback y de caso de compatibilidad (C9).
+  2. Prueba primero, en rojo: un script `chk.swift` fuera de la app (en el scratchpad) que compila con `swiftc Sources/Models.swift chk.swift` y llama a `Tailscale.esIPv4(_:)` con 100.87.144.45, 100.64.0.0, 100.127.255.255 (válidas) y con 100.63.255.255, 100.128.0.1, 0.0.0.0, 127.0.0.1, 192.168.1.5, «», «Tailscale is stopped», 100.87.144 y 100.87.144.45.7 (rechazadas). Antes del paso 3 no compila: queda observado en rojo. Cubre C6, C7 y C8 en su parte de decisión; se corre otra vez en verde tras el paso 3.
+  3. `Models.swift`: agregar a `Service` el campo `var remoteAccess: Bool? = nil` (opcional, para leer los `services.json` existentes: C9), `var supportsRemoteAccess: Bool` (el comando ejecuta `valmen … serve` y no trae `--host`; solo los dos servicios de Mission Control, `:47-48`) y `func url(host: String) -> URL?` que cambia solo el host de `healthURL` o de `http://127.0.0.1:<port>` (`:22-26`). Agregar `enum Tailscale` con `esIPv4(_:) -> Bool` (cuatro octetos decimales, primero 100, segundo 64–127) y `ipActual(timeout: 2) -> String?`, que ejecuta `tailscale ip -4` con ruta absoluta (`/usr/local/bin/tailscale`, si no existe `/Applications/Tailscale.app/Contents/MacOS/Tailscale`), descarta stderr, y devuelve la primera línea solo si `esIPv4`; cualquier otro resultado (ejecutable ausente, código ≠ 0, tiempo agotado, salida inválida) es `nil`. Agregar `var host: String?` a `ServiceRuntime` (dirección en la que escucha). (C1, C6, C8, C9)
+  4. `ServiceManager.swift`: `@Published private(set) var tailscaleIP: String?`, refrescada en el temporizador cada 10 s fuera del hilo principal y al abrir el menú (`MenuViews.swift`); `func setRemoteAccess(_ service: Service, _ on: Bool)` guarda el campo con `save` (`:45-50`) y, si el servicio está corriendo, llama `restart` (`:110-125`) para que el cambio rija; con `on == true` y sin IP válida no hace nada y deja el mensaje. En `start` (`:59-90`): si `remoteAccess == true`, `supportsRemoteAccess` y `Tailscale.ipActual()` válida, se arma la línea con `--host <ip>` insertado tras la primera palabra `serve` (en `shellLine`, `:283-285`; el `command` guardado no se reescribe) y `runtime.host = ip`; en cualquier otro caso se arranca con el comando tal cual en 127.0.0.1 y `runtime.host = nil`. Jamás se escribe `0.0.0.0` ni se acepta un host que no pasó `esIPv4`. `checkHealth` (`:172-183`), `openURL` (`:127-130`) y `reconcileProcesses` (`:158-170`) usan `url(host:)` con `runtime.host`; al adoptar un proceso vivo, el host se lee de `--host <ip>` en `processCommand(pid)` (`:247-251`) y solo si `esIPv4`. (C2, C4, C5, C7, C10)
+  5. `MenuViews.swift` (`:56-61` y fila `:128-172`): en el menú contextual de cada servicio con `supportsRemoteAccess`, un `Toggle("Acceso remoto")` ligado a `setRemoteAccess`, deshabilitado con el texto «Tailscale no está conectado» cuando `tailscaleIP == nil`, y una etiqueta «REMOTO · <ip>» en la fila cuando el servicio escucha en la IP. `WebPanel.swift`: el pie `:68` pasa de literal a «<host> · SOLO LOCAL» o «<ip> · REMOTO (Tailscale)» según `runtime.host` del servicio seleccionado, la cabecera `:129` y `EmbeddedBrowser` (`:177`) muestran `url(host:)` y el mismo interruptor aparece junto a «Abrir en el navegador» (`:169`). (C1, C3, C6)
+  6. Verificación: `xcodebuild -project ValmenServices.xcodeproj -scheme ValmenServices -configuration Debug -derivedDataPath <scratchpad>/dd build` termina en `BUILD SUCCEEDED` (C10); volver a correr `chk.swift` en verde (C8); con Tailscale conectado y con Tailscale apagado (`tailscale down` lo hace el PO, no el agente) se recorren C1–C7 y C9 siguiendo la sección `## Pruebas`. Sin push; el ticket pasa a `awaiting_user_tests`.
+- Impactos declarados: sincronización: no aplica (la app no sincroniza datos); migración: no aplica en el sentido de la plataforma; la compatibilidad de `services.json` se cubre con el campo opcional (un `services.json` previo se lee sin cambios y uno nuevo lo leen también las versiones viejas porque `JSONDecoder` ignora claves desconocidas); contenedores: no aplica; despliegue: se recompila e instala la app en la máquina del PO, sin despliegue a producción.
+- Tamaño previsto: unas 230 líneas (170 de producción en Swift, 60 del script `chk.swift`, fuera del repositorio), 10 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): restaurar `Sources` desde la copia del paso 1 y recompilar; el `services.json` guardado no se pierde porque la clave `remoteAccess` es ignorada por la versión anterior, y se quita a mano si se quiere limpiar. Con la opción desactivada el servicio vuelve a 127.0.0.1 sin reescribir ningún comando.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -86,8 +91,26 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-REM-001: Cada servicio de Mission Control DEBE ofrecer la opción «Acceso remoto», que lo arranca con `--host <IP de Tailscale>`
-- [ ] R-REM-002: Sin Tailscale conectado la opción NO DEBE abrir el servidor a otra interfaz
+- [ ] C1: el menú de cada servicio que ejecuta `valmen serve` muestra el interruptor «Acceso remoto» (R-REM-001)
+      <!-- verify: manual -->
+- [ ] C2: con Tailscale conectado, activar «Acceso remoto» reinicia el servicio con `--host <IP de Tailscale>`, visible en su línea de comando de `ps` (R-REM-001)
+      <!-- verify: manual -->
+- [ ] C3: con el acceso remoto activo el panel muestra `http://<IP>:<puerto>/` en lugar de «SOLO LOCAL» (R-REM-001)
+      <!-- verify: manual -->
+- [ ] C4: desactivar «Acceso remoto» reinicia el servicio en 127.0.0.1, como lo muestra `lsof -iTCP:<puerto> -sTCP:LISTEN` (R-REM-001)
+      <!-- verify: manual -->
+- [ ] C5: la elección de acceso remoto se conserva por servicio tras reiniciar la app (R-REM-001)
+      <!-- verify: manual -->
+- [ ] C6: con Tailscale apagado, «Acceso remoto» aparece deshabilitado con el motivo «Tailscale no está conectado» (R-REM-002)
+      <!-- verify: manual -->
+- [ ] C7: con Tailscale apagado y la elección guardada como activa, el servicio arranca en 127.0.0.1 sin escuchar en ninguna otra interfaz según `lsof` (R-REM-002)
+      <!-- verify: manual -->
+- [ ] C8: el script `chk.swift` rechaza como anfitrión toda dirección fuera de 100.64.0.0/10 (R-REM-002)
+      <!-- verify: manual -->
+- [ ] C9: un `services.json` anterior, sin el campo `remoteAccess`, se lee sin perder ningún servicio
+      <!-- verify: manual -->
+- [ ] C10: `xcodebuild build` del proyecto termina en BUILD SUCCEEDED
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -149,6 +172,24 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:25:51.882Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:27:13.947Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
