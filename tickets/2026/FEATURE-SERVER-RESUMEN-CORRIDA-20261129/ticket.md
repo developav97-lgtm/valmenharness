@@ -4,7 +4,7 @@ id: FEATURE-SERVER-RESUMEN-CORRIDA-20261129
 title: Resumen de la corrida por feature en GET /api/corrida/resumen
 type: FEATURE
 module: SERVER
-workflow_status: intake
+workflow_status: analyzed
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -42,19 +42,19 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: un endpoint nuevo, `GET /api/corrida/resumen`, de solo lectura, en `packages/server/src/server.ts`, con la lógica en un módulo nuevo `packages/server/src/resumen-corrida.ts`. No cambia contratos existentes.
+- Usuario o rol afectado: el PO, que hoy arma «¿cómo va la corrida?» juntando `/api/corrida/agentes`, `/api/journeys` y `/api/inicio`; y la vista para el celular (v2-vista), que consumirá este resumen.
+- Comportamiento actual: no existe `/api/corrida/resumen`. La sesión viva sale de `leerAgentesDeCorrida` (`packages/server/src/agentes.ts:631`), que no sabe de features; lo que espera al PO sale de `leerInicio` (`packages/server/src/inicio.ts:67`), que no sabe de features ni de paradas; el plan de tramos solo lo calcula la CLI (`journey plan --tramos`, `packages/engine/src/journey-tramos.ts:333`) y el relevo (`packages/engine/src/journey-relevo.ts:240`).
+- Comportamiento esperado: por cada feature en curso (con delegación abierta o con la jornada vigente), el resumen trae: tramo actual y total (sin plan, 1 de 1); sesiones vivas (orquestador y subagentes) con modelo y conteo de herramientas cuando se conoce; contadores de tickets (pendientes, en curso, en `awaiting_user_tests` y cerrados); lo que espera al PO (ticket y acción); y el consumo medido del tramo más el estimado restante del plan. Sin corridas, 200 con lista vacía. Es un GET: responde sin token aunque el servidor escuche fuera de la máquina.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): es una capacidad que falta, no un defecto. Las piezas existen separadas y ninguna agrupa por feature: la feature en curso se deduce con `delegacionAbierta` (`packages/engine/src/journey-relevo.ts:213`, hoy no exportada) y `featureDeLaJornada` (`packages/engine/src/journey-relevo.ts:138`, lanza si la jornada mezcla features); el tramo, con `planDeTramosDeFeature(..., { incluirCerrados: true })` (`packages/engine/src/journey-tramos.ts:333`), que lanza sin descomposición (entonces 1 de 1); los contadores, con el estado de cada ticket del grafo (`readDecomposition`; patrón de conteo en `estadoDelTramo`, `journey-relevo.ts:249-266`); lo que espera al PO, con `decisionesPorRatificar` y `awaiting_user_tests` (`packages/server/src/inicio.ts:77-100`), `planned` sin aprobar y los `stop` de la delegación (`journey-relevo.ts:269-300`); el consumo medido, con `consumoDeOrquestador` (`packages/engine/src/journey-usage.ts:122`, eventos con `tramo`) y el estimado, con `tokensSubagentes` y `costeUsd` de los tramos posteriores del plan (`journey-tramos.ts:313-330`).
+- Hipótesis pendientes: (1) el conteo de herramientas no se extrae hoy del transcript (`Lectura`, `packages/server/src/agentes.ts:117-132`, no lo trae): el plan lo añade contando bloques `tool_use` en `leerTranscript` (`agentes.ts:164`). (2) `leerAgentesDeCorrida` devuelve una sola sesión orquestadora (la más reciente): el orquestador se atribuye a la feature de la jornada vigente y cada subagente a la feature cuyo grafo contiene su ticket; los que no se pueden atribuir quedan fuera, no inventados. (3) «Tramo actual» es el primero del plan con algún ticket no cerrado, no el último relevo escrito (`tramoPorDefecto`, `journey-relevo.ts:191`), porque el relevo se escribe al final del tramo.
+- Consumidores afectados: ninguno existente (endpoint nuevo). Lo consumirá la vista v2 de la feature vista-corrida. Los módulos reutilizados se leen, no se modifican, salvo exportar `delegacionAbierta` desde `journey-relevo.ts` y añadir el conteo de herramientas a `agentes.ts`.
+- Archivos y flujo investigados: `packages/server/src/server.ts:236-275` (el token solo se exige a métodos distintos de GET/HEAD/OPTIONS, así que un GET responde sin token), `server.ts:1158-1190` (patrón de `/api/corrida/agentes`: contexto, `proyectoAutorizadoParaEjecucion`, texto solo en local), `packages/server/src/agentes.ts`, `packages/server/src/inicio.ts`, `packages/engine/src/journey-relevo.ts`, `journey-tramos.ts`, `journey-usage.ts`, `delegation.ts:262-470`, `journeys.ts:213-250`, `tests/vista-corrida-jornada-vigente.test.ts` (patrón de prueba con `handleApi` y registro temporal) y `tests/helpers/ola.ts`.
+- Riesgos y compatibilidad: (a) privacidad: se reutiliza solo la lista blanca de `AgenteDeCorrida`; no se expone texto de prompts ni de preguntas porque este endpoint sí se sirve fuera de la máquina. (b) Solo lectura: el módulo no escribe y las funciones reutilizadas son de lectura; una prueba lo comprueba comparando el árbol antes y después. (c) Una feature con registro roto (grafo ilegible, jornada mezclada) no tumba el resumen: sale con `aviso` y contadores en cero, el resto sigue. (d) Costo: lee tickets y transcripts en cada GET; se reutilizan las cachés de `agentes.ts`. (e) Nombres en español y forma como los demás `/api/corrida/*`.
+- Impactos de sync, migración, Docker o despliegue: ninguno (sin sync, sin migración, sin contenedores; endpoint de solo lectura que no cambia datos ni esquemas)
 
 ## Plan
 
@@ -151,6 +151,15 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:32:24.812Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
   }
 ]
 ```
