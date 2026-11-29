@@ -4,7 +4,7 @@ id: FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129
 title: Mapa visual del flujo de la corrida con orquestador, herramientas y subagentes en ejecución
 type: FEATURE
 module: WEB
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -110,7 +110,26 @@ Ninguno. Decisiones del agente (a registrar con `valmen agent-decision` al imple
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "Las barras de herramientas cortan el nombre",
+    "status": "open",
+    "severity": "low",
+    "actual": "En escritorio y a 375 px, en ambos temas, .mapa-barra tiene ancho proporcional a su cuenta y overflow hidden con ellipsis: las barras de pocas llamadas muestran «mc…» o «mcp__…», y tres herramientas mcp__* distintas no se distinguen",
+    "expected": "El nombre (corto: sin el prefijo mcp__<servidor>__) y la cuenta se leen completos en cada barra, y la barra conserva su ancho proporcional",
+    "evidence": [],
+    "affected_files": [
+      "packages/server/web/index.html"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -137,10 +156,36 @@ Manuales (C12-C15), servidor local con una corrida en curso, vista `#/resumen`:
 5. Sin sesiones vivas: la tarjeta dice «Sin sesiones vivas».
 6. `revisar_presentacion` sobre `packages/server/web/index.html`: sin colores a mano nuevos (C15).
 
+- Resultado del PO: falló — «Sí, corrige (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:61699168e7ea6bbe2f007e60f68b06ee86424eb542b81dd4457ed04c52b2b430",
+    "environment": "local: Mission Control en 127.0.0.1:4183, escritorio y 375x812, claro y oscuro",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "Las barras de herramientas cortan el nombre (POINT-001)"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -282,6 +327,69 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":561,\"borradas\":18,\"total\":579,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/src/agentes.ts\",\"packages/server/src/resumen-corrida.ts\",\"packages/server/web/index.html\",\"tests/mapa-flujo-corrida.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:15:49.525Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:16:28.845Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:16:29.212Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:16:30.166Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:16:30.864Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:16:31.539Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:16:32.222Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
   }
 ]
 ```
