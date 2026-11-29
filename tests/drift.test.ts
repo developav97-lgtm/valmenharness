@@ -237,6 +237,19 @@ describe("miembros de un contenedor exportado", () => {
     const informe = scanDrift(PATHS(), { todos: true });
     expect(informe.findings.map((uno) => uno.kind)).toEqual(["miembro-ausente"]);
   });
+
+  it("una llamada precedida de punto no declara el miembro", () => {
+    // POINT-001: `Cfg.missing()` en otro archivo es un uso, no una declaración.
+    archivo(
+      "packages/core/src/otro.ts",
+      "export const Otro = { a: 1 };\nexport const x = Otro.missing();\n",
+    );
+    ticket("BUGFIX-POS-LLAMADA-20260924", {
+      plan: "Se usa `Otro.missing`.",
+    });
+    const informe = scanDrift(PATHS(), { todos: true });
+    expect(informe.findings.map((uno) => uno.kind)).toEqual(["miembro-ausente"]);
+  });
 });
 
 describe("el alcance", () => {

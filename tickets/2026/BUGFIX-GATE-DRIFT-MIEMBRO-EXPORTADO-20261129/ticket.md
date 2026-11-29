@@ -4,7 +4,7 @@ id: BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129
 title: El drift reconoce miembros de un objeto exportado y no bloquea por ellos
 type: BUGFIX
 module: GATE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -101,7 +101,7 @@ POINT-001: en `packages/engine/src/drift.ts`, `declara` deja de aceptar una llam
   {
     "id": "POINT-001",
     "title": "drift acepta una llamada .miembro( como declaración",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "normal",
     "actual": "drift.ts:291: si el ticket cita Cfg.missing y el mismo archivo llama a Cfg.missing(), declara la acepta y el símbolo ausente pasa sin hallazgo",
     "expected": "Una llamada precedida de punto no cuenta como declaración del miembro",
@@ -124,12 +124,13 @@ POINT-001: en `packages/engine/src/drift.ts`, `declara` deja de aceptar una llam
 - `packages/engine/src/drift.ts`, `declara`: el patrón acepta parámetros de tipo entre el nombre y el paréntesis (`run<T>(`), sin aceptar `<` suelto.
 - `packages/engine/src/drift.ts`, `indexar`: registra también como contenedor `export (declare)? (const|let|var|namespace|module|function) Nombre` con inicial mayúscula, en el mismo mapa de clases; `scanDrift` no cambia.
 - `tests/drift.test.ts`: `describe("miembros de un contenedor exportado")` con 4 casos (C1 a C4); C5 y C6 los cubren pruebas ya existentes, que no se tocaron. Se vieron en rojo antes del arreglo (4 fallos) y en verde después (17/17).
-- `drift --id` sobre este ticket: nada que avisar.
+- `drift --id` sobre este ticket: nada que avisar antes de la enmienda; ahora avisa solo por `Cfg.missing`, el ejemplo ficticio que la E-001 cita a propósito.
+- E-001 / POINT-001: en `packages/engine/src/drift.ts`, `declara` ya no acepta `.miembro(` como declaración: el patrón admite el miembro tras inicio de línea o espacio con `(`, `<T>(`, `=`, `:` o `?:`, y tras un punto solo la asignación (`.campo =`, no `==`). Prueba en rojo primero (`una llamada precedida de punto no declara el miembro`, con `Otro.missing()` en el mismo archivo que declara `Otro`), verde tras el arreglo; C1 a C6 siguen en verde (18/18).
 
 ## Pruebas
 
 - Directorio: raíz del repositorio (worktree del ticket). Ambiente: Node 24, `npm install` hecho.
-- `npx vitest run tests/drift.test.ts` — esperado: 17 pruebas en verde.
+- `npx vitest run tests/drift.test.ts` — esperado: 18 pruebas en verde.
 - Por criterio: `npx vitest run tests/drift.test.ts -t "<texto>"` con los textos declarados en C1 a C6.
 - `npx tsc` sin errores; `node packages/cli/dist/main.js drift --id BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129` — esperado: nada que avisar.
 - Validaciones manuales: ninguna.
@@ -402,6 +403,42 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo las enmiendas (Recomendado)\",\"planHash\":\"sha256:a1760bcadc1d3f9d5ddc46c23b48fa0413977f581af5a49499faf652d79216ec\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:23.606Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:24.176Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:24.686Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:36.011Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
