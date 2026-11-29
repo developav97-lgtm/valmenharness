@@ -137,6 +137,24 @@ C17 se verifica con npx tsc --build tsconfig.build.json (la compilación de prod
     "qa_cycles": [],
     "terminal_reason": null,
     "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "La suite del sprint S2 quedó en rojo",
+    "status": "open",
+    "severity": "normal",
+    "actual": "npx vitest run: 4 fallos de 6412. cli-tabla-comandos C6 y R-MSG-003 los causó CALIBRACION (corregido en 9982a554). qa-agent y qa-por-politica ya fallaban en la base 2f5eeab7, antes de la corrida.",
+    "expected": "La suite completa del sprint S2 en verde",
+    "evidence": [
+      "EVIDENCE-001"
+    ],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
   }
 ]
 ```
@@ -194,7 +212,16 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de orquestacion-tramos en rojo: `npx vitest run` — npx vitest run: 4 fallos de 6412. cli-tabla-comandos C6 y R-MSG-003 los causó CALIBRACION (corregido en 9982a554). qa-agent y qa-por-politica ya fallaban en la base 2f5eeab7, antes de la corrida.",
+    "reference": "commit:20ca0a669be056c64b333f7af37c0bd658c2885d",
+    "point_id": "POINT-002"
+  }
+]
 ```
 
 ## Retests
@@ -456,6 +483,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:19:49.566Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:19:49.815Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
