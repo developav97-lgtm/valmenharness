@@ -351,7 +351,19 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
     conValor: [],
     booleanas: [],
     subcomandos: {
-      plan: { conValor: ["--project", "--feature", "--tickets", "--max", "--to"] },
+      plan: {
+        conValor: [
+          "--project",
+          "--feature",
+          "--tickets",
+          "--max",
+          "--to",
+          "--max-tickets",
+          "--max-olas",
+          "--max-tokens",
+        ],
+        booleanas: ["--tramos"],
+      },
       advance: { conValor: ["--project", "--fase", "--journey", "--to"] },
       next: {
         conValor: ["--concurrency", "--journey", "--project", "--modelo-sesion"],
