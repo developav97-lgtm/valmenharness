@@ -1,3 +1,5 @@
+> 🇬🇧 English version: [README.en.md](README.en.md)
+
 # ValmenHarness
 
 **Harness agéntico empresarial.** Motor determinista de estado, especificaciones y gates
