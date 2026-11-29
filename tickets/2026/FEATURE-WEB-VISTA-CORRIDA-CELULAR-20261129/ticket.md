@@ -4,8 +4,8 @@ id: FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
 title: Vista Corrida con tarjetas por feature y barra inferior en el celular
 type: FEATURE
 module: WEB
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -112,9 +112,9 @@ Ninguno.
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
 - [x] C14: Los estilos nuevos usan solo variables del tema, sin colores fijos
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts tests/tema-tokens.test.ts -->
-- [ ] C15: En el navegador a 375x812 en tema claro, la navegación está abajo con el contenido arriba, sin desplazamiento horizontal
+- [x] C15: En el navegador a 375x812 en tema claro, la navegación está abajo con el contenido arriba, sin desplazamiento horizontal
       <!-- verify: manual -->
-- [ ] C16: En el navegador a 375x812 en tema oscuro, la vista conserva contraste legible
+- [x] C16: En el navegador a 375x812 en tema oscuro, la vista conserva contraste legible
       <!-- verify: manual -->
 
 ## Puntos
@@ -124,25 +124,29 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "La barra inferior tapa el final del contenido",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "low",
     "actual": "main tiene padding-bottom de 56 px y la barra mide 61 px (de y=751 a 812); el último hijo de main termina en y=756, y en #/tickets una celda llega a 755",
     "expected": "padding-bottom de main mayor o igual a la altura de la barra, más env(safe-area-inset-bottom), para que nada quede bajo la barra",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-006"
+    ],
     "affected_files": [
       "packages/server/web/index.html"
     ],
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-002",
     "title": "La barra inferior no cabe en 375 px",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "low",
     "actual": "A 375 px la entrada «Agentes» queda cortada a la derecha",
     "expected": "Las entradas caben en 375 px, o el desplazamiento horizontal se nota (sin cortes a media entrada)",
@@ -153,14 +157,16 @@ Ninguno.
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-003",
     "title": "En el celular el contenido no empieza arriba",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "normal",
     "actual": "A 375x812, en tema claro y oscuro, el primer hijo de main en #/resumen queda en y=334: hay unos 300 px de cabecera (proyecto, perfil, «Pedir un cambio», «actualizado»)",
     "expected": "La franja superior queda compacta (marca, proyecto, perfil) y el contenido empieza cerca del borde superior, como dice el paso 5 del plan (C15)",
@@ -171,7 +177,9 @@ Ninguno.
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -209,6 +217,8 @@ Requisito de ambiente: servidor local de Mission Control (`valmen serve`) con un
 
 - Resultado del PO: falló — «Sí, falló: corrige (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
 
+- Resultado del PO: pasaron — «prueba y cierra los que puedas» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
@@ -235,6 +245,27 @@ Requisito de ambiente: servidor local de Mission Control (`valmen serve`) con un
     "not_covered": [
       "C15: el contenido empieza en y=334 (POINT-003); la barra tapa 4-5 px del final (POINT-001); la entrada «Agentes» queda cortada a 375 px (POINT-002)"
     ]
+  },
+  {
+    "id": "QA-003",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:0c050d5c623768be5efb7c372791a11d9ba8272a412f50fc74e6ad6ee33619c4",
+    "environment": "local: checkout principal 585c1bb5, Node 24; servidor en 100.87.144.45 (Tailscale) y navegador a 375x812",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-004",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "prueba y cierra los que puedas",
+    "not_covered": []
   }
 ]
 ```
@@ -274,6 +305,27 @@ Requisito de ambiente: servidor local de Mission Control (`valmen serve`) con un
     "description": "E2E de la feature sobre main: (1) valmen serve --host 100.87.144.45 (tailscale ip -4): escucha solo en esa IP (lsof), GET /api/corrida/resumen sin token devuelve 200 con JSON por feature y POST sin token devuelve 401; (2) con VALMEN_TOKEN el CLI integrado no imprime el token (0 apariciones en la salida); (3) en el navegador a 375x812, en claro y oscuro, #/resumen, #/inicio, #/tickets y #/agentes sin desplazamiento horizontal, barra inferior fija, padding 78 px contra una barra de 62, contenido en y=163 y contraste de 6.4:1 o más; (4) la app ValmenServices no se compiló porque falta Xcode: queda para el PO.",
     "reference": "commit:e05552f8b5dde3563eb20c419a65c1ed2697239b",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-11-29",
+    "kind": "x-qa-cli",
+    "description": "QA por CLI del orquestador, autorizada por el PO («prueba y cierra los que puedas»): los 3 comandos test: dieron rc=0. C15 y C16 los verificó en el navegador un subagente Sonnet a 375x812, en claro y oscuro, después de los puntos: scrollWidth 375 en las 4 rutas, nav fijo de 750 a 812, padding-bottom 78 contra una barra de 62, contenido en y=163 y contraste de 6.43:1 o más",
+    "reference": "commit:585c1bb5c4aa71fbe7249a7c73b58b122fff40ef",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/web/index.html",
+      "tests/vista-resumen-corrida.test.ts",
+      "tests/menu-grupos.test.ts"
+    ]
+  },
+  {
+    "id": "EVIDENCE-006",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "3 comandos test: con rc=0; C15 y C16 verificados en el navegador; 3 puntos con retest aprobado; suite completa en verde en S2",
+    "reference": "worktree:sha256:0c050d5c623768be5efb7c372791a11d9ba8272a412f50fc74e6ad6ee33619c4",
+    "point_id": "POINT-001"
   }
 ]
 ```
@@ -281,19 +333,132 @@ Requisito de ambiente: servidor local de Mission Control (`valmen serve`) con un
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-11-29",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "prueba y cierra los que puedas"
+  },
+  {
+    "id": "RETEST-002",
+    "date": "2026-11-29",
+    "point_id": "POINT-002",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "prueba y cierra los que puedas"
+  },
+  {
+    "id": "RETEST-003",
+    "date": "2026-11-29",
+    "point_id": "POINT-003",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "prueba y cierra los que puedas"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "Vista #/resumen en packages/server/web/index.html con tarjetas .res-* usando solo variables del tema; en el celular, barra de navegación inferior fija con área segura, franja superior compacta y padding de main calculado",
+    "functional_summary": "El PO ve desde el celular, en una pantalla, cada feature en curso con su tramo, sus contadores y lo que espera su decisión; la navegación queda abajo",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: cambio de interfaz sin migración"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual: sesión orquestadora de la corrida vista-corrida (Opus 5.5) con subagentes Sonnet 5.5 y Opus 5.5; sirvió los 4 tickets de la feature, así que no se reparten números",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 4 tickets (SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129 ×46, FEATURE-SERVER-RESUMEN-CORRIDA-20261129 ×29, FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129 ×29, SECURITY-WEB-TOKEN-SOLO-MEMORIA-PESTANA-20261129 ×4), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 35975065 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Corrida orquestada: vista-corrida\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-ae7c0fd4197097f09",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 18 intervención(es) sobre el registro, 3 con fallo. 18 de 46 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 7 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 5811694 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 126028,
+    "output_tokens": 25870,
+    "total_tokens": 5963592,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-ae7c0fd4197097f09",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a6a452274061dbb03",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 6 intervención(es) sobre el registro, 0 con fallo. 6 de 24 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 3 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 2616265 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 107311,
+    "output_tokens": 24348,
+    "total_tokens": 2747924,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a6a452274061dbb03",
+    "confidence": "high",
+    "id": "CONSUMO-004"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-ab914320f5dd79b1c",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 5 intervención(es) sobre el registro, 0 con fallo. 5 de 25 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 2 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 2331025 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 68022,
+    "output_tokens": 11073,
+    "total_tokens": 2410120,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-ab914320f5dd79b1c",
+    "confidence": "high",
+    "id": "CONSUMO-005"
+  }
+]
 ```
 
 ## Release
@@ -618,6 +783,195 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:12.380Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:21.984Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: pasaron."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-038",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:22.299Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-039",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:24.514Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-040",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:34.670Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-041",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:35.414Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-002 para POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-042",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:36.333Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-003 para POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-043",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:37.204Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-004 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-044",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:39.379Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-045",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:46.383Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-046",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:09.482Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Ratifico y cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"EVENT-004\",\"EVENT-006\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-047",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:12.462Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-048",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:12.863Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-049",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:13.258Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-050",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:13.560Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-051",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:13.858Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-006."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-052",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:14.106Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-053",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:42.281Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-054",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:43.071Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-055",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:43.864Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-056",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:46.254Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

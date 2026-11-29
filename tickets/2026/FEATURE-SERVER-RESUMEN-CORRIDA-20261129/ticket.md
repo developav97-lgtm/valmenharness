@@ -4,8 +4,8 @@ id: FEATURE-SERVER-RESUMEN-CORRIDA-20261129
 title: Resumen de la corrida por feature en GET /api/corrida/resumen
 type: FEATURE
 module: SERVER
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -99,7 +99,7 @@ Ninguno.
       <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
 - [x] C10: los comandos existentes que el cambio toca (`/api/corrida/agentes`, la vista Corrida y el relevo) mantienen su comportamiento anterior
       <!-- test: npx vitest run tests/agentes-obsoletos.test.ts tests/actividad-agentes.test.ts tests/vista-corrida-jornada-vigente.test.ts tests/journey-relevo.test.ts -->
-- [ ] C11: contra un servidor real abierto a la red, `curl` sin token a `/api/corrida/resumen` devuelve 200 con JSON
+- [x] C11: contra un servidor real abierto a la red, `curl` sin token a `/api/corrida/resumen` devuelve 200 con JSON
       <!-- verify: manual -->
 
 ## Puntos
@@ -127,10 +127,34 @@ Directorio: raíz del repositorio (o del worktree). Ambiente: Node 24, sin red n
 
 Las pruebas se vieron en rojo antes de implementar (el módulo `resumen-corrida.ts` no existía).
 
+- Resultado del PO: pasaron — «prueba y cierra los que puedas» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:a4b315b8a01be15f9e536733edf2bdc9b765b7f917fee88d3da6b2e978f8cf5d",
+    "environment": "local: checkout principal 585c1bb5, Node 24; servidor en 100.87.144.45 (Tailscale) y navegador a 375x812",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "prueba y cierra los que puedas",
+    "not_covered": []
+  }
+]
 ```
 
 ## Evidencia
@@ -160,6 +184,36 @@ Las pruebas se vieron en rojo antes de implementar (el módulo `resumen-corrida.
     "description": "E2E de la feature sobre main: (1) valmen serve --host 100.87.144.45 (tailscale ip -4): escucha solo en esa IP (lsof), GET /api/corrida/resumen sin token devuelve 200 con JSON por feature y POST sin token devuelve 401; (2) con VALMEN_TOKEN el CLI integrado no imprime el token (0 apariciones en la salida); (3) en el navegador a 375x812, en claro y oscuro, #/resumen, #/inicio, #/tickets y #/agentes sin desplazamiento horizontal, barra inferior fija, padding 78 px contra una barra de 62, contenido en y=163 y contraste de 6.4:1 o más; (4) la app ValmenServices no se compiló porque falta Xcode: queda para el PO.",
     "reference": "commit:e05552f8b5dde3563eb20c419a65c1ed2697239b",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-29",
+    "kind": "x-qa-cli",
+    "description": "QA por CLI del orquestador, autorizada por el PO («prueba y cierra los que puedas»): los 2 comandos test: dieron rc=0; C11: valmen serve --host 100.87.144.45 --port 47140 y curl sin token a /api/corrida/resumen devolvió 200 con JSON (3 features, claves feature,jornada,delegacion,tramo,tickets,sesiones,esperaAlPo,consumo,aviso)",
+    "reference": "commit:585c1bb5c4aa71fbe7249a7c73b58b122fff40ef",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/src/resumen-corrida.ts",
+      "packages/server/src/server.ts",
+      "packages/server/src/agentes.ts",
+      "packages/engine/src/journey-relevo.ts",
+      "tests/resumen-corrida.test.ts"
+    ]
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "2 comandos test: con rc=0; C11 curl sin token a /api/corrida/resumen devolvió 200 con JSON; suite completa en verde en S1 y S2",
+    "reference": "worktree:sha256:a4b315b8a01be15f9e536733edf2bdc9b765b7f917fee88d3da6b2e978f8cf5d",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/src/resumen-corrida.ts",
+      "packages/server/src/server.ts",
+      "packages/server/src/agentes.ts",
+      "packages/engine/src/journey-relevo.ts",
+      "tests/resumen-corrida.test.ts"
+    ]
   }
 ]
 ```
@@ -173,13 +227,86 @@ Las pruebas se vieron en rojo antes de implementar (el módulo `resumen-corrida.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "Nuevo módulo packages/server/src/resumen-corrida.ts y ruta GET /api/corrida/resumen, de solo lectura y sin token; delegacionAbierta exportada; leerAgentesConHerramientas sin cambiar la fila pública de /api/corrida/agentes",
+    "functional_summary": "Mission Control entrega en una sola respuesta el estado de cada feature en curso: tramo, sesiones vivas, contadores de tickets, lo que espera al PO y el consumo",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: endpoint aditivo de solo lectura"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual: sesión orquestadora de la corrida vista-corrida (Opus 5.5) con subagentes Sonnet 5.5 y Opus 5.5; sirvió los 4 tickets de la feature, así que no se reparten números",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 4 tickets (SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129 ×46, FEATURE-SERVER-RESUMEN-CORRIDA-20261129 ×30, FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129 ×30, SECURITY-WEB-TOKEN-SOLO-MEMORIA-PESTANA-20261129 ×4), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 36217357 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Corrida orquestada: vista-corrida\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a5a226f058df71463",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 17 intervención(es) sobre el registro, 1 con fallo. 17 de 41 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 14 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 5209427 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 161096,
+    "output_tokens": 24639,
+    "total_tokens": 5395162,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a5a226f058df71463",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a21d764ad6ef42a13",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 5 intervención(es) sobre el registro, 0 con fallo. 5 de 25 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 8 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 3040181 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 122605,
+    "output_tokens": 25061,
+    "total_tokens": 3187847,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a21d764ad6ef42a13",
+    "confidence": "high",
+    "id": "CONSUMO-004"
+  }
+]
 ```
 
 ## Release
@@ -315,6 +442,132 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:11.542Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:21.229Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: pasaron."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:21.608Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:23.609Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:37.942Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:38.659Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:53:45.633Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:08.545Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Ratifico y cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"EVENT-006\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:24.686Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:25.115Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:25.677Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:26.089Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:26.331Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:54:26.588Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
