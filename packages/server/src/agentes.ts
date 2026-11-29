@@ -97,6 +97,9 @@ export interface AgenteDeCorrida {
   readonly pregunta: PreguntaPendiente | null;
 }
 
+/** La fila pública más el conteo de herramientas, que solo usa el resumen de la corrida. */
+export type AgenteConHerramientas = AgenteDeCorrida & { readonly herramientas: number };
+
 /** Un identificador de sesión simple: sin separadores de ruta ni puntos. */
 const SESION_RE = /^[A-Za-z0-9_-]{1,128}$/;
 
@@ -126,6 +129,8 @@ interface Lectura {
   preguntaTexto: string | null;
   /** Las respuestas de la pregunta elegida, en el orden de las preguntas, recortadas; null sin ellas. */
   preguntaRespuesta: string | null;
+  /** Bloques `tool_use` del transcript: cuántas herramientas llamó. */
+  herramientas: number;
 }
 
 const CACHE = new Map<string, Lectura>();
@@ -178,6 +183,7 @@ function leerTranscript(contenido: string): Lectura {
     preguntaRespondidaEn: null,
     preguntaTexto: null,
     preguntaRespuesta: null,
+    herramientas: 0,
   };
   const abiertas = new Set<string>();
   /** Solo las `AskUserQuestion`: id del tool_use → hora del evento. Nunca su entrada. */
@@ -265,6 +271,7 @@ function leerTranscript(contenido: string): Lectura {
         for (const bloque of mensaje["content"]) {
           const dato = objeto(bloque);
           if (dato !== null && dato["type"] === "tool_use") {
+            lectura.herramientas += 1;
             const nombre = texto(dato["name"]);
             if (nombre !== null) {
               lectura.ultimaHerramienta = nombre;
@@ -627,11 +634,24 @@ function esDeLaVigente(
   );
 }
 
-/** Una fila por la sesión principal y otra por cada subagente; vacío si no hay subagentes. */
+/**
+ * Una fila por la sesión principal y otra por cada subagente; vacío si no hay subagentes.
+ * La fila pública no cambia: el conteo de herramientas va aparte (`leerAgentesConHerramientas`).
+ */
 export function leerAgentesDeCorrida(
   root: string,
   opciones: OpcionesDeLectura = {},
 ): AgenteDeCorrida[] {
+  return leerAgentesConHerramientas(root, opciones).map(
+    ({ herramientas: _herramientas, ...fila }) => fila,
+  );
+}
+
+/** Lo mismo que `leerAgentesDeCorrida`, con cuántas herramientas llamó cada agente. */
+export function leerAgentesConHerramientas(
+  root: string,
+  opciones: OpcionesDeLectura = {},
+): AgenteConHerramientas[] {
   const ahora = opciones.ahora ?? Date.now();
   if (opciones.sesion !== undefined && !esSesionValida(opciones.sesion)) return [];
   const ruta = sesionOrquestadora(root, opciones.home ?? homedir(), ahora, opciones.sesion);
@@ -640,7 +660,7 @@ export function leerAgentesDeCorrida(
   const conTexto = opciones.conTexto === true;
   const actividad = actividadPorTicket(opciones.project);
   const vigente = jornadaVigenteConAlta(opciones.project, ahora);
-  const filas: AgenteDeCorrida[] = [];
+  const filas: AgenteConHerramientas[] = [];
 
   const principal = leerConCache(ruta);
   if (principal !== null) {
@@ -663,6 +683,7 @@ export function leerAgentesDeCorrida(
       faseConfirmada: null,
       faseInferida: null,
       pregunta: preguntaDe(principal, ahora, conTexto),
+      herramientas: principal.herramientas,
     });
   }
 
@@ -706,6 +727,7 @@ export function leerAgentesDeCorrida(
       faseConfirmada,
       faseInferida: faseConfirmada === null ? inferirFase(lectura.ultimaHerramienta) : null,
       pregunta: preguntaDe(lectura, ahora, conTexto),
+      herramientas: lectura.herramientas,
     });
   }
   return filas;

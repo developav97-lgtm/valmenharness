@@ -4,7 +4,7 @@ id: FEATURE-SERVER-RESUMEN-CORRIDA-20261129
 title: Resumen de la corrida por feature en GET /api/corrida/resumen
 type: FEATURE
 module: SERVER
-workflow_status: planned
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -79,25 +79,25 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-RES-001): para una feature con plan de 4 tramos y el primero cerrado, `GET /api/corrida/resumen` devuelve su tramo como 2 de 4
+- [x] C1 (R-RES-001): para una feature con plan de 4 tramos y el primero cerrado, `GET /api/corrida/resumen` devuelve su tramo como 2 de 4
       <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
-- [ ] C2 (R-RES-001): para una feature sin plan de tramos, el resumen devuelve su tramo como 1 de 1
+- [x] C2 (R-RES-001): para una feature sin plan de tramos, el resumen devuelve su tramo como 1 de 1
       <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
-- [ ] C3 (R-RES-001): el resumen lista las sesiones vivas de la feature con su modelo y su conteo de herramientas
+- [x] C3 (R-RES-001): el resumen lista las sesiones vivas de la feature con su modelo y su conteo de herramientas
       <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
-- [ ] C4 (R-RES-001): el resumen trae los contadores de tickets pendientes, en curso, en `awaiting_user_tests` y cerrados
+- [x] C4 (R-RES-001): el resumen trae los contadores de tickets pendientes, en curso, en `awaiting_user_tests` y cerrados
       <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
-- [ ] C5 (R-RES-001): sin jornada ni delegación abierta, el resumen responde 200 con la lista de features vacía
+- [x] C5 (R-RES-001): sin jornada ni delegación abierta, el resumen responde 200 con la lista de features vacía
       <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
-- [ ] C6 (R-RES-002): con dos tickets en `awaiting_user_tests`, «espera al PO» los lista con su ticket y su acción
+- [x] C6 (R-RES-002): con dos tickets en `awaiting_user_tests`, «espera al PO» los lista con su ticket y su acción
       <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
-- [ ] C7 (R-RES-002): el resumen trae el consumo medido del tramo y el estimado restante del plan de tramos
+- [x] C7 (R-RES-002): el resumen trae el consumo medido del tramo y el estimado restante del plan de tramos
       <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
-- [ ] C8 (R-RES-003): pedir el resumen no modifica ningún archivo del registro
+- [x] C8 (R-RES-003): pedir el resumen no modifica ningún archivo del registro
       <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
-- [ ] C9 (R-RES-003): con el servidor abierto a la red y token de escritura, el resumen responde 200 sin token
+- [x] C9 (R-RES-003): con el servidor abierto a la red y token de escritura, el resumen responde 200 sin token
       <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
-- [ ] C10: los comandos existentes que el cambio toca (`/api/corrida/agentes`, la vista Corrida y el relevo) mantienen su comportamiento anterior
+- [x] C10: los comandos existentes que el cambio toca (`/api/corrida/agentes`, la vista Corrida y el relevo) mantienen su comportamiento anterior
       <!-- test: npx vitest run tests/agentes-obsoletos.test.ts tests/actividad-agentes.test.ts tests/vista-corrida-jornada-vigente.test.ts tests/journey-relevo.test.ts -->
 - [ ] C11: contra un servidor real abierto a la red, `curl` sin token a `/api/corrida/resumen` devuelve 200 con JSON
       <!-- verify: manual -->
@@ -110,11 +110,22 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/server/src/resumen-corrida.ts` (nuevo): `leerResumenDeCorrida`, solo lectura. Features en curso = delegaciones abiertas con feature más la de la jornada vigente; por feature: tramo (primero del plan con un ticket sin cerrar; sin plan o con registro roto, 1 de 1), sesiones vivas, contadores, «espera al PO» (plan sin aprobar, pruebas, sin ratificar, bloqueado, parada) y consumo (medido del tramo y restante de los tramos posteriores). Registro roto: `aviso` y contadores en cero.
+- `packages/server/src/server.ts`: `GET /api/corrida/resumen`, sin token (el GET ya queda fuera de `exigirTokenEnEscritura`).
+- `packages/engine/src/journey-relevo.ts`: `delegacionAbierta` exportada, sin cambiar su comportamiento.
+- Desvío del plan (paso 3): el conteo de herramientas NO se añadió a `AgenteDeCorrida`, porque `tests/actividad-agentes.test.ts` (C14 y SP-C8) fija la lista exacta de claves de la fila pública y no se edita una prueba existente. El conteo sale por `leerAgentesConHerramientas` (nuevo, en `agentes.ts`) y `leerAgentesDeCorrida` devuelve la fila de siempre.
+- Pendiente de la persona: C11 (verificación manual con `curl` sin token contra un servidor real abierto a la red).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (o del worktree). Ambiente: Node 24, sin red ni HOME real (todo en registro temporal).
+
+1. `npx vitest run tests/resumen-corrida.test.ts` — esperado: 11 pruebas en verde (C1–C9, parada de la delegación y registro roto con aviso).
+2. `npx vitest run tests/agentes-obsoletos.test.ts tests/actividad-agentes.test.ts tests/vista-corrida-jornada-vigente.test.ts tests/journey-relevo.test.ts` — esperado: en verde (C10, regresión).
+3. `npm run typecheck` — esperado: sin errores.
+4. Manual (C11): `valmen serve --host <ip-de-la-red>` en el proyecto y, desde otra máquina, `curl -s http://<ip>:<puerto>/api/corrida/resumen` sin cabecera `Authorization` — esperado: 200 con JSON `{"features":[...]}`.
+
+Las pruebas se vieron en rojo antes de implementar (el módulo `resumen-corrida.ts` no existía).
 
 ## QA
 
@@ -207,6 +218,42 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:782078b145cea53afc5239a0a7a5106599f6c4315ae5114e33b5c48948a16aaa\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-SERVER-RESUMEN-CORRIDA-20261129-plan-1\",\"receiptStateHash\":\"sha256:6afa45eaee752829b9d68398e967dc3a925fab131e8da1fd280937d2b04e57df\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:40:08.981Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:782078b145cea53afc5239a0a7a5106599f6c4315ae5114e33b5c48948a16aaa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:40:08.981Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:40:09.672Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:46:22.483Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
