@@ -44,6 +44,7 @@ import {
 } from "@valmen/core";
 
 import { markFromReceipt } from "./criteria-marks.js";
+import { jornadaDeSesion } from "./journey-usage.js";
 import { assertSesionAtendida } from "./plan-approval.js";
 import { currentReceipts, readReceipts } from "./receipts.js";
 import { type RegistryPaths, fechaLocal, findTicket } from "./discovery.js";
@@ -512,6 +513,18 @@ export function addAiUsage(original: AddAiUsageRequest): string {
         `La sesión «${sessionReference}» ya tiene números de consumo en ${dueno}. Una sesión ` +
           "no se carga completa a más de un ticket: si atendió varios, se declara con `manual:` " +
           "y sin números en cada uno, y los números quedan en el ticket cuya sesión sea propia.",
+        EXIT_INVARIANT,
+      );
+    }
+  }
+
+  // La sesión que orquesta una jornada tiene sus números en `consumo.jsonl` (R-CONS-002).
+  if (sessionReference !== null && conNumeros && !source.startsWith("process:")) {
+    const jornada = jornadaDeSesion(request.paths.root, sessionReference);
+    if (jornada !== null) {
+      fail(
+        `La sesión «${sessionReference}» ya tiene números de consumo como orquestadora de la ` +
+          `jornada ${jornada}. No se carga también a un ticket: se declara con \`manual:\` y sin números.`,
         EXIT_INVARIANT,
       );
     }

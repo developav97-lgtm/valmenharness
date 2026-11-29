@@ -155,3 +155,4 @@ export * from "./external-skills.js";
 export * from "./approval-authorization-link.js";
 export * from "./approval-eligibility.js";
 export * from "./transcript-usage.js";
+export * from "./journey-usage.js";

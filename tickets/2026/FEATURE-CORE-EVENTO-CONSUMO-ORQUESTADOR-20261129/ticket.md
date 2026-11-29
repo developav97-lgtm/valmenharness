@@ -4,7 +4,7 @@ id: FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129
 title: Evento de consumo del orquestador separado del consumo de los tickets
 type: FEATURE
 module: CORE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -86,33 +86,33 @@ Memoria consultada (`buscar_memoria` «consumo del orquestador jornada sesión q
 
 ## Criterios de aceptación
 
-- [ ] C1 R-CONS-002: `validateOrchestratorUsage` acepta un evento con contadores numéricos cuya fuente es la referencia de una transcripción.
+- [x] C1 R-CONS-002: `validateOrchestratorUsage` acepta un evento con contadores numéricos cuya fuente es la referencia de una transcripción.
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C2 R-CONS-002: `validateOrchestratorUsage` rechaza un evento que trae la clave `ticketId`.
+- [x] C2 R-CONS-002: `validateOrchestratorUsage` rechaza un evento que trae la clave `ticketId`.
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C3 R-CONS-002: `validateOrchestratorUsage` rechaza un evento sin contadores cuya fuente no empieza por `manual:`.
+- [x] C3 R-CONS-002: `validateOrchestratorUsage` rechaza un evento sin contadores cuya fuente no empieza por `manual:`.
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C4 R-CONS-002: `validateOrchestratorUsage` acepta un evento sin contadores con fuente `manual:` seguida de un motivo.
+- [x] C4 R-CONS-002: `validateOrchestratorUsage` acepta un evento sin contadores con fuente `manual:` seguida de un motivo.
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C5 R-CONS-002: `registrarConsumoDeOrquestador` anexa el evento a `.valmen/journeys/consumo.jsonl` con cursor consecutivo.
+- [x] C5 R-CONS-002: `registrarConsumoDeOrquestador` anexa el evento a `.valmen/journeys/consumo.jsonl` con cursor consecutivo.
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C6 R-CONS-002: registrar dos veces el mismo hecho del mismo tramo deja una sola línea.
+- [x] C6 R-CONS-002: registrar dos veces el mismo hecho del mismo tramo deja una sola línea.
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C7 R-CONS-002: registrar el mismo `eventId` con otros números falla con un error que nombra el `eventId`.
+- [x] C7 R-CONS-002: registrar el mismo `eventId` con otros números falla con un error que nombra el `eventId`.
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C8 R-CONS-002: después de registrar consumo, `.valmen/journeys/events.jsonl` conserva sus bytes.
+- [x] C8 R-CONS-002: después de registrar consumo, `.valmen/journeys/events.jsonl` conserva sus bytes.
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C9 R-CONS-002: `addAiUsage` rechaza una entrada con números cuya `session_reference` ya figura como orquestadora de una jornada.
+- [x] C9 R-CONS-002: `addAiUsage` rechaza una entrada con números cuya `session_reference` ya figura como orquestadora de una jornada.
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C10 R-CONS-002: `registrarConsumoDeOrquestador` rechaza con números una sesión que ya tiene números en el `## Consumo de IA` de un ticket.
+- [x] C10 R-CONS-002: `registrarConsumoDeOrquestador` rechaza con números una sesión que ya tiene números en el `## Consumo de IA` de un ticket.
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C11 Regresión de `add-ai-usage`: la guarda de una sesión con números en dos tickets sigue igual.
+- [x] C11 Regresión de `add-ai-usage`: la guarda de una sesión con números en dos tickets sigue igual.
       <!-- test: npx vitest run tests/consumo-fiable.test.ts -->
-- [ ] C12 Regresión de la lectura de jornadas: `readJourneys` devuelve lo mismo que antes del cambio.
+- [x] C12 Regresión de la lectura de jornadas: `readJourneys` devuelve lo mismo que antes del cambio.
       <!-- test: npx vitest run tests/journeys.test.ts -->
-- [ ] C13 Regresión del cierre de jornada: `journey handoff` sigue anexando un solo `journey-closed`.
+- [x] C13 Regresión del cierre de jornada: `journey handoff` sigue anexando un solo `journey-closed`.
       <!-- test: npx vitest run tests/jornada-cerrada.test.ts -->
-- [ ] C14 El monorepo compila sin errores de tipos.
+- [x] C14 El monorepo compila sin errores de tipos.
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -123,11 +123,16 @@ Memoria consultada (`buscar_memoria` «consumo del orquestador jornada sesión q
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado: `packages/core/src/orchestrator-usage.ts` (tipo, id del hecho, validador), `packages/engine/src/journey-usage.ts` (registro append-only en `.valmen/journeys/consumo.jsonl`, lectura, `sesionesDeOrquestador`, `jornadaDeSesion`), exportaciones en ambos `index.ts` y la guarda cruzada en `addAiUsage` (`append.ts`). La guarda inversa usa `sessionNumbersAnywhere`. Prueba primero: `tests/consumo-orquestador.test.ts` observado en rojo antes de implementar. Nota: `append.ts` y `journey-usage.ts` se importan mutuamente solo para funciones, sin efecto al cargar; `tsc` compila.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (o del worktree). Sin requisitos de ambiente ni validaciones manuales.
+- `npx vitest run tests/consumo-orquestador.test.ts` — esperado: 10 pruebas en verde (C1–C10).
+- `npx vitest run tests/consumo-fiable.test.ts` — 8 en verde (C11).
+- `npx vitest run tests/journeys.test.ts` — 4 en verde (C12).
+- `npx vitest run tests/jornada-cerrada.test.ts` — 16 en verde (C13).
+- `npx tsc --build tsconfig.build.json` — sin errores (C14).
 
 ## QA
 
@@ -247,6 +252,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:00:22.439Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:01:53.760Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
