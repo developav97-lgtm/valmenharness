@@ -4,7 +4,7 @@ id: FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129
 title: Evento de consumo del orquestador separado del consumo de los tickets
 type: FEATURE
 module: CORE
-workflow_status: intake
+workflow_status: analyzed
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -45,19 +45,28 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el dato, no el comando. Este ticket define y persiste el evento de consumo de una sesión orquestadora como registro de la jornada —clase propia, sin `ticketId`, con jornada, tramo, referencia de sesión, modelo, entrada, salida, lectura y escritura de caché, fuente y, si no hay números, el motivo `manual:`—, con su validación, su escritura append-only y su lectura por jornada, y garantiza que ninguna suma de consumo por ticket lo incluya. Leer la transcripción en `journey relevo --escribir` y mostrarlo en `journey report` es de FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129, que depende de este.
+- Usuario o rol afectado: el PO que lee el costo de una corrida orquestada y la sesión orquestadora (o la administradora) que cierra un tramo.
+- Comportamiento actual: el registro no tiene dónde guardar el consumo de la sesión orquestadora. Las únicas dos vías de consumo son por ticket: el bloque `## Consumo de IA` (`kind: ai-usage`, `packages/core/src/blocks.ts:426-470`) y las filas `journey-phase-transcript` de `fases.jsonl`, que llevan `ticketId` y el cierre convierte en entradas del ticket (`packages/engine/src/phase-transcripts.ts:27-35`, `:72-85`). Hoy la sesión orquestadora o no se mide o se declararía `manual:` en algún ticket.
+- Comportamiento esperado: el consumo del orquestador queda en la jornada como evento aparte; `ticketValueReport`, el cierre y `transcripcionesDeFase` no lo ven, y una sesión registrada como orquestadora no se puede cargar con números en el `## Consumo de IA` de un ticket (R-CONS-002).
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+Memoria consultada (`buscar_memoria` «consumo del orquestador jornada sesión que sirvió varios tickets manual reparto»): sin antecedente del orquestador. Precedentes citados: BUGFIX-ENGINE-CONSUMO-FIABLE-20261005 (una sesión con números es de un solo ticket, `tickets/2026/BUGFIX-ENGINE-CONSUMO-FIABLE-20261005/ticket.md:46`) e IMPROVEMENT-ENGINE-CONSUMO-SUBAGENTES-POR-TICKET-20261009 (consumo de subagentes por ticket).
+
+- Causa comprobada (con `ruta:línea`): es una capacidad que falta, no un defecto con síntoma.
+  - El historial de jornadas solo admite tres clases: `parseStoredLine` acepta `journey-closed` y `journey.created`/`journey.revised` y lanza «declara una clase de revisión inválida» ante cualquier otra (`packages/engine/src/journeys.ts:375-379`). Una línea nueva en `.valmen/journeys/events.jsonl` rompe `readJourneyLines` (`:187-211`) y con ella `readJourneys` (`:213`), que consumen al menos 12 módulos (ver consumidores). Además `assertRevisionSequence` (`:480-505`) y `isRevision` (`:182-184`) tratan todo lo que no es cierre como revisión.
+  - No hay tipo ni validador para el consumo de una sesión sin ticket: `validateAiUsage` exige `kind: ai-usage` y vive en un bloque de ticket (`packages/core/src/blocks.ts:426-452`); `TokenCounts` separa entrada, escritura y lectura de caché y salida (`packages/engine/src/transcript-usage.ts:15-29`), pero solo lo usa la vía por ticket.
+  - La guarda contra contar dos veces una sesión mira solo bloques de tickets (`sessionNumbersFound`, `packages/engine/src/append.ts:388-410`): no sabe de sesiones orquestadoras, así que nada impide cargar la sesión del orquestador con números a un ticket.
+- Hipótesis pendientes (las decide el plan, con `valmen agent-decision`):
+  - H1, dónde se guarda. (a) Nueva clase en `events.jsonl`: obliga a cambiar `parseStoredLine`, `assertRevisionSequence` y la proyección de `readJourneys`, y un binario anterior (otro worktree o `dist` sin reconstruir) deja de leer todas las jornadas; choca con la restricción de la feature «los registros append-only se leen igual» (`.valmen/features/orquestacion-tramos/feature.md:67`). (b) Archivo propio `.valmen/journeys/consumo.jsonl`: no toca el lector de jornadas, ya es unible al integrar porque `REGISTROS_POR_CARPETA` acepta `^\.valmen\/journeys\/[^/]+\.jsonl$` (`packages/engine/src/worktree-registros.ts:18-21`) y sigue el patrón de `fases.jsonl` (`packages/engine/src/journey-phases.ts:73`). Recomendación conservadora: (b).
+  - H2, identidad del evento. La unión de registros deduplica y renumera solo líneas con `eventId` (`packages/engine/src/worktree-registros.ts:110-140`); una línea sin `eventId` se anexa sin renumerar el cursor. El evento debe llevar `eventId` estable (p. ej. jornada + tramo + sesión) para que repetir el registro del mismo tramo sea idempotente y dos ramas no lo dupliquen.
+  - H3, dónde va el validador. `@valmen/core` es puro y sin disco salvo `fs.ts` (AGENTS.md, «Stack y arquitectura»); la forma y validación del evento encaja en core (como `validateAiUsage`), y la escritura con `MutationLock` y la lectura en engine (como `journeys.ts:152-180`). El módulo del ticket es CORE por eso; confirmarlo en el plan.
+  - H4, guarda cruzada. Extender `sessionNumbersFound` (`packages/engine/src/append.ts:388`) para que también rechace una `session_reference` ya registrada como orquestadora de una jornada; el rechazo inverso (registrar como orquestadora una sesión ya cargada con números en un ticket) también aplica.
+- Consumidores afectados: lectores de `readJourneys` que no deben cambiar —`packages/engine/src/journey-report.ts:287`, `journey-wave.ts:287`, `journey-plan.ts:169,175`, `journey-advance.ts:153,180-181`, `journey-handoff.ts:204`, `journey-selection.ts:73`, `journey-preparation.ts:392`, `journey-roadmap.ts:93`, `plan-approval-batch.ts:71,410`, `packages/cli/src/commands.ts:4475`, `packages/server/src/agentes.ts:533,545`— y `ultimaJornadaDelRegistro` (`journeys.ts:260-286`), que ya salta líneas sin `tickets`. Sumas por ticket que no deben verlo: `ticketValueReport` (`packages/engine/src/value.ts:175`), `transcripcionesDeFase` y `guardarConsumoDeFases` (`packages/engine/src/phase-transcripts.ts:72`, `:107`), `addAiUsage` (`packages/engine/src/append.ts:465`). Consumidor futuro: FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129 (`journey relevo --transcript`, `journey report`).
+- Archivos y flujo investigados: `packages/engine/src/journeys.ts` (completo), `packages/engine/src/transcript-usage.ts:1-60`, `packages/engine/src/phase-transcripts.ts:1-110`, `packages/engine/src/journey-phases.ts:1-75`, `packages/engine/src/worktree-registros.ts:1-140`, `packages/engine/src/append.ts:360-410`, `packages/engine/src/usage.ts:1-200`, `packages/engine/src/journey-report.ts:1-130`, `packages/core/src/blocks.ts:420-470`; spec `.valmen/features/orquestacion-tramos/spec/t4-consumo/spec.md` y `tickets.yaml` (reparto de R-CONS-002). Pruebas vecinas: `tests/journeys.test.ts`, `tests/jornada-cerrada.test.ts`, `tests/consumo-fiable.test.ts`.
+- Riesgos y compatibilidad: con H1(b) los registros existentes no cambian y un binario anterior ignora el archivo nuevo; con H1(a) el riesgo es romper la lectura de todas las jornadas en versiones anteriores. La guarda H4 puede rechazar un `add-ai-usage` que hoy pasa: solo si la sesión ya figura como orquestadora, caso que hoy no existe. Sin cambios en el contrato del ticket (`## Consumo de IA` mantiene sus claves exactas, `blocks.ts:431-447`).
+- Impactos de sync, migración, Docker o despliegue: ninguno (registro local del harness en `.valmen/journeys/`; sin migración de datos existentes, sin contenedores ni despliegue).
 
 ## Plan
 
@@ -152,6 +161,15 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-29",
+    "at": "2026-11-29T15:55:40.089Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
   }
 ]
 ```
