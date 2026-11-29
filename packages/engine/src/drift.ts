@@ -170,7 +170,12 @@ interface Indice {
   readonly archivos: number;
 }
 
-/** Recorre el proyecto una vez y arma el índice. */
+/**
+ * Recorre el proyecto una vez y arma el índice.
+ *
+ * Los contenedores de miembros son las clases y también los objetos, espacios de
+ * nombres y funciones exportados con inicial mayúscula.
+ */
 function indexar(root: string, techo = ARCHIVOS_MAXIMOS): Indice {
   const clases = new Map<string, string[]>();
   const contenido = new Map<string, string[]>();
@@ -221,8 +226,15 @@ function indexar(root: string, techo = ARCHIVOS_MAXIMOS): Indice {
         const declaracion = /\b(?:class|interface|struct|enum|trait)\s+([A-Z]\w*)/.exec(
           linea,
         );
-        if (declaracion !== null) {
-          const nombre = declaracion[1] as string;
+        // Un objeto, espacio de nombres o función exportados también son
+        // contenedores de miembros: `export const Cfg = { load() {} }`.
+        const exportado =
+          /\bexport\s+(?:declare\s+)?(?:const|let|var|namespace|module|function)\s+([A-Z]\w*)/.exec(
+            linea,
+          );
+        for (const encontrada of [declaracion, exportado]) {
+          if (encontrada === null) continue;
+          const nombre = encontrada[1] as string;
           const donde = clases.get(nombre) ?? [];
           if (!donde.includes(relativa)) clases.set(nombre, [...donde, relativa]);
         }
@@ -270,13 +282,13 @@ function fueraDelProyecto(citada: string): boolean {
 /**
  * `true` si el archivo declara ese miembro.
  *
- * Se busca la **declaración**: asignación, `def`, o anotación de tipo. Un nombre
+ * Se busca la **declaración**: asignación, `def`, anotación de tipo o método genérico (`run<T>(`). Un nombre
  * que solo aparece en un comentario o en una cadena no declara nada, y confundir
  * las dos cosas haría que el chequeo aprobara justo lo que tiene que marcar.
  */
 function declara(lineas: readonly string[], miembro: string): boolean {
   const escapado = miembro.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp(`(?:^|[.\\s])${escapado}\\s*(?:=|:|\\(|\\?:)`);
+  const re = new RegExp(`(?:^|[.\\s])${escapado}\\s*(?:<[^>\\n]*>\\s*\\(|=|:|\\(|\\?:)`);
   for (const linea of lineas) {
     const limpia = linea.trim();
     if (limpia.startsWith("#") || limpia.startsWith("//") || limpia.startsWith("*"))
