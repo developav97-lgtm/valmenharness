@@ -42,8 +42,10 @@ const REPO = process.cwd();
  * Subió a 11 500 B el 2026-10-10 con EST-007 a EST-010 en versión compacta (1 001 B
  * medidos; decisión del PO: «A 11 500 B, versión compacta»): son estándares de todo
  * proyecto que use el harness, y un proyecto nuevo solo los recibe si están acá.
+ * Subió a 11 700 B el 2026-11-29 con R-QAC-007, la excepción de la autorización de QA de una
+ * corrida (11 659 B medidos; decisión del PO: «Subir el tope a 11 700 B (Recomendado)»).
  */
-const TOPE_BYTES = 11500;
+const TOPE_BYTES = 11700;
 
 /** Texto sin saltos de línea ni espacios repetidos: se afirma la frase, no dónde corta el renglón. */
 const plano = (texto: string): string => texto.replace(/\s+/g, " ");
@@ -55,7 +57,7 @@ const skill = (id: string): string =>
   plano(readFileSync(join(REPO, "skills", id, "SKILL.md"), "utf8"));
 
 describe("el tope de las plantillas fijas", () => {
-  it("suman 11 500 B o menos, desde 15 464 B", () => {
+  it("suman 11 700 B o menos, desde 15 464 B", () => {
     const bytes = [WORKFLOW_TEMPLATE, INVARIANTS_TEMPLATE, DELIVERY_TEMPLATE]
       .map((plantilla) => Buffer.byteLength(plantilla, "utf8"))
       .reduce((suma, tamano) => suma + tamano, 0);

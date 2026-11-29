@@ -4,7 +4,7 @@ id: SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
 title: delegation grant crea la autorización de QA acotada a la corrida y vence con ella
 type: SECURITY
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -115,6 +115,12 @@ El pedido nombra una «autorización de QA de la corrida» que el código no tie
 - Si excede el tope: no excede el tope (`delivery-budget` 900).
 - Rollback (obligatorio): revertir el commit del ticket en la rama (`git revert`) y correr `valmen sync` para restaurar `AGENTS.md`. Datos: las autorizaciones v2 ya escritas son renglones append-only en `.valmen/qa/authorizations.jsonl` y quedan inertes sin el código que las honra (un lector viejo calcula otro hash y las trata como «revocada», cerrado por defecto); si hace falta apagarlas antes, `valmen qa-authorize revoke --id <QAA-…>`. Nada se borra ni se reescribe.
 
+### Enmienda E-001 (2026-11-29)
+
+- Motivo: La regla reescrita (R-QAC-007) mide 11 659 B y pone en rojo «suman 11 500 B o menos» de tests/plantillas-compactas.test.ts; el PO decidió subir el tope (AskUserQuestion 2026-11-29: «Subir el tope a 11 700 B (Recomendado)»).
+
+Cambio de comportamiento declarado de una prueba existente (segunda): en `tests/plantillas-compactas.test.ts`, `TOPE_BYTES` pasa de 11 500 a 11 700 B y el título de la prueba «suman 11 500 B o menos» pasa a «suman 11 700 B o menos», con una línea en el comentario del tope que cita R-QAC-007, los 11 659 B medidos y la frase del PO «Subir el tope a 11 700 B (Recomendado)» (2026-11-29). No se cambia ninguna otra aserción. (C16)
+
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
      verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
@@ -152,7 +158,7 @@ El pedido nombra una «autorización de QA de la corrida» que el código no tie
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "delegar_corrida no crea autorización" -->
 - [x] C15 (R-QAC-001): las pruebas existentes de autorización de QA, delegación y cierre por política siguen en verde
       <!-- test: npx vitest run tests/autorizacion-qa.test.ts tests/autorizacion-qa-canales.test.ts tests/delegation.test.ts tests/delegation-mcp.test.ts tests/qa-por-politica.test.ts tests/qa-sombra.test.ts -->
-- [ ] C16 (R-QAC-007): la regla de la plantilla cita la excepción de la corrida con su `DEL-…`
+- [x] C16 (R-QAC-007): la regla de la plantilla cita la excepción de la corrida con su `DEL-…`
       <!-- test: npx vitest run tests/plantillas-compactas.test.ts -->
 - [x] C17 (R-QAC-007): `AGENTS.md` refleja la plantilla reescrita sin deriva
       <!-- test: node packages/cli/dist/main.js sync --check -->
@@ -168,6 +174,8 @@ El pedido nombra una «autorización de QA de la corrida» que el código no tie
 Hecho (pasos 1 a 13 del plan): pruebas primero (16 en rojo en `tests/autorizacion-qa-corrida.test.ts`, luego en verde); autorización v2 con `delegation` y `tickets` y hash v2 en `packages/engine/src/qa-authorization.ts`; estado «vencida» al terminar o faltar la delegación (`delegationExists` en `delegation.ts`); `autorizacionQueCubre` con id, riesgo real e impactos, pasados desde `qa-eligibility.ts` y `qa-policy-close.ts`; `grant` del CLI crea la autorización (desatendido solo avisa); `delegar_corrida` avisa que no la crea; `qa-authorize list` muestra `corrida DEL-…`; regla de la plantilla con la excepción y `AGENTS.md` regenerado con `valmen sync`; aserción añadida en `tests/plantillas-compactas.test.ts` (paso 13).
 
 **BLOQUEO (alto): prueba existente en rojo.** `tests/plantillas-compactas.test.ts` > «el tope de las plantillas fijas» > «suman 11 500 B o menos»: «las plantillas pesan 11659 B y el tope es 11500 B». Hipótesis: la excepción de la regla (paso 12) suma unos 170 B y el tope de 11 500 B es una decisión del PO del 2026-10-10 que el plan no previó. No se editó ni se omitió; el paso 13 solo permite añadir la aserción de la excepción. Decide una persona: subir el tope, o acortar otro texto de las plantillas. Mientras tanto C16 queda sin verificar y el ticket sigue en `in_progress`.
+
+**Resuelto (2026-11-29).** El PO eligió «Subir el tope a 11 700 B (Recomendado)» por AskUserQuestion; quedó como Enmienda E-001 del plan (`plan-amend`). `TOPE_BYTES` pasa a 11 700 B con su motivo en el comentario; ninguna otra aserción cambia. `npx vitest run tests/plantillas-compactas.test.ts tests/autorizacion-qa-corrida.test.ts`: 2 archivos, 47 pruebas en verde. C16 verificado.
 
 ## Pruebas
 
@@ -308,6 +316,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:54:46.544Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"La regla reescrita (R-QAC-007) mide 11 659 B y pone en rojo «suman 11 500 B o menos» de tests/plantillas-compactas.test.ts; el PO decidió subir el tope (AskUserQuestion 2026-11-29: «Subir el tope a 11 700 B (Recomendado)»).\",\"fecha\":\"2026-11-29\",\"planHashAnterior\":\"sha256:5f6b834860d147e3ebb7c40939aeb834037a6cf34fc5166c8c60070072e33864\",\"planHash\":\"sha256:dbf079423a5be98897f82b3738ec82b25098db8a3de272f2fcd167d0aeb2d258\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:59:19.994Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Subir el tope a 11 700 B (Recomendado)\",\"planHash\":\"sha256:dbf079423a5be98897f82b3738ec82b25098db8a3de272f2fcd167d0aeb2d258\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:59:20.789Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:59:26.104Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261129-SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129-plan-2, canal cli, decidida 2026-11-29T19:59:26.100Z): PO (AskUserQuestion, 2026-11-29) aprobó la enmienda E-001: «Subir el tope a 11 700 B (Recomendado)». Proposiciones en banda: criterio_08 (0.86), criterio_15 (0.79), criterio_17 (0.895), las mismas que decidió en plan-1."
   }
 ]
 ```
