@@ -201,8 +201,12 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
         esperaAlPo.push({ tipo: "bloqueado", ticket: id, accion: "Decidir cómo se desbloquea." });
     }
     if (base.delegacion !== null) {
-      for (const e of delegationEvents(root, base.delegacion).filter((x) => x.kind === "stop"))
-        esperaAlPo.push({ tipo: "parada", ticket: e.ticketId, accion: e.detail });
+      // Solo la última parada de cada ticket que sigue abierto: la de un ticket cerrado ya se
+      // resolvió, y una parada anterior de un ticket que volvió a pararse quedó superada.
+      const ultima = new Map<string, string>();
+      for (const e of delegationEvents(root, base.delegacion))
+        if (e.kind === "stop" && estados.get(e.ticketId) !== "closed") ultima.set(e.ticketId, e.detail);
+      for (const [ticket, accion] of ultima) esperaAlPo.push({ tipo: "parada", ticket, accion });
     }
 
     // El tramo: el primero del plan con algún ticket sin cerrar; sin plan, 1 de 1.
@@ -273,5 +277,16 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
       aviso,
     };
   });
-  return { features };
+  // Una delegación que nadie terminó no hace «en curso» a una feature ya hecha: con todos sus
+  // tickets cerrados, sin sesiones vivas ni nada que espere al PO, sale del resumen. La de la
+  // jornada vigente se queda siempre.
+  const enCurso = features.filter(
+    (f) =>
+      f.feature === featureDeVigente ||
+      f.aviso !== null ||
+      f.tickets.pendientes + f.tickets.enCurso + f.tickets.awaitingUserTests > 0 ||
+      f.sesiones.length > 0 ||
+      f.esperaAlPo.length > 0,
+  );
+  return { features: enCurso };
 }

@@ -246,6 +246,44 @@ describe("R-RES-002: lo que espera al PO y el consumo", () => {
     expect(espera).toContainEqual(expect.objectContaining({ tipo: "parada", ticket: ids[0] }));
   });
 
+  it("la parada de un ticket ya cerrado no espera al PO", async () => {
+    const ids = montar(2, { 1: "closed", 2: "in_progress" });
+    const d = grantDelegation({
+      paths: entorno.project().paths,
+      feature: SLUG,
+      quote: "Otra",
+      actor: "Juan",
+      now: () => new Date(iso(5)),
+    });
+    appendDelegationEvent(entorno.root, d.id, { kind: "stop", ticketId: ids[0] as string, detail: "BLOCK del plan" });
+    const r = await pedir();
+    const paradas = ((r.body as Resumen).features[0]?.esperaAlPo ?? []).filter((e) => e.tipo === "parada");
+    expect(paradas).toEqual([]);
+  });
+
+  it("de varias paradas del mismo ticket abierto solo espera la última", async () => {
+    const ids = montar(2, { 1: "in_progress" });
+    const d = grantDelegation({
+      paths: entorno.project().paths,
+      feature: SLUG,
+      quote: "Otra",
+      actor: "Juan",
+      now: () => new Date(iso(5)),
+    });
+    appendDelegationEvent(entorno.root, d.id, { kind: "stop", ticketId: ids[0] as string, detail: "Primera" });
+    appendDelegationEvent(entorno.root, d.id, { kind: "stop", ticketId: ids[0] as string, detail: "Segunda" });
+    const r = await pedir();
+    const paradas = ((r.body as Resumen).features[0]?.esperaAlPo ?? []).filter((e) => e.tipo === "parada");
+    expect(paradas).toEqual([expect.objectContaining({ ticket: ids[0], accion: "Segunda" })]);
+  });
+
+  it("una feature con la delegación abierta pero todos sus tickets cerrados no sale en curso", async () => {
+    montar(2, { 1: "closed", 2: "closed" }, { jornada: false });
+    const r = await pedir();
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ features: [] });
+  });
+
   it("C7: trae el consumo medido del tramo y el estimado restante del plan", () => {
     montar(8, { 1: "closed", 2: "closed" });
     registrarConsumoDeOrquestador(
