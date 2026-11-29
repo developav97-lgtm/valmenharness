@@ -61,6 +61,7 @@ import { journeyHandoffCommand } from "./journey-handoff.js";
 import { journeyTestsGuideCommand, journeyTestsResultCommand } from "./journey-guion.js";
 import { journeyReportCommand } from "./journey-report.js";
 import { cleanupCommand } from "./limpieza.js";
+import { worktreePruneCommand } from "./worktree-prune.js";
 import { journeyWorktreeCommand } from "./worktree.js";
 import { approveCommand, closeCommand } from "./ceremony.js";
 import { REAL_GIT, runDelegation } from "./delegation.js";
@@ -391,11 +392,18 @@ Comandos:
                             proyecto la declara en plan-approval-sources. De un solo uso.
   journey clear-stop --project <id> --id <ticket> --actor <nombre>
                             Libera la parada de un ticket: una parada no se reintenta sola.
-  journey worktree create|integrate|remove --id <ID> [--retirar]
+  worktree [--confirm] [--json]
+                            Con el verbo prune (valmen worktree prune): lista los worktrees ya integrados y limpios de .claude/worktrees/ con su
+                            espacio; sin --confirm no quita nada. Conserva el de árbol sucio, el de
+                            sesión viva y el de commits sin integrar. --confirm lo hace la persona:
+                            se niega en una sesión de agente (CLAUDECODE o VALMEN_UNATTENDED).
+  journey worktree create|integrate|remove --id <ID> [--conservar]
                             Crea, integra a la rama base o quita el worktree .claude/worktrees/ticket-<slug>
                             (rama valmen/ticket-<slug>) del ticket, solo desde el checkout principal.
                             La rama base es execution.base-branch de .valmen/config.yaml (main si falta).
-                            integrate --retirar: tras integrar (o si no había nada), lo quita como remove.
+                            integrate retira por defecto el worktree, la rama y el cupo tras integrar
+                            (o si no había nada), como remove; --conservar lo deja. --retirar sigue
+                            admitido y no cambia nada. Un worktree con sesión viva se conserva.
   journey install-trigger --project <id>
                             RETIRADO: ya no hay disparador periódico. Responde con el aviso, sale
                             con 2 y no escribe nada. Usa journey next --wave y journey brief --id.
@@ -1638,6 +1646,9 @@ export function dispatch(options: Options): CommandResult {
 
     case "cleanup":
       return cleanupCommand(paths, options.flags);
+
+    case "worktree":
+      return worktreePruneCommand(paths, rest, options.flags);
 
     case "feature":
       // `feature <sub> [args]` es asíncrono —`decompose` habla con un

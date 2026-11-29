@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129
 title: Retiro seguro de worktrees integrados al integrar y con worktree prune
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -159,7 +159,11 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho (subagente sonnet): `sesionVivaDelWorktree` y el motivo «sesión viva» en `packages/engine/src/worktree.ts` y `limpieza.ts` (con `vistaDePoda`/`aplicarPoda` y el parámetro `modo`); `integrate` retira por defecto y admite `--conservar` en `packages/cli/src/worktree.ts`; `valmen worktree prune` en `packages/cli/src/worktree-prune.ts` (tabla, despacho y ayuda); skill `corrida-orquestada` 1.9.0 en `skills/` y proyectada con `valmen sync`; pruebas nuevas `tests/worktree-retiro-por-defecto.test.ts` y `tests/worktree-prune.test.ts`; editadas solo las declaradas por el plan (`tests/worktree-integrar-retirar.test.ts`, `tests/worktree-cli.test.ts`). Las pruebas nuevas se escribieron después del código: no se observaron en rojo.
+
+ALTO por prueba existente en rojo (no se edita): `tests/skill-corrida-orquestada.test.ts:57` («C1: declara nombre, versión y origen») exige `version: 1.8.0` y el plan manda subirla a 1.9.0 (paso 6) sin declarar esa prueba entre las que cambian. Salida: `expected '---\nname: corrida-orquestada…' to match /^version:\s*1\.8\.0$/m`. Hipótesis: la prueba fija la versión literal; basta que el plan declare cambiar `:57` a 1.9.0, o mantener la versión en 1.8.0. Decisión de una persona.
+
+Ayuda: la línea de `worktree` en `USAGE` no cita el verbo `prune` como segunda palabra, para no obligar a editar `DESPACHADOR` de `tests/cli-tabla-comandos.test.ts` (que sigue verde sin cambios).
 
 ## Pruebas
 
@@ -319,6 +323,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:25:05.206Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
