@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129
 title: Plan de tramos calibrado con fases.jsonl, con duración, costo y --json
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -58,37 +58,57 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código del motor y del CLI y su veredicto cierra `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisiones del agente que el plan aplica: D-001 (el tope sigue en tokens del orquestador, sin calibrar; el costo son tokens de subagentes y USD calibrados por tipo), D-002 (mediana por tipo por línea, por criterio de respaldo), D-003 (qué fila cuenta como dato), D-004 (`--journey <JOR>` opcional escribe `tramos.json`).
+- Modo: harness completo (funcionalidad nueva que toca motor y CLI, parte de la feature orquestacion-tramos).
+- Alcance: R-TRAMO-003 y R-TRAMO-004. Fuera: que el relevo o la vista lean `tramos.json`, la medición del consumo del orquestador (FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129) y cualquier cambio a `armarJornada` o a `armar_jornada`.
+- Pruebas existentes: ninguna cambia de comportamiento. `tests/journey-tramos.test.ts` (prefijo de línea en `:197`, `partirEnTramos` con `tokensPorTicket` en `:58-62`, C14 «sin cambios» en `:267-275`) y `tests/journey-relevo.test.ts` (archivos de la carpeta de la jornada en `:317,323`) se corren sin editar como regresión (C15, C16). No hay versiones de skills fijadas en pruebas que este cambio toque.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/journey-tramos-calibracion.test.ts` con un caso por criterio C1–C14 (la función pura `calibrarPorTipo` con muestras sintéticas, y el comando `journeyPlanCommand` sobre un proyecto de prueba con `fases.jsonl`, tickets medidos con `## Consumo de IA` y `- Tamaño previsto:`, armado como en `tests/journey-tramos.test.ts`), y verlas fallar con `npx vitest run tests/journey-tramos-calibracion.test.ts`. (C1–C14)
+  2. Exportar `lineasPrevistas` de `packages/engine/src/revision-previa.ts:160` sin cambiar su cuerpo. Crear `packages/engine/src/journey-tramos-calibracion.ts` con: `ESTIMACION_POR_DEFECTO = { duracionMsPorLinea: 2000, tokensSubagentesPorLinea: 1000, lineasPorCriterio: 30, lineasPorTicket: 400 }`; `leerMuestrasDeCalibracion(paths, root)` que toma de `leerFases` (`packages/engine/src/journey-phases.ts:131`) las filas `medicion: "medida"` con `duracionMs > 0` (D-003), suma la duración por ticket, lee cada ticket con `readTicket` (`packages/engine/src/tickets.ts:254`) para su `type`, sus líneas (`lineasPrevistas` de `## Plan`), sus criterios (renglones `- [ ]`/`- [x]` de `## Criterios de aceptación`), sus tokens de subagentes (suma de `input_tokens + output_tokens` de las entradas de `## Consumo de IA` con ambos números) y sus USD (suma de `estimated_cost_usd`, solo si ninguna entrada es `null`); y la función pura `calibrarPorTipo(muestras)` que devuelve por tipo la mediana por línea y por criterio de duración, tokens de subagentes y USD, con el número de muestras (D-002); y `estimacionDeTicket(calibracion, { type, estimatedLines, estimatedCriteria })` que usa líneas, si no criterios × razón por criterio, si no `lineasPorTicket`, y marca `calibrado: false` cuando el tipo no tiene muestra (valores por defecto; USD `null`). (C1, C2, C3, C4, C6, C7)
+  3. En `packages/engine/src/journey-tramos.ts`: `Tramo` (`:39-44`) suma `duracionMs`, `tokensSubagentes`, `costeUsd: number | null` y `calibrado`; `partirEnTramos` (`:91-96`) acepta `estimaciones?: ReadonlyMap<string, EstimacionDeTicket>` y suma por tramo (sin la entrada, cero y `calibrado: false`), sin cambiar el empaquetado ni `tokensPorTicket` (D-001); `planDeTramosDeFeature` (`:269-304`) toma `type` del ticket (o del prefijo del id si no hay archivo) y `estimatedLines`/`estimatedCriteria` de `readDecomposition`, calibra con el paso 2 y devuelve también `json`; `renderPlanDeTramos` (`:306-321`) añade tras «Z tokens estimados» la duración («duración ≈ H h M min») y el costo («costo ≈ N tokens de subagentes, USD X | USD sin dato»), una línea «Estimados sin calibración: tramos a, b (tipos sin mediciones: T)» cuando hay, y cambia la última línea por «Tokens del tope: 25000 por ticket, sin calibrar: el consumo del orquestador todavía no se mide.»; `planDeTramosAJson` arma `{ esquema: 1, feature, total, tramos: [{ numero, tickets, olas, tokens, duracionMs, tokensSubagentes, costeUsd, calibrado, sprints }], avisos, calibracion }`; `guardarPlanDeTramos(project, journeyId, json)` valida `JOURNEY_ID_RE` y que la jornada exista con `readJourneys` (como `packages/engine/src/journey-relevo.ts:116-123`) y escribe con `atomicWrite` en `.valmen/journeys/<JOR>/tramos.json`. Exportar el módulo nuevo en `packages/engine/src/index.ts`. (C5, C8, C9, C10, C11, C12, C13, C14)
+  4. En `journeyPlanCommand` (`packages/cli/src/commands.ts:4580-4602`): con `--tramos`, `--json` devuelve el JSON en vez del texto; `--journey <JOR>` guarda `tramos.json` (si la jornada no es válida o no existe, código de esquema y nada escrito) y el texto dice «Plan guardado en .valmen/journeys/<JOR>/tramos.json.»; sin `--journey` no se escribe nada. Añadir `[--json] [--journey <JOR>]` a la línea de `packages/cli/src/main.ts:290`. (C11, C12, C13, C14)
+  5. Verde y regresión: `npx vitest run tests/journey-tramos-calibracion.test.ts`, `npx vitest run tests/journey-tramos.test.ts`, `npx vitest run tests/journey-relevo.test.ts` y `npx tsc -b` sin errores; refactorizar con las pruebas en verde. (C1–C17)
+- Impactos declarados: ninguno; sin sincronización, migración ni contenedores (`sync_impact`, `migration_impact` y `docker_impact` en `false`).
+- Tamaño previsto: unas 560 líneas (230 de producción, 330 de pruebas), 17 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket; `tramos.json` es un archivo derivado que solo existe si se pidió `--journey` y se borra sin perder historial; `fases.jsonl` y los tickets solo se leen.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-TRAMO-003: La estimación DEBE calibrarse con `fases.jsonl` cuando hay datos
-- [ ] R-TRAMO-004: El plan de tramos DEBE listar por tramo sus tickets, su duración y su costo estimados, y DEBERÍA ofrecer `--json`
+- [ ] C1 R-TRAMO-003: con filas medidas de FEATURE en `fases.jsonl`, la duración estimada de un ticket FEATURE es la mediana de milisegundos por línea de la muestra por sus `estimated_lines`
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C2 R-TRAMO-003: con muestra de FEATURE, el costo en tokens de subagentes de un ticket FEATURE es la mediana de entrada más salida por línea por sus `estimated_lines`
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C3 R-TRAMO-003: un ticket sin `estimated_lines` se estima con la razón por criterio por sus `estimated_criteria`
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C4 R-TRAMO-003: con un `fases.jsonl` sin filas de BUGFIX, un ticket BUGFIX se estima con los valores por defecto declarados
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C5 R-TRAMO-003: la salida nombra los tramos que se estimaron sin calibración
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C6 R-TRAMO-003: una fila `journey-phase` declarada con `duracionMs` 0 no cuenta como dato del tipo
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C7 R-TRAMO-003: sin USD en la muestra, el costo en USD del tramo sale `null` en el JSON
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C8 R-TRAMO-003: la salida dice que los tokens del tope son la estimación del orquestador sin calibrar
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C9 R-TRAMO-004: cada línea «Tramo N:» conserva el prefijo «X tickets, Y olas, Z tokens» y muestra la duración estimada
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C10 R-TRAMO-004: cada línea «Tramo N:» muestra el costo estimado
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C11 R-TRAMO-004: `journey plan --tramos --json` imprime un JSON con cada tramo y sus tickets, olas, tokens, duración y costo estimados
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C12 R-TRAMO-004: `journey plan --tramos --journey <JOR>` deja en `.valmen/journeys/<JOR>/tramos.json` el mismo JSON
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C13 R-TRAMO-004: `--journey` con una jornada que no existe sale con el código de esquema
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C14 R-TRAMO-004: `--journey` con una jornada que no existe no escribe `tramos.json`
+  <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
+- [ ] C15 R-TRAMO-004: las pruebas existentes de `journey plan --tramos` pasan sin editarse
+  <!-- test: npx vitest run tests/journey-tramos.test.ts -->
+- [ ] C16 R-TRAMO-004: las pruebas existentes de `journey relevo` pasan sin editarse
+  <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C17 R-TRAMO-004: el monorepo compila sin errores de tipos
+  <!-- test: npx tsc -b -->
 
 ## Puntos
 
@@ -159,6 +179,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:24.672Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Qué tokens calibra R-TRAMO-003 y cuáles cuentan contra el tope de 350 k?\",\"eleccion\":\"El tope sigue midiendo tokens del orquestador por ticket (25 000 por defecto, marcado sin calibrar hasta R-CONS-001); el costo del tramo son los tokens de subagentes (entrada + salida, sin caché leída) y los USD cuando el registro los trae, calibrados por tipo\",\"alternativas\":[\"calibrar el tope con los tokens de subagentes\",\"calibrar el tope con total_tokens incluida la caché\"],\"criterio\":\"El tope protege el contexto del orquestador y los tokens de subagentes (120 k-190 k por fase) dejarían un ticket por tramo; el consumo del orquestador aún no se mide\",\"fuente\":\".valmen/features/orquestacion-tramos/feature.md:14; docs/propuesta-orquestacion-tramos-20261129.md:96; packages/engine/src/journey-phases.ts:33-61\",\"reversion\":\"Cambiar en estimacionDeTicket la fuente de los tokens del tope; sin datos persistidos que migrar\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:25.221Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Cómo se calibra por línea y por criterio?\",\"eleccion\":\"Mediana por tipo del valor medido dividido por las líneas previstas del ticket medido, aplicada a estimated_lines; sin líneas, la razón por criterio aplicada a estimated_criteria; sin ninguno, 400 líneas por defecto\",\"alternativas\":[\"regresión lineal sobre líneas y criterios\",\"media aritmética\"],\"criterio\":\"La mediana ya es el estimador por tipo del motor y aguanta muestras chicas y valores extremos\",\"fuente\":\"packages/engine/src/budget.ts:262-277; packages/core/src/feature.ts:211-215\",\"reversion\":\"Reemplazar la función pura calibrarPorTipo; las pruebas fijan el contrato\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:25.717Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Cuándo hay datos de un tipo en fases.jsonl?\",\"eleccion\":\"Hay datos si al menos un ticket de ese tipo, con archivo en el registro y líneas o criterios declarados, tiene una fila journey-phase con medicion medida y duracionMs mayor que cero\",\"alternativas\":[\"contar también las filas declaradas\",\"exigir un mínimo de muestras\"],\"criterio\":\"Una fila declarada trae duracionMs 0 y no mide nada; exigir mínimo dejaría todo sin calibrar con 24 filas medidas\",\"fuente\":\"packages/engine/src/journey-phases.ts:50,58; .valmen/journeys/fases.jsonl\",\"reversion\":\"Ajustar el filtro de la muestra en leerMuestrasDeCalibracion\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:26.202Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿De qué jornada es <JOR> en .valmen/journeys/<JOR>/tramos.json y cuándo se escribe?\",\"eleccion\":\"Bandera opcional --journey <JOR> de journey plan --tramos: solo con ella se escribe tramos.json en esa jornada ya existente; sin ella la vista previa no escribe nada\",\"alternativas\":[\"escribir siempre en la jornada del día\",\"crear una jornada nueva al planear\"],\"criterio\":\"La prueba C14 existente exige que --tramos deje el proyecto sin cambios y el plan se hace antes de que exista la jornada\",\"fuente\":\"tests/journey-tramos.test.ts:267-275; packages/engine/src/journey-relevo.ts:116-123,150-151\",\"reversion\":\"Quitar la bandera --journey; tramos.json es derivado y se borra sin perder historial\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:18.891Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
