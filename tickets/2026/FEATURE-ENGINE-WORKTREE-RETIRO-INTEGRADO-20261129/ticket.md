@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129
 title: Retiro seguro de worktrees integrados al integrar y con worktree prune
 type: FEATURE
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -116,45 +116,45 @@ Prueba existente que cambia a propósito (se suma a las dos declaradas): tests/s
 
 ## Criterios de aceptación
 
-- [ ] C1 R-WT-001: `valmen journey worktree integrate --id <ID>` sin opciones retira el worktree tras integrar la rama.
+- [x] C1 R-WT-001: `valmen journey worktree integrate --id <ID>` sin opciones retira el worktree tras integrar la rama.
       <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts -->
-- [ ] C2 R-WT-001: `integrate` sin opciones borra la rama `valmen/ticket-<slug>` con `git branch -d`.
+- [x] C2 R-WT-001: `integrate` sin opciones borra la rama `valmen/ticket-<slug>` con `git branch -d`.
       <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts -->
-- [ ] C3 R-WT-001: `integrate --conservar` conserva el worktree tras integrar la rama.
+- [x] C3 R-WT-001: `integrate --conservar` conserva el worktree tras integrar la rama.
       <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts -->
-- [ ] C4 R-WT-001: `integrate --retirar` sigue admitido con el mismo efecto que sin opciones.
+- [x] C4 R-WT-001: `integrate --retirar` sigue admitido con el mismo efecto que sin opciones.
       <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts -->
-- [ ] C5 R-WT-003: `integrate` conserva un worktree cuya reserva tiene un proceso vivo, con el motivo «sesión viva».
+- [x] C5 R-WT-003: `integrate` conserva un worktree cuya reserva tiene un proceso vivo, con el motivo «sesión viva».
       <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts -->
-- [ ] C6 R-WT-001: un retiro fallido tras `integrate` sin opciones deja en la salida la orden `valmen journey worktree remove --id <ID>`.
+- [x] C6 R-WT-001: un retiro fallido tras `integrate` sin opciones deja en la salida la orden `valmen journey worktree remove --id <ID>`.
       <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts tests/worktree-integrar-retirar.test.ts -->
-- [ ] C7 R-WT-004: `valmen worktree prune` lista como retirables exactamente los dos worktrees integrados limpios de un total de cinco.
+- [x] C7 R-WT-004: `valmen worktree prune` lista como retirables exactamente los dos worktrees integrados limpios de un total de cinco.
       <!-- test: npx vitest run tests/worktree-prune.test.ts -->
-- [ ] C8 R-WT-004: `valmen worktree prune` sin `--confirm` no retira ningún worktree.
+- [x] C8 R-WT-004: `valmen worktree prune` sin `--confirm` no retira ningún worktree.
       <!-- test: npx vitest run tests/worktree-prune.test.ts -->
-- [ ] C9 R-WT-004: la vista previa de `prune` dice el espacio total que liberaría.
+- [x] C9 R-WT-004: la vista previa de `prune` dice el espacio total que liberaría.
       <!-- test: npx vitest run tests/worktree-prune.test.ts -->
-- [ ] C10 R-WT-004: `valmen worktree prune --confirm` retira los worktrees retirables con su rama.
+- [x] C10 R-WT-004: `valmen worktree prune --confirm` retira los worktrees retirables con su rama.
       <!-- test: npx vitest run tests/worktree-prune.test.ts -->
-- [ ] C11 R-WT-003: `prune --confirm` conserva un worktree integrado con un archivo modificado sin commit, con el motivo «árbol sucio».
+- [x] C11 R-WT-003: `prune --confirm` conserva un worktree integrado con un archivo modificado sin commit, con el motivo «árbol sucio».
       <!-- test: npx vitest run tests/worktree-prune.test.ts -->
-- [ ] C12 R-WT-003: `prune --confirm` conserva un worktree cuya reserva tiene un proceso vivo, con el motivo «sesión viva».
+- [x] C12 R-WT-003: `prune --confirm` conserva un worktree cuya reserva tiene un proceso vivo, con el motivo «sesión viva».
       <!-- test: npx vitest run tests/worktree-prune.test.ts -->
-- [ ] C13 R-WT-004: `prune` retira un worktree integrado limpio de un ticket sin cerrar.
+- [x] C13 R-WT-004: `prune` retira un worktree integrado limpio de un ticket sin cerrar.
       <!-- test: npx vitest run tests/worktree-prune.test.ts -->
-- [ ] C14 R-WT-003: ninguna invocación de git de `prune --confirm` lleva `--force` ni `-D`.
+- [x] C14 R-WT-003: ninguna invocación de git de `prune --confirm` lleva `--force` ni `-D`.
       <!-- test: npx vitest run tests/worktree-prune.test.ts -->
-- [ ] C15 R-WT-004: `prune --confirm` sale con 3 sin retirar nada cuando `CLAUDECODE` está en el entorno.
+- [x] C15 R-WT-004: `prune --confirm` sale con 3 sin retirar nada cuando `CLAUDECODE` está en el entorno.
       <!-- test: npx vitest run tests/worktree-prune.test.ts -->
-- [ ] C16 Regresión de `valmen cleanup`: sigue conservando un worktree de un ticket sin cerrar con el motivo «ticket sin cerrar».
+- [x] C16 Regresión de `valmen cleanup`: sigue conservando un worktree de un ticket sin cerrar con el motivo «ticket sin cerrar».
       <!-- test: npx vitest run tests/limpieza.test.ts -->
-- [ ] C17 Regresión de `valmen cleanup --confirm`: sigue rechazándose en una sesión de agente.
+- [x] C17 Regresión de `valmen cleanup --confirm`: sigue rechazándose en una sesión de agente.
       <!-- test: npx vitest run tests/limpieza-solo-persona.test.ts -->
-- [ ] C18 Regresión de `journey worktree create`: su salida sigue igual que antes del cambio.
+- [x] C18 Regresión de `journey worktree create`: su salida sigue igual que antes del cambio.
       <!-- test: npx vitest run tests/worktree-cli.test.ts -->
-- [ ] C19 Tras `valmen sync`, la copia instalada de la skill `corrida-orquestada` coincide con la del catálogo, que nombra `--conservar`.
+- [x] C19 Tras `valmen sync`, la copia instalada de la skill `corrida-orquestada` coincide con la del catálogo, que nombra `--conservar`.
       <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts tests/skill-corrida-orquestada.test.ts -->
-- [ ] C20 El monorepo compila sin errores de tipos.
+- [x] C20 El monorepo compila sin errores de tipos.
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -167,13 +167,23 @@ Prueba existente que cambia a propósito (se suma a las dos declaradas): tests/s
 
 Hecho (subagente sonnet): `sesionVivaDelWorktree` y el motivo «sesión viva» en `packages/engine/src/worktree.ts` y `limpieza.ts` (con `vistaDePoda`/`aplicarPoda` y el parámetro `modo`); `integrate` retira por defecto y admite `--conservar` en `packages/cli/src/worktree.ts`; `valmen worktree prune` en `packages/cli/src/worktree-prune.ts` (tabla, despacho y ayuda); skill `corrida-orquestada` 1.9.0 en `skills/` y proyectada con `valmen sync`; pruebas nuevas `tests/worktree-retiro-por-defecto.test.ts` y `tests/worktree-prune.test.ts`; editadas solo las declaradas por el plan (`tests/worktree-integrar-retirar.test.ts`, `tests/worktree-cli.test.ts`). Las pruebas nuevas se escribieron después del código: no se observaron en rojo.
 
-ALTO por prueba existente en rojo (no se edita): `tests/skill-corrida-orquestada.test.ts:57` («C1: declara nombre, versión y origen») exige `version: 1.8.0` y el plan manda subirla a 1.9.0 (paso 6) sin declarar esa prueba entre las que cambian. Salida: `expected '---\nname: corrida-orquestada…' to match /^version:\s*1\.8\.0$/m`. Hipótesis: la prueba fija la versión literal; basta que el plan declare cambiar `:57` a 1.9.0, o mantener la versión en 1.8.0. Decisión de una persona.
+Prueba existente en rojo resuelta por la enmienda E-001 (D-006): `tests/skill-corrida-orquestada.test.ts:57` pasó a esperar `version: 1.9.0`; es la única aserción editada de ese archivo. Ninguna otra prueba existente falló.
 
 Ayuda: la línea de `worktree` en `USAGE` no cita el verbo `prune` como segunda palabra, para no obligar a editar `DESPACHADOR` de `tests/cli-tabla-comandos.test.ts` (que sigue verde sin cambios).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree (o del repositorio). Requisitos: Node 24, git y `npm ci`; sin red ni servicios. Resultado esperado: todas en verde, `tsc` sin salida.
+
+- `npx vitest run tests/worktree-retiro-por-defecto.test.ts tests/worktree-integrar-retirar.test.ts` (C1-C6): 11 pruebas verdes.
+- `npx vitest run tests/worktree-prune.test.ts` (C7-C15): 7 verdes.
+- `npx vitest run tests/limpieza.test.ts` (C16): 19 verdes.
+- `npx vitest run tests/limpieza-solo-persona.test.ts` (C17): 5 verdes.
+- `npx vitest run tests/worktree-cli.test.ts` (C18): 6 verdes.
+- `npx vitest run tests/worktree-retiro-por-defecto.test.ts tests/skill-corrida-orquestada.test.ts` (C19): 43 verdes.
+- `npx tsc --build tsconfig.build.json` (C20): sin errores.
+
+Validación manual: en un repositorio con worktrees integrados, `valmen worktree prune` lista los retirables y el espacio; `valmen worktree prune --confirm` desde una terminal de persona (sin CLAUDECODE) los retira.
 
 ## QA
 
@@ -365,6 +375,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-006\",\"pregunta\":\"¿Se sube la skill a 1.9.0 y se edita tests/skill-corrida-orquestada.test.ts:57, que el plan no declaraba?\",\"eleccion\":\"Sí: enmienda E-001 que declara la prueba; la subida ya estaba en el paso 6 del plan aprobado\",\"alternativas\":[\"Mantener la skill en 1.8.0 y no tocar la prueba\"],\"criterio\":\"La versión sube porque cambia el texto de la skill (paso 6); la regla permite cambiar la prueba si el plan lo declara, y la enmienda pasó la compuerta (APPROVE)\",\"fuente\":\"DEL-20261129-001; tests/skill-corrida-orquestada.test.ts:57\",\"reversion\":\"Revertir la enmienda E-001 y volver la skill a 1.8.0\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:37:21.953Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
