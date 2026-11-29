@@ -175,6 +175,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:52:27.716Z",
+    "action": "analysis-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"quote\":\"El diagnóstico identifica una causa concreta y verificable con referencias ruta:línea. Es una funcionalidad ausente: ni `relevo --escribir` ni `journey handoff` tienen código de retiro. Las incertidumbres se separan como hipótesis para el plan y no debilitan la causa.\",\"planHash\":\"sha256:427a8846fa19ac9cd212aced044ceb82b91286f266997afe1ada4a979c414aa8\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"reviewerModel\":\"claude-sonnet-5-5\",\"stage\":\"analysis\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129-analysis-1\",\"receiptStateHash\":\"sha256:01475c38304e9961d1a41a8f6bf90b185a13b1be713b2c2ac156dec767b563db\"}"
   }
 ]
 ```
