@@ -4,7 +4,7 @@ id: SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129
 title: Token de escritura remota mostrado una vez y sin guardarse en disco
 type: SECURITY
 module: SERVICES
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -140,7 +140,24 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "El token pegado en el panel queda en disco por WebKit",
+    "status": "open",
+    "severity": "high",
+    "actual": "WebPanel.swift:261 crea el navegador con WKWebView(), que usa el almacén persistente por defecto; con acceso remoto, el token que se pega en la primera escritura queda en localStorage («valmen.token», index.html:5312) dentro de ~/Library/WebKit",
+    "expected": "El panel usa WKWebsiteDataStore.nonPersistent(), así que nada de la sesión web del panel llega a disco; «Ver en Mission Control» en el navegador del sistema queda declarado como riesgo en el ticket",
+    "evidence": [],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -168,10 +185,36 @@ Validaciones manuales (el PO, tras `npm run build` del CLI y compilar la app en 
 - Sin acceso remoto: ningún aviso (C18) y el entorno no lleva `VALMEN_TOKEN` (C17).
 Requisitos: Tailscale conectado, Xcode, CLI reconstruido.
 
+- Resultado del PO: falló — «Corregir ahora (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:d138fd69174a6a7ffe56f65a836f27d17854ec7f7446060969b1813fbd21bcb6",
+    "environment": "revisión final (Opus) sobre main e1e77065 y app ValmenServices",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "El token pegado en el panel de la Mac persiste en ~/Library/WebKit (POINT-001): WebPanel.swift:261"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -185,6 +228,19 @@ Requisitos: Tailscale conectado, Xcode, CLI reconstruido.
     "description": "Suite del sprint S2 de vista-corrida en verde: `npx vitest run`",
     "reference": "commit:2eb027bc94415a0dab8d95473bea46b240c7d608",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-29",
+    "kind": "x-revision-final",
+    "description": "Revisión final (Opus) sobre main e1e77065: hallazgo importante, el token pegado en el panel persiste en ~/Library/WebKit (WebPanel.swift:261, POINT-001); 38/38 y 217/217 en verde",
+    "reference": "commit:e1e77065dd1ff76cba7e119112c06b8c5bc115bb",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/serve-salida.ts",
+      "packages/cli/src/main.ts",
+      "tests/serve-salida-token.test.ts"
+    ]
   }
 ]
 ```
@@ -322,6 +378,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:10:25.580Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:10:29.064Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:10:29.404Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:11:00.713Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:11:01.554Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:11:02.249Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:11:02.914Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:11:03.596Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
   }
 ]
 ```
