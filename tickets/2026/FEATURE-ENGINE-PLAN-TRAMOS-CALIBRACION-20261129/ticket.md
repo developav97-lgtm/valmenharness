@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129
 title: Plan de tramos calibrado con fases.jsonl, con duración, costo y --json
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -75,37 +75,37 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1 R-TRAMO-003: con filas medidas de FEATURE en `fases.jsonl`, la duración estimada de un ticket FEATURE es la mediana de milisegundos por línea de la muestra por sus `estimated_lines`
+- [x] C1 R-TRAMO-003: con filas medidas de FEATURE en `fases.jsonl`, la duración estimada de un ticket FEATURE es la mediana de milisegundos por línea de la muestra por sus `estimated_lines`
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C2 R-TRAMO-003: con muestra de FEATURE, el costo en tokens de subagentes de un ticket FEATURE es la mediana de entrada más salida por línea por sus `estimated_lines`
+- [x] C2 R-TRAMO-003: con muestra de FEATURE, el costo en tokens de subagentes de un ticket FEATURE es la mediana de entrada más salida por línea por sus `estimated_lines`
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C3 R-TRAMO-003: un ticket sin `estimated_lines` se estima con la razón por criterio por sus `estimated_criteria`
+- [x] C3 R-TRAMO-003: un ticket sin `estimated_lines` se estima con la razón por criterio por sus `estimated_criteria`
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C4 R-TRAMO-003: con un `fases.jsonl` sin filas de BUGFIX, un ticket BUGFIX se estima con los valores por defecto declarados
+- [x] C4 R-TRAMO-003: con un `fases.jsonl` sin filas de BUGFIX, un ticket BUGFIX se estima con los valores por defecto declarados
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C5 R-TRAMO-003: la salida nombra los tramos que se estimaron sin calibración
+- [x] C5 R-TRAMO-003: la salida nombra los tramos que se estimaron sin calibración
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C6 R-TRAMO-003: una fila `journey-phase` declarada con `duracionMs` 0 no cuenta como dato del tipo
+- [x] C6 R-TRAMO-003: una fila `journey-phase` declarada con `duracionMs` 0 no cuenta como dato del tipo
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C7 R-TRAMO-003: sin USD en la muestra, el costo en USD del tramo sale `null` en el JSON
+- [x] C7 R-TRAMO-003: sin USD en la muestra, el costo en USD del tramo sale `null` en el JSON
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C8 R-TRAMO-003: la salida dice que los tokens del tope son la estimación del orquestador sin calibrar
+- [x] C8 R-TRAMO-003: la salida dice que los tokens del tope son la estimación del orquestador sin calibrar
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C9 R-TRAMO-004: cada línea «Tramo N:» conserva el prefijo «X tickets, Y olas, Z tokens» y muestra la duración estimada
+- [x] C9 R-TRAMO-004: cada línea «Tramo N:» conserva el prefijo «X tickets, Y olas, Z tokens» y muestra la duración estimada
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C10 R-TRAMO-004: cada línea «Tramo N:» muestra el costo estimado
+- [x] C10 R-TRAMO-004: cada línea «Tramo N:» muestra el costo estimado
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C11 R-TRAMO-004: `journey plan --tramos --json` imprime un JSON con cada tramo y sus tickets, olas, tokens, duración y costo estimados
+- [x] C11 R-TRAMO-004: `journey plan --tramos --json` imprime un JSON con cada tramo y sus tickets, olas, tokens, duración y costo estimados
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C12 R-TRAMO-004: `journey plan --tramos --journey <JOR>` deja en `.valmen/journeys/<JOR>/tramos.json` el mismo JSON
+- [x] C12 R-TRAMO-004: `journey plan --tramos --journey <JOR>` deja en `.valmen/journeys/<JOR>/tramos.json` el mismo JSON
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C13 R-TRAMO-004: `--journey` con una jornada que no existe sale con el código de esquema
+- [x] C13 R-TRAMO-004: `--journey` con una jornada que no existe sale con el código de esquema
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C14 R-TRAMO-004: `--journey` con una jornada que no existe no escribe `tramos.json`
+- [x] C14 R-TRAMO-004: `--journey` con una jornada que no existe no escribe `tramos.json`
   <!-- test: npx vitest run tests/journey-tramos-calibracion.test.ts -->
-- [ ] C15 R-TRAMO-004: las pruebas existentes de `journey plan --tramos` pasan sin editarse
+- [x] C15 R-TRAMO-004: las pruebas existentes de `journey plan --tramos` pasan sin editarse
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C16 R-TRAMO-004: las pruebas existentes de `journey relevo` pasan sin editarse
+- [x] C16 R-TRAMO-004: las pruebas existentes de `journey relevo` pasan sin editarse
   <!-- test: npx vitest run tests/journey-relevo.test.ts -->
 - [ ] C17 R-TRAMO-004: el monorepo compila sin errores de tipos
   <!-- test: npx tsc -b -->
@@ -118,11 +118,21 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado: pruebas primero en rojo (`tests/journey-tramos-calibracion.test.ts`, 14 en rojo), luego verde.
+- `packages/engine/src/journey-tramos-calibracion.ts` (nuevo): `ESTIMACION_POR_DEFECTO`, `leerMuestrasDeCalibracion` (filas `medida` con `duracionMs > 0`, D-003), `calibrarPorTipo` (mediana por línea y por criterio, D-002) y `estimacionDeTicket`.
+- `packages/engine/src/journey-tramos.ts`: `Tramo` suma duración, tokens de subagentes, USD y `calibrado`; `planDeTramosDeFeature` calibra y devuelve `json`; render con duración, costo, tramos sin calibración y la línea del tope; `planDeTramosAJson` y `guardarPlanDeTramos` (D-004). El empaquetado y `tokensPorTicket` no cambian (D-001).
+- `packages/engine/src/revision-previa.ts`: `lineasPrevistas` exportada sin cambiar su cuerpo. `packages/engine/src/index.ts` exporta el módulo nuevo.
+- `packages/cli/src/commands.ts` y `main.ts`: `journey plan --tramos` acepta `--json` y `--journey <JOR>` (`main.ts` reformateado con prettier, reflujo de líneas ajeno al cambio).
+- Hallazgo: `npx tsc -b` falla por errores que ya existían en otras pruebas (`tests/comando-unico-ngtest.test.ts`, `tests/gate-reuso-arbol.test.ts`, `tests/journey-relevo.test.ts`, `tests/verificador-pantallas.test.ts`); el código del cambio y su prueba compilan sin errores, así que C17 queda sin marcar.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Sin requisitos de ambiente.
+- `npx vitest run tests/journey-tramos-calibracion.test.ts` — esperado: 15 pruebas en verde.
+- `npx vitest run tests/journey-tramos.test.ts` y `npx vitest run tests/journey-relevo.test.ts` — esperado: en verde sin editarlas.
+- `npx vitest run tests/formato-prettier.test.ts` — esperado: en verde.
+- `npx tsc -b` — esperado: sin errores; hoy falla solo por los errores previos de otras pruebas listados arriba.
+- Manual: `node packages/cli/dist/main.js journey plan --project <id> --feature <slug> --tramos --json` imprime el plan; con `--journey <JOR>` deja `.valmen/journeys/<JOR>/tramos.json`.
 
 ## QA
 
@@ -251,6 +261,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:55:52.992Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```

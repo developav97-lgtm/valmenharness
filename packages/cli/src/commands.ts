@@ -119,6 +119,7 @@ import {
   leerAutorizaciones,
   revocarAutorizacion,
   armarJornada,
+  guardarPlanDeTramos,
   planDeTramosDeFeature,
   type OpcionesDelRelevo,
   escribirRelevo,
@@ -4592,13 +4593,25 @@ export function journeyPlanCommand(
       ] as const) {
         const crudo = flags[bandera];
         if (crudo === undefined) continue;
-        const numero = typeof crudo === "string" && /^\d+$/.test(crudo) ? Number(crudo) : NaN;
+        const numero =
+          typeof crudo === "string" && /^\d+$/.test(crudo) ? Number(crudo) : NaN;
         if (!Number.isSafeInteger(numero) || numero < 1)
           return error(`--${bandera} debe ser un entero positivo.`, EXIT_SCHEMA);
         topes[clave] = numero;
       }
-      const { tope: concurrencia } = topeDeLaOla({ root: project.root, memoriaTotal: totalmem() });
-      return ok(planDeTramosDeFeature(project, slug, { topes, concurrencia }).texto);
+      const { tope: concurrencia } = topeDeLaOla({
+        root: project.root,
+        memoriaTotal: totalmem(),
+      });
+      const plan = planDeTramosDeFeature(project, slug, { topes, concurrencia });
+      const jornada = texto("journey");
+      if (jornada !== undefined) guardarPlanDeTramos(project, jornada, plan.json);
+      if (flags["json"] !== undefined) return ok(`${JSON.stringify(plan.json, null, 2)}\n`);
+      return ok(
+        jornada === undefined
+          ? plan.texto
+          : `${plan.texto}Plan guardado en .valmen/journeys/${jornada}/tramos.json.\n`,
+      );
     }
     const destino = texto("to") ?? "";
     const tickets = texto("tickets");
@@ -4664,11 +4677,15 @@ export function journeyRelevoCommand(
   opciones: OpcionesDelRelevo & { readonly home?: string; readonly root?: string } = {},
 ): CommandResult {
   const jornada = typeof flags["journey"] === "string" ? flags["journey"] : undefined;
-  if (jornada === undefined) return error("journey relevo requiere --journey <id>.", EXIT_SCHEMA);
+  if (jornada === undefined)
+    return error("journey relevo requiere --journey <id>.", EXIT_SCHEMA);
   const escribir = flags["escribir"] === true;
   const leer = flags["leer"] === true;
   if (escribir === leer)
-    return error("journey relevo requiere exactamente una de --escribir o --leer.", EXIT_SCHEMA);
+    return error(
+      "journey relevo requiere exactamente una de --escribir o --leer.",
+      EXIT_SCHEMA,
+    );
   let tramo: number | undefined;
   if (flags["tramo"] !== undefined) {
     const crudo = flags["tramo"];
@@ -4676,12 +4693,17 @@ export function journeyRelevoCommand(
     if (!Number.isSafeInteger(tramo) || tramo < 1)
       return error("--tramo debe ser un entero positivo.", EXIT_SCHEMA);
     if (leer)
-      return error("--tramo solo va con --escribir: --leer toma el último tramo escrito.", EXIT_SCHEMA);
+      return error(
+        "--tramo solo va con --escribir: --leer toma el último tramo escrito.",
+        EXIT_SCHEMA,
+      );
   }
   try {
     const project = proyectoDeLaOla(flags, opciones);
     if (leer) {
-      const brief = withAccessMode("ask", () => leerRelevo({ project, journeyId: jornada }));
+      const brief = withAccessMode("ask", () =>
+        leerRelevo({ project, journeyId: jornada }),
+      );
       return ok(brief.texto);
     }
     const r = escribirRelevo({
@@ -4690,7 +4712,9 @@ export function journeyRelevoCommand(
       ...(tramo === undefined ? {} : { tramo }),
       ...(opciones.git === undefined ? {} : { git: opciones.git }),
       ...(opciones.topes === undefined ? {} : { topes: opciones.topes }),
-      ...(opciones.concurrencia === undefined ? {} : { concurrencia: opciones.concurrencia }),
+      ...(opciones.concurrencia === undefined
+        ? {}
+        : { concurrencia: opciones.concurrencia }),
       ...(opciones.ahora === undefined ? {} : { ahora: opciones.ahora }),
     });
     return ok(`Relevo del tramo ${r.tramo} escrito en ${r.json} y ${r.md}.\n`);

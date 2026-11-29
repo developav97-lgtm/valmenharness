@@ -157,7 +157,7 @@ function textoDeLaLinea(plan: string, etiqueta: RegExp): string | null {
  * Las líneas que el plan declara en `- Tamaño previsto:` (la mayor de las «N líneas»).
  * `null` sin la línea; `NaN` con la línea pero sin un número de líneas.
  */
-function lineasPrevistas(plan: string): number | null {
+export function lineasPrevistas(plan: string): number | null {
   const texto = textoDeLaLinea(plan, /^-\s+tama[ñn]o previsto\b/i);
   if (texto === null) return null;
   const cantidades = [

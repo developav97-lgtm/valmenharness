@@ -6,15 +6,32 @@
  * mismo archivo. `partirEnTramos` es pura; `planDeTramosDeFeature` la alimenta con el registro y
  * no escribe nada.
  */
-import { EXIT_INVARIANT, fail, parseTicket } from "@valmen/core";
+import { join } from "node:path";
+
+import {
+  EXIT_INVARIANT,
+  EXIT_SCHEMA,
+  TicketError,
+  atomicWrite,
+  fail,
+  parseTicket,
+} from "@valmen/core";
 
 import { ordenDelGrafo } from "./delegation.js";
 import { findTicket } from "./discovery.js";
+import { JOURNEY_ID_RE, readJourneys } from "./journeys.js";
+import {
+  type Calibracion,
+  type EstimacionDeTicket,
+  calibrarPorTipo,
+  estimacionDeTicket,
+  leerMuestrasDeCalibracion,
+} from "./journey-tramos-calibracion.js";
 import { readDecomposition } from "./materialize.js";
 import { declaredFunctionalFiles } from "./references.js";
 import { type AuthorizedProject } from "./project-resolution.js";
 
-/** Estimación sin calibrar: la calibración con `fases.jsonl` es de otro ticket. */
+/** El tope sigue en tokens del orquestador, sin calibrar: su medición es de otro ticket (D-001). */
 export const TOKENS_POR_TICKET_POR_DEFECTO = 25000;
 
 export interface TopesDeTramo {
@@ -41,6 +58,13 @@ export interface Tramo {
   readonly olas: number;
   readonly tokens: number;
   readonly sprints: readonly string[];
+  /** Estimaciones calibradas de los subagentes (R-TRAMO-003). */
+  readonly duracionMs: number;
+  readonly tokensSubagentes: number;
+  /** `null` si algún ticket del tramo no tiene USD calibrado. */
+  readonly costeUsd: number | null;
+  /** `true` si todos los tickets del tramo se estimaron con muestras de su tipo. */
+  readonly calibrado: boolean;
 }
 
 export interface ParticionEnTramos {
@@ -67,7 +91,8 @@ function olasDe(
     if (previo !== undefined) return previo;
     nivel.set(id, 0); // corta un ciclo imposible: los ciclos ya están fundidos en un nodo
     let n = 0;
-    for (const d of dependencias.get(id) ?? []) if (dentro.has(d)) n = Math.max(n, calcular(d) + 1);
+    for (const d of dependencias.get(id) ?? [])
+      if (dentro.has(d)) n = Math.max(n, calcular(d) + 1);
     nivel.set(id, n);
     return n;
   };
@@ -77,7 +102,8 @@ function olasDe(
     porNivel.set(n, (porNivel.get(n) ?? 0) + 1);
   }
   let olas = 0;
-  for (const cuantos of porNivel.values()) olas += Math.ceil(cuantos / Math.max(1, concurrencia));
+  for (const cuantos of porNivel.values())
+    olas += Math.ceil(cuantos / Math.max(1, concurrencia));
   return olas;
 }
 
@@ -93,8 +119,9 @@ export function partirEnTramos(request: {
   readonly topes: TopesDeTramo;
   readonly concurrencia: number;
   readonly tokensPorTicket: number;
+  readonly estimaciones?: ReadonlyMap<string, EstimacionDeTicket>;
 }): ParticionEnTramos {
-  const { tickets, topes, concurrencia, tokensPorTicket } = request;
+  const { tickets, topes, concurrencia, tokensPorTicket, estimaciones } = request;
   const orden = new Map(tickets.map((t, i) => [t.id, i]));
   const sprintDe = new Map(tickets.map((t) => [t.id, t.sprint]));
   const dependencias = new Map(
@@ -168,7 +195,8 @@ export function partirEnTramos(request: {
   for (const r of raices) if (!indice.has(r)) visitar(r);
 
   const miembros = new Map<string, string[]>();
-  for (const t of tickets) miembros.set(raiz(t.id), [...(miembros.get(raiz(t.id)) ?? []), t.id]);
+  for (const t of tickets)
+    miembros.set(raiz(t.id), [...(miembros.get(raiz(t.id)) ?? []), t.id]);
   const nodos: Nodo[] = [...miembros.entries()].map(([r, ids]) => ({
     clave: orden.get(r) as number,
     sprint: sprintDe.get(r) as string,
@@ -192,10 +220,12 @@ export function partirEnTramos(request: {
   const puestos = new Set<Nodo>();
   while (ordenados.length < nodos.length) {
     const listos = nodos.filter(
-      (n) => !puestos.has(n) && [...(previos.get(n) as Set<Nodo>)].every((p) => puestos.has(p)),
+      (n) =>
+        !puestos.has(n) && [...(previos.get(n) as Set<Nodo>)].every((p) => puestos.has(p)),
     );
     const siguiente = listos.sort((a, b) => a.clave - b.clave)[0];
-    if (siguiente === undefined) fail("El grafo de tramos tiene un ciclo sin fundir.", EXIT_INVARIANT);
+    if (siguiente === undefined)
+      fail("El grafo de tramos tiene un ciclo sin fundir.", EXIT_INVARIANT);
     ordenados.push(siguiente);
     puestos.add(siguiente);
   }
@@ -244,17 +274,32 @@ export function partirEnTramos(request: {
       poner(bloque);
       const hasta = tramosIds.length + (actual.length > 0 ? 1 : 0);
       if (hasta > desde)
-        avisos.push(`el sprint ${bloque[0]?.sprint} se corta entre los tramos ${desde} y ${hasta}`);
+        avisos.push(
+          `el sprint ${bloque[0]?.sprint} se corta entre los tramos ${desde} y ${hasta}`,
+        );
     }
   }
   cerrar();
 
-  const tramos: Tramo[] = tramosIds.map((ids) => ({
-    tickets: ids,
-    olas: olasDe(ids, dependencias, concurrencia),
-    tokens: ids.length * tokensPorTicket,
-    sprints: [...new Set(ids.map((id) => sprintDe.get(id) as string))],
-  }));
+  const tramos: Tramo[] = tramosIds.map((ids) => {
+    const suyas = ids.map((id) => estimaciones?.get(id));
+    let costeUsd: number | null = 0;
+    for (const e of suyas)
+      costeUsd =
+        e === undefined || e.costeUsd === null || costeUsd === null
+          ? null
+          : costeUsd + e.costeUsd;
+    return {
+      tickets: ids,
+      olas: olasDe(ids, dependencias, concurrencia),
+      tokens: ids.length * tokensPorTicket,
+      sprints: [...new Set(ids.map((id) => sprintDe.get(id) as string))],
+      duracionMs: suyas.reduce((s, e) => s + (e?.duracionMs ?? 0), 0),
+      tokensSubagentes: suyas.reduce((s, e) => s + (e?.tokensSubagentes ?? 0), 0),
+      costeUsd,
+      calibrado: suyas.every((e) => e?.calibrado === true),
+    };
+  });
   return { tramos, avisos };
 }
 
@@ -265,25 +310,68 @@ export interface OpcionesDePlanDeTramos {
   readonly incluirCerrados?: boolean;
 }
 
+export interface PlanDeTramosJson {
+  readonly esquema: 1;
+  readonly feature: string;
+  readonly total: number;
+  readonly tramos: readonly {
+    readonly numero: number;
+    readonly tickets: readonly string[];
+    readonly olas: number;
+    readonly tokens: number;
+    readonly duracionMs: number;
+    readonly tokensSubagentes: number;
+    readonly costeUsd: number | null;
+    readonly calibrado: boolean;
+    readonly sprints: readonly string[];
+  }[];
+  readonly avisos: readonly string[];
+  readonly calibracion: Calibracion;
+}
+
 /** Lo que `journey plan --tramos` muestra: el plan de la feature, sin escribir nada. */
 export function planDeTramosDeFeature(
   project: AuthorizedProject,
   slug: string,
   opciones: OpcionesDePlanDeTramos,
-): { readonly total: number; readonly particion: ParticionEnTramos; readonly texto: string } {
-  const sprints = new Map(
-    readDecomposition(project.paths, slug).tickets.map((t) => [t.id, t.sprint] as const),
+): {
+  readonly total: number;
+  readonly particion: ParticionEnTramos;
+  readonly texto: string;
+  readonly json: PlanDeTramosJson;
+} {
+  const grafo = readDecomposition(project.paths, slug).tickets;
+  const sprints = new Map(grafo.map((t) => [t.id, t.sprint] as const));
+  const tamaños = new Map(grafo.map((t) => [t.id, t] as const));
+  const calibracion = calibrarPorTipo(
+    leerMuestrasDeCalibracion(project.paths, project.root),
   );
+  const estimaciones = new Map<string, EstimacionDeTicket>();
+  const tiposSinMediciones = new Set<string>();
   const entradas: TicketParaTramos[] = [];
   for (const pedido of ordenDelGrafo(project.paths, slug)) {
     const ubicado = findTicket(project.paths, pedido.id);
     let archivos: string[] = [];
+    let type = pedido.id.split("-")[0] ?? "";
     if (ubicado !== undefined) {
       const documento = parseTicket(ubicado.text);
-      if (documento.fields.workflow_status === "closed" && opciones.incluirCerrados !== true)
+      if (
+        documento.fields.workflow_status === "closed" &&
+        opciones.incluirCerrados !== true
+      )
         continue;
       archivos = declaredFunctionalFiles(documento, ubicado.absolutePath, project.root);
+      const declarado = documento.fields.type;
+      if (typeof declarado === "string" && declarado !== "") type = declarado;
     }
+    const tamaño = tamaños.get(pedido.id);
+    const estimacion = estimacionDeTicket(calibracion, {
+      type,
+      estimatedLines: tamaño?.estimatedLines,
+      estimatedCriteria: tamaño?.estimatedCriteria,
+    });
+    estimaciones.set(pedido.id, estimacion);
+    if (!estimacion.calibrado) tiposSinMediciones.add(type);
     entradas.push({
       id: pedido.id,
       dependsOn: pedido.dependsOn,
@@ -299,23 +387,97 @@ export function planDeTramosDeFeature(
     topes: { ...TOPES_DE_TRAMO_POR_DEFECTO, ...opciones.topes },
     concurrencia: opciones.concurrencia,
     tokensPorTicket: TOKENS_POR_TICKET_POR_DEFECTO,
+    estimaciones,
   });
-  return { total: entradas.length, particion, texto: renderPlanDeTramos(slug, entradas.length, particion) };
+  return {
+    total: entradas.length,
+    particion,
+    texto: renderPlanDeTramos(
+      slug,
+      entradas.length,
+      particion,
+      [...tiposSinMediciones].sort(),
+    ),
+    json: planDeTramosAJson(slug, entradas.length, particion, calibracion),
+  };
 }
+
+const duracionLegible = (ms: number): string => {
+  const minutos = Math.round(ms / 60000);
+  return `${Math.floor(minutos / 60)} h ${minutos % 60} min`;
+};
 
 export function renderPlanDeTramos(
   slug: string,
   total: number,
   particion: ParticionEnTramos,
+  tiposSinMediciones: readonly string[] = [],
 ): string {
   const lineas = [`${slug}: ${total} tickets → ${particion.tramos.length} tramos`];
   particion.tramos.forEach((t, i) => {
+    const usd = t.costeUsd === null ? "USD sin dato" : `USD ${t.costeUsd.toFixed(2)}`;
     lineas.push(
       `Tramo ${i + 1}: ${t.tickets.length} tickets, ${t.olas} olas, ${t.tokens} tokens estimados, ` +
+        `duración ≈ ${duracionLegible(t.duracionMs)}, ` +
+        `costo ≈ ${Math.round(t.tokensSubagentes)} tokens de subagentes, ${usd}, ` +
         `sprints ${t.sprints.join(", ")} — ${t.tickets.join(", ")}`,
     );
   });
   for (const aviso of particion.avisos) lineas.push(`Aviso: ${aviso}.`);
-  lineas.push(`Estimación sin calibrar: ${TOKENS_POR_TICKET_POR_DEFECTO} tokens por ticket. Vista previa: no se escribió nada.`);
+  const sin = particion.tramos.flatMap((t, i) => (t.calibrado ? [] : [i + 1]));
+  if (sin.length > 0)
+    lineas.push(
+      `Estimados sin calibración: tramos ${sin.join(", ")} (tipos sin mediciones: ${tiposSinMediciones.join(", ")}).`,
+    );
+  lineas.push(
+    `Tokens del tope: ${TOKENS_POR_TICKET_POR_DEFECTO} por ticket, sin calibrar: el consumo del orquestador todavía no se mide. Vista previa: no se escribió nada.`,
+  );
   return `${lineas.join("\n")}\n`;
+}
+
+export function planDeTramosAJson(
+  slug: string,
+  total: number,
+  particion: ParticionEnTramos,
+  calibracion: Calibracion,
+): PlanDeTramosJson {
+  return {
+    esquema: 1,
+    feature: slug,
+    total,
+    tramos: particion.tramos.map((t, i) => ({
+      numero: i + 1,
+      tickets: t.tickets,
+      olas: t.olas,
+      tokens: t.tokens,
+      duracionMs: t.duracionMs,
+      tokensSubagentes: t.tokensSubagentes,
+      costeUsd: t.costeUsd,
+      calibrado: t.calibrado,
+      sprints: t.sprints,
+    })),
+    avisos: particion.avisos,
+    calibracion,
+  };
+}
+
+/** `plan --journey`: deja el plan en `.valmen/journeys/<JOR>/tramos.json` si la jornada existe. */
+export function guardarPlanDeTramos(
+  project: AuthorizedProject,
+  journeyId: string,
+  json: PlanDeTramosJson,
+): string {
+  if (!JOURNEY_ID_RE.test(journeyId))
+    throw new TicketError(
+      `El identificador de jornada «${journeyId}» no es válido.`,
+      EXIT_SCHEMA,
+    );
+  if (!readJourneys(project).some((j) => j.journeyId === journeyId))
+    throw new TicketError(
+      `No existe la jornada ${journeyId} en el registro de jornadas.`,
+      EXIT_SCHEMA,
+    );
+  const ruta = join(project.root, ".valmen", "journeys", journeyId, "tramos.json");
+  atomicWrite(ruta, `${JSON.stringify(json, null, 2)}\n`);
+  return ruta;
 }
