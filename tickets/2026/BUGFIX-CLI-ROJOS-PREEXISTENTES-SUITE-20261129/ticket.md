@@ -4,7 +4,7 @@ id: BUGFIX-CLI-ROJOS-PREEXISTENTES-SUITE-20261129
 title: Rojos preexistentes de la suite y de tsc -b
 type: BUGFIX
 module: CLI
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -73,15 +73,15 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: la prueba «imprime el veredicto, sale con éxito si aprueba y no escribe en el ticket» de tests/qa-agent.test.ts pasa con la fecha real posterior al vencimiento de la autorización
+- [x] C1: la prueba «imprime el veredicto, sale con éxito si aprueba y no escribe en el ticket» de tests/qa-agent.test.ts pasa con la fecha real posterior al vencimiento de la autorización
       <!-- test: npx vitest run tests/qa-agent.test.ts -->
-- [ ] C2: la prueba «una sesión desatendida puede cerrar por política, pero qa-close sigue rechazándola» de tests/qa-por-politica.test.ts pasa con la fecha real posterior al vencimiento de la autorización
+- [x] C2: la prueba «una sesión desatendida puede cerrar por política, pero qa-close sigue rechazándola» de tests/qa-por-politica.test.ts pasa con la fecha real posterior al vencimiento de la autorización
       <!-- test: npx vitest run tests/qa-por-politica.test.ts -->
-- [ ] C3: npx tsc -b termina sin errores de tipos
+- [x] C3: npx tsc -b termina sin errores de tipos
       <!-- test: npx tsc -b -->
-- [ ] C4: las pruebas de los tres archivos corregidos por tipos siguen en verde
+- [x] C4: las pruebas de los tres archivos corregidos por tipos siguen en verde
       <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts tests/gate-reuso-arbol.test.ts tests/verificador-pantallas.test.ts -->
-- [ ] C5: el diff de implementación solo toca los cinco archivos de tests/ nombrados en el plan, sin cambiar ninguna aserción
+- [x] C5: el diff de implementación solo toca los cinco archivos de tests/ nombrados en el plan, sin cambiar ninguna aserción
       <!-- verify: manual -->
 
 ## Puntos
@@ -92,11 +92,19 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Rojo confirmado antes de editar: 2 pruebas (qa-agent, qa-por-politica) y 3 errores de `tsc -b`. Cambios solo en tests/, sin tocar ninguna aserción:
+- tests/qa-agent.test.ts y tests/qa-por-politica.test.ts: `vi.useFakeTimers({ toFake: ["Date"], now: AHORA })` alrededor del comando, `vi.useRealTimers()` en `finally` (corrección del reloj de la prueba, no cambio de comportamiento).
+- tests/comando-unico-ngtest.test.ts: tipo de retorno `(number | null | undefined)[]`.
+- tests/gate-reuso-arbol.test.ts: `(nuevo.notes ?? []).join("\n")`.
+- tests/verificador-pantallas.test.ts: `conRecibo` con cuerpo de bloque.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Ambiente: Node 24, sin variables especiales.
+- `npx vitest run tests/qa-agent.test.ts tests/qa-por-politica.test.ts` → 25 pruebas en verde.
+- `npx vitest run tests/comando-unico-ngtest.test.ts tests/gate-reuso-arbol.test.ts tests/verificador-pantallas.test.ts` → 40 en verde.
+- `npx tsc -b` → sin errores.
+- Manual (C5): `git diff --stat` solo muestra los cinco archivos de tests/ del plan.
 
 ## QA
 
@@ -189,6 +197,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:35:36.132Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:37:54.485Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

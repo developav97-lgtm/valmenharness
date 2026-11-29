@@ -149,7 +149,7 @@ describe("R-QAG-003: se reutiliza", () => {
       reuseKey: origen.reuseKey,
       treeHash: origen.testedTree?.hash,
     });
-    expect(nuevo.notes.join("\n")).toContain(origen.id);
+    expect((nuevo.notes ?? []).join("\n")).toContain(origen.id);
   });
 
   it("la salida dice «reutilizado de <recibo>, árbol <huella>» (C3)", async () => {

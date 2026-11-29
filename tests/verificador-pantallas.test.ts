@@ -174,7 +174,9 @@ function reciboVigente(): GateReceipt {
     ...(arbol === null ? {} : { testedTree: arbol.registro }),
   });
 }
-const conRecibo = (): void => appendReceipt(PATHS(), ID, reciboVigente());
+const conRecibo = (): void => {
+  appendReceipt(PATHS(), ID, reciboVigente());
+};
 
 function siguiente() {
   return computeNextStep(PATHS(), parseTicket(leer()), readReceipts(PATHS(), ID));
