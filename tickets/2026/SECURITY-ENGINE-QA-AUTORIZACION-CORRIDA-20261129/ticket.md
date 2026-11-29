@@ -352,6 +352,15 @@ Sin publicar todavía.
     "action": "gate-approved",
     "actor": "cli",
     "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261129-SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129-plan-2, canal cli, decidida 2026-11-29T19:59:26.100Z): PO (AskUserQuestion, 2026-11-29) aprobó la enmienda E-001: «Subir el tope a 11 700 B (Recomendado)». Proposiciones en banda: criterio_08 (0.86), criterio_15 (0.79), criterio_17 (0.895), las mismas que decidió en plan-1."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:59:33.646Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":417,\"borradas\":19,\"total\":436,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/adapter/src/templates.ts\",\"packages/cli/src/commands.ts\",\"packages/cli/src/delegation.ts\",\"packages/engine/src/delegation.ts\",\"packages/engine/src/qa-authorization.ts\",\"packages/engine/src/qa-eligibility.ts\",\"packages/engine/src/qa-policy-close.ts\",\"packages/mcp/src/tools.ts\",\"tests/autorizacion-qa-corrida.test.ts\",\"tests/plantillas-compactas.test.ts\"]}"
   }
 ]
 ```
