@@ -4,7 +4,7 @@ id: FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129
 title: Mapa visual del flujo de la corrida con orquestador, herramientas y subagentes en ejecución
 type: FEATURE
 module: WEB
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -114,7 +114,7 @@ Ninguno. Decisiones del agente (a registrar con `valmen agent-decision` al imple
   {
     "id": "POINT-001",
     "title": "Las barras de herramientas cortan el nombre",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "low",
     "actual": "En escritorio y a 375 px, en ambos temas, .mapa-barra tiene ancho proporcional a su cuenta y overflow hidden con ellipsis: las barras de pocas llamadas muestran «mc…» o «mcp__…», y tres herramientas mcp__* distintas no se distinguen",
     "expected": "El nombre (corto: sin el prefijo mcp__<servidor>__) y la cuenta se leen completos en cada barra, y la barra conserva su ancho proporcional",
@@ -194,6 +194,14 @@ Manuales (C12-C15), servidor local con una corrida en curso, vista `#/resumen`:
 [
   {
     "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
     "date": "2026-11-29",
     "kind": "ux-review",
     "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
@@ -390,6 +398,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:18:37.974Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:18:38.458Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:18:38.913Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:19:06.780Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:19:07.387Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```

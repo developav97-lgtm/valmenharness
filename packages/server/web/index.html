@@ -2597,7 +2597,7 @@
         min-width: 28px;
         max-width: 100%;
         padding: 1px 6px;
-        overflow: hidden;
+        overflow: visible;
         color: var(--texto);
         background: var(--panel-hover);
         border-left: 3px solid var(--acento);
@@ -2605,7 +2605,6 @@
         font-family: var(--mono);
         font-size: 11.5px;
         white-space: nowrap;
-        text-overflow: ellipsis;
       }
       .mapa-subs {
         display: grid;
@@ -11654,13 +11653,19 @@
         parada: "Parada",
       };
 
+      /** El nombre corto de una herramienta: sin el prefijo `mcp__<servidor>__`. */
+      function nombreCortoDeHerramienta(nombre) {
+        const m = /^mcp__[^_]+(?:_[^_]+)*?__(.+)$/.exec(String(nombre));
+        return m ? m[1] : String(nombre);
+      }
+
       /** Las barras de herramientas de una sesión, con ancho proporcional a la mayor. */
       function barrasDeHerramientas(llamadas) {
         const lista = Array.isArray(llamadas) ? llamadas.filter((l) => l && Number(l.cuenta) > 0) : [];
         const barras = el("div", undefined, "mapa-barras");
         const mayor = Math.max(1, ...lista.map((l) => Number(l.cuenta)));
         for (const l of lista) {
-          const barra = el("div", `${l.nombre} · ${l.cuenta}`, "mapa-barra");
+          const barra = el("div", `${nombreCortoDeHerramienta(l.nombre)} · ${l.cuenta}`, "mapa-barra");
           barra.style.width = `${Math.round((Number(l.cuenta) / mayor) * 100)}%`;
           barra.title = `${l.nombre}: ${l.cuenta} llamadas`;
           barras.append(barra);

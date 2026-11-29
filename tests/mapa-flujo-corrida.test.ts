@@ -378,3 +378,23 @@ describe("estilos del mapa", () => {
     expect(reglas.join("\n")).toMatch(/var\(--/);
   });
 });
+
+describe("legibilidad de las barras (POINT-001)", () => {
+  it("POINT-001: la barra muestra el nombre corto y la cuenta completos, y su regla no recorta con elipsis", async () => {
+    const sesiones = FEATURE.sesiones.map((s) =>
+      s.principal
+        ? s
+        : { ...s, llamadas: [{ nombre: "Edit", cuenta: 20 }, { nombre: "mcp__x__herramienta", cuenta: 2 }] },
+    );
+    const contenido = await abrir({ ...FEATURE, sesiones });
+    const sub = buscar(contenido, (n) => conClase(n, "mapa-sub"))[0];
+    const barras = buscar(sub, (n) => conClase(n, "mapa-barra"));
+    expect(textoDe(barras[1])).toContain("herramienta");
+    expect(textoDe(barras[1])).not.toContain("mcp__");
+    expect(textoDe(barras[1])).toContain("2");
+    expect(barras[1]?.title).toContain("mcp__x__herramienta");
+    expect(barras[1]?.style?.["width"]).toBe("10%");
+    const regla = fuente.match(/^\s*\.mapa-barra\s*\{[^}]*\}/m)?.[0] ?? "";
+    expect(regla).not.toMatch(/text-overflow:\s*ellipsis/);
+  });
+});
