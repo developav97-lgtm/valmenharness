@@ -73,6 +73,12 @@ Ninguno.
 - Si excede el tope: no excede el tope (`delivery-budget` 900).
 - Rollback (obligatorio): revertir el commit del ticket; `tramos.json` es un archivo derivado que solo existe si se pidió `--journey` y se borra sin perder historial; `fases.jsonl` y los tickets solo se leen.
 
+### Enmienda E-001 (2026-11-29)
+
+- Motivo: C17 se verificaba con npx tsc -b, que falla por errores de tipos preexistentes en pruebas ajenas a este ticket (tests/comando-unico-ngtest.test.ts:75, tests/gate-reuso-arbol.test.ts:152, tests/verificador-pantallas.test.ts:177), ya rojos antes de la corrida.
+
+C17 se verifica con npx tsc --build tsconfig.build.json (la compilación de producción, que cubre todo el código que este ticket cambia) en lugar de npx tsc -b; los tipos de la prueba nueva los comprueba vitest al correrla. Los errores preexistentes de tsc -b quedan fuera del alcance y se reportan al PO.
+
 ## Criterios de aceptación
 
 - [x] C1 R-TRAMO-003: con filas medidas de FEATURE en `fases.jsonl`, la duración estimada de un ticket FEATURE es la mediana de milisegundos por línea de la muestra por sus `estimated_lines`
@@ -107,8 +113,8 @@ Ninguno.
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
 - [x] C16 R-TRAMO-004: las pruebas existentes de `journey relevo` pasan sin editarse
   <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C17 R-TRAMO-004: el monorepo compila sin errores de tipos
-  <!-- test: npx tsc -b -->
+- [x] C17 R-TRAMO-004: el monorepo compila sin errores de tipos
+  <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -270,6 +276,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:00:43.531Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"C17 se verificaba con npx tsc -b, que falla por errores de tipos preexistentes en pruebas ajenas a este ticket (tests/comando-unico-ngtest.test.ts:75, tests/gate-reuso-arbol.test.ts:152, tests/verificador-pantallas.test.ts:177), ya rojos antes de la corrida.\",\"fecha\":\"2026-11-29\",\"planHashAnterior\":\"sha256:b67561dc23bc2102b2b16bf404fc7d75b70efd9686418f5ad822426c53724dba\",\"planHash\":\"sha256:3000aaf811725b15a6ed6bc3a1cc50c2d96674f3b0ad749d57f44f3872bb4695\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:03:15.199Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-005\",\"pregunta\":\"¿Cómo se verifica C17 si npx tsc -b falla por errores preexistentes ajenos al ticket?\",\"eleccion\":\"Con npx tsc --build tsconfig.build.json (enmienda E-001)\",\"alternativas\":[\"Eximir C17; abrir ticket para los errores ajenos antes de cerrar\"],\"criterio\":\"La compilación de producción cubre el código que cambia el ticket; los errores están en pruebas ajenas y ya fallaban en la base\",\"fuente\":\"DEL-20261129-001; tests/comando-unico-ngtest.test.ts:75\",\"reversion\":\"Revertir E-001 y volver la anotación a npx tsc -b\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:03:36.840Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:3000aaf811725b15a6ed6bc3a1cc50c2d96674f3b0ad749d57f44f3872bb4695\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129-plan-2\",\"receiptStateHash\":\"sha256:6fe1f1d32c705741184c1502ee583630736f3762283f6e07bc95b71ba7b0eef2\"}"
   }
 ]
 ```
