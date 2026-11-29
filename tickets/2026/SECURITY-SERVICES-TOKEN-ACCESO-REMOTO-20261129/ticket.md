@@ -4,7 +4,7 @@ id: SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129
 title: Token de escritura remota mostrado una vez y sin guardarse en disco
 type: SECURITY
 module: SERVICES
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -37,7 +37,7 @@ Comportamiento actual: la spec no lo declara; se establece en el análisis, leye
 campo, bandera, columna, migración— y no lo especifica, listá cada elemento
 con su pregunta antes de avanzar a análisis; el análisis no planifica sobre
 la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
-- ¿«Sin guardar el token en disco» alcanza también al navegador del equipo remoto? La web lo recuerda en `localStorage` (`packages/server/web/index.html:5077`). Decisión del agente, conservadora y reversible: el alcance es la Mac que ejecuta el servicio; cambiar la web sería otro ticket. Pregunta al PO al aprobar el plan: «¿Abro un ticket para que la web lo guarde solo en memoria de la pestaña?».
+- ¿«Sin guardar el token en disco» alcanza también al navegador del equipo remoto? La web lo recuerda en `localStorage` (`packages/server/web/index.html:5077`). **Respondido por el PO (2026-11-29, AskUserQuestion, transmitido por el orquestador): «Ticket aparte después (Recomendado)».** Este SECURITY cubre solo la Mac (registro, `services.json`, UserDefaults, LaunchAgent). Propuesta de ticket aparte, que registra el orquestador: «La interfaz web guarda el token de escritura solo en la memoria de la pestaña (sin `localStorage`), en `packages/server/web/index.html:5044-5080`». Decisión D-001.
 
 ## Descripción funcional
 
@@ -74,27 +74,22 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Plan
 
-- Gate de plan y aprobación:
-- Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+- Gate de plan y aprobación: ticket SECURITY: el plan lo aprueba **el PO**, no la política, aun con una autorización vigente; el agente se detiene en `planned`. Análisis aprobado por el PO (recibo analysis-1, «Apruebo el análisis (Recomendado)»).
+- Orden obligatorio: **primero el CLI** (pasos 1-3, en este repositorio; rige tras integrar y `npm run build`, porque `~/.local/bin/valmen` enlaza a `packages/cli/dist/main.js` del checkout principal), **después la app** (pasos 4-9). Con la app nueva y el CLI viejo, el token de `VALMEN_TOKEN` seguiría impreso al registro (causa 1); por eso el PO instala la app solo tras el build del CLI.
+- Pasos ordenados (los `.swift` están en la carpeta Sources de la app, `/Users/juanandrade/Desktop/ValMenTech/00-Operacion/valmen-services/app`, sin git; no se crean archivos `.swift` para no tocar `ValmenServices.xcodeproj/project.pbxproj`):
+  1. Prueba primero, en rojo: `tests/serve-salida-token.test.ts` importa `lineasDeArranqueServe` de `packages/cli/src/serve-salida.ts` (todavía no existe) y comprueba tres casos: (a) anfitrión `100.87.144.45`, token `"tok-de-entorno"` con origen `entorno` → ninguna línea contiene `tok-de-entorno` y una dice `(el de VALMEN_TOKEN; no se imprime)`; (b) mismo anfitrión, token generado → el valor aparece exactamente una vez, seguido de `(generado; no se guarda)`; (c) anfitrión `127.0.0.1` sin token → no hay línea «token de escritura» y sí «Escucha solo en 127.0.0.1». Se corre `npx vitest run tests/serve-salida-token.test.ts` y se observa en rojo (el módulo no existe). (C1, C2, C3)
+  2. `packages/cli/src/serve-salida.ts`: función pura `lineasDeArranqueServe({ anfitrion, puerto, raiz, token, origenDelToken, ipLocal })` que devuelve las líneas que hoy arma `serve` en `packages/cli/src/main.ts:1860-1880`, con un único cambio: si `origenDelToken === "entorno"`, la línea es `token de escritura   (el de VALMEN_TOKEN; no se imprime)` sin el valor. `main.ts` la llama en lugar del arreglo literal; la generación del token (`main.ts:1843-1848`) no cambia. Se corre otra vez la prueba del paso 1, ahora en verde, y `npx tsc --noEmit -p tsconfig.json` sin errores. (C1, C2, C3)
+  3. Regresión de lo existente del CLI: `npx vitest run tests/escrituras-autenticadas.test.ts` sigue en verde (el servidor exige el token igual que antes). (C4)
+  4. Respaldo de la app: `cp -R Sources <scratchpad>/Sources.antes-token`; sirve de rollback.
+  5. Prueba primero de la app, en rojo: script `chk.swift` en el scratchpad, compilado con `swiftc <app>/Sources/Models.swift chk.swift -o chk && ./chk`; llama a `WriteToken.generate()` (43 caracteres del alfabeto base64url y dos llamadas distintas), a `WriteToken.environment(base:token:)` (con token agrega `VALMEN_TOKEN` y pisa uno heredado; con `nil` quita el heredado y no agrega nada), codifica un `Service` con `JSONEncoder` y comprueba que el JSON no tiene ninguna clave con «token», y llama a `Tailscale.insertHost(_:ip:)` con `0.0.0.0` esperando `nil`. Antes del paso 6 no compila: queda observado en rojo. (C5, C6, C7, C8, C9)
+  6. `Models.swift`: `enum WriteToken` con `generate() -> String?` (32 bytes de `SecRandomCopyBytes`, base64url sin relleno; `nil` si falla) y `environment(base: [String: String], token: String?) -> [String: String]`. En `ServiceRuntime` (`Models.swift:90-97`, solo en memoria, no `Codable`): `var writeToken: String?` y `var tokenUnavailable = false`. `Service` (`Models.swift:10-22`) no cambia. Se corre `chk` en verde. (C5, C6, C7, C8, C9)
+  7. `ServiceManager.swift`: en `start` (`:99-120`), con `host != nil` se genera el token con `WriteToken.generate()`; si falla, se arranca en 127.0.0.1 con el mensaje «No se pudo generar el token: arrancó en 127.0.0.1» (cierra en falso). `process.environment = WriteToken.environment(base: ProcessInfo.processInfo.environment, token: token)` en todo arranque, así un `VALMEN_TOKEN` heredado nunca llega a un servicio local; el token se guarda solo en `runtime[id].writeToken`, nunca en `Service`, `services.json`, UserDefaults ni el LaunchAgent. `func dismissToken(_ id: UUID)` lo borra de memoria. `markStopped` (`:305-308`) borra `writeToken` y `tokenUnavailable`; `restart` (`:152-156`) pasa por `start` y genera uno nuevo. `adoptHost` (`:285-290`) marca `tokenUnavailable = true` cuando adopta un proceso con `--host` y no hay token en memoria. `runOnce` no cambia (no arranca `serve` remoto). (C10, C13, C14, C15, C17)
+  8. `WebPanel.swift` (barra `:167-178` y zona del navegador `:183-200`): con `selectedHost != nil` y `writeToken != nil`, un aviso encima del navegador embebido con el título «Escribir desde lejos», los pasos («1. En el otro equipo de la tailnet abre http://<ip>:<puerto>. 2. En la primera escritura pega este token. 3. Se muestra solo esta vez y no se guarda en disco; si lo pierdes, reinicia el servicio.»), el token en fuente monoespaciada seleccionable, «Copiar» (`NSPasteboard`, con la nota de que queda en el portapapeles) y «Ya lo guardé», que llama `dismissToken`. Con `tokenUnavailable`, el aviso dice «El token se mostró al arrancar y no se guarda; reinicia el servicio para generar uno nuevo» con un botón «Reiniciar». Sin acceso remoto no aparece nada. Colores de `ValmenStyle`, sin colores a mano. (C11, C12, C15, C16, C18)
+  9. Verificación sin Xcode (esta máquina solo tiene Command Line Tools; `xcodebuild` no corre): `swiftc -typecheck Sources/Models.swift Sources/ServiceManager.swift Sources/ResourceMonitor.swift` termina sin errores (hoy: 0), y `swiftc -typecheck Sources/*.swift` no da errores en `WebPanel.swift` y deja los 31 errores primarios previos solo en `MenuViews.swift:206-268` (`SettingsView`/`ServiceEditor`, 68 líneas con «error:» hoy, que este ticket no toca). La interfaz la compila y la recorre el PO en Xcode, tras el build del CLI, con Tailscale conectado, siguiendo `## Pruebas`. (C10, C11, C12, C13, C14, C15, C16, C17, C18, C19)
+- Impactos declarados: sincronización: no aplica (la app no sincroniza datos ni hay clientes desplegados); migración: no aplica (`services.json` no cambia de forma; el token nunca se escribe en él); contenedores: no aplica; despliegue: se recompila el CLI del harness (`npm run build`) al integrar y después el PO recompila e instala la app en su máquina; no hay despliegue a producción.
+- Tamaño previsto: unas 300 líneas (unas 150 de producción: 45 del CLI y 105 de Swift; unas 150 de pruebas: 80 de `tests/serve-salida-token.test.ts` y 70 de `chk.swift`, fuera del repositorio), 19 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): CLI: revertir el commit del ticket y `npm run build`, con lo que la salida vuelve a imprimir el token de `VALMEN_TOKEN`; la app vieja no pasa `VALMEN_TOKEN`, así que no se expone nada nuevo. App: restaurar Sources desde la copia del paso 4 y recompilar. No se escribió ningún dato persistente nuevo, así que no hay nada que limpiar en disco; si alguna prueba dejó el token en un registro, se borra ese `.log` a mano.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -103,7 +98,44 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-REM-003: El panel DEBE mostrar cómo escribir desde lejos sin guardar el token en disco
+- [ ] C1: Con el token tomado de `VALMEN_TOKEN` y un anfitrión fuera de loopback, la salida de arranque de `valmen serve` no contiene el valor del token.
+      <!-- test: npx vitest run tests/serve-salida-token.test.ts -->
+- [ ] C2: Con el token generado y un anfitrión fuera de loopback, la salida de arranque lo muestra una sola vez con «(generado; no se guarda)».
+      <!-- test: npx vitest run tests/serve-salida-token.test.ts -->
+- [ ] C3: Con el anfitrión 127.0.0.1, la salida de arranque no tiene línea de token.
+      <!-- test: npx vitest run tests/serve-salida-token.test.ts -->
+- [ ] C4: Las escrituras fuera de loopback siguen exigiendo el token en `Authorization: Bearer`.
+      <!-- test: npx vitest run tests/escrituras-autenticadas.test.ts -->
+- [ ] C5: `WriteToken.generate()` devuelve 43 caracteres base64url distintos en cada llamada.
+      <!-- verify: manual -->
+- [ ] C6: `WriteToken.environment(base:token:)` con un token pone `VALMEN_TOKEN` con ese valor.
+      <!-- verify: manual -->
+- [ ] C7: `WriteToken.environment(base:token:)` sin token quita el `VALMEN_TOKEN` heredado.
+      <!-- verify: manual -->
+- [ ] C8: Un `Service` codificado para `services.json` no contiene el token.
+      <!-- verify: manual -->
+- [ ] C9: `Tailscale.insertHost` rechaza `0.0.0.0`.
+      <!-- verify: manual -->
+- [ ] C10: Con acceso remoto activo, el registro del servicio en `~/Library/Application Support/ValmenServices/logs/` no contiene el valor del token.
+      <!-- verify: manual -->
+- [ ] C11: R-REM-003: el panel muestra una vez el token con los pasos para escribir desde lejos.
+      <!-- verify: manual -->
+- [ ] C12: Tras «Ya lo guardé», el panel deja de mostrar el token.
+      <!-- verify: manual -->
+- [ ] C13: Tras detener el servicio, el panel no muestra el token anterior.
+      <!-- verify: manual -->
+- [ ] C14: Tras reiniciar el servicio, el panel muestra un token distinto del anterior.
+      <!-- verify: manual -->
+- [ ] C15: Al adoptar un servicio remoto ya vivo, el panel avisa que el token no está disponible.
+      <!-- verify: manual -->
+- [ ] C16: El aviso de token no disponible trae el botón «Reiniciar».
+      <!-- verify: manual -->
+- [ ] C17: Sin acceso remoto, el entorno del servicio no lleva `VALMEN_TOKEN`.
+      <!-- verify: manual -->
+- [ ] C18: Sin acceso remoto, el panel no muestra aviso de token.
+      <!-- verify: manual -->
+- [ ] C19: El typecheck con `swiftc` de los tres archivos sin interfaz de la app (paso 9) termina sin errores.
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -183,6 +215,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:41:32.899Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por Juan David Andrade (recibo GR-20261129-SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129-analysis-1, canal cli, decidida 2026-11-29T21:41:32.889Z): «Apruebo el análisis (Recomendado)» — respuesta del PO por AskUserQuestion, transmitida por el orquestador; diagnostico_explica_el_sintoma=0.895 en banda de revisión (0.1–0.9)"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:43:03.717Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
