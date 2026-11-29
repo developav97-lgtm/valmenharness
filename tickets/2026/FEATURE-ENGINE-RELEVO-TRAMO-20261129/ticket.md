@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-RELEVO-TRAMO-20261129
 title: journey relevo escribe el estado del tramo y lee el brief del siguiente
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -288,6 +288,33 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-006\",\"pregunta\":\"¿Dónde se lanza el error de D-005 y qué alcance tiene C14, si leerRelevo usa el plan guardado y no deduce la feature?\",\"eleccion\":\"una sola función featureDeLaJornada lanza TicketError con EXIT_AMBIGUOUS (6) nombrando las features y sus tickets; la llaman estadoDelTramo (--escribir) y leerRelevo (--leer) antes de leer o escribir nada; C14 cubre las dos banderas\",\"alternativas\":[\"dejar el error solo en --escribir y ajustar C14 a esa bandera; que --leer confíe en la feature guardada en tramo-<N>.json\"],\"criterio\":\"el revisor del plan-1 vio el error en estadoDelTramo mientras C14 lo pedía en --leer; deducir la feature en ambas evita un brief con el plan de otra feature si la jornada cambió después de escribir\",\"fuente\":\"packages/core/src/errors.ts:21\",\"reversion\":\"quitar la llamada en leerRelevo y reducir C14 a --escribir\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:24:49.242Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:2a423f56cefba9063fa5443d81010dbf0b12dafde5d89c9dbc37d09914932c1b\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-RELEVO-TRAMO-20261129-plan-2\",\"receiptStateHash\":\"sha256:2e31ca0a3c9fc81411acd9c71b49387b019377b00ebbf3ecc2a0fec21ae6da59\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:24:49.824Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:2a423f56cefba9063fa5443d81010dbf0b12dafde5d89c9dbc37d09914932c1b."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:24:49.824Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
