@@ -1384,6 +1384,14 @@ export function readQaAuthorizationSources(config: ConfigMap): readonly string[]
   return fuentes;
 }
 
+/**
+ * Lee `qa-run-authorization`: el opt-in con que la persona habilita que `valmen delegation grant`
+ * cree la autorización de QA de la corrida (POINT-001). Sin la clave es `false`; el agente no la escribe.
+ */
+export function readQaRunAuthorization(config: ConfigMap): boolean {
+  return readString(config, "qa-run-authorization", "false") === "true";
+}
+
 /** La verificación de criterios por petición HTTP que el proyecto autoriza (R-QAAG-007). */
 export interface QaHttpConfig {
   /** Las URL base permitidas, sin ruta ni credenciales (por ejemplo `http://localhost:8000`). */

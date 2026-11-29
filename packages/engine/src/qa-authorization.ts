@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 
 import { EXIT_INVARIANT, EXIT_SCHEMA, fail } from "@valmen/core";
 
-import { delegationExists, delegationFinish } from "./delegation.js";
+import { delegationCierre } from "./delegation.js";
 import { fechaLocal, fechaLocalCompacta, qaAuthorizationSources } from "./discovery.js";
 import { UNATTENDED_ENV } from "./plan-approval.js";
 
@@ -279,7 +279,9 @@ export function crearAutorizacionDeCorrida(
   const quote = request.quote.trim();
   if (quote === "")
     fail("La autorización de una corrida necesita la frase literal del PO.", EXIT_SCHEMA);
-  const tickets = [...new Set(request.tickets.map((t) => t.trim()).filter((t) => t !== ""))];
+  const tickets = [
+    ...new Set(request.tickets.map((t) => t.trim()).filter((t) => t !== "")),
+  ];
   if (tickets.length === 0)
     fail("La autorización de una corrida cubre al menos un ticket.", EXIT_SCHEMA);
   const ahora = request.ahora ?? new Date();
@@ -369,12 +371,13 @@ export function leerAutorizaciones(
       // Una corrida vence cuando su delegación termina; sin delegación legible, cerrada por defecto.
       const corridaVencida =
         a.version === 2 &&
-        (a.delegation === undefined ||
-          !delegationExists(root, a.delegation) ||
-          ((): boolean => {
-            const fin = delegationFinish(root, a.delegation as string);
-            return fin !== null && new Date(fin.at).getTime() <= ahora.getTime();
-          })());
+        ((): boolean => {
+          if (a.delegation === undefined) return true;
+          const c = delegationCierre(root, a.delegation);
+          if (c.estado === "viva") return false;
+          if (c.estado === "terminada") return new Date(c.at).getTime() <= ahora.getTime();
+          return true; // inexistente o ilegible: cerrada por defecto
+        })();
       const estado: EstadoDeAutorizacion =
         !integra || revocacion !== null
           ? "revocada"
@@ -411,26 +414,31 @@ export function autorizacionQueCubre(
   },
   ahora: Date = new Date(),
 ): AutorizacionConEstado | null {
-  return (
-    autorizacionesVigentes(root, ahora).find((a) => {
-      if (!a.types.includes(ticket.type.toUpperCase())) return false;
-      if (a.version === 2) {
-        // La de una corrida cubre solo los tickets de su delegación, con riesgo normal o menor y
-        // sin impactos; lo que no se puede comprobar no se cubre.
-        return (
-          ticket.id !== undefined &&
-          (a.tickets ?? []).includes(ticket.id) &&
-          ticket.riesgoReal !== undefined &&
-          ORDEN_DE_RIESGO.indexOf(ticket.riesgoReal) !== -1 &&
-          ORDEN_DE_RIESGO.indexOf(ticket.riesgoReal) <= ORDEN_DE_RIESGO.indexOf(a.maxRisk) &&
-          (ticket.impactos ?? []).length === 0
-        );
-      }
+  const cubre = (a: AutorizacionConEstado): boolean => {
+    if (!a.types.includes(ticket.type.toUpperCase())) return false;
+    if (a.version === 2) {
+      // La de una corrida cubre solo los tickets de su delegación, con riesgo normal o menor y
+      // sin impactos; lo que no se puede comprobar no se cubre.
       return (
-        a.modules.includes(ticket.module.toLowerCase()) &&
-        ORDEN_DE_RIESGO.indexOf(ticket.riskLevel) <= ORDEN_DE_RIESGO.indexOf(a.maxRisk)
+        ticket.id !== undefined &&
+        (a.tickets ?? []).includes(ticket.id) &&
+        ticket.riesgoReal !== undefined &&
+        ORDEN_DE_RIESGO.indexOf(ticket.riesgoReal) !== -1 &&
+        ORDEN_DE_RIESGO.indexOf(ticket.riesgoReal) <= ORDEN_DE_RIESGO.indexOf(a.maxRisk) &&
+        (ticket.impactos ?? []).length === 0
       );
-    }) ?? null
+    }
+    return (
+      a.modules.includes(ticket.module.toLowerCase()) &&
+      ORDEN_DE_RIESGO.indexOf(ticket.riskLevel) <= ORDEN_DE_RIESGO.indexOf(a.maxRisk)
+    );
+  };
+  // Una v2 vigente cuyo alcance nombra al ticket tiene prioridad sobre cualquier v1 (POINT-002).
+  const vigentes = autorizacionesVigentes(root, ahora);
+  return (
+    vigentes.find((a) => a.version === 2 && cubre(a)) ??
+    vigentes.find((a) => cubre(a)) ??
+    null
   );
 }
 

@@ -5,7 +5,7 @@
  * de esa delegación y vence con ella. Se afirma lo observable: el renglón, su estado, lo que cubre
  * y lo que no, y que ni el MCP ni `qa-authorize create` puedan crearla.
  */
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { qaAuthorizeCommand } from "../packages/cli/src/commands.js";
 import { type DelegationDeps, runDelegation } from "../packages/cli/src/delegation.js";
 import {
+  appendDelegationEvent,
   autorizacionQueCubre,
   crearAutorizacion,
   finishDelegation,
@@ -77,7 +78,12 @@ const cubre = (
 beforeEach(() => {
   lab = mkdtempSync(join(tmpdir(), "valmen-qacorrida-"));
   mkdirSync(join(lab, ".valmen"), { recursive: true });
-  writeFileSync(join(lab, ".valmen", "config.yaml"), "name: Demo\n", "utf8");
+  // La persona declara el opt-in de la autorización de corrida (POINT-001).
+  writeFileSync(
+    join(lab, ".valmen", "config.yaml"),
+    "name: Demo\nqa-run-authorization: true\n",
+    "utf8",
+  );
   for (const id of [A, B, AJENO])
     writeFixtureTicket(lab, { id, workflowStatus: "approved", type: "BUGFIX", module: "POS" });
   delete process.env["VALMEN_UNATTENDED"];
@@ -135,7 +141,7 @@ describe("la autorización de la corrida no se crea por otro canal", () => {
   it("create rechaza la fuente delegacion aunque la configuración la liste (R-QAC-002)", () => {
     writeFileSync(
       join(lab, ".valmen", "config.yaml"),
-      "name: Demo\nqa-authorization-sources:\n  - cli\n  - delegacion\n",
+      "name: Demo\nqa-run-authorization: true\nqa-authorization-sources:\n  - cli\n  - delegacion\n",
       "utf8",
     );
     expect(() =>
@@ -240,3 +246,74 @@ describe("lo que cubre la autorización de la corrida", () => {
   });
 });
 
+
+describe("los puntos de la revisión final (E-002)", () => {
+  it("grant sin qa-run-authorization registra la delegación sin autorización y nombra la clave (POINT-001)", async () => {
+    writeFileSync(join(lab, ".valmen", "config.yaml"), "name: Demo\n", "utf8");
+    const r = await runDelegation(
+      PATHS(),
+      ["grant"],
+      { tickets: `${A},${B}`, quote: PALABRAS, actor: "Juan Andrade" },
+      DEPS,
+    );
+    expect(r.exitCode).toBe(0);
+    expect(r.stdout).toMatch(/DEL-\d{8}-001/);
+    expect(r.stdout).toContain("qa-run-authorization");
+    expect(registro()).toEqual([]);
+  });
+
+  it("grant con qa-run-authorization en false no crea autorización (POINT-001)", async () => {
+    writeFileSync(
+      join(lab, ".valmen", "config.yaml"),
+      "name: Demo\nqa-run-authorization: false\n",
+      "utf8",
+    );
+    await runDelegation(PATHS(), ["grant"], { tickets: A, quote: PALABRAS }, DEPS);
+    expect(registro()).toEqual([]);
+  });
+
+  it("una v2 vigente tiene prioridad sobre una v1 anterior que también cubre (POINT-002)", async () => {
+    crearAutorizacion({
+      root: lab,
+      actor: "Juan",
+      quote: "frase",
+      types: ["BUGFIX"],
+      modules: ["pos"],
+      maxRisk: "normal",
+      dailyQuota: 1,
+      validDays: 30,
+      source: "cli",
+      env: {},
+    });
+    await grant();
+    expect(leerAutorizaciones(lab)[0]?.version).toBe(1);
+    expect(cubre(A)?.version).toBe(2);
+    expect(cubre(AJENO)?.version).toBe(1);
+  });
+
+  it("un stop de la delegación deja la v2 vencida (POINT-003)", async () => {
+    const del = await grant();
+    expect(leerAutorizaciones(lab)[0]?.estado).toBe("vigente");
+    appendDelegationEvent(lab, del, { kind: "stop", ticketId: A, detail: "alto" });
+    expect(leerAutorizaciones(lab, new Date(Date.now() + 1000))[0]?.estado).toBe("vencida");
+  });
+
+  it("una línea corrupta de la delegación deja vencida solo esa v2 (POINT-004)", async () => {
+    crearAutorizacion({
+      root: lab,
+      actor: "Juan",
+      quote: "frase",
+      types: ["BUGFIX"],
+      modules: ["pos"],
+      maxRisk: "normal",
+      dailyQuota: 1,
+      validDays: 30,
+      source: "cli",
+      env: {},
+    });
+    const del = await grant();
+    appendFileSync(join(lab, ".valmen", "delegations", `${del}.jsonl`), "{no es json\n", "utf8");
+    const estados = leerAutorizaciones(lab).map((a) => `${a.version}:${a.estado}`);
+    expect(estados).toEqual(["1:vigente", "2:vencida"]);
+  });
+});

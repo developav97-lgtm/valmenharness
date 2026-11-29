@@ -4,7 +4,7 @@ id: SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
 title: delegation grant crea la autorización de QA acotada a la corrida y vence con ella
 type: SECURITY
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -181,7 +181,7 @@ Se corren solo los archivos de prueba del ticket y los de `tests/qa-corrida-cier
   {
     "id": "POINT-001",
     "title": "La v2 solo se frena con VALMEN_UNATTENDED vacía",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "high",
     "actual": "packages/cli/src/delegation.ts:822-835 y qa-authorization.ts:269: un agente que corre delegation grant --quote por Bash crea la autorización v2 sin otra barrera; no pasa por ninguna fuente declarada por la persona",
     "expected": "La creación de la v2 exige además una condición que el agente no controle en la misma corrida (p. ej. una opción declarada por la persona en .valmen/config.yaml o confirmación interactiva), con el diseño aprobado por el PO",
@@ -200,7 +200,7 @@ Se corren solo los archivos de prueba del ticket y los de `tests/qa-corrida-cier
   {
     "id": "POINT-002",
     "title": "Una v1 anterior tapa a la v2 al buscar cobertura",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "normal",
     "actual": "qa-authorization.ts:415 y qa-policy-close.ts:69: find toma la primera vigente; una v1 del mismo módulo antes en el archivo gana, el recibo la cita, porCorrida es false y el cierre falla por sombra",
     "expected": "Cuando el ticket está en tickets de una v2 vigente, esa v2 tiene prioridad",
@@ -219,7 +219,7 @@ Se corren solo los archivos de prueba del ticket y los de `tests/qa-corrida-cier
   {
     "id": "POINT-003",
     "title": "La v2 no vence cuando la delegación se detiene",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "normal",
     "actual": "qa-authorization.ts:370: solo el evento finish vence la v2; tras un stop sigue vigente hasta 30 días",
     "expected": "Un stop de la delegación también deja la v2 vencida",
@@ -237,7 +237,7 @@ Se corren solo los archivos de prueba del ticket y los de `tests/qa-corrida-cier
   {
     "id": "POINT-004",
     "title": "Un DEL-….jsonl corrupto rompe la lectura de todas las autorizaciones",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "normal",
     "actual": "delegation.ts:159: JSON.parse lanza dentro de leerAutorizaciones y cae también la lectura de las v1",
     "expected": "Una línea corrupta deja la v2 de esa delegación como vencida (cerrada por defecto) sin afectar a las demás",
@@ -266,13 +266,20 @@ Hecho (pasos 1 a 13 del plan): pruebas primero (16 en rojo en `tests/autorizacio
 
 **Corrección del orquestador (2026-11-29).** `npx tsc --noEmit` fallaba en `tests/autorizacion-qa-corrida.test.ts:239` (TS2339: `extra.id` en una unión sin `id`); vitest no tipa y no lo veía. Se cambió a `"id" in extra ? extra.id : A`, sin cambiar el comportamiento: `npx tsc --noEmit` limpio y `npx vitest run tests/autorizacion-qa-corrida.test.ts` 16/16.
 
+**Enmienda E-002 (2026-11-29): puntos de la revisión final.** Cada uno con su prueba en rojo primero (5 en rojo, luego verde) en `tests/autorizacion-qa-corrida.test.ts`; el armado de las pruebas de C1 a C14 declara `qa-run-authorization: true`, sin relajar ninguna aserción.
+- POINT-001: nueva lectura `readQaRunAuthorization` (`packages/adapter/src/config.ts`, por defecto false) y `qaRunAuthorizationDeclarada` (`packages/engine/src/discovery.ts`); `delegation grant` (`packages/cli/src/delegation.ts`) crea la v2 solo con la clave declarada por la persona; sin ella registra la delegación, avisa y nombra la clave. El agente no la escribe (no está en el `config.yaml` del repositorio).
+- POINT-002: `autorizacionQueCubre` busca primero una v2 vigente que cubra el id y solo después cualquier otra; cubre también `qa-policy-close.ts` y `qa-eligibility.ts`, que la llaman.
+- POINT-003: nuevo `delegationCierre` (`packages/engine/src/delegation.ts`): un evento `stop` o `finish` con `at <= ahora` deja la v2 vencida. Nota: cualquier `stop` de la delegación (también el de un solo ticket, `packages/cli/src/delegation.ts:136`) vence la autorización de la corrida; cerrado por defecto, tal como pide el punto.
+- POINT-004: `delegationCierre` captura la línea corrupta y devuelve «ilegible»: esa v2 queda vencida y las demás autorizaciones se leen igual.
+`tests/qa-corrida-cierre.test.ts` crea la v2 con `crearAutorizacionDeCorrida`, no por `grant`: no necesitó cambios. 32 de 32 en verde en ambos archivos; `npx tsc --noEmit` limpio.
+
 ## Pruebas
 
 Directorio: raíz del repositorio. Requisito: `npm run build` hecho.
 
-- `npx vitest run tests/autorizacion-qa-corrida.test.ts`: 16 de 16 en verde (C1 a C14).
+- `npx vitest run tests/autorizacion-qa-corrida.test.ts`: 21 de 21 en verde (C1 a C14 y E-002).
 - `npx vitest run tests/autorizacion-qa.test.ts tests/autorizacion-qa-canales.test.ts tests/delegation.test.ts tests/delegation-mcp.test.ts tests/qa-por-politica.test.ts tests/qa-sombra.test.ts`: 81 de 81 en verde (C15).
-- `npx vitest run tests/plantillas-compactas.test.ts`: 30 de 31; falla solo el tope de 11 500 B (11 659 B). C16 sin verificar hasta decidir el tope.
+- `npx vitest run tests/plantillas-compactas.test.ts`: 31 de 31 (tope subido a 11 700 B por E-001). C16 verificado.
 - `node packages/cli/dist/main.js sync --check`: sin deriva tras `sync` (C17).
 - `node packages/cli/dist/main.js secrets`: sin secretos.
 
@@ -618,6 +625,123 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo las enmiendas (Recomendado)\",\"planHash\":\"sha256:e6b03f33a63565b403dba4fd7b1bbfa73ab35be371b2a3f0d4fa4505b395c218\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:11.002Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:11.526Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:12.015Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:12.492Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:12.950Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:13.399Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:13.865Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:14.357Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-038",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:14.841Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-039",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:15.308Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-040",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:15.777Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-041",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:47:16.221Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-042",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:49:04.591Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

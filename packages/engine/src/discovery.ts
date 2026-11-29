@@ -33,6 +33,7 @@ import {
   readApprovalAuthorizationSources,
   readAuthorizationModules,
   readQaAuthorizationSources,
+  readQaRunAuthorization,
   type ThresholdOverride,
   readPlaywrightConfig,
   readTestSetupConfig,
@@ -273,6 +274,11 @@ export function authorizationModules(root: string): readonly string[] | null {
 /** Los canales desde los que se acepta crear o revocar una autorización de QA. */
 export function qaAuthorizationSources(root: string): readonly string[] {
   return readQaAuthorizationSources(configDelProyecto(root) ?? {});
+}
+
+/** Si la persona declaró `qa-run-authorization: true` en `.valmen/config.yaml` (POINT-001). */
+export function qaRunAuthorizationDeclarada(root: string): boolean {
+  return readQaRunAuthorization(configDelProyecto(root) ?? {});
 }
 
 /** El ambiente desplegado que respalda criterios `verify: dev`, o `null`. */
