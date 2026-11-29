@@ -4,7 +4,7 @@ id: DOCS-ADAPTER-SKILL-TRAMOS-HERMANOS-20261129
 title: Skill corrida-orquestada con tramos hermanos lanzados por la administradora
 type: DOCS
 module: ADAPTER
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -87,31 +87,31 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1. (R-HERM-001) La sección «Relevo y sesión por feature» del `SKILL.md` manda que la administradora lance cada tramo con el brief de `valmen journey relevo --journey <JOR> --leer`.
+- [x] C1. (R-HERM-001) La sección «Relevo y sesión por feature» del `SKILL.md` manda que la administradora lance cada tramo con el brief de `valmen journey relevo --journey <JOR> --leer`.
       <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
-- [ ] C2. (R-HERM-001) El `SKILL.md` dice que un tramo no lanza a otro.
+- [x] C2. (R-HERM-001) El `SKILL.md` dice que un tramo no lanza a otro.
       <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
-- [ ] C3. (R-HERM-001) La referencia `relevo-y-retomar.md` dice que, si el cliente no deja a la administradora abrir sesiones, el tramo termina con la tarjeta lista para que el PO la acepte.
+- [x] C3. (R-HERM-001) La referencia `relevo-y-retomar.md` dice que, si el cliente no deja a la administradora abrir sesiones, el tramo termina con la tarjeta lista para que el PO la acepte.
       <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
-- [ ] C4. (R-HERM-002) La referencia fija el resumen del tramo a la administradora en 5 líneas como máximo.
+- [x] C4. (R-HERM-002) La referencia fija el resumen del tramo a la administradora en 5 líneas como máximo.
       <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
-- [ ] C5. (R-HERM-002) La referencia nombra en el resumen los tickets cerrados, los que están en pruebas del PO, la decisión que falta y la ruta de `tramo-N.md`.
+- [x] C5. (R-HERM-002) La referencia nombra en el resumen los tickets cerrados, los que están en pruebas del PO, la decisión que falta y la ruta de `tramo-N.md`.
       <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
-- [ ] C6. (R-HERM-003) La referencia manda que un relevo imprevisto por contexto a mitad del tramo pase por `valmen journey relevo --journey <JOR> --escribir`.
+- [x] C6. (R-HERM-003) La referencia manda que un relevo imprevisto por contexto a mitad del tramo pase por `valmen journey relevo --journey <JOR> --escribir`.
       <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
-- [ ] C7. (R-HERM-003) En «El relevo» de la referencia, la sesión nueva corre `relevo --leer` antes de `valmen journey next --wave`.
+- [x] C7. (R-HERM-003) En «El relevo» de la referencia, la sesión nueva corre `relevo --leer` antes de `valmen journey next --wave`.
       <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
-- [ ] C8. (R-HERM-003) Ni el `SKILL.md` ni la referencia mandan escribir `~/.valmen/corridas/<proyecto>-<JORNADA>.md`.
+- [x] C8. (R-HERM-003) Ni el `SKILL.md` ni la referencia mandan escribir `~/.valmen/corridas/<proyecto>-<JORNADA>.md`.
       <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
-- [ ] C9. (R-HERM-003) Ni el `SKILL.md` ni la referencia conservan el disparador «tras dos olas, o con unos 300 k».
+- [x] C9. (R-HERM-003) Ni el `SKILL.md` ni la referencia conservan el disparador «tras dos olas, o con unos 300 k».
       <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
-- [ ] C10. La skill del catálogo declara `version: 1.11.0`.
+- [x] C10. La skill del catálogo declara `version: 1.11.0`.
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-orquestada.test.ts -->
-- [ ] C11. La copia de `.valmen/skills/corrida-orquestada/` es idéntica al catálogo, referencias incluidas.
+- [x] C11. La copia de `.valmen/skills/corrida-orquestada/` es idéntica al catálogo, referencias incluidas.
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/worktree-retiro-por-defecto.test.ts -->
-- [ ] C12. `valmen sync` con `skill-budget: 6500` no avisa que `corrida-orquestada` pasa del presupuesto.
+- [x] C12. `valmen sync` con `skill-budget: 6500` no avisa que `corrida-orquestada` pasa del presupuesto.
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -->
-- [ ] C13. Las pruebas de la skill, del brief y de la coherencia de comandos siguen en verde.
+- [x] C13. Las pruebas de la skill, del brief y de la coherencia de comandos siguen en verde.
       <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-orquestada.test.ts tests/brief-contexto-contenido.test.ts tests/worktree-retiro-por-defecto.test.ts tests/cli-mensajes-coherencia.test.ts -->
 
 ## Puntos
@@ -122,11 +122,15 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Prueba nueva en rojo (9 de 9) y luego en verde: `tests/skill-corrida-tramos-hermanos.test.ts`. Skill `corrida-orquestada` 1.11.0: «Relevo y sesión por feature» reescrita en `SKILL.md`; en `referencias/relevo-y-retomar.md`, «El relevo» por `relevo --escribir/--leer` y `tramo-<N>.md`, sección «Tramos hermanos» y paso 2 de retomar. Pruebas cambiadas a propósito (las cuatro del plan): `skill-corrida-relevo-retomar.test.ts` (C9, C11, C18) y `skill-corrida-orquestada.test.ts` (C1). Presupuesto: recortado en la misma sección, sin subir el tope; `sync` y `sync --check` sin aviso.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree. Resultado esperado: todo en verde.
+- `npx vitest run tests/skill-corrida-tramos-hermanos.test.ts` (9 pruebas)
+- `npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-orquestada.test.ts tests/brief-contexto-contenido.test.ts tests/worktree-retiro-por-defecto.test.ts tests/cli-mensajes-coherencia.test.ts` (93 pruebas)
+- `node packages/cli/dist/main.js sync --check` sin diferencias.
+Validación manual: ninguna. Ambiente: Node 24.
 
 ## QA
 
@@ -219,6 +223,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:13:10.718Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:15:42.648Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

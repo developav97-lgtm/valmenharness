@@ -1,7 +1,7 @@
 ---
 name: corrida-orquestada
 description: Usar cuando el PO pide ejecutar la jornada de hoy o una feature repartiendo los tickets en subagentes simultáneos, cada uno en su worktree —«ejecuta la jornada», «ejecuta el feature X de corrido»—, o cuando haya que retomar esa corrida. Para tickets uno tras otro sin subagentes, ver corrida-delegada.
-version: 1.10.0
+version: 1.11.0
 origen: valmen
 ---
 
@@ -54,7 +54,7 @@ De la suite muestra solo las líneas `Test Files` y `Tests` y los fallos. No peg
 
 ## Relevo y sesión por feature
 
-Tras dos olas, o con unos 300 k de contexto, el orquestador escribe el archivo de estado y una sesión nueva arranca por él y por `valmen journey next --wave`. Cada feature se ejecuta en una sesión nueva, no en la sesión madre (`referencias/relevo-y-retomar.md`).
+La administradora lanza cada tramo con el brief de `valmen journey relevo --journey <JOR> --leer`: un tramo no lanza a otro. Al agotar el presupuesto: `relevo --escribir`. Cada feature se ejecuta en una sesión nueva, no en la sesión madre (`referencias/relevo-y-retomar.md`).
 
 ## Retomar una corrida cortada
 
