@@ -33,7 +33,7 @@ import {
   topeDeLaOla,
 } from "@valmen/engine";
 
-import { jornadaVigenteDelProyecto, leerAgentesConHerramientas } from "./agentes.js";
+import { jornadaVigenteDelProyecto, leerAgentesConHerramientas, recortar } from "./agentes.js";
 
 export interface OpcionesDelResumen {
   readonly project: AuthorizedProject;
@@ -63,7 +63,13 @@ export interface FeatureEnCurso {
     readonly esfuerzo: string | null;
     readonly estado: string;
     readonly herramientas: number | null;
+    /** La tarea del subagente, recortada; null en el orquestador o sin descripción. */
+    readonly descripcion: string | null;
+    /** Las 5 herramientas más llamadas y, si hay más, «otras» con el resto. */
+    readonly llamadas: readonly { readonly nombre: string; readonly cuenta: number }[];
   }[];
+  /** Subagentes terminados de los tickets de la feature. */
+  readonly entregas: number;
   readonly esperaAlPo: readonly {
     readonly tipo: "plan-sin-aprobar" | "pruebas" | "sin-ratificar" | "bloqueado" | "parada";
     readonly ticket: string;
@@ -84,6 +90,20 @@ export interface FeatureEnCurso {
 
 export interface ResumenDeCorrida {
   readonly features: readonly FeatureEnCurso[];
+}
+
+const MAXIMO_DE_LLAMADAS = 5;
+
+/** Las mayores llamadas por herramienta y, si sobran, «otras» con la suma del resto. */
+function llamadasOrdenadas(
+  llamadas: Readonly<Record<string, number>>,
+): { nombre: string; cuenta: number }[] {
+  const lista = Object.entries(llamadas)
+    .map(([nombre, cuenta]) => ({ nombre, cuenta }))
+    .sort((a, b) => b.cuenta - a.cuenta || a.nombre.localeCompare(b.nombre));
+  const mayores = lista.slice(0, MAXIMO_DE_LLAMADAS);
+  const resto = lista.slice(MAXIMO_DE_LLAMADAS).reduce((t, l) => t + l.cuenta, 0);
+  return resto > 0 ? [...mayores, { nombre: "otras", cuenta: resto }] : mayores;
 }
 
 const SIN_CONTADORES = { pendientes: 0, enCurso: 0, awaitingUserTests: 0, cerrados: 0 };
@@ -142,12 +162,13 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
   if (featureDeVigente !== null && !slugs.includes(featureDeVigente)) slugs.push(featureDeVigente);
   if (slugs.length === 0) return { features: [] };
 
-  const agentes = leerAgentesConHerramientas(root, {
+  const todos = leerAgentesConHerramientas(root, {
     paths,
     project,
     ahora,
     ...(opciones.home === undefined ? {} : { home: opciones.home }),
-  }).filter((a) => a.estado !== "termino");
+  });
+  const agentes = todos.filter((a) => a.estado !== "termino");
   const concurrencia =
     opciones.concurrencia ?? topeDeLaOla({ root, memoriaTotal: totalmem() }).tope;
 
@@ -166,6 +187,7 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
         tramo: { actual: 1, total: 1 },
         tickets: SIN_CONTADORES,
         sesiones: [],
+        entregas: 0,
         esperaAlPo: [],
         consumo: SIN_CONSUMO,
         aviso: `El registro de la feature no se puede leer: ${mensaje(error)}`,
@@ -265,13 +287,19 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
         esfuerzo: a.esfuerzo,
         estado: a.estado,
         herramientas: a.herramientas,
+        descripcion: a.descripcion === null ? null : recortar(a.descripcion),
+        llamadas: llamadasOrdenadas(a.llamadas),
       }));
+    const entregas = todos.filter(
+      (a) => !a.principal && a.estado === "termino" && a.ticket !== null && estados.has(a.ticket),
+    ).length;
 
     return {
       ...base,
       tramo,
       tickets,
       sesiones,
+      entregas,
       esperaAlPo,
       consumo: { medido, restante },
       aviso,

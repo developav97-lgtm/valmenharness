@@ -4,7 +4,7 @@ id: FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129
 title: Mapa visual del flujo de la corrida con orquestador, herramientas y subagentes en ejecución
 type: FEATURE
 module: WEB
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -76,27 +76,27 @@ Ninguno. Decisiones del agente (a registrar con `valmen agent-decision` al imple
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: `GET /api/corrida/resumen` trae por sesión `llamadas` con el conteo de llamadas por nombre de herramienta
+- [x] C1: `GET /api/corrida/resumen` trae por sesión `llamadas` con el conteo de llamadas por nombre de herramienta
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C1:" -->
-- [ ] C2: la forma pública de `GET /api/corrida/agentes` no cambia: sus filas no traen `llamadas` ni `herramientas`
+- [x] C2: la forma pública de `GET /api/corrida/agentes` no cambia: sus filas no traen `llamadas` ni `herramientas`
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C2:" -->
-- [ ] C3: cada subagente del resumen trae su tarea, la `descripcion` recortada
+- [x] C3: cada subagente del resumen trae su tarea, la `descripcion` recortada
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C3:" -->
-- [ ] C4: el resumen cuenta las `entregas` de la feature, los subagentes terminados
+- [x] C4: el resumen cuenta las `entregas` de la feature, los subagentes terminados
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C4:" -->
-- [ ] C5: la vista pinta por feature el nodo del orquestador con su modelo
+- [x] C5: la vista pinta por feature el nodo del orquestador con su modelo
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C5:" -->
-- [ ] C6: la vista pinta las barras de herramientas con ancho proporcional a las llamadas
+- [x] C6: la vista pinta las barras de herramientas con ancho proporcional a las llamadas
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C6:" -->
-- [ ] C7: la vista pinta cada subagente en ejecución con su tarea
+- [x] C7: la vista pinta cada subagente en ejecución con su tarea
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C7:" -->
-- [ ] C8: la vista pinta el retorno al orquestador con el número de entregas
+- [x] C8: la vista pinta el retorno al orquestador con el número de entregas
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C8:" -->
-- [ ] C9: la vista sin sesiones vivas muestra «Sin sesiones vivas»
+- [x] C9: la vista sin sesiones vivas muestra «Sin sesiones vivas»
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C9:" -->
-- [ ] C10: las pruebas existentes del resumen, de su vista y de la vista Corrida siguen en verde sin editarse
+- [x] C10: las pruebas existentes del resumen, de su vista y de la vista Corrida siguen en verde sin editarse
       <!-- test: npx vitest run tests/resumen-corrida.test.ts tests/vista-resumen-corrida.test.ts tests/vista-corrida.test.ts -->
-- [ ] C11: los estilos `.mapa-*` usan solo variables del tema, sin colores a mano
+- [x] C11: los estilos `.mapa-*` usan solo variables del tema, sin colores a mano
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C11:" -->
 - [ ] C12: a 375x812 el mapa no desborda en horizontal
       <!-- verify: manual -->
@@ -115,11 +115,27 @@ Ninguno. Decisiones del agente (a registrar con `valmen agent-decision` al imple
 
 ## Implementación
 
-Pendiente.
+- Pruebas primero: `tests/mapa-flujo-corrida.test.ts` (11 pruebas; 10 en rojo antes del código, la de C2 era de resguardo).
+- `packages/server/src/agentes.ts`: `llamadas` por nombre de herramienta en `Lectura`, expuesto solo en `AgenteConHerramientas`; `leerAgentesDeCorrida` lo descarta (C1, C2).
+- `packages/server/src/resumen-corrida.ts`: por sesión `descripcion` (recortada) y `llamadas` (5 mayores + «otras»); por feature `entregas` (subagentes terminados de sus tickets) (C1, C3, C4).
+- `packages/server/web/index.html`: `mapaDeFlujo` y `barrasDeHerramientas` reemplazan la lista de filas; estilos `.mapa-*` con variables del tema; el nodo de subagente conserva la clase `res-sesion` para no editar las pruebas existentes.
+- `valmen ux review`: 0 colores fijos. `valmen secrets`: limpio.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (o del worktree). Requisitos: Node 24, `npm install` hecho.
+
+Automáticas (resultado esperado: todas en verde):
+- `npx vitest run tests/mapa-flujo-corrida.test.ts` (C1-C9, C11)
+- `npx vitest run tests/resumen-corrida.test.ts tests/vista-resumen-corrida.test.ts tests/vista-corrida.test.ts` (C10, sin editarlas)
+
+Manuales (C12-C15), servidor local con una corrida en curso, vista `#/resumen`:
+1. 375x812: abrir `#/resumen`; el mapa (orquestador, barras, subagentes, retorno) está en una columna y la página no se desplaza en horizontal (C12).
+2. Escritorio: los subagentes van en dos columnas desde 720 px.
+3. Tema claro: textos y barras legibles, el nodo del orquestador resalta con el acento (C13).
+4. Tema oscuro: igual (C14).
+5. Sin sesiones vivas: la tarjeta dice «Sin sesiones vivas».
+6. `revisar_presentacion` sobre `packages/server/web/index.html`: sin colores a mano nuevos (C15).
 
 ## QA
 
@@ -130,7 +146,16 @@ Pendiente de ejecución.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -221,6 +246,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:12:03.324Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:12:44.703Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:13:18.664Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
