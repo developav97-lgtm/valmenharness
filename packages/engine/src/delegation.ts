@@ -212,6 +212,33 @@ export function delegationExists(root: string, id: string): boolean {
   return lines(root, id) !== null;
 }
 
+/**
+ * Cuándo deja de valer una delegación para la autorización de su corrida: un `finish` o un `stop`.
+ * `"ilegible"` es una línea corrupta (se trata como vencida); `"inexistente"` si no hay archivo.
+ */
+export function delegationCierre(
+  root: string,
+  id: string,
+):
+  | { readonly estado: "viva" | "inexistente" | "ilegible" }
+  | { readonly estado: "terminada"; readonly at: string } {
+  const ruta = delegationPath(root, id);
+  if (!existsSync(ruta)) return { estado: "inexistente" };
+  let eventos: Record<string, unknown>[];
+  try {
+    eventos = readFileSync(ruta, "utf8")
+      .split("\n")
+      .filter((l) => l.trim() !== "")
+      .map((l) => JSON.parse(l) as Record<string, unknown>);
+  } catch {
+    return { estado: "ilegible" };
+  }
+  const fin = eventos.slice(1).find((l) => l["kind"] === "finish" || l["kind"] === "stop");
+  return fin === undefined
+    ? { estado: "viva" }
+    : { estado: "terminada", at: String(fin["at"]) };
+}
+
 /** El evento que terminó la delegación, o `null` si sigue abierta. */
 export function delegationFinish(root: string, id: string): DelegationEvent | null {
   const linea = (lines(root, id) ?? []).slice(1).find((l) => l["kind"] === "finish");

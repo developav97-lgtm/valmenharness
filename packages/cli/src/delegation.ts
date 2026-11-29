@@ -31,6 +31,7 @@ import {
   delegationEvents,
   delegationFinish,
   UNATTENDED_ENV,
+  qaRunAuthorizationDeclarada,
   crearAutorizacionDeCorrida,
   delegatedTickets,
   delegationProgress,
@@ -820,6 +821,12 @@ export async function runDelegation(
         actor: texto(flags, "actor"),
       });
       const registrada = `Delegación ${d.id} registrada en .valmen/delegations/${d.id}.jsonl.\n`;
+      if (!qaRunAuthorizationDeclarada(paths.root)) {
+        return ok(
+          `${registrada}No se creó la autorización de QA por agente de la corrida: la persona la ` +
+            "habilita declarando `qa-run-authorization: true` en .valmen/config.yaml.\n",
+        );
+      }
       const marca = process.env[UNATTENDED_ENV];
       if (marca !== undefined && marca !== "") {
         return ok(
