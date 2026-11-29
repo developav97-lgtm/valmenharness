@@ -16,6 +16,7 @@ import { EXIT_INVARIANT, EXIT_SCHEMA, type ParsedTicket, fail } from "@valmen/co
 import { POLITICA_POR_DEFECTO_ID } from "./approval-authorization.js";
 import { type RegistryPaths, findTicket } from "./discovery.js";
 import { appendEvent, readAndValidate } from "./mutate.js";
+import { QA_APPROVED_BY_RUN_ACTION } from "./qa-corrida-accion.js";
 import { PLAN_AMENDED_ACTION } from "./plan-amendment.js";
 import { assertSesionAtendida } from "./plan-approval.js";
 
@@ -139,6 +140,16 @@ export function decisionesPorRatificar(documento: ParsedTicket): PorRatificar[] 
         evento: id,
         tipo: "decision",
         resumen: `${String(d["id"])}: ${String(d["pregunta"])} → ${String(d["eleccion"])} (${String(d["criterio"])}; fuente: ${String(d["fuente"])})`,
+      });
+    } else if (e["action"] === QA_APPROVED_BY_RUN_ACTION) {
+      const d = detalles(e);
+      pendientes.push({
+        evento: id,
+        tipo: "aprobacion",
+        resumen:
+          `${id}: la autorización de la corrida ${String(d["authorizationId"])} ` +
+          `(${String(d["authorizationHash"])}, delegación ${String(d["delegation"])}) aprobó la QA ` +
+          `(recibo ${String(d["receipt"])}); se reabre con \`valmen transition --entity ticket --to changes_requested\``,
       });
     } else if (esDeLaPolitica(e)) {
       const etapa = e["action"] === "plan-approved" ? "el plan" : "el análisis";
