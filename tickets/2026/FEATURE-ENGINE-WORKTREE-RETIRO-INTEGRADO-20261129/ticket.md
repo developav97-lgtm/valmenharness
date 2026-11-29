@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129
 title: Retiro seguro de worktrees integrados al integrar y con worktree prune
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -79,38 +79,64 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente. Compuerta `plan` con el evaluador `cascade`; con APPROVE la aprueba la política por defecto (`valmen approve-by-authorization --stage plan`), con REVIEW decide el revisor. Decisiones del agente D-001 (señal de sesión viva), D-002 (`prune` no mira el estado del ticket) y D-003 (`prune --confirm` hereda la guarda de agente y solo trata worktrees), por ratificar; D-004 (el proceso que llama no cuenta como sesión viva), por ratificar.
+- Alcance: retiro por defecto en `journey worktree integrate` con `--conservar`; motivo «sesión viva» compartido por el retiro, `cleanup` y `prune`; comando nuevo `valmen worktree prune [--confirm] [--json]` sobre el motor de limpieza. Exclusiones: `relevo --escribir` y el cierre de jornada (R-WT-002, FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129); los respaldos de sync en `prune` (D-003); registrar el pid de la sesión que trabaja en el worktree (hoy la reserva guarda el del `create`, H3).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: `tests/worktree-retiro-por-defecto.test.ts` (C1–C6) y `tests/worktree-prune.test.ts` (C7–C15), observadas en rojo antes de implementar, en laboratorio git temporal como `tests/worktree-integrar-retirar.test.ts`, con `procesoVivo` inyectado para la sesión viva.
+  2. `packages/engine/src/worktree.ts`: función exportada `sesionVivaDelWorktree({ paths, home, ticketSlug, procesoVivo })` que devuelve `true` si la reserva de intento `worktree` con `executionId` `worktree-<slug>` tiene un `pid` vivo distinto de `process.pid` (D-004: el proceso que llama no es la sesión del worktree), o si la última `readExecutionActivity` de esa ejecución está en `started` o `active`; si la lectura falla, `true` (se conserva ante la duda, D-001). `quitarWorktree` (`:400`) la consulta tras el chequeo de árbol sucio (`:444-451`) y falla con «sesión viva: se conservan el worktree y la rama»; `WorktreeRequest` acepta `procesoVivo` opcional (C5).
+  3. `packages/engine/src/limpieza.ts`: `clasificarWorktree` (`:202`) suma el motivo «sesión viva» después de «árbol sucio» y antes de «commits sin integrar», y un parámetro `modo: "cleanup" | "prune"` que en `prune` omite «ticket sin cerrar» (`:232-233`, D-002); `ESTADO_DEL_CIERRE` (`:493`) y `WorktreeDelCierre.estado` (`:468`) suman «sesión viva». El bucle de retiro de `aplicarLimpieza` (`:410-450`) pasa a una función interna compartida; nuevas `vistaDePoda(request)` y `aplicarPoda(request)` exportadas en `packages/engine/src/index.ts`, solo con worktrees, con el recibo de recuperación en `.valmen/backups/cleanup/` y el git de `limpieza-git.ts` sin ampliarlo (C7–C14, C16).
+  4. `packages/cli/src/worktree.ts`: `OpcionesDeWorktree.retirar` pasa a `conservar`; `integrate` retira salvo `flags["conservar"] === true`; `--retirar` sigue admitido y no cambia nada (compatibilidad). El fallo del retiro conserva la salida de `:83-90`. `packages/cli/src/command-table.ts:368` declara `booleanas: ["--retirar", "--conservar"]`; la ayuda de `packages/cli/src/main.ts:394-398` lo dice (C1–C4, C6).
+  5. `packages/cli/src/worktree-prune.ts` (nuevo): `worktreePruneCommand(paths, rest, flags, opciones)` exige `rest[0] === "prune"` (si no, salida 2 con lo admitido), reutiliza `variableDeSesionDeAgente` y el formato de líneas de `packages/cli/src/limpieza.ts` (exportándolos desde ahí) y muestra el total de bytes que liberaría. Despacho `case "worktree"` en `packages/cli/src/main.ts` junto a `cleanup` (`:1639`), entrada `worktree: { conValor: [], booleanas: ["--confirm", "--json"] }` en `packages/cli/src/command-table.ts` y línea de ayuda (C7–C15).
+  6. Skill: `.valmen/skills/corrida-orquestada/SKILL.md:43` pasa a «integra y retira por defecto; `--conservar` si el worktree sigue con otra fase», y `.valmen/skills/corrida-orquestada/referencias/relevo-y-retomar.md:26` dice que tras integrar en un borde de fase la siguiente fase vuelve a crear el worktree con `journey worktree create`; proyectar con `valmen sync` (C19).
+  7. Pruebas existentes que el pedido cambia a propósito (regla de prueba en rojo): `tests/worktree-integrar-retirar.test.ts:101` («sin la opción … se conservan») pasa a pasar `--conservar`, porque R-WT-001 invierte ese valor por defecto; `tests/worktree-cli.test.ts:107` agrega `conservar` a la primera `integrate` porque luego escribe en el worktree. Ninguna otra prueba existente se edita; si otra se pone en rojo, se detiene y se reporta en el ticket.
+  8. Regresión de lo tocado sin editar: `tests/limpieza.test.ts` (`cleanup` conserva «ticket sin cerrar» y su recibo), `tests/limpieza-solo-persona.test.ts`, `tests/worktree-git.test.ts` y `tests/worktree-integrar.test.ts` (C16, C17, C18); tipos con `npx tsc --build tsconfig.build.json` (C20).
+- Impactos declarados: ninguno; sin sincronización, migración ni contenedores. Cambia el valor por defecto de una orden del CLI (`integrate`), documentado en la ayuda y la skill.
+- Tamaño previsto: unas 520 líneas (190 de producción, 300 de pruebas, 30 de skill y ayuda), 20 criterios.
+- Si excede el tope: no excede el tope (900).
+- Rollback (obligatorio): `git revert` del commit del ticket. `worktree-prune.ts` y las dos pruebas son nuevos; en lo existente se revierte el valor por defecto de `integrate`, el motivo «sesión viva» y la skill, y `valmen sync` vuelve a proyectarla. Un worktree ya retirado se recrea con `valmen journey worktree create --id <ID>` (su rama estaba integrada) y el recibo de `.valmen/backups/cleanup/` dice carpeta, rama y commit.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-WT-001: `journey worktree integrate` DEBE retirar el worktree por defecto cuando la rama quedó integrada
-- [ ] R-WT-003: La limpieza automática NO DEBE borrar un worktree con cambios sin commit ni uno de una sesión viva (solo la parte de «Retiro seguro de worktrees integrados al integrar y con worktree prune»; el resto lo cubre FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129)
-- [ ] R-WT-004: `valmen worktree prune` DEBE hacer lo mismo a pedido, primero en vista previa
+- [ ] C1 R-WT-001: `valmen journey worktree integrate --id <ID>` sin opciones retira el worktree tras integrar la rama.
+      <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts -->
+- [ ] C2 R-WT-001: `integrate` sin opciones borra la rama `valmen/ticket-<slug>` con `git branch -d`.
+      <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts -->
+- [ ] C3 R-WT-001: `integrate --conservar` conserva el worktree tras integrar la rama.
+      <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts -->
+- [ ] C4 R-WT-001: `integrate --retirar` sigue admitido con el mismo efecto que sin opciones.
+      <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts -->
+- [ ] C5 R-WT-003: `integrate` conserva un worktree cuya reserva tiene un proceso vivo, con el motivo «sesión viva».
+      <!-- test: npx vitest run tests/worktree-retiro-por-defecto.test.ts -->
+- [ ] C6 R-WT-001: un retiro fallido tras integrar deja en la salida la orden `valmen journey worktree remove --id <ID>`.
+      <!-- test: npx vitest run tests/worktree-integrar-retirar.test.ts -->
+- [ ] C7 R-WT-004: `valmen worktree prune` lista como retirables exactamente los dos worktrees integrados limpios de un total de cinco.
+      <!-- test: npx vitest run tests/worktree-prune.test.ts -->
+- [ ] C8 R-WT-004: `valmen worktree prune` sin `--confirm` no retira ningún worktree.
+      <!-- test: npx vitest run tests/worktree-prune.test.ts -->
+- [ ] C9 R-WT-004: la vista previa de `prune` dice el espacio total que liberaría.
+      <!-- test: npx vitest run tests/worktree-prune.test.ts -->
+- [ ] C10 R-WT-004: `valmen worktree prune --confirm` retira los worktrees retirables con su rama.
+      <!-- test: npx vitest run tests/worktree-prune.test.ts -->
+- [ ] C11 R-WT-003: `prune --confirm` conserva un worktree integrado con un archivo modificado sin commit, con el motivo «árbol sucio».
+      <!-- test: npx vitest run tests/worktree-prune.test.ts -->
+- [ ] C12 R-WT-003: `prune --confirm` conserva un worktree cuya reserva tiene un proceso vivo, con el motivo «sesión viva».
+      <!-- test: npx vitest run tests/worktree-prune.test.ts -->
+- [ ] C13 R-WT-004: `prune` retira un worktree integrado limpio de un ticket sin cerrar.
+      <!-- test: npx vitest run tests/worktree-prune.test.ts -->
+- [ ] C14 R-WT-003: ninguna invocación de git de `prune --confirm` lleva `--force` ni `-D`.
+      <!-- test: npx vitest run tests/worktree-prune.test.ts -->
+- [ ] C15 R-WT-004: `prune --confirm` sale con 3 sin retirar nada cuando `CLAUDECODE` está en el entorno.
+      <!-- test: npx vitest run tests/worktree-prune.test.ts -->
+- [ ] C16 Regresión de `valmen cleanup`: sigue conservando un worktree de un ticket sin cerrar con el motivo «ticket sin cerrar».
+      <!-- test: npx vitest run tests/limpieza.test.ts -->
+- [ ] C17 Regresión de `valmen cleanup --confirm`: sigue rechazándose en una sesión de agente.
+      <!-- test: npx vitest run tests/limpieza-solo-persona.test.ts -->
+- [ ] C18 Regresión de `journey worktree create`: su salida sigue igual que antes del cambio.
+      <!-- test: npx vitest run tests/worktree-cli.test.ts -->
+- [ ] C19 La skill proyectada coincide con su fuente tras `valmen sync`.
+      <!-- test: node packages/cli/dist/main.js sync --check -->
+- [ ] C20 El monorepo compila sin errores de tipos.
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -181,6 +207,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:07:00.628Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"Qué señal decide que un worktree es de una sesión viva\",\"eleccion\":\"La reserva de cupo intento worktree del ticket tiene un pid vivo, o la última actividad de su ejecución worktree-<slug> está en started o active; ante la duda (lectura fallida) se conserva\",\"alternativas\":[\"solo pid de la reserva\",\"solo actividad de ejecución\"],\"criterio\":\"La spec define sesión viva por la reserva con proceso vivo; la actividad cubre que ese pid sea el del create (H3); conservar ante la duda es lo reversible\",\"fuente\":\".valmen/features/orquestacion-tramos/spec/t5-worktrees/spec.md:34; packages/engine/src/machine-capacity.ts:91\",\"reversion\":\"Quitar el motivo sesión viva de clasificarWorktree y de quitarWorktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:07:01.216Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"Si valmen worktree prune retira un worktree integrado de un ticket sin cerrar\",\"eleccion\":\"Sí: prune aplica el mismo criterio que integrate (integrado en la base, limpio y sin sesión viva) sin mirar el estado del ticket; valmen cleanup conserva su motivo ticket sin cerrar\",\"alternativas\":[\"prune conserva ticket sin cerrar como cleanup\"],\"criterio\":\"R-WT-004 pide que prune haga lo mismo que el retiro al integrar, que no mira el estado; con la rama integrada y branch -d no se pierde nada y la carpeta se recrea con journey worktree create\",\"fuente\":\"packages/engine/src/limpieza.ts:232-233; packages/cli/src/worktree.ts:80-90\",\"reversion\":\"Pasar a prune la clasificación de cleanup con ticket sin cerrar\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:07:01.694Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"Si prune --confirm corre en una sesión de agente y si incluye respaldos de sync\",\"eleccion\":\"Hereda la guarda de cleanup --confirm (CLAUDECODE o VALMEN_UNATTENDED lo rechazan con salida 3; la vista previa sigue) y solo trata worktrees, sin respaldos\",\"alternativas\":[\"permitir --confirm al agente\",\"incluir respaldos de sync\"],\"criterio\":\"La spec dice que fuera de una sesión de agente lo corre la persona y solo nombra worktrees; heredar la guarda es lo conservador\",\"fuente\":\"packages/cli/src/limpieza.ts:56-65; .valmen/features/orquestacion-tramos/spec/t5-worktrees/spec.md:39-41\",\"reversion\":\"Quitar la guarda de prune o sumar los respaldos\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:08:24.805Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"Si el pid del propio proceso que retira cuenta como sesión viva\",\"eleccion\":\"No: un pid igual a process.pid es quien llama, no la sesión del worktree\",\"alternativas\":[\"contarlo como sesión viva\"],\"criterio\":\"En las pruebas en proceso y en un create seguido de integrate en el mismo proceso la reserva lleva el pid de quien retira; contarlo dejaría siempre el worktree y pondría en rojo las pruebas existentes de retiro\",\"fuente\":\"packages/engine/src/machine-capacity.ts:91; tests/worktree-integrar-retirar.test.ts:46\",\"reversion\":\"Quitar la excepción de process.pid en sesionVivaDelWorktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:09:30.801Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
