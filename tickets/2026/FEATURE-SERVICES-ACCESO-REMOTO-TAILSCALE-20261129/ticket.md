@@ -156,7 +156,24 @@ Rollback: restaurar `Sources` desde la copia previa y recompilar.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de vista-corrida en verde: `npx vitest run`",
+    "reference": "commit:2f037c7e9395af14850ea94a643ac7182702ff0b",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-29",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S1: valmen serve --host 100.87.144.45 --port 47123 (IP de tailscale ip -4); curl sin token a /api/corrida/resumen → 200 con JSON por feature; POST sin token → 401; lsof: escucha solo en 100.87.144.45, no en 0.0.0.0. La app ValmenServices no se compiló: sin Xcode en la máquina.",
+    "reference": "commit:2f037c7e9395af14850ea94a643ac7182702ff0b",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -265,6 +282,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":0,\"borradas\":0,\"total\":0,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:53:30.290Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:53:50.343Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
