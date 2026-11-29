@@ -4,7 +4,7 @@ id: FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
 title: Vista Corrida con tarjetas por feature y barra inferior en el celular
 type: FEATURE
 module: WEB
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -120,7 +120,62 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "La barra inferior tapa el final del contenido",
+    "status": "open",
+    "severity": "low",
+    "actual": "main tiene padding-bottom de 56 px y la barra mide 61 px (de y=751 a 812); el último hijo de main termina en y=756, y en #/tickets una celda llega a 755",
+    "expected": "padding-bottom de main mayor o igual a la altura de la barra, más env(safe-area-inset-bottom), para que nada quede bajo la barra",
+    "evidence": [],
+    "affected_files": [
+      "packages/server/web/index.html"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "La barra inferior no cabe en 375 px",
+    "status": "open",
+    "severity": "low",
+    "actual": "A 375 px la entrada «Agentes» queda cortada a la derecha",
+    "expected": "Las entradas caben en 375 px, o el desplazamiento horizontal se nota (sin cortes a media entrada)",
+    "evidence": [],
+    "affected_files": [
+      "packages/server/web/index.html"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-003",
+    "title": "En el celular el contenido no empieza arriba",
+    "status": "open",
+    "severity": "normal",
+    "actual": "A 375x812, en tema claro y oscuro, el primer hijo de main en #/resumen queda en y=334: hay unos 300 px de cabecera (proyecto, perfil, «Pedir un cambio», «actualizado»)",
+    "expected": "La franja superior queda compacta (marca, proyecto, perfil) y el contenido empieza cerca del borde superior, como dice el paso 5 del plan (C15)",
+    "evidence": [],
+    "affected_files": [
+      "packages/server/web/index.html"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -152,10 +207,36 @@ Validación manual (C15, C16), en el navegador con un servidor local sobre un pr
 
 Requisito de ambiente: servidor local de Mission Control (`valmen serve`) con un proyecto con delegación abierta o jornada vigente.
 
+- Resultado del PO: falló — «Sí, falló: corrige (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:fa06c877a735e12e9fa3caedd63336fc21b8d3e3260a16dbf3fd78df59fe7395",
+    "environment": "local: Mission Control en 127.0.0.1:4181, viewport 375x812, claro y oscuro",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "C15: el contenido empieza en y=334 (POINT-003); la barra tapa 4-5 px del final (POINT-001); la entrada «Agentes» queda cortada a 375 px (POINT-002)"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -168,6 +249,14 @@ Requisito de ambiente: servidor local de Mission Control (`valmen serve`) con un
     "kind": "ux-review",
     "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
     "reference": null,
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de vista-corrida en verde: `npx vitest run`",
+    "reference": "commit:2eb027bc94415a0dab8d95473bea46b240c7d608",
     "point_id": null
   }
 ]
@@ -306,6 +395,96 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":636,\"borradas\":5,\"total\":641,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/web/index.html\",\"tests/menu-grupos.test.ts\",\"tests/vista-resumen-corrida.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:02:15.468Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:02:44.658Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:02:45.538Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:02:54.401Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:04:32.318Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:04:32.689Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:04:43.767Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:04:44.585Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:04:51.190Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:04:51.910Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
   }
 ]
 ```

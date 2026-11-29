@@ -177,7 +177,16 @@ Requisitos: Tailscale conectado, Xcode, CLI reconstruido.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de vista-corrida en verde: `npx vitest run`",
+    "reference": "commit:2eb027bc94415a0dab8d95473bea46b240c7d608",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -304,6 +313,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":83,\"borradas\":19,\"total\":102,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/main.ts\",\"packages/cli/src/serve-salida.ts\",\"tests/serve-salida-token.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:02:15.751Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
