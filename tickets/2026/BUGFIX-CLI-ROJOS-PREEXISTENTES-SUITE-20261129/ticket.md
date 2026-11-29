@@ -4,8 +4,8 @@ id: BUGFIX-CLI-ROJOS-PREEXISTENTES-SUITE-20261129
 title: Rojos preexistentes de la suite y de tsc -b
 type: BUGFIX
 module: CLI
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -106,16 +106,55 @@ Directorio: raíz del repositorio. Ambiente: Node 24, sin variables especiales.
 - `npx tsc -b` → sin errores.
 - Manual (C5): `git diff --stat` solo muestra los cinco archivos de tests/ del plan.
 
+- Resultado del PO: Apruebo y cierra (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Contrato de Pruebas del ticket en verde (scratchpad/contratos.log), E2E por CLI de la feature y suite completa 6363 en verde con tsc -b sin errores
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "commit:00728cac95eb02c44d2ed33ed1ee2e366e811676",
+    "environment": "local, checkout principal: contrato de Pruebas, E2E por CLI y suite completa en 9aa86173",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Apruebo y cierra (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "Contrato de Pruebas del ticket en verde (scratchpad/contratos.log), E2E por CLI de la feature y suite completa 6363 en verde con tsc -b sin errores",
+    "reference": "worktree:sha256:1e9fe36cd4295595a52bc81f507be0ceac0a697df44ecba8f28d7d22b5cbc6e7",
+    "point_id": null,
+    "affected_files": [
+      "tests/comando-unico-ngtest.test.ts",
+      "tests/gate-reuso-arbol.test.ts",
+      "tests/qa-agent.test.ts",
+      "tests/qa-por-politica.test.ts",
+      "tests/verificador-pantallas.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -127,13 +166,71 @@ Directorio: raíz del repositorio. Ambiente: Node 24, sin variables especiales.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "Rojos preexistentes de la suite y de tsc -b; detalle en Plan e Implementación del ticket",
+    "functional_summary": "Rojos preexistentes de la suite y de tsc -b",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "none"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a69e421e5342162a0",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a69e421e5342162a0, leído de su transcripción. claude-opus-5-5: entrada 84, escritura de caché 119653, lectura de caché 3864976, salida 19190. El total incluye la caché leída.",
+    "input_tokens": 119737,
+    "output_tokens": 19190,
+    "total_tokens": 4003903,
+    "estimated_cost_usd": null,
+    "source": "claude:885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a69e421e5342162a0",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a42aa3434ceeead62",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a42aa3434ceeead62, leído de su transcripción. claude-sonnet-5-5: entrada 18, escritura de caché 90040, lectura de caché 677957, salida 4433. El total incluye la caché leída.",
+    "input_tokens": 90058,
+    "output_tokens": 4433,
+    "total_tokens": 772448,
+    "estimated_cost_usd": null,
+    "source": "claude:885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a42aa3434ceeead62",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "885a79b3-3265-4eff-b45f-6e0721b10bde",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 4 tickets (FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129 ×108, FEATURE-ENGINE-RELEVO-TRAMO-20261129 ×93, FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129 ×63, BUGFIX-CLI-ROJOS-PREEXISTENTES-SUITE-20261129 ×22), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 108772790 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Corrida orquestada: orquestacion-tramos\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:885a79b3-3265-4eff-b45f-6e0721b10bde",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  }
+]
 ```
 
 ## Release
@@ -224,6 +321,105 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":16,\"borradas\":6,\"total\":22,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"tests/comando-unico-ngtest.test.ts\",\"tests/gate-reuso-arbol.test.ts\",\"tests/qa-agent.test.ts\",\"tests/qa-por-politica.test.ts\",\"tests/verificador-pantallas.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:05.174Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:05.568Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:07.213Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:07.494Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:07.882Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:08.401Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:08.716Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:09.118Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:09.485Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:22.489Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Apruebo y cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:54:09.303Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

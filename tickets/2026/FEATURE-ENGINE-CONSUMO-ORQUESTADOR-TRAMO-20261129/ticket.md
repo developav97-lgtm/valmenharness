@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129
 title: Registrar el consumo de la sesión orquestadora al cerrar el tramo
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -151,10 +151,33 @@ Hecho según el plan aprobado: `resolveSessionTranscript` (`packages/engine/src/
 - `npx tsc --build tsconfig.build.json`: sin errores.
 - Validación manual: ninguna.
 
+- Resultado del PO: Apruebo y cierra (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Contrato de Pruebas del ticket en verde (scratchpad/contratos.log), E2E por CLI de la feature y suite completa 6363 en verde con tsc -b sin errores
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "commit:00728cac95eb02c44d2ed33ed1ee2e366e811676",
+    "environment": "local, checkout principal: contrato de Pruebas, E2E por CLI y suite completa en 9aa86173",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Apruebo y cierra (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -176,6 +199,23 @@ Hecho según el plan aprobado: `resolveSessionTranscript` (`packages/engine/src/
     "description": "E2E por CLI de la feature (aceptado por el PO) sobre un repositorio temporal con HOME aislado: journey plan --tramos/--json/--journey, journey relevo --escribir/--leer con --transcript, journey report, journey worktree integrate (retiro por defecto y --conservar), worktree prune, journey handoff con retiro de worktrees y sync --check. 7 flujos pasan; sync --check se arregló con valmen sync en el principal. Log: scratchpad/e2e-tramos/e2e.log",
     "reference": "commit:903f39afa2b9f8440203ff8f9da43f331d3fcb7a",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "Contrato de Pruebas del ticket en verde (scratchpad/contratos.log), E2E por CLI de la feature y suite completa 6363 en verde con tsc -b sin errores",
+    "reference": "worktree:sha256:39061138879241efe6c7d28c654d4c0f1ff2b0788122a72b7e3d04030b9671af",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/command-table.ts",
+      "packages/cli/src/commands.ts",
+      "packages/cli/src/main.ts",
+      "packages/engine/src/journey-relevo.ts",
+      "packages/engine/src/journey-report.ts",
+      "packages/engine/src/transcript-usage.ts",
+      "tests/relevo-consumo.test.ts"
+    ]
   }
 ]
 ```
@@ -189,13 +229,56 @@ Hecho según el plan aprobado: `resolveSessionTranscript` (`packages/engine/src/
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "Registrar el consumo de la sesión orquestadora al cerrar el tramo; detalle en Plan e Implementación del ticket",
+    "functional_summary": "Registrar el consumo de la sesión orquestadora al cerrar el tramo",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "none"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "885a79b3-3265-4eff-b45f-6e0721b10bde/agent-aa42e2d59ab5240cb",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 885a79b3-3265-4eff-b45f-6e0721b10bde/agent-aa42e2d59ab5240cb, leído de su transcripción. claude-opus-5-5: entrada 86, escritura de caché 124040, lectura de caché 5003358, salida 29654. El total incluye la caché leída.",
+    "input_tokens": 124126,
+    "output_tokens": 29654,
+    "total_tokens": 5157138,
+    "estimated_cost_usd": null,
+    "source": "claude:885a79b3-3265-4eff-b45f-6e0721b10bde/agent-aa42e2d59ab5240cb",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a7dd62fd820f8b0a3",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a7dd62fd820f8b0a3, leído de su transcripción. claude-sonnet-5-5: entrada 58, escritura de caché 114646, lectura de caché 3577184, salida 23102. El total incluye la caché leída.",
+    "input_tokens": 114704,
+    "output_tokens": 23102,
+    "total_tokens": 3714990,
+    "estimated_cost_usd": null,
+    "source": "claude:885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a7dd62fd820f8b0a3",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -349,6 +432,87 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:49.028Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:49.338Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:50.934Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:51.303Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:51.841Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:52.136Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:52.448Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:52.713Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:54:03.144Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

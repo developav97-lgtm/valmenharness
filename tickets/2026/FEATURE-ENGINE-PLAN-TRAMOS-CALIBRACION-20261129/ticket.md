@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129
 title: Plan de tramos calibrado con fases.jsonl, con duración, costo y --json
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -123,25 +123,29 @@ C17 se verifica con npx tsc --build tsconfig.build.json (la compilación de prod
   {
     "id": "POINT-001",
     "title": "journey plan rechaza --json y --journey porque la tabla de banderas no los declara",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "high",
     "actual": "valmen journey plan --project valmen-harness --feature orquestacion-tramos --tramos --json sale con 'La bandera --json no existe para journey plan'; la suite final en 20ca0a66 deja en rojo tests/cli-tabla-comandos.test.ts C6 y R-MSG-003 (USAGE documenta journey plan --json y --journey).",
     "expected": "journey plan acepta --json (booleana) y --journey (con valor) y cli-tabla-comandos pasa",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-003"
+    ],
     "affected_files": [
       "packages/cli/src/command-table.ts"
     ],
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-002",
     "title": "La suite del sprint S2 quedó en rojo",
-    "status": "open",
+    "status": "closed",
     "severity": "normal",
     "actual": "npx vitest run: 4 fallos de 6412. cli-tabla-comandos C6 y R-MSG-003 los causó CALIBRACION (corregido en 9982a554). qa-agent y qa-por-politica ya fallaban en la base 2f5eeab7, antes de la corrida.",
     "expected": "La suite completa del sprint S2 en verde",
@@ -152,7 +156,9 @@ C17 se verifica con npx tsc --build tsconfig.build.json (la compilación de prod
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -205,6 +211,26 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente.
     "not_covered": [
       "Solo la suite completa y el CLI real; las pruebas del responsable quedan tras la corrección"
     ]
+  },
+  {
+    "id": "QA-003",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:5e106968ebf044e00415612e5d3cf499d58857f2f0b1ca7244d7d42c74ae66d3",
+    "environment": "local, checkout principal: contrato de Pruebas, E2E por CLI y suite completa en 9aa86173",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-004",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Apruebo y cierra (Recomendado)"
   }
 ]
 ```
@@ -228,6 +254,22 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente.
     "description": "E2E por CLI de la feature (aceptado por el PO) sobre un repositorio temporal con HOME aislado: journey plan --tramos/--json/--journey, journey relevo --escribir/--leer con --transcript, journey report, journey worktree integrate (retiro por defecto y --conservar), worktree prune, journey handoff con retiro de worktrees y sync --check. 7 flujos pasan; sync --check se arregló con valmen sync en el principal. Log: scratchpad/e2e-tramos/e2e.log",
     "reference": "commit:903f39afa2b9f8440203ff8f9da43f331d3fcb7a",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "Contrato de Pruebas del ticket en verde (scratchpad/contratos.log), E2E por CLI de la feature y suite completa 6363 en verde con tsc -b sin errores",
+    "reference": "worktree:sha256:5e106968ebf044e00415612e5d3cf499d58857f2f0b1ca7244d7d42c74ae66d3",
+    "point_id": "POINT-001"
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de orquestacion-tramos en verde: `npx vitest run` — npx vitest run: 369 archivos y 6363 pruebas en verde, 0 fallos; npx tsc -b sin errores, tras 9982a554 y el BUGFIX.",
+    "reference": "commit:9aa86173e5c29d6318efeab6cc7b3068f584a68d",
+    "point_id": null
   }
 ]
 ```
@@ -235,19 +277,79 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente.
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-11-29",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Apruebo y cierra (Recomendado)"
+  },
+  {
+    "id": "RETEST-002",
+    "date": "2026-11-29",
+    "point_id": "POINT-002",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Apruebo y cierra (Recomendado)"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "Plan de tramos calibrado con fases.jsonl, con duración, costo y --json; detalle en Plan e Implementación del ticket",
+    "functional_summary": "Plan de tramos calibrado con fases.jsonl, con duración, costo y --json",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "none"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "885a79b3-3265-4eff-b45f-6e0721b10bde/agent-ae460292270f253a7",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 885a79b3-3265-4eff-b45f-6e0721b10bde/agent-ae460292270f253a7, leído de su transcripción. claude-opus-5-5: entrada 86, escritura de caché 160183, lectura de caché 4896854, salida 34029. El total incluye la caché leída.",
+    "input_tokens": 160269,
+    "output_tokens": 34029,
+    "total_tokens": 5091152,
+    "estimated_cost_usd": null,
+    "source": "claude:885a79b3-3265-4eff-b45f-6e0721b10bde/agent-ae460292270f253a7",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a83aabb497a01ccd0",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a83aabb497a01ccd0, leído de su transcripción. claude-sonnet-5-5: entrada 74, escritura de caché 159438, lectura de caché 4798592, salida 31886. El total incluye la caché leída.",
+    "input_tokens": 159512,
+    "output_tokens": 31886,
+    "total_tokens": 4989990,
+    "estimated_cost_usd": null,
+    "source": "claude:885a79b3-3265-4eff-b45f-6e0721b10bde/agent-a83aabb497a01ccd0",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -527,6 +629,159 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:43.669Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:43.968Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:45.059Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:52:45.307Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:20.289Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:20.797Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:36.454Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-038",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:37.218Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-039",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:37.728Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-040",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:38.220Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-041",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:38.721Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-002 para POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-042",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:56.670Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-043",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:57.014Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-004 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-044",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:57.390Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-045",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:53:57.771Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-046",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:54:28.197Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-047",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:54:30.087Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

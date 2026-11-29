@@ -2,7 +2,7 @@
 schema_version: 2
 id: orquestacion-tramos
 title: Orquestación por tramos: plan de tramos, relevo como comando, tramos hermanos, consumo del orquestador y worktrees que se limpian solos
-state: decomposed
+state: complete
 created: 2026-11-29
 updated: 2026-11-29
 ---
