@@ -343,6 +343,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":441,\"borradas\":14,\"total\":455,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/cli/src/journey-handoff.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/jornada-retiro.ts\",\"packages/engine/src/journey-relevo.ts\",\"packages/engine/src/limpieza.ts\",\"skills/corrida-orquestada/SKILL.md\",\"skills/corrida-orquestada/referencias/cierre.md\",\"skills/corrida-orquestada/referencias/relevo-y-retomar.md\",\"tests/jornada-retiro-worktrees.test.ts\",\"tests/skill-corrida-orquestada.test.ts\",\"tests/skill-corrida-relevo-retomar.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:21:52.691Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Ratificar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-003\",\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"EVENT-009\"]}"
   }
 ]
 ```

@@ -250,6 +250,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":105,\"borradas\":14,\"total\":119,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"skills/corrida-orquestada/SKILL.md\",\"skills/corrida-orquestada/referencias/relevo-y-retomar.md\",\"tests/skill-corrida-orquestada.test.ts\",\"tests/skill-corrida-relevo-retomar.test.ts\",\"tests/skill-corrida-tramos-hermanos.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:21:53.177Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Ratificar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\"]}"
   }
 ]
 ```

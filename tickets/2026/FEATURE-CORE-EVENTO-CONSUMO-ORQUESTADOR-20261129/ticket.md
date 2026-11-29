@@ -279,6 +279,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":444,\"borradas\":0,\"total\":444,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/core/src/index.ts\",\"packages/core/src/orchestrator-usage.ts\",\"packages/engine/src/append.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/journey-usage.ts\",\"tests/consumo-orquestador.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:21:50.232Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Ratificar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-007\"]}"
   }
 ]
 ```
