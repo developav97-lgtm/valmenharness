@@ -4,7 +4,7 @@ id: FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
 title: Vista Corrida con tarjetas por feature y barra inferior en el celular
 type: FEATURE
 module: WEB
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -124,7 +124,7 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "La barra inferior tapa el final del contenido",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "low",
     "actual": "main tiene padding-bottom de 56 px y la barra mide 61 px (de y=751 a 812); el último hijo de main termina en y=756, y en #/tickets una celda llega a 755",
     "expected": "padding-bottom de main mayor o igual a la altura de la barra, más env(safe-area-inset-bottom), para que nada quede bajo la barra",
@@ -142,7 +142,7 @@ Ninguno.
   {
     "id": "POINT-002",
     "title": "La barra inferior no cabe en 375 px",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "low",
     "actual": "A 375 px la entrada «Agentes» queda cortada a la derecha",
     "expected": "Las entradas caben en 375 px, o el desplazamiento horizontal se nota (sin cortes a media entrada)",
@@ -160,7 +160,7 @@ Ninguno.
   {
     "id": "POINT-003",
     "title": "En el celular el contenido no empieza arriba",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "normal",
     "actual": "A 375x812, en tema claro y oscuro, el primer hijo de main en #/resumen queda en y=334: hay unos 300 px de cabecera (proyecto, perfil, «Pedir un cambio», «actualizado»)",
     "expected": "La franja superior queda compacta (marca, proyecto, perfil) y el contenido empieza cerca del borde superior, como dice el paso 5 del plan (C15)",
@@ -257,6 +257,14 @@ Requisito de ambiente: servidor local de Mission Control (`valmen serve`) con un
     "kind": "x-suite",
     "description": "Suite del sprint S2 de vista-corrida en verde: `npx vitest run`",
     "reference": "commit:2eb027bc94415a0dab8d95473bea46b240c7d608",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-29",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
     "point_id": null
   }
 ]
@@ -485,6 +493,105 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:35.592Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:54.111Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:54.568Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:55.010Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:55.461Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:55.900Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:56.339Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:56.779Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:57.221Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:57.658Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:06:58.268Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

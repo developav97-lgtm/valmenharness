@@ -285,3 +285,50 @@ describe("la vista Corrida (#/resumen)", () => {
     expect(reglas.join("\n")).toMatch(/var\(--acento\)/);
   });
 });
+
+/** El cuerpo de la regla `selector { ... }` dentro de los bloques móviles. */
+function reglaMovil(selector: string): string | undefined {
+  for (const bloque of bloquesMoviles()) {
+    const sinComentarios = bloque.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of sinComentarios.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const lista = (m[1] ?? "").split(",").map((x) => x.trim());
+      if (lista.includes(selector)) return m[2];
+    }
+  }
+  return undefined;
+}
+
+describe("la barra inferior y la franja superior en el celular (puntos del navegador)", () => {
+  it("POINT-001: main reserva la altura de la barra más el área segura y gana a la regla base", () => {
+    const main = reglaMovil("body main");
+    expect(main).toBeDefined();
+    expect(main).toMatch(/padding(-bottom)?:[^;]*var\(--alto-barra\)[^;]*env\(safe-area-inset-bottom\)/);
+    const barra = reglaMovil(".lateral nav");
+    expect(barra).toMatch(/box-sizing:\s*border-box/);
+    expect(barra).toMatch(/height:\s*calc\(var\(--alto-barra\)\s*\+\s*env\(safe-area-inset-bottom\)\)/);
+    expect(bloquesMoviles().join("\n")).toMatch(/--alto-barra:\s*\d+px/);
+  });
+
+  it("POINT-002: las entradas dejan asomar media entrada y se alinean al desplazarse", () => {
+    const barra = reglaMovil(".lateral nav");
+    expect(barra).toMatch(/scroll-snap-type:\s*x\s+(mandatory|proximity)/);
+    const enlace = reglaMovil(".lateral nav a");
+    expect(enlace).toMatch(/scroll-snap-align:\s*start/);
+    expect(enlace).toMatch(/flex:\s*0 0 calc\(\(100vw - \d+px\) \/ \d+\.5\)/);
+  });
+
+  it("POINT-003: la franja superior es compacta: sin ruta, rótulo, texto del botón ni estado", () => {
+    for (const selector of [
+      ".lateral .proyecto-activo .ruta",
+      ".lateral .proyecto-activo .rotulo",
+      ".lateral .pedir-cambio .texto",
+      ".lateral .pedir-cambio .atajo",
+      "#actualizado",
+    ]) {
+      expect(reglaMovil(selector), selector).toMatch(/display:\s*none/);
+    }
+    const pie = reglaMovil(".lateral .pie");
+    expect(pie).toMatch(/flex:\s*0 0 auto/);
+    expect(pie).toMatch(/padding:\s*0/);
+  });
+});

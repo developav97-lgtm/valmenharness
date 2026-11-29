@@ -524,17 +524,47 @@
           border-right: 0;
           border-bottom: 1px solid var(--borde);
         }
+        :root {
+          /* Alto de la barra inferior sin el área segura: la barra y el
+             relleno de `main` salen de la misma medida. */
+          --alto-barra: 62px;
+        }
         .lateral .marca {
+          flex: 1 1 auto;
+          order: 0;
           padding: 0;
         }
-        .lateral .proyecto-activo,
-        .lateral .perfil-activo {
+        .lateral .pie {
+          order: 1;
+          flex: 0 0 auto;
+          margin: 0;
+          padding: 0;
+          flex-direction: row;
+          align-items: center;
+          gap: 8px;
+        }
+        .lateral .proyecto-activo {
+          order: 2;
           flex: 1 1 140px;
           min-width: 0;
+          padding: 6px 10px;
         }
-        .lateral .pie {
+        .lateral .perfil-activo {
+          order: 3;
+          flex: 1 1 120px;
+          min-width: 0;
           margin: 0;
-          flex: 1 1 100%;
+        }
+        .lateral .proyecto-activo .ruta,
+        .lateral .proyecto-activo .rotulo,
+        .lateral .pedir-cambio .texto,
+        .lateral .pedir-cambio .atajo,
+        #actualizado {
+          display: none;
+        }
+        .lateral .pedir-cambio {
+          min-height: 36px;
+          padding: 0 10px;
         }
         .lateral nav {
           position: fixed;
@@ -543,9 +573,14 @@
           display: flex;
           flex-direction: row;
           gap: 2px;
-          padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+          box-sizing: border-box;
+          height: calc(var(--alto-barra) + env(safe-area-inset-bottom));
+          padding: 6px 6px env(safe-area-inset-bottom);
           overflow-x: auto;
           overflow-y: hidden;
+          scroll-snap-type: x proximity;
+          scrollbar-width: thin;
+          scrollbar-color: var(--borde) transparent;
           background: var(--barra);
           backdrop-filter: blur(8px);
           border-top: 1px solid var(--borde);
@@ -555,11 +590,13 @@
         }
         .lateral nav a {
           position: relative;
-          flex: 0 0 auto;
+          /* Cinco entradas y media: la que asoma avisa que la barra se desplaza. */
+          flex: 0 0 calc((100vw - 12px) / 5.5);
+          scroll-snap-align: start;
           flex-direction: column;
           justify-content: center;
           gap: 2px;
-          min-width: 64px;
+          min-width: 56px;
           min-height: 48px;
           padding: 4px 6px;
           font-size: 10.5px;
@@ -570,8 +607,9 @@
           right: 6px;
           margin-left: 0;
         }
-        main {
-          padding: 16px 16px calc(84px + env(safe-area-inset-bottom));
+        /* `body main` gana a la regla base `main`, que viene después. */
+        body main {
+          padding: 16px 16px calc(var(--alto-barra) + 16px + env(safe-area-inset-bottom));
         }
         .res-tarjetas {
           grid-template-columns: minmax(0, 1fr);
