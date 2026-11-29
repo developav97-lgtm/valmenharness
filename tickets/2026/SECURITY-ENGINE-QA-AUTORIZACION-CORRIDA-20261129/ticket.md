@@ -4,7 +4,7 @@ id: SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
 title: delegation grant crea la autorización de QA acotada a la corrida y vence con ella
 type: SECURITY
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -91,7 +91,7 @@ El pedido nombra una «autorización de QA de la corrida» que el código no tie
 
 ## Plan
 
-- Gate de plan y aprobación: ticket SECURITY, riesgo de ampliación de autoridad: el plan se detiene en `planned` y lo aprueba una persona; no aplica la política por defecto.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), con su respuesta «Apruebo el plan (Recomendado)» del 2026-11-29 por AskUserQuestion; es SECURITY y lo aprueba una persona. El REVIEW del recibo plan-1 (criterio_08, criterio_15, criterio_17) lo decidió el PO.
 - Decisiones del PO (2026-11-29, AskUserQuestion «Apruebo análisis y las 4 (Recomendado)», recibo `GR-20261129-SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129-analysis-1`) sobre las que se construye el plan: D1 solo `valmen delegation grant` (CLI) crea la autorización y `delegar_corrida` (MCP) no; D2 un grant desatendido registra la delegación sin autorización y lo avisa; D3 fuente propia `delegacion`, que `qa-authorize create` sigue rechazando; D4 `validUntil` de respaldo a 30 días.
 - Alcance: el motor de autorizaciones (`packages/engine/src/qa-authorization.ts`), la elegibilidad y el cierre por política (`qa-eligibility.ts`, `qa-policy-close.ts`), la entrada CLI `delegation grant` (`packages/cli/src/delegation.ts`), el listado de `qa-authorize list` (`packages/cli/src/commands.ts`), el aviso de `delegar_corrida` (`packages/mcp/src/tools.ts`) y la regla de la plantilla (`packages/adapter/src/templates.ts`, proyectada a `AGENTS.md`).
 - Exclusiones: el cierre sin sombra (R-QAC-004) y la ratificación (R-QAC-005) son del ticket FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129; no se toca la fórmula del hash v1, ni `qa-authorize create|revoke|link|redeem`, ni el cupo diario; ninguna herramienta MCP crea autorizaciones.
@@ -244,6 +244,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:46:45.081Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261129-SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129-plan-1, canal cli, decidida 2026-11-29T19:46:45.077Z): PO (AskUserQuestion, 2026-11-29): «Apruebo el plan (Recomendado)». Proposiciones en banda: criterio_08 (0.82), criterio_15 (0.80), criterio_17 (0.895)."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:46:49.636Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:5f6b834860d147e3ebb7c40939aeb834037a6cf34fc5166c8c60070072e33864\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:47:00.592Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:5f6b834860d147e3ebb7c40939aeb834037a6cf34fc5166c8c60070072e33864\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:47:01.122Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:5f6b834860d147e3ebb7c40939aeb834037a6cf34fc5166c8c60070072e33864."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:47:01.122Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
