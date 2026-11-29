@@ -190,6 +190,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:29:49.031Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:c0a8bcf356dde30952da3e28a53cd9a0513ee278630520780c31be7e06fcd8ef\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129-plan-2\",\"receiptStateHash\":\"sha256:86e3b986180e5c936520f74918a2b1d128b207b4d8eeee97d79cb9dfa35f6d60\"}"
   }
 ]
 ```
