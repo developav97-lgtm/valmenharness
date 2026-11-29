@@ -81,3 +81,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129","stage":"plan","usedAt":"2026-11-29T16:24:47.799Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129","stage":"plan","usedAt":"2026-11-29T16:33:40.395Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129","stage":"analysis","usedAt":"2026-11-29T16:52:27.716Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129","stage":"plan","usedAt":"2026-11-29T17:04:42.421Z"}
