@@ -90,3 +90,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"DOCS-ADAPTER-SKILL-TRAMOS-HERMANOS-20261129","stage":"plan","usedAt":"2026-11-29T17:11:31.783Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"BUGFIX-CLI-ROJOS-PREEXISTENTES-SUITE-20261129","stage":"plan","usedAt":"2026-11-29T17:35:19.572Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129","stage":"plan","usedAt":"2026-11-29T21:29:49.031Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-SERVER-RESUMEN-CORRIDA-20261129","stage":"plan","usedAt":"2026-11-29T21:38:50.840Z"}

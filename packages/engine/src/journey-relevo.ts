@@ -210,7 +210,7 @@ function detallesDe(evento: Evento): Record<string, unknown> {
 }
 
 /** La delegación abierta más reciente cuyo alcance es la feature, o `null`. */
-function delegacionAbierta(root: string, slug: string) {
+export function delegacionAbierta(root: string, slug: string) {
   let archivos: string[];
   try {
     archivos = readdirSync(delegationsDir(root))

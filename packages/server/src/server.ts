@@ -149,6 +149,7 @@ import { guardarFotoEnTicket, leerLineaDeTiempo } from "./timeline.js";
 import { readExecutionPanel, readExecutionVisibleMessages } from "./execution-panel.js";
 import { readSourceFreshness } from "./source-freshness.js";
 import { esSesionValida, jornadaVigenteDelProyecto, leerAgentesDeCorrida } from "./agentes.js";
+import { leerResumenDeCorrida } from "./resumen-corrida.js";
 import { leerInicio } from "./inicio.js";
 import { anotarResultadoDelResponsable, decisionesPorRatificar } from "@valmen/engine";
 import {
@@ -1189,6 +1190,28 @@ export async function handleApi(
         }),
       },
     };
+  }
+
+  // GET /api/corrida/resumen
+  //
+  // El resumen de la corrida por feature en curso: tramo, sesiones vivas, contadores, lo que
+  // espera al PO y el consumo del tramo (R-RES-001 a R-RES-003). Solo lectura y sin token: el GET
+  // queda fuera de `exigirTokenEnEscritura`. Sin texto de prompts ni de preguntas, porque este
+  // endpoint también se sirve fuera de la máquina.
+  if (method === "GET" && path === "/api/corrida/resumen") {
+    try {
+      const project = proyectoAutorizadoParaEjecucion(context);
+      return {
+        status: 200,
+        body: leerResumenDeCorrida(context.root, {
+          project,
+          paths,
+          ...(context.home === undefined ? {} : { home: context.home }),
+        }),
+      };
+    } catch (caught) {
+      return { status: 400, body: { error: toFailure(caught).message } };
+    }
   }
 
   // GET /api/execution-freshness
