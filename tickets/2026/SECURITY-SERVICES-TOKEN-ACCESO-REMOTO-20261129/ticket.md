@@ -4,7 +4,7 @@ id: SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129
 title: Token de escritura remota mostrado una vez y sin guardarse en disco
 type: SECURITY
 module: SERVICES
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -98,23 +98,23 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: Con el token tomado de `VALMEN_TOKEN` y un anfitrión fuera de loopback, la salida de arranque de `valmen serve` no contiene el valor del token.
+- [x] C1: Con el token tomado de `VALMEN_TOKEN` y un anfitrión fuera de loopback, la salida de arranque de `valmen serve` no contiene el valor del token.
       <!-- test: npx vitest run tests/serve-salida-token.test.ts -->
-- [ ] C2: Con el token generado y un anfitrión fuera de loopback, la salida de arranque lo muestra una sola vez con «(generado; no se guarda)».
+- [x] C2: Con el token generado y un anfitrión fuera de loopback, la salida de arranque lo muestra una sola vez con «(generado; no se guarda)».
       <!-- test: npx vitest run tests/serve-salida-token.test.ts -->
-- [ ] C3: Con el anfitrión 127.0.0.1, la salida de arranque no tiene línea de token.
+- [x] C3: Con el anfitrión 127.0.0.1, la salida de arranque no tiene línea de token.
       <!-- test: npx vitest run tests/serve-salida-token.test.ts -->
-- [ ] C4: Las escrituras fuera de loopback siguen exigiendo el token en `Authorization: Bearer`.
+- [x] C4: Las escrituras fuera de loopback siguen exigiendo el token en `Authorization: Bearer`.
       <!-- test: npx vitest run tests/escrituras-autenticadas.test.ts -->
-- [ ] C5: `WriteToken.generate()` devuelve 43 caracteres base64url distintos en cada llamada.
+- [x] C5: `WriteToken.generate()` devuelve 43 caracteres base64url distintos en cada llamada.
       <!-- verify: manual -->
-- [ ] C6: `WriteToken.environment(base:token:)` con un token pone `VALMEN_TOKEN` con ese valor.
+- [x] C6: `WriteToken.environment(base:token:)` con un token pone `VALMEN_TOKEN` con ese valor.
       <!-- verify: manual -->
-- [ ] C7: `WriteToken.environment(base:token:)` sin token quita el `VALMEN_TOKEN` heredado.
+- [x] C7: `WriteToken.environment(base:token:)` sin token quita el `VALMEN_TOKEN` heredado.
       <!-- verify: manual -->
-- [ ] C8: Un `Service` codificado para `services.json` no contiene el token.
+- [x] C8: Un `Service` codificado para `services.json` no contiene el token.
       <!-- verify: manual -->
-- [ ] C9: `Tailscale.insertHost` rechaza `0.0.0.0`.
+- [x] C9: `Tailscale.insertHost` rechaza `0.0.0.0`.
       <!-- verify: manual -->
 - [ ] C10: Con acceso remoto activo, el registro del servicio en `~/Library/Application Support/ValmenServices/logs/` no contiene el valor del token.
       <!-- verify: manual -->
@@ -130,11 +130,11 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
       <!-- verify: manual -->
 - [ ] C16: El aviso de token no disponible trae el botón «Reiniciar».
       <!-- verify: manual -->
-- [ ] C17: Sin acceso remoto, el entorno del servicio no lleva `VALMEN_TOKEN`.
+- [x] C17: Sin acceso remoto, el entorno del servicio no lleva `VALMEN_TOKEN`.
       <!-- verify: manual -->
 - [ ] C18: Sin acceso remoto, el panel no muestra aviso de token.
       <!-- verify: manual -->
-- [ ] C19: El typecheck con `swiftc` de los tres archivos sin interfaz de la app (paso 9) termina sin errores.
+- [x] C19: El typecheck con `swiftc` de los tres archivos sin interfaz de la app (paso 9) termina sin errores.
       <!-- verify: manual -->
 
 ## Puntos
@@ -145,11 +145,28 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Implementación
 
-Pendiente.
+Modo: flujo completo (SECURITY). Plan aprobado por el PO; orden CLI primero, app después.
+
+- CLI: `packages/cli/src/serve-salida.ts` (función pura `lineasDeArranqueServe`) y `packages/cli/src/main.ts` la usa; con el token de `VALMEN_TOKEN` la salida ya no imprime el valor. Prueba primero: `tests/serve-salida-token.test.ts`, vista en rojo (el módulo no existía) y luego en verde (3 casos). Regresión: `tests/escrituras-autenticadas.test.ts` en verde. `npx tsc --noEmit` sin errores.
+- App (`/Users/juanandrade/Desktop/ValMenTech/00-Operacion/valmen-services/app/Sources`, sin git; respaldo en `Sources.antes-token` del scratchpad): `Models.swift` (`WriteToken.generate/environment`; `ServiceRuntime.writeToken` y `tokenUnavailable`, solo en memoria), `ServiceManager.swift` (token por arranque remoto, entorno del proceso sin `VALMEN_TOKEN` heredado, `dismissToken`, borrado en `markStopped`, `tokenUnavailable` en `adoptHost`, retorno a 127.0.0.1 con mensaje si no se genera), `WebPanel.swift` (aviso «Escribir desde lejos» y aviso de token no disponible con «Reiniciar»). No se crearon archivos `.swift`.
+- Prueba de la app: script del scratchpad (`tok/main.swift`, nombrado así porque lleva código de nivel superior; compilado con `swiftc Models.swift main.swift`), visto en rojo (no compilaba sin `WriteToken`) y en verde (8 comprobaciones: C5-C9 y C17).
+- Typecheck sin Xcode: los tres archivos sin interfaz dan 0 errores; `swiftc -typecheck *.swift` deja solo los 31 errores primarios previos en `MenuViews.swift`, ninguno en `WebPanel.swift`.
+- Sin verificar por mí (necesitan la app compilada con Xcode y Tailscale): C10-C16 y C18, quedan sin marcar para el PO.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Contrato de entrega (directorio de ejecución: raíz del repositorio para el CLI).
+
+1. `npx vitest run tests/serve-salida-token.test.ts` — esperado: 3 pruebas en verde (C1-C3).
+2. `npx vitest run tests/escrituras-autenticadas.test.ts` — esperado: en verde (C4).
+3. App sin Xcode: `swiftc <app>/Sources/Models.swift <chk>/main.swift -o chk-token && ./chk-token` — esperado: ocho líneas `ok:` (C5-C9, C17). Typecheck: `swiftc -typecheck Models.swift ServiceManager.swift ResourceMonitor.swift` sin errores (C19).
+
+Validaciones manuales (el PO, tras `npm run build` del CLI y compilar la app en Xcode, con Tailscale conectado):
+- Activar «Acceso remoto» y arrancar un servicio `valmen serve`: el panel muestra «Escribir desde lejos» con un token y los pasos (C11); el registro en `~/Library/Application Support/ValmenServices/logs/` no contiene el valor (C10).
+- «Ya lo guardé» oculta el token (C12); detener el servicio no deja el token anterior (C13); reiniciar muestra uno distinto (C14).
+- Cerrar la app con el servicio remoto vivo y reabrirla (adopción): avisa que el token no está disponible (C15) con botón «Reiniciar» (C16).
+- Sin acceso remoto: ningún aviso (C18) y el entorno no lleva `VALMEN_TOKEN` (C17).
+Requisitos: Tailscale conectado, Xcode, CLI reconstruido.
 
 ## QA
 
@@ -260,6 +277,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:48:22.320Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:52:59.285Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
