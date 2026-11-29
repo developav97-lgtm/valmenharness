@@ -4,7 +4,7 @@ id: FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129
 title: La QA de la corrida cierra tickets elegibles sin promoción y entra en ratify
 type: FEATURE
 module: GATE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -58,27 +58,21 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código). La aprobación sale de la política por defecto: con APPROVE, `valmen approve-by-authorization`; con REVIEW decide el revisor (`valmen review-agent --record`). No es SECURITY ni despliegue; lo aprobado entra en la ratificación en lote antes de cerrar, junto con D-001, D-002 y D-003.
+- Alcance: `packages/engine/src/qa-policy-close.ts` (cierre sin sombra para la autorización v2), `packages/engine/src/append.ts` (`qaApproveByPolicy` anota la acción de corrida), `packages/engine/src/agent-decisions.ts` (`decisionesPorRatificar` la lista), el mensaje de `qaPolicyCloseCommand` en `packages/cli/src/commands.ts` y la prueba nueva `tests/qa-corrida-cierre.test.ts`.
+- Exclusiones: la autorización de corrida y su vencimiento (ya integrados), `qa-agent`, `qa-eligibility`, `modoEfectivoDeQaAgent` y la promoción de las autorizaciones permanentes; la redacción de la frase de sombra en `templates.ts`/`AGENTS.md` (D-003, tope de plantillas); el reporte de la jornada solo se prueba, no se edita.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero (C1 a C10, C12): crear `tests/qa-corrida-cierre.test.ts` con un repositorio git real y `qa-agent` de verdad, al estilo de `tests/qa-por-politica.test.ts:60-144`, una autorización v2 hecha con `crearAutorizacionDeCorrida` sobre una delegación registrada y `qa-agent.mode` sin promoción; verlas en rojo (la sombra rechaza, no hay evento ni pendiente). Cada prueba lleva el título de su criterio.
+  2. `packages/engine/src/qa-policy-close.ts`, `cerrarQaPorPolitica`: leer el ticket y calcular `autorizacionQueCubre` antes de la comprobación de sombra (líneas 49-56 y 110-135); la sombra solo se omite cuando la cubre una autorización con `version === 2` y `source === DELEGACION_FUENTE`; en cualquier otro caso `modoEfectivoDeQaAgent` y su mensaje quedan como hoy. El resto del cierre (recibo del HEAD y árbol, `elegibilidadQa`, autorización del recibo igual a la vigente, cupo) no se toca. El resultado `CierrePorPolitica` añade `porCorrida: boolean` (C1, C2, C4, C5, C6).
+  3. `packages/engine/src/append.ts`, `qaApproveByPolicy`: parámetro opcional `corrida?: { authorizationId, hash, delegation, quote, receipt }`; con él, la misma escritura atómica lleva `accion` `qa-approved-by-run-authorization` y `detalles` en JSON; sin él, `qa-approved-by-policy` como hoy. La constante de la acción vive en un módulo sin ciclo de importación con `append.ts` y `agent-decisions.ts` (C3, C10).
+  4. `packages/engine/src/agent-decisions.ts`, `decisionesPorRatificar`: una rama para esa acción que devuelve `{ evento, tipo: "aprobacion", resumen }` con la autorización, la delegación, el recibo y la forma de reabrir; cuenta desde la última `agent-decisions-ratified` como las demás, así `transition` a `closed` (`transition.ts:712`), `ratificarDecisiones`, `journey report` (`journey-report.ts:328`), el relevo, Inicio y Turno la ven sin cambios (C7, C8, C9).
+  5. `packages/cli/src/commands.ts`, `qaPolicyCloseCommand`: cuando `porCorrida`, añade la línea de que el cierre es de la autorización de la corrida y entra en `valmen ratify --id <ID>` (C12).
+  6. Compilar y verlas en verde: `npx tsc` y los archivos de prueba del ticket, más los existentes `tests/qa-sombra.test.ts`, `tests/qa-por-politica.test.ts`, `tests/decisiones-del-agente.test.ts` y `tests/jornada-reporte.test.ts` sin editarlos (C11); si alguno falla se detiene y se reporta.
+  7. Entrega: sección `## Pruebas` con el contrato, `valmen secrets`, commit WIP y `awaiting_user_tests`.
+- Impactos declarados: sin sincronización (no hay datos sincronizados ni clientes que actualizar: el evento nuevo es un renglón más del bloque de eventos que un cliente sin actualizar ignora), sin migración (no cambia ningún esquema ni hay orden de aplicación; los tickets ya cerrados por política no se reescriben) y sin contenedores (no hay imagen ni publicación).
+- Tamaño previsto: unas 420 líneas (70 de producción, 350 de pruebas), 12 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket en la rama (`git revert`): el cierre vuelve a exigir la promoción y `decisionesPorRatificar` deja de listar el cierre de corrida. Datos: los eventos `qa-approved-by-run-authorization` ya escritos son append-only y quedan inertes sin el código (un lector viejo no los reconoce); los tickets que ya cerraron su QA por la corrida conservan su ciclo, que `qa-policy-verify` sigue validando por id y hash. Nada se borra ni se reescribe.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -87,8 +81,30 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-QAC-004: La QA por agente de la corrida DEBE poder cerrar sin promoción aparte
-- [ ] R-QAC-005: Lo que cerró la QA de la corrida DEBE entrar en la ratificación en lote
+- [ ] C1: R-QAC-004: Un ticket de la corrida, elegible, con recibo de qa-agent aprobado, cierra su ciclo por política aunque la QA por agente siga en sombra
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "cierra sin sombra ni promoción" -->
+- [ ] C2: R-QAC-004: El ciclo cerrado cita como confirmación la autorización de la corrida, con su id y hash, en vez de a un modelo
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "ciclo atribuido a la autorización de la corrida" -->
+- [ ] C3: R-QAC-004: El evento del cierre guarda la autorización, la delegación, la frase del PO
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "evento con autorización delegación y frase" -->
+- [ ] C4: R-QAC-004: Un ticket fuera de la delegación sigue rechazado por sombra sin escribir nada
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "fuera de la corrida sigue en sombra" -->
+- [ ] C5: R-QAC-004: Un ticket de la corrida cuya delegación terminó vuelve a rechazarse por sombra
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "delegación terminada vuelve a sombra" -->
+- [ ] C6: R-QAC-004: Un ticket de la corrida que deja de ser elegible no cierra, aunque la autorización de corrida lo cubra
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "no elegible no cierra" -->
+- [ ] C7: R-QAC-005: decisionesPorRatificar lista el cierre de la corrida con la autorización, la delegación, el recibo
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "lista el cierre de la corrida por ratificar" -->
+- [ ] C8: R-QAC-005: La transición a closed se rechaza hasta que la persona ratifica el cierre de la corrida
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "closed exige ratificar el cierre de la corrida" -->
+- [ ] C9: R-QAC-005: El reporte de la jornada nombra los dos cierres de la corrida con su autorización
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "reporte de la jornada nombra los cierres" -->
+- [ ] C10: R-QAC-005: Un cierre por una autorización permanente no deja evento de corrida ni entra en la ratificación
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "autorización permanente no entra en la ratificación" -->
+- [ ] C11: R-QAC-004: Las pruebas existentes de sombra, cierre por política, decisiones del agente, reporte de la jornada siguen en verde
+      <!-- test: npx vitest run tests/qa-sombra.test.ts tests/qa-por-politica.test.ts tests/decisiones-del-agente.test.ts tests/jornada-reporte.test.ts -->
+- [ ] C12: R-QAC-005: qa-policy-close de un ticket de la corrida avisa que el cierre entra en valmen ratify
+      <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "aviso de ratificar en qa-policy-close" -->
 
 ## Puntos
 
@@ -159,6 +175,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:05:24.488Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Los cierres de QA por una autorización permanente v1 también entran en la ratificación?\",\"eleccion\":\"No: solo los de la autorización de corrida v2\",\"alternativas\":[\"Solo la corrida\",\"Todo cierre por política\"],\"criterio\":\"el spec R-QAC-005 lo pide solo para la corrida y exigirlo a los v1 cambiaría tickets que hoy cierran sin ratify; conservador y reversible\",\"fuente\":\".valmen/features/qa-autorizada-por-corrida/spec/q1-autorizacion/spec.md:61\",\"reversion\":\"ampliar la condición del evento a todo cierre por política en un ticket posterior\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:05:25.033Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Cómo sabe decisionesPorRatificar que un cierre es de la corrida sin consultar el registro de autorizaciones?\",\"eleccion\":\"Una acción de evento propia (qa-approved-by-run-authorization) con la autorización, delegación y frase en sus detalles\",\"alternativas\":[\"Pasar la raíz a decisionesPorRatificar\",\"Marcar el ciclo de QA\"],\"criterio\":\"la función es pura sobre el ticket y la leen inicio, turno y relevo sin raíz; el evento es append-only y se escribe atómico con el ciclo\",\"fuente\":\"packages/engine/src/agent-decisions.ts:118\",\"reversion\":\"quitar la rama del evento en decisionesPorRatificar; los eventos escritos quedan inertes\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:05:25.512Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Se reescribe la frase sobre la sombra de AGENTS.md para la corrida?\",\"eleccion\":\"No en este ticket: queda como pendiente de redacción\",\"alternativas\":[\"Reescribir y subir el tope\",\"Reescribir en el margen de 41 B\"],\"criterio\":\"el tope de plantillas es de 11 700 B con 41 B de margen y subirlo es del PO\",\"fuente\":\"tests/plantillas-compactas.test.ts:48\",\"reversion\":\"ticket de redacción con el tope que decida el PO\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:06:13.973Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
