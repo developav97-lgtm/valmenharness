@@ -177,6 +177,8 @@ Hecho (pasos 1 a 13 del plan): pruebas primero (16 en rojo en `tests/autorizacio
 
 **Resuelto (2026-11-29).** El PO eligió «Subir el tope a 11 700 B (Recomendado)» por AskUserQuestion; quedó como Enmienda E-001 del plan (`plan-amend`). `TOPE_BYTES` pasa a 11 700 B con su motivo en el comentario; ninguna otra aserción cambia. `npx vitest run tests/plantillas-compactas.test.ts tests/autorizacion-qa-corrida.test.ts`: 2 archivos, 47 pruebas en verde. C16 verificado.
 
+**Corrección del orquestador (2026-11-29).** `npx tsc --noEmit` fallaba en `tests/autorizacion-qa-corrida.test.ts:239` (TS2339: `extra.id` en una unión sin `id`); vitest no tipa y no lo veía. Se cambió a `"id" in extra ? extra.id : A`, sin cambiar el comportamiento: `npx tsc --noEmit` limpio y `npx vitest run tests/autorizacion-qa-corrida.test.ts` 16/16.
+
 ## Pruebas
 
 Directorio: raíz del repositorio. Requisito: `npm run build` hecho.

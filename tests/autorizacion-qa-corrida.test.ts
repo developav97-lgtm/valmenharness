@@ -236,7 +236,7 @@ describe("lo que cubre la autorización de la corrida", () => {
   ] as const)("%s (R-QAC-002)", async (_nombre, extra) => {
     await grant();
     expect(cubre(A)).not.toBeNull();
-    expect(cubre(extra.id ?? A, extra)).toBeNull();
+    expect(cubre("id" in extra ? extra.id : A, extra)).toBeNull();
   });
 });
 
