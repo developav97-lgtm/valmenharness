@@ -74,3 +74,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-BRIEF-CONTEXTO-CONTENIDO-20261113","stage":"plan","usedAt":"2026-11-14T04:13:40.043Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113","stage":"plan","usedAt":"2026-11-14T04:27:03.683Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129","stage":"plan","usedAt":"2026-11-29T16:00:04.279Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129","stage":"plan","usedAt":"2026-11-29T16:24:47.799Z"}

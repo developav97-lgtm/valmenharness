@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129
 title: Retiro seguro de worktrees integrados al integrar y con worktree prune
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -101,6 +101,7 @@ Ninguno.
   - Cambia a propósito (lo pide R-WT-003): `valmen cleanup` y `quitarWorktree` suman el motivo «sesión viva»; un worktree con sesión viva que antes `cleanup --confirm` o `journey worktree remove` retiraban ahora se conserva, y `remove` sale con 3. Solo agrega un motivo de conservación: nada que antes se conservaba pasa a retirarse. `cleanup` sigue conservando «ticket sin cerrar»: el modo `prune` es otro valor del parámetro y `cleanup` usa `modo: "cleanup"`.
   - Cambia a propósito: el texto de la skill `corrida-orquestada` (`--retirar` deja de ser necesario) y su versión.
   - Pruebas existentes que cambian, y solo estas (regla de prueba en rojo: se modifican porque este plan lo declara): `tests/worktree-integrar-retirar.test.ts:101` («sin la opción el worktree, la rama y el cupo se conservan») pasa a llamar con `conservar: true` y a titularse «con --conservar …», porque describe exactamente el valor por defecto que R-WT-001 invierte; `tests/worktree-cli.test.ts:107` agrega `conservar: true` a las `integrate` de `:114`, `:121` y `:126`, porque con el retiro por defecto la de `:114` («Nada que integrar») retiraría el worktree (como prueba `tests/worktree-integrar-retirar.test.ts:66-73`) y `:118` escribe después en él. Sus aserciones no cambian.
+  - Regresión de `create` (C18): `tests/worktree-cli.test.ts:72-90` («create y remove informan carpeta, rama y cupo») asierta la salida de `journey worktree create` —`Worktree creado: .claude/worktrees/ticket-uno (rama valmen/ticket-uno` (`:83`) y la línea del cupo—. Ese `it` no se edita: la única edición del archivo es el `it` de `integrate` que empieza en `:107`, así que la aserción de `create` queda intacta y sigue verde sin cambios en `packages/cli/src/worktree.ts` para `create`.
   - Se mantiene: `--retirar` sigue aceptado (mismas pruebas de `tests/worktree-integrar-retirar.test.ts` que lo pasan, sin editar); la salida y el código de salida del retiro fallido (`packages/cli/src/worktree.ts:83-90`); `journey worktree create` y `remove`; `cleanup` sin `--confirm` y su guarda; los respaldos de sync de `cleanup`; la lista cerrada de git sin `--force` ni `-D`; el recibo de recuperación. Si otra prueba existente se pone en rojo, se detiene la implementación y se reporta en el ticket.
 - Impactos declarados: ninguno; sin sincronización, migración ni contenedores. Cambia el valor por defecto de una orden del CLI (`integrate`), documentado en la ayuda y la skill.
 - Tamaño previsto: unas 540 líneas (190 de producción, 320 de pruebas, 30 de skill y ayuda), 20 criterios.
@@ -291,6 +292,33 @@ Sin publicar todavía.
     "action": "reviewer-rejected",
     "actor": "cli",
     "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129-plan-2\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"reviewerModel\":\"claude-sonnet-5-5\",\"reason\":\"C18 no queda respaldado: el plan nombra `tests/worktree-cli.test.ts` como prueba de regresión de `create`, pero no dice que esa prueba verifique la salida de `create`. El plan además edita ese archivo. Las demás proposiciones en duda sí tienen respaldo en el plan. Con una sola no respaldada, el resultado es reject.\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:24:47.799Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:11aff84a84e34fe50a9c507cd223f8d3fa650298b7c3044292e41ac266a5ce53\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129-plan-3\",\"receiptStateHash\":\"sha256:43adb2c7fbf88a8a64b328bbd362a8ba00ad2108fe18ee0fe8f2da9f8c6a1ad3\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:24:48.359Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:11aff84a84e34fe50a9c507cd223f8d3fa650298b7c3044292e41ac266a5ce53."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:24:48.359Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
