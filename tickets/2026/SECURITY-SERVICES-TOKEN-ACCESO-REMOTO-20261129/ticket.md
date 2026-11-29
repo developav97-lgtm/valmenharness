@@ -4,7 +4,7 @@ id: SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129
 title: Token de escritura remota mostrado una vez y sin guardarse en disco
 type: SECURITY
 module: SERVICES
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -144,7 +144,7 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
   {
     "id": "POINT-001",
     "title": "El token pegado en el panel queda en disco por WebKit",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "high",
     "actual": "WebPanel.swift:261 crea el navegador con WKWebView(), que usa el almacén persistente por defecto; con acceso remoto, el token que se pega en la primera escritura queda en localStorage («valmen.token», index.html:5312) dentro de ~/Library/WebKit",
     "expected": "El panel usa WKWebsiteDataStore.nonPersistent(), así que nada de la sesión web del panel llega a disco; «Ver en Mission Control» en el navegador del sistema queda declarado como riesgo en el ticket",
@@ -169,6 +169,8 @@ Modo: flujo completo (SECURITY). Plan aprobado por el PO; orden CLI primero, app
 - Prueba de la app: script del scratchpad (`tok/main.swift`, nombrado así porque lleva código de nivel superior; compilado con `swiftc Models.swift main.swift`), visto en rojo (no compilaba sin `WriteToken`) y en verde (8 comprobaciones: C5-C9 y C17).
 - Typecheck sin Xcode: los tres archivos sin interfaz dan 0 errores; `swiftc -typecheck *.swift` deja solo los 31 errores primarios previos en `MenuViews.swift`, ninguno en `WebPanel.swift`.
 - Sin verificar por mí (necesitan la app compilada con Xcode y Tailscale): C10-C16 y C18, quedan sin marcar para el PO.
+- POINT-001 (corrección): `WebPanel.swift:261`, único `WKWebView` de la app, ahora se crea con un `WKWebViewConfiguration` cuyo `websiteDataStore` es `WKWebsiteDataStore.nonPersistent()`; el token pegado en la web ya no llega a `~/Library/WebKit`. Prueba primero: `chk-webkit.sh` (grep del scratchpad), en rojo antes (`WKWebView()` sin configuración) y en verde después. Typecheck de la app entera: 68 líneas con «error:» antes y después, 0 en `WebPanel.swift`. Respaldo previo: `Sources.antes-webkit` del scratchpad (rollback).
+- Riesgo aceptado: «Ver en Mission Control» (`ServiceManager.swift:186`) abre el navegador del sistema, y el token que se pega ahí lo guarda ese navegador (localStorage); no se cambia.
 
 ## Pruebas
 
@@ -184,6 +186,11 @@ Validaciones manuales (el PO, tras `npm run build` del CLI y compilar la app en 
 - Cerrar la app con el servicio remoto vivo y reabrirla (adopción): avisa que el token no está disponible (C15) con botón «Reiniciar» (C16).
 - Sin acceso remoto: ningún aviso (C18) y el entorno no lleva `VALMEN_TOKEN` (C17).
 Requisitos: Tailscale conectado, Xcode, CLI reconstruido.
+
+Reprueba de POINT-001 (el PO, con la app recompilada en Xcode):
+- Automática previa, sin Xcode: `bash <scratchpad>/chk-webkit.sh` (lee `Sources/*.swift`) — esperado: `OK: todo WKWebView usa almacén no persistente`, código de salida 0.
+- Manual: con acceso remoto activo, pegar el token en el panel y escribir algo; cerrar la app y comprobar que `~/Library/WebKit/<id de la app>/WebsiteData/LocalStorage` no existe o no contiene `valmen.token` (`grep -r "valmen.token" ~/Library/WebKit/ 2>/dev/null` sin resultados de la app). Al reabrir la app el panel vuelve a pedir el token (la sesión no persiste).
+- Fuera de alcance, riesgo aceptado: «Ver en Mission Control» usa el navegador del sistema, que guarda el token que se pega ahí.
 
 - Resultado del PO: falló — «Corregir ahora (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
 
@@ -450,6 +457,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:12:01.487Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:12:02.030Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:12:02.477Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:12:10.469Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
