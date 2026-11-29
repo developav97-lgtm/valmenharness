@@ -4,7 +4,7 @@ id: DOCS-ADAPTER-SKILL-TRAMOS-HERMANOS-20261129
 title: Skill corrida-orquestada con tramos hermanos lanzados por la administradora
 type: DOCS
 module: ADAPTER
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -59,27 +59,26 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente; por la política por defecto (`valmen approve-by-authorization` en APPROVE, `valmen review-agent --record` en REVIEW). DOCS sin impactos críticos.
+- Alcance: solo texto de la skill `corrida-orquestada` en su fuente (`skills/corrida-orquestada/SKILL.md`, `skills/corrida-orquestada/referencias/relevo-y-retomar.md`), su copia en `.valmen/skills/corrida-orquestada/` por `valmen sync`, una prueba nueva y las pruebas de versión y de texto viejo que se declaran abajo. Fuera de alcance: el comando `journey relevo` (`packages/engine/src/journey-relevo.ts`, sin cambio), `referencias/cierre.md` (lo toca el hermano FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129) y lo que ya esté en `~/.valmen/corridas/` (no se borra).
+- Diseño:
+  - `SKILL.md`, sección «## Relevo y sesión por feature» (`skills/corrida-orquestada/SKILL.md:55-57`), se reescribe con el mismo título y casi el mismo tamaño: «La administradora lanza cada tramo con contexto fresco y el brief de `valmen journey relevo --journey <JOR> --leer`; un tramo no lanza a otro. Al agotar su lista o el presupuesto del tramo, el tramo corre `relevo --escribir` y le entrega un resumen corto. Cada feature se ejecuta en una sesión nueva, no en la sesión madre (`referencias/relevo-y-retomar.md`).» Se conserva la frase de C13 (`tests/skill-corrida-relevo-retomar.test.ts:149-153`). La sección «Retomar una corrida cortada» (`SKILL.md:59-61`) no cambia: «el archivo de estado» pasa a ser, en la referencia, el `tramo-N.md` del comando.
+  - `referencias/relevo-y-retomar.md`, «## El relevo» (`:5-13`) se reescribe: el disparador es el presupuesto del tramo que fijó `valmen journey plan --tramos` (sin «dos olas» ni «300 k»); el archivo de estado lo escribe `valmen journey relevo --journey <JOR> --escribir` desde el registro en `.valmen/journeys/<JOR>/tramo-<N>.md`, con jornada, delegación, tickets por fase, worktrees y decisiones pendientes (frase de C10, `:132-136`); `~/.valmen/corridas/` deja de escribirse; un relevo imprevisto por contexto a mitad del tramo también va por `relevo --escribir`; la sesión nueva lee el archivo de estado con `relevo --leer`, comprueba con `valmen delegation status` la delegación y después pide la ola con `valmen journey next --wave` (orden de C12, `:142-147`). Se conserva el párrafo del subagente «relevo por presupuesto» (`tests/brief-contexto-contenido.test.ts:85-94`).
+  - Sección nueva «## Tramos hermanos» en la referencia: la administradora lanza cada tramo y un tramo no lanza a otro; si el cliente no deja a la administradora abrir sesiones sola, el tramo termina con la tarjeta de la sesión siguiente lista para que el PO la acepte con un clic; el resumen del tramo a la administradora tiene 5 líneas como máximo: tickets cerrados, en pruebas del PO, la decisión que falta y la ruta de `tramo-N.md`; el detalle queda en el registro.
+  - Retomar, paso 2 (`relevo-y-retomar.md:24`): «El archivo de estado del tramo, con `valmen journey relevo --journey <JOR> --leer`, si hay un tramo escrito; si no, el registro manda.»
+  - Versión: `version: 1.9.0` → `1.11.0` (`SKILL.md:4`), una por encima del 1.10.0 del hermano; si al integrar la versión de `main` ya no es 1.10.0, el orquestador sube una por encima de la integrada.
+  - Presupuesto: `SKILL.md` está en 6317 B contra `skill-budget: 6500` (`.valmen/config.yaml:41`); el cuerpo nuevo crece unos 110 B. Si `valmen sync` avisa, se recorta en la misma sección, no se sube el tope.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero, observada en rojo: `tests/skill-corrida-tramos-hermanos.test.ts` (nuevo), que lee `skills/corrida-orquestada/SKILL.md` y `referencias/relevo-y-retomar.md` aplanados (como `tests/skill-corrida-relevo-retomar.test.ts:32-60`), con un `describe` por regla: R-HERM-001 (C1–C3), R-HERM-002 (C4, C5), R-HERM-003 (C6–C9). (C1–C9)
+  2. Pruebas que cambian a propósito (EST-009, este plan las declara): `tests/skill-corrida-relevo-retomar.test.ts:125-130` (C9 «tras dos olas o con unos 300 k») pasa a exigir en la sección «Relevo y sesión por feature» `valmen journey relevo --journey <JOR> --leer` y la referencia; `:138-140` (C11, ruta `~/.valmen/corridas/<proyecto>-<JORNADA>.md`) pasa a exigir `.valmen/journeys/<JOR>/tramo-<N>.md`; `:191-192` (C18, `version: 1.9.0`) pasa a `1.11.0`; `tests/skill-corrida-orquestada.test.ts:57` (C1) pasa a `1.11.0`. Ninguna otra aserción de esos archivos cambia; C10, C12, C13, C15, C16, C17 y C19 siguen igual. (C10, C13)
+  3. Editar `skills/corrida-orquestada/SKILL.md` (sección «Relevo y sesión por feature» y versión) y `skills/corrida-orquestada/referencias/relevo-y-retomar.md` («El relevo», «Tramos hermanos», retomar paso 2) según el diseño. (C1–C10)
+  4. `node packages/cli/dist/main.js sync` para proyectar la copia en `.valmen/skills/corrida-orquestada/` sin aviso de presupuesto. (C11, C12)
+  5. Verde: `npx vitest run tests/skill-corrida-tramos-hermanos.test.ts` y la regresión `npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-orquestada.test.ts tests/brief-contexto-contenido.test.ts tests/worktree-retiro-por-defecto.test.ts tests/cli-mensajes-coherencia.test.ts`. (C1–C13)
+- Pruebas existentes que cambian a propósito: las cuatro del paso 2, y solo esas.
+- Impactos declarados: ninguno (sin sincronización de datos, migración ni contenedores; texto de skill).
+- Tamaño previsto: unas 150 líneas (unas 30 de skill, 110 de prueba nueva, 10 de pruebas cambiadas), 13 criterios.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): `git revert` del commit del ticket y `valmen sync` reproyecta la skill 1.10.0 (o la que quede en `main`) en `.valmen/skills/`; no hay datos ni estado que deshacer.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -88,9 +87,32 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-HERM-001: La skill DEBE mandar que la sesión administradora lance cada tramo y que un tramo NO DEBE lanzar a otro
-- [ ] R-HERM-002: La administradora DEBE recibir solo el resumen corto de cada tramo
-- [ ] R-HERM-003: El relevo por contexto DEBE usar el comando, no un archivo a mano
+- [ ] C1. (R-HERM-001) La sección «Relevo y sesión por feature» del `SKILL.md` manda que la administradora lance cada tramo con el brief de `valmen journey relevo --journey <JOR> --leer`.
+      <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
+- [ ] C2. (R-HERM-001) El `SKILL.md` dice que un tramo no lanza a otro.
+      <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
+- [ ] C3. (R-HERM-001) La referencia `relevo-y-retomar.md` dice que, si el cliente no deja a la administradora abrir sesiones, el tramo termina con la tarjeta lista para que el PO la acepte.
+      <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
+- [ ] C4. (R-HERM-002) La referencia fija el resumen del tramo a la administradora en 5 líneas como máximo.
+      <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
+- [ ] C5. (R-HERM-002) La referencia nombra en el resumen los tickets cerrados, los que están en pruebas del PO, la decisión que falta y la ruta de `tramo-N.md`.
+      <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
+- [ ] C6. (R-HERM-003) La referencia manda que un relevo imprevisto por contexto a mitad del tramo pase por `valmen journey relevo --journey <JOR> --escribir`.
+      <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
+- [ ] C7. (R-HERM-003) En «El relevo» de la referencia, la sesión nueva corre `relevo --leer` antes de `valmen journey next --wave`.
+      <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
+- [ ] C8. (R-HERM-003) Ni el `SKILL.md` ni la referencia mandan escribir `~/.valmen/corridas/<proyecto>-<JORNADA>.md`.
+      <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
+- [ ] C9. (R-HERM-003) Ni el `SKILL.md` ni la referencia conservan el disparador «tras dos olas, o con unos 300 k».
+      <!-- test: npx vitest run tests/skill-corrida-tramos-hermanos.test.ts -->
+- [ ] C10. La skill del catálogo declara `version: 1.11.0`.
+      <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-orquestada.test.ts -->
+- [ ] C11. La copia de `.valmen/skills/corrida-orquestada/` es idéntica al catálogo, referencias incluidas.
+      <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/worktree-retiro-por-defecto.test.ts -->
+- [ ] C12. `valmen sync` con `skill-budget: 6500` no avisa que `corrida-orquestada` pasa del presupuesto.
+      <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts -->
+- [ ] C13. Las pruebas de la skill, del brief y de la coherencia de comandos siguen en verde.
+      <!-- test: npx vitest run tests/skill-corrida-relevo-retomar.test.ts tests/skill-corrida-orquestada.test.ts tests/brief-contexto-contenido.test.ts tests/worktree-retiro-por-defecto.test.ts tests/cli-mensajes-coherencia.test.ts -->
 
 ## Puntos
 
@@ -161,6 +183,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:09:52.115Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
