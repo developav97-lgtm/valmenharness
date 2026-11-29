@@ -4,7 +4,7 @@ id: FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129
 title: La QA de la corrida cierra tickets elegibles sin promoción y entra en ratify
 type: FEATURE
 module: GATE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -58,7 +58,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (el plan toca código). La aprobación sale de la política por defecto: con APPROVE, `valmen approve-by-authorization`; con REVIEW decide el revisor (`valmen review-agent --record`). No es SECURITY ni despliegue; lo aprobado entra en la ratificación en lote antes de cerrar, junto con D-001, D-002 y D-003.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por Juan David Andrade con valmen approve («Apruebo el plan (Recomendado)»); compuerta `plan` decidida y registrada en su recibo.
 - Alcance: `packages/engine/src/qa-policy-close.ts` (cierre sin sombra para la autorización v2), `packages/engine/src/append.ts` (`qaApproveByPolicy` anota la acción de corrida), `packages/engine/src/agent-decisions.ts` (`decisionesPorRatificar` la lista), el mensaje de `qaPolicyCloseCommand` en `packages/cli/src/commands.ts` y la prueba nueva `tests/qa-corrida-cierre.test.ts`.
 - Exclusiones: la autorización de corrida y su vencimiento (ya integrados), `qa-agent`, `qa-eligibility`, `modoEfectivoDeQaAgent` y la promoción de las autorizaciones permanentes; la redacción de la frase de sombra en `templates.ts`/`AGENTS.md` (D-003, tope de plantillas); el reporte de la jornada solo se prueba, no se edita.
 - Pasos ordenados:
@@ -211,6 +211,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:11:22.446Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261129-FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129-plan-2, canal cli, decidida 2026-11-29T20:11:22.445Z): por el PO Juan David Andrade (valmen approve): PO por AskUserQuestion 2026-11-29. Proposición en banda: criterio_02 (0.72). El revisor enrutado (sonnet) coincide con el productor y no podía decidir. — palabras del PO: «Apruebo el plan (Recomendado)»"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:11:22.718Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:b28978d6cd470b2cfa6ad7967b23ca8594712248738865a55d6984149b03229c\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:11:22.962Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:b28978d6cd470b2cfa6ad7967b23ca8594712248738865a55d6984149b03229c."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:11:22.962Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
