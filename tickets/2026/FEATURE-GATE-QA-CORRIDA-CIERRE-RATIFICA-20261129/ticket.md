@@ -141,7 +141,16 @@ Directorio: raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claud
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de qa-autorizada-por-corrida en verde: `npx vitest run`",
+    "reference": "commit:c56cc5908472da1807e1dec705a7310da0c73179",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -286,6 +295,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":469,\"borradas\":12,\"total\":481,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/engine/src/agent-decisions.ts\",\"packages/engine/src/append.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/qa-corrida-accion.ts\",\"packages/engine/src/qa-policy-close.ts\",\"tests/qa-corrida-cierre.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:21:13.577Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
