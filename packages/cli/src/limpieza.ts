@@ -26,7 +26,7 @@ export interface OpcionesDeLimpieza {
  * La variable que delata una sesión de agente (`CLAUDECODE` o `VALMEN_UNATTENDED`), o `null`.
  * Cuenta cualquier valor no vacío, como `assertSesionAtendida` del motor.
  */
-function variableDeSesionDeAgente(
+export function variableDeSesionDeAgente(
   env: Readonly<Record<string, string | undefined>>,
 ): string | null {
   for (const variable of ["CLAUDECODE", "VALMEN_UNATTENDED"]) {

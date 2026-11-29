@@ -111,7 +111,12 @@ describe("el formato de la salida", () => {
     journeyWorktreeCommand(paths, ["create"], { id: TICKET_A }, opciones);
     const wt = join(lab.root, ".claude/worktrees/ticket-uno");
 
-    const nada = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A }, opciones);
+    const nada = journeyWorktreeCommand(
+      paths,
+      ["integrate"],
+      { id: TICKET_A, conservar: true },
+      opciones,
+    );
     expect(nada.exitCode).toBe(0);
     expect(nada.stdout).toContain("Nada que integrar: valmen/ticket-uno ya está en main.");
 
@@ -119,12 +124,22 @@ describe("el formato de la salida", () => {
     lab.gitEn(wt, "add", "-A");
     lab.gitEn(wt, "commit", "-q", "-m", "rama");
     writeFileSync(join(lab.root, "sucio.txt"), "x\n");
-    const sucio = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A }, opciones);
+    const sucio = journeyWorktreeCommand(
+      paths,
+      ["integrate"],
+      { id: TICKET_A, conservar: true },
+      opciones,
+    );
     expect(sucio.exitCode).toBe(3);
     expect(sucio.stderr).toContain("checkout principal tiene cambios sin commit");
 
     rmSync(join(lab.root, "sucio.txt"));
-    const hecho = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A }, opciones);
+    const hecho = journeyWorktreeCommand(
+      paths,
+      ["integrate"],
+      { id: TICKET_A, conservar: true },
+      opciones,
+    );
     expect(hecho.exitCode).toBe(0);
     expect(hecho.stdout).toContain("integrada en main por avance directo");
     expect(hecho.stdout).toContain("Registros unidos: ninguno.");

@@ -28,6 +28,7 @@ import {
 } from "@valmen/adapter";
 
 import { findTicket, type RegistryPaths } from "./discovery.js";
+import { readExecutionActivity } from "./execution-activity.js";
 import { estadoDelArbolDeTrabajo } from "./integration-commit.js";
 import { type EjecutorDeGit } from "./integration-rules.js";
 import {
@@ -55,6 +56,8 @@ export interface WorktreeRequest {
   readonly home?: string | undefined;
   readonly git?: EjecutorDeGit | undefined;
   readonly proceso?: EjecutorDeProceso | undefined;
+  /** ¿Existe un proceso con este PID? Por defecto una señal 0; se inyecta en las pruebas. */
+  readonly procesoVivo?: ((pid: number) => boolean) | undefined;
 }
 
 export interface WorktreeCreado {
@@ -397,11 +400,63 @@ function realpathOrSame(ruta: string): string {
   }
 }
 
+/** ¿Existe un proceso con este PID? Una señal 0 no mata nada: solo comprueba. */
+function procesoExiste(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+/**
+ * ¿Hay una sesión viva trabajando en el worktree de este ticket? Sí si la reserva de intento
+ * `worktree` guarda el pid de un proceso vivo distinto del que llama (quien llama no cuenta, D-004),
+ * o si la última actividad de su ejecución sigue en `started` o `active`. Si no se puede leer, se
+ * asume viva (D-001): ante la duda se conserva. Sin proyecto declarado en la máquina no hay señal.
+ */
+export function sesionVivaDelWorktree(request: {
+  readonly paths: RegistryPaths;
+  readonly home?: string | undefined;
+  readonly ticketSlug: string;
+  readonly procesoVivo?: ((pid: number) => boolean) | undefined;
+}): boolean {
+  const home = request.home ?? homedir();
+  try {
+    const project = proyectoDeLaMaquina(request.paths, home);
+    if (project === null) return false;
+    const executionId = `worktree-${request.ticketSlug}`;
+    const reserva = readMachineCapacity({ home, project }).reservations.find(
+      (r) =>
+        r.projectId === project.projectId &&
+        r.executionId === executionId &&
+        r.attemptId === INTENTO_DE_WORKTREE,
+    );
+    if (reserva === undefined) return false;
+    const vivo = request.procesoVivo ?? procesoExiste;
+    if (reserva.pid !== undefined && reserva.pid !== process.pid && vivo(reserva.pid))
+      return true;
+    const ultima = readExecutionActivity(
+      project,
+      createExecutionIdentity({
+        projectId: project.projectId,
+        ticketId: reserva.ticketId,
+        executionId,
+      }),
+      INTENTO_DE_WORKTREE,
+    ).at(-1);
+    return ultima?.state === "started" || ultima?.state === "active";
+  } catch {
+    return true;
+  }
+}
+
 export function quitarWorktree(request: WorktreeRequest): WorktreeQuitado {
   const { paths, git } = request;
   const home = request.home ?? homedir();
   const root = paths.root;
-  const { carpeta, rama } = nombresDeWorktree(request.ticketId);
+  const { slug, carpeta, rama } = nombresDeWorktree(request.ticketId);
   const absoluta = join(root, carpeta);
 
   exigirCheckoutPrincipal(root, git);
@@ -447,6 +502,19 @@ export function quitarWorktree(request: WorktreeRequest): WorktreeQuitado {
     if (sucios.length > 0) {
       fail(
         `El worktree ${carpeta} tiene cambios sin commit (${sucios.slice(0, 5).join(", ")}): se conservan el worktree y la rama.`,
+        EXIT_INVARIANT,
+      );
+    }
+    if (
+      sesionVivaDelWorktree({
+        paths,
+        home,
+        ticketSlug: slug,
+        procesoVivo: request.procesoVivo,
+      })
+    ) {
+      fail(
+        `sesión viva: se conservan el worktree y la rama (${carpeta} tiene una sesión trabajando).`,
         EXIT_INVARIANT,
       );
     }

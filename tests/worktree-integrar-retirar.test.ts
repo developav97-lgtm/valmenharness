@@ -98,9 +98,14 @@ describe("integrate --retirar", () => {
     expect(existsSync(join(l.root, "a.txt"))).toBe(true);
   });
 
-  it("sin la opción el worktree, la rama y el cupo se conservan", () => {
+  it("con --conservar el worktree, la rama y el cupo se conservan", () => {
     const { paths, base, wt, lab: l } = preparar(true);
-    const r = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A }, base);
+    const r = journeyWorktreeCommand(
+      paths,
+      ["integrate"],
+      { id: TICKET_A, conservar: true },
+      base,
+    );
     expect(r.exitCode).toBe(0);
     expect(r.stdout).not.toContain("Worktree quitado");
     expect(existsSync(wt)).toBe(true);
