@@ -496,9 +496,15 @@
       .panel-cambio-cuerpo {
         padding: 12px 24px 20px;
       }
-      /* En el celular la barra se apila sobre el contenido y las entradas van en
-         dos columnas, para que el menú no ocupe más de una pantalla. */
+      /* En el celular la navegación es una barra inferior fija con las entradas en
+         una fila (con su propio desplazamiento) y el aside queda como una franja
+         superior compacta, para que el contenido empiece arriba. */
       @media (max-width: 767px) {
+        html,
+        body {
+          max-width: 100%;
+          overflow-x: hidden;
+        }
         body.armazon {
           grid-template-columns: minmax(0, 1fr);
         }
@@ -508,15 +514,67 @@
         .lateral {
           position: static;
           height: auto;
+          display: flex;
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 12px;
+          overflow: visible;
           border-right: 0;
           border-bottom: 1px solid var(--borde);
         }
+        .lateral .marca {
+          padding: 0;
+        }
+        .lateral .proyecto-activo,
+        .lateral .perfil-activo {
+          flex: 1 1 140px;
+          min-width: 0;
+        }
+        .lateral .pie {
+          margin: 0;
+          flex: 1 1 100%;
+        }
         .lateral nav {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          position: fixed;
+          inset: auto 0 0 0;
+          z-index: 20;
+          display: flex;
+          flex-direction: row;
+          gap: 2px;
+          padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+          overflow-x: auto;
+          overflow-y: hidden;
+          background: var(--barra);
+          backdrop-filter: blur(8px);
+          border-top: 1px solid var(--borde);
         }
         .lateral .grupo {
-          grid-column: 1 / -1;
+          display: none;
+        }
+        .lateral nav a {
+          position: relative;
+          flex: 0 0 auto;
+          flex-direction: column;
+          justify-content: center;
+          gap: 2px;
+          min-width: 64px;
+          min-height: 48px;
+          padding: 4px 6px;
+          font-size: 10.5px;
+        }
+        .lateral nav a .cuenta {
+          position: absolute;
+          top: 2px;
+          right: 6px;
+          margin-left: 0;
+        }
+        main {
+          padding: 16px 16px calc(84px + env(safe-area-inset-bottom));
+        }
+        .res-tarjetas {
+          grid-template-columns: minmax(0, 1fr);
         }
         /* `body` sube la especificidad: la regla base del halo va más abajo. */
         body .principal::before {
@@ -2354,6 +2412,144 @@
         color: var(--tenue);
         text-align: center;
         padding: 40px;
+      }
+
+      /* ── Vista Corrida (#/resumen): una tarjeta por feature en curso ───────
+         (FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129). Solo tokens del tema. */
+      .res-tarjetas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .res-tarjeta {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+        padding: 14px 16px;
+        background: var(--panel);
+        border: 1px solid var(--borde);
+        border-radius: var(--radio);
+      }
+      .res-nombre {
+        color: var(--texto);
+        font-family: var(--fuente-titulo);
+        font-size: 17px;
+        font-weight: 600;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+      }
+      .res-nombre:hover {
+        color: var(--acento);
+      }
+      .res-contadores {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .res-contador {
+        display: flex;
+        flex-direction: column;
+        padding: 8px;
+        background: var(--panel-alto);
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+      }
+      .res-valor {
+        color: var(--texto);
+        font-size: 20px;
+        font-weight: 620;
+        line-height: 1.2;
+      }
+      .res-rotulo {
+        color: var(--tenue);
+        font-size: 11px;
+        line-height: 1.25;
+      }
+      .res-tramos {
+        display: flex;
+        gap: 4px;
+      }
+      .res-tramo {
+        flex: 1 1 0;
+        height: 8px;
+        background: var(--borde);
+        border-radius: 4px;
+      }
+      .res-tramo.hecho {
+        background: var(--ok);
+      }
+      .res-tramo.actual {
+        background: var(--acento);
+      }
+      .res-tramo.falta {
+        background: var(--borde);
+      }
+      .res-tramo-texto {
+        color: var(--tenue);
+        font-size: 12.5px;
+      }
+      .res-sesiones {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .res-sesion {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        color: var(--texto);
+        font-size: 13px;
+      }
+      .res-sesion .res-modelo {
+        color: var(--modelo);
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .res-sesion .res-estado {
+        color: var(--tenue);
+      }
+      .res-consumo {
+        color: var(--tenue);
+        font-size: 12.5px;
+      }
+      .res-aviso {
+        padding: 8px 10px;
+        color: var(--texto);
+        background: var(--panel-alto);
+        border: 1px solid var(--alerta);
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      .res-espera {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .res-espera-item {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        padding: 10px 12px;
+        background: var(--panel);
+        border: 1px solid var(--borde);
+        border-left: 3px solid var(--alerta);
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      .res-espera-item a {
+        color: var(--acento);
+        overflow-wrap: anywhere;
+      }
+      .res-error {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: var(--alerta);
+        text-align: center;
+        padding: 40px 16px;
       }
 
       /* ── Tickets y detalle: turno, avance y ciclo de ocho pasos ─────────
@@ -4956,6 +5152,7 @@
         <a href="#/portafolio" data-vista="portafolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Portafolio</a>
 
         <div class="grupo">En vivo</div>
+        <a href="#/resumen" data-vista="resumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg>Corrida</a>
         <a href="#/agentes" data-vista="agentes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span class="cuenta vivos" id="cuenta-agentes" hidden></span>Agentes</a>
         <a href="#/procesos" data-vista="procesos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg>Procesos</a>
 
@@ -11325,6 +11522,150 @@
         }, REFRESCO_DE_CORRIDA_MS);
       }
 
+      // ── Resumen de la corrida (inicio) ───────────────────────────────────
+      // La vista «Corrida» (#/resumen): una tarjeta por feature en curso, desde
+      // GET /api/corrida/resumen. Sin tablas y sin la escena de Agentes: pensada
+      // primero para el celular (FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129).
+      const ROTULOS_DE_ESPERA = {
+        "plan-sin-aprobar": "Plan sin aprobar",
+        pruebas: "Pruebas",
+        "sin-ratificar": "Sin ratificar",
+        bloqueado: "Bloqueado",
+        parada: "Parada",
+      };
+
+      function tarjetaDeResumen(f) {
+        const tarjeta = el("div", undefined, "res-tarjeta");
+        const nombre = el("a", f.feature, "res-nombre");
+        nombre.href = `#/feature/${f.feature}`;
+        tarjeta.append(nombre);
+
+        const contadores = el("div", undefined, "res-contadores");
+        for (const [valor, rotulo] of [
+          [f.tickets.pendientes, "pendientes"],
+          [f.tickets.enCurso, "en curso"],
+          [f.tickets.awaitingUserTests, "en pruebas del PO"],
+          [f.tickets.cerrados, "cerrados"],
+        ]) {
+          const c = el("div", undefined, "res-contador");
+          c.append(el("span", String(valor), "res-valor"), el("span", rotulo, "res-rotulo"));
+          contadores.append(c);
+        }
+        tarjeta.append(contadores);
+
+        const total = Math.max(0, Number(f.tramo.total) || 0);
+        const actual = Number(f.tramo.actual) || 0;
+        const barra = el("div", undefined, "res-tramos");
+        barra.setAttribute("role", "img");
+        barra.setAttribute("aria-label", `Tramo ${actual} de ${total}`);
+        for (let n = 1; n <= total; n += 1) {
+          barra.append(el("span", undefined, `res-tramo ${n < actual ? "hecho" : n === actual ? "actual" : "falta"}`));
+        }
+        tarjeta.append(barra, el("div", `Tramo ${actual} de ${total}`, "res-tramo-texto"));
+
+        const sesiones = el("div", undefined, "res-sesiones");
+        if (f.sesiones.length === 0) sesiones.append(el("div", "Sin sesiones vivas", "res-consumo"));
+        for (const s of f.sesiones) {
+          const fila = el("div", undefined, "res-sesion");
+          fila.append(el("span", s.agente));
+          if (s.ticket) fila.append(el("span", s.ticket));
+          fila.append(
+            el("span", `${s.modelo ?? "modelo sin declarar"}${s.esfuerzo ? ` · ${s.esfuerzo}` : ""}`, "res-modelo"),
+            el("span", s.estado, "res-estado"),
+          );
+          sesiones.append(fila);
+        }
+        tarjeta.append(sesiones);
+
+        const fmt = (n) => Number(n).toLocaleString("es-CO");
+        const restante = f.consumo.restante.tokensSubagentes;
+        tarjeta.append(
+          el(
+            "div",
+            `Consumo del tramo: entrada ${fmt(f.consumo.medido.input)} · salida ${fmt(f.consumo.medido.output)} tokens` +
+              (restante > 0 ? ` · restan ~${fmt(restante)} de subagentes` : ""),
+            "res-consumo",
+          ),
+        );
+        if (f.aviso) tarjeta.append(el("div", f.aviso, "res-aviso"));
+        return tarjeta;
+      }
+
+      async function vistaResumenCorrida() {
+        const revision = ++revisionVistaJornadas;
+        const proyectoDeLaSolicitud = proyectoSeleccionado;
+        const cont = $("contenido");
+        const sigueVigente = () =>
+          revision === revisionVistaJornadas &&
+          proyectoDeLaSolicitud === proyectoSeleccionado &&
+          location.hash.replace(/^#\//, "").split("/")[0] === "resumen";
+        if (proyectoDeLaSolicitud === "") {
+          cont.textContent = "";
+          cont.append(el("div", "Selecciona un proyecto disponible para consultar su corrida.", "vacio"));
+          return;
+        }
+        let resumen;
+        try {
+          resumen = await api("GET", "/api/corrida/resumen");
+        } catch (error) {
+          if (error === RESPUESTA_DE_PROYECTO_OBSOLETA) throw error;
+          // No se pinta una foto que ya no pertenece al proyecto o a la vista actual.
+          if (!sigueVigente()) return;
+          cont.textContent = "";
+          const caja = el("div", undefined, "res-error");
+          const reintentar = el("button", "Reintentar");
+          reintentar.addEventListener("click", () => navegar({ conservarVista: true }));
+          caja.append(el("div", `No se pudo leer la corrida: ${error.message}`), reintentar);
+          cont.append(caja);
+          programarRefrescoDeResumen();
+          return;
+        }
+        if (!sigueVigente()) return;
+
+        const features = Array.isArray(resumen?.features) ? resumen.features : [];
+        cont.textContent = "";
+        if (features.length === 0) {
+          cont.append(el("div", "No hay features en curso", "vacio"));
+          programarRefrescoDeResumen();
+          return;
+        }
+        const tarjetas = el("div", undefined, "res-tarjetas");
+        for (const f of features) tarjetas.append(tarjetaDeResumen(f));
+        cont.append(tarjetas);
+
+        cont.append(el("h2", "Espera tu decisión"));
+        const espera = el("div", undefined, "res-espera");
+        const pendientes = features.flatMap((f) => f.esperaAlPo.map((e) => ({ ...e, feature: f.feature })));
+        if (pendientes.length === 0) espera.append(el("div", "Nada espera tu decisión", "vacio"));
+        for (const e of pendientes) {
+          const item = el("div", undefined, "res-espera-item");
+          const ticket = el("a", e.ticket);
+          ticket.href = `#/ticket/${e.ticket}`;
+          item.append(el("strong", ROTULOS_DE_ESPERA[e.tipo] ?? e.tipo), ticket, el("span", e.accion));
+          espera.append(item);
+        }
+        cont.append(espera);
+        programarRefrescoDeResumen();
+      }
+
+      /**
+       * Mientras la vista está abierta, vuelve a pintar cada 5 s, como Agentes.
+       * `navegar` cancela el temporizador; no se repinta bajo un diálogo ni con un campo en foco.
+       */
+      function programarRefrescoDeResumen() {
+        clearTimeout(refrescoDeCorrida);
+        if (!("visibilityState" in document)) return;
+        refrescoDeCorrida = setTimeout(() => {
+          if (location.hash.replace(/^#\//, "").split("/")[0] !== "resumen") return;
+          if (document.visibilityState !== "visible" || !puedeRefrescar()) {
+            programarRefrescoDeResumen();
+            return;
+          }
+          void navegar({ conservarVista: true });
+        }, REFRESCO_DE_CORRIDA_MS);
+      }
+      // ── Resumen de la corrida (fin) ──────────────────────────────────────
+
       // ── Fase en vivo en la vista del ticket y el tablero de la feature ────
       let faseEnVivoActual = null;
       let refrescoDeFaseEnVivo = null;
@@ -14591,6 +14932,7 @@
         agentes: "Agentes",
         jornadas: "Agentes",
         corrida: "Agentes",
+        resumen: "Corrida",
         estandares: "Estándares",
         inicio: "Inicio",
         modelos: "Modelos",
@@ -14830,6 +15172,7 @@
           else if (nombre === "features") await vistaFeatures();
           else if (nombre === "procesos") await vistaProcesos();
           else if (nombre === "portafolio") await vistaPortafolio();
+          else if (nombre === "resumen") await vistaResumenCorrida();
           else if (esRutaDeAgentes(nombre)) await vistaCorrida();
           else if (nombre === "estandares") await vistaEstandares();
           else await vistaTickets();

@@ -72,6 +72,7 @@ describe("los grupos del menú (lectura de index.html)", () => {
     [
       "En vivo",
       [
+        ["Corrida", "#/resumen"],
         ["Agentes", "#/agentes"],
         ["Procesos", "#/procesos"],
       ],

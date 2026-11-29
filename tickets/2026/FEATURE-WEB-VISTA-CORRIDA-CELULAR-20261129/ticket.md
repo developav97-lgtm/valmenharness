@@ -4,7 +4,7 @@ id: FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
 title: Vista Corrida con tarjetas por feature y barra inferior en el celular
 type: FEATURE
 module: WEB
-workflow_status: intake
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -43,43 +43,39 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: la interfaz de Mission Control (`packages/server/web/index.html`, un solo archivo con CSS, marcado y módulo). Tres cambios: una vista nueva que pinta una tarjeta por feature en curso desde `GET /api/corrida/resumen` (ya integrado); la navegación del celular pasa de bloque apilado a barra inferior fija por debajo de 768 px; y esa vista se refresca sola y usa solo los tokens del tema (claro y oscuro). No toca el servidor ni el manejo del token de escritura en `localStorage` (`valmen.token`, `index.html:5047`, `:5077`), que es de SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129.
+- Usuario o rol afectado: el PO, que mira la corrida desde el celular (Tailscale) y desde el escritorio.
+- Comportamiento actual: no existe una vista de resumen por feature. `#/corrida` es un alias de `#/agentes` (`RUTAS_DE_AGENTES`, `index.html:14579`) y pinta `vistaCorrida` (`:11142`): la escena animada de Agentes (`montajeDeAgentes`, `cargarEscena`), tres paneles con tabla (`tablaDeAgentes`, `.corrida-agente` con `th`/`td`) y el detalle de la jornada. En pantallas angostas el menú lateral se apila encima del contenido en dos columnas (`@media (max-width: 767px)`, `index.html:499-522`): el contenido arranca después de la marca, el selector de proyecto, el perfil y los diez enlaces del menú.
+- Comportamiento esperado: (1) «Corrida» muestra una tarjeta por feature con nombre, los cuatro contadores (pendientes, en curso, en pruebas del PO, cerrados), una barra de tramos (hechos, actual, por hacer), las sesiones vivas con modelo, el consumo del tramo, y debajo «Espera tu decisión» con `esperaAlPo`; el detalle por ticket queda enlazado a `#/feature/<slug>`. (2) Por debajo de 768 px la navegación va en una barra inferior fija y el contenido empieza arriba, sin desplazamiento horizontal; la vista no usa `<table>` ni carga la escena. (3) La vista se repinta sola y se ve bien en claro y oscuro.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): es capacidad que falta, no un defecto. Lo comprobado leyendo el código: (a) el dato ya existe: `GET /api/corrida/resumen` (`packages/server/src/server.ts:1195-1213`) devuelve `ResumenDeCorrida { features: FeatureEnCurso[] }` (`packages/server/src/resumen-corrida.ts:60-97`) con `tramo {actual,total}`, `tickets {pendientes,enCurso,awaitingUserTests,cerrados}`, `sesiones[]`, `esperaAlPo[]`, `consumo {medido,restante}` y `aviso`; es solo lectura y sin token, y nada de la interfaz lo consume (`grep resumen` en `index.html` `grep corrida/resumen` sin coincidencias). (b) La única vista de la corrida es `vistaCorrida` (`index.html:11142-11304`), que arma escena, tablas y detalle: no sirve para el celular ni se puede reutilizar sin cargar la escena (`cargarEscena`, `:11166`). (c) La ruta `corrida` está atada a Agentes: `esRutaDeAgentes` (`:14580`), `TITULOS.corrida = "Agentes"` (`:14593`), la marca del menú (`:14807`), el refresco `programarRefrescoDeCorrida` (`:11313-11326`) y `marcarPendientes` (`:14634`). Las pruebas existentes lo fijan: `tests/vista-corrida.test.ts:200-208` exige que el menú no tenga `data-vista="corrida"` y que `#/corrida` pinte la misma vista que `#/agentes`. (d) En celular el CSS apila `.lateral` (`:499-522`) y deja el menú como cuadrícula de dos columnas en el flujo normal: no hay barra inferior, y `:root`/`@media (prefers-color-scheme: light)` (`:56-135`) ya ofrecen todos los tokens necesarios (`--panel`, `--borde`, `--acento`, `--ok`, `--alerta`, `--tenue`, `--barra`…), con tema por preferencia del sistema y sin selector manual.
+- Hipótesis pendientes: (H1) `.lateral` está dentro de `body.armazon` con `grid`; hacerlo `position: fixed` solo en `nav` dentro de un `aside` estático funciona si ningún ancestro tiene `transform`; se confirma en el navegador a 375x812. (H2) Diez entradas no caben en una barra de 375 px: se resuelve con las cinco principales visibles (Inicio, Tickets, Corrida, Agentes, Procesos) y el resto con desplazamiento horizontal de la propia barra; se confirma al verlo. (H3) El selector de proyecto y el perfil deben seguir accesibles en celular: se conservan en una franja superior compacta; se confirma que el contenido «empieza arriba».
+- Consumidores afectados: el menú (`index.html:4949-4982`) gana una entrada y `tests/menu-grupos.test.ts:73-79` (grupo «En vivo» exacto) cambia a propósito; `tests/vista-corrida.test.ts:200-208` y `tests/vista-corrida-jornada-vigente.test.ts:162` NO cambian porque `#/corrida` sigue siendo alias de Agentes (la vista nueva usa otra ruta, ver decisión); `tests/vista-marco-responsivo.test.ts`, `tests/inicio-decisiones.test.ts:359` (`.inicio-columnas`), `tests/vista-cambiar-perfil.test.ts:300` y `tests/vista-modelos-ajustes.test.ts:295` leen el bloque `@media (max-width: 767px)` y deben seguir en verde; `tests/tema-tokens.test.ts` y `revisar_presentacion` vigilan colores fijos. `packages/server/src/resumen-corrida.ts` y `server.ts` no se tocan.
+- Archivos y flujo investigados: `packages/server/web/index.html` (CSS `:56-135` tokens, `:499-522` móvil, `:2250-2275` `.tarjetas`/`.tarjeta`, `:2943-2958` `.progreso`; marcado `:4932-4982` menú; módulo: `api` `:5032`, `el` `:5093`, `vistaCorrida` `:11142`, `puedeRefrescar` `:14455`, `conectarEventos` `:14494` que repinta con `navegar({conservarVista:true})`, `marcarTitulo` `:14603`, `navegar` `:14779-14850`); `packages/server/src/server.ts:1195`; `packages/server/src/resumen-corrida.ts`; `scripts/verificar-interfaz.mjs` (DOM mínimo sin media queries, con el que se prueban las vistas); `.valmen/features/vista-corrida/spec/v2-vista/spec.md`. Memoria: `valmen memory search` devolvió IMPROVEMENT-WEB-VISTA-MARCO-RESPONSIVO-20261008 (marco con tokens y celular) y FEATURE-WEB-VISTA-LIENZO-20261008 (refresco de 5 s); se reutiliza su patrón de refresco y de pruebas de CSS por lectura del HTML.
+- Riesgos y compatibilidad: (1) enlaces guardados a `#/corrida` siguen llevando a Agentes (compatibilidad total). (2) Pasar el menú a barra inferior afecta a todas las vistas en celular: Inicio, Tickets, Modelos, etc.; el riesgo es que la barra tape el último contenido, así que `main` lleva `padding-bottom` con `env(safe-area-inset-bottom)`. (3) El resumen puede traer `features: []` (sin corrida) o `aviso` por feature: la vista debe mostrar el vacío y el aviso, y un error recuperable con «Reintentar». (4) Privacidad: el endpoint ya entrega solo metadatos de sesión; la vista no muestra texto de prompts. (5) Colores: solo tokens; nada de hex ni `rgb()` nuevos. (6) El refresco: se reutiliza `refrescoDeCorrida` y `puedeRefrescar` para no repintar bajo un diálogo; se cancela en `navegar`.
+- Impactos de sync, migración, Docker o despliegue: ninguno; solo cambia un archivo estático servido por el servidor local (sin datos sincronizados, sin migración, sin contenedores). No toca despliegue ni seguridad.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador cascade (el plan toca código y cierra una transición); lo aprueba la política por defecto si da APPROVE (`valmen approve-by-authorization --stage plan`) y, si da REVIEW, el revisor; la persona ratifica la decisión D-001 con `valmen ratify` antes de cerrar.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
+  1. Pruebas primero, en rojo: crear `tests/vista-resumen-corrida.test.ts` con `ejecutarInterfaz` (`scripts/verificar-interfaz.mjs`, hash `#/resumen`, respuesta falsa de `/api/corrida/resumen`) y lectura del HTML como texto: una prueba por regla pedida (C1 a C14) y una de regresión por comando tocado: el menú (grupos intactos salvo «En vivo», en `tests/menu-grupos.test.ts`, ya existente), `#/corrida` sigue pintando Agentes (`tests/vista-corrida.test.ts:207`, sin editarla) y el bloque móvil de las demás vistas (`tests/inicio-decisiones.test.ts:359`, `tests/vista-cambiar-perfil.test.ts:300`). Se observan en rojo antes de implementar. (C1 a C14)
+  2. Menú: en `packages/server/web/index.html:4949-4982` agregar, en el grupo «En vivo» antes de «Agentes», `<a href="#/resumen" data-vista="resumen">` con rótulo «Corrida» y un icono SVG propio; en `TITULOS` (`:14593`) añadir `resumen: "Corrida"`. `RUTAS_DE_AGENTES` no cambia: `#/corrida` y `#/jornadas` siguen siendo Agentes (D-001). Cambio a propósito de una prueba existente: `tests/menu-grupos.test.ts:73-79` (el grupo «En vivo» pasa de [Agentes, Procesos] a [Corrida, Agentes, Procesos]) porque el pedido (R-VIS-002, barra inferior con las vistas principales) agrega la entrada; se cita aquí con ese motivo y no se toca ninguna otra prueba existente. (C12)
+  3. Vista: en el módulo de `index.html`, junto a `vistaCorrida` (`:11142`), la función `vistaResumenCorrida()`: pide `GET /api/corrida/resumen` con `api` (`:5032`), usa `revisionVistaJornadas` y `sigueVigente` como `vistaCorrida` para no pintar una foto ajena, y pinta con `el` (`:5093`) una tarjeta `.res-tarjeta` por feature: nombre con enlace a `#/feature/<slug>`, cuatro contadores (pendientes, en curso, en pruebas del PO, cerrados) en `.res-contadores`, barra `.res-tramos` con un segmento por tramo (`hecho`, `actual`, `falta`) y el texto «Tramo N de M», sesiones vivas (agente, modelo, estado, sin tabla) y consumo del tramo (tokens medidos de entrada y salida y lo que resta), y el `aviso` de la feature si lo trae. Debajo, la sección «Espera tu decisión» con `esperaAlPo` (tipo, ticket enlazado a `#/ticket/<id>`, acción). Estados: cargando, vacío («No hay features en curso»), y error recuperable con botón «Reintentar» que conserva la pantalla. Sin `<table>`, sin `cargarEscena` ni `montajeDeAgentes`. Cableado en `navegar` (`:14779`): rama `nombre === "resumen"`, marca del enlace activo `data-vista="resumen"` y el desmontaje de la escena que ya hace para toda ruta que no es de Agentes. (C1 a C9, C11)
+  4. Refresco: `programarRefrescoDeResumen()` copia el patrón de `programarRefrescoDeCorrida` (`:11313`): reutiliza `refrescoDeCorrida`, `REFRESCO_DE_CORRIDA_MS` y `puedeRefrescar` (`:14455`), no repinta bajo un diálogo ni con un campo en foco, y se cancela en `navegar`. Los eventos del servidor ya llaman a `navegar({conservarVista:true})` (`conectarEventos`, `:14494`), así que un ticket que cambia de estado repinta sin recargar. (C13)
+  5. CSS: bloque `res-*` con solo variables del tema (`--panel`, `--panel-alto`, `--borde`, `--acento`, `--ok`, `--alerta`, `--tenue`, `--texto`, `--radio`), sin hex ni `rgb()`; barra de tramos con `--ok` hechos, `--acento` actual y `--borde` por hacer. Dentro del `@media (max-width: 767px)` existente (`:499-522`): `.lateral nav` pasa a `position: fixed; inset: auto 0 0 0` con una fila de enlaces de icono y rótulo corto, fondo `--barra` con borde superior `--borde`, desplazamiento horizontal propio y `padding-bottom: env(safe-area-inset-bottom)`; se ocultan los rótulos de grupo; el `aside` queda como franja superior compacta (marca, proyecto, perfil) para que el contenido empiece arriba; `main` lleva `padding-bottom` para no quedar tapado; `.res-*` en una sola columna y `body` sin desplazamiento horizontal. No cambia ninguna regla fuera del bloque móvil salvo las nuevas. (C10, C14, C15, C16)
+  6. Verificación en el navegador, obligatoria porque el ticket toca pantallas y el DOM mínimo de las pruebas no evalúa media queries: servidor local (`preview_start`), `resize_window` a 375x812 (preset móvil), recorrer `#/resumen`, `#/inicio`, `#/tickets` y `#/agentes` en tema claro y en tema oscuro (`colorScheme` light y dark), comprobando barra inferior fija, contenido que empieza arriba, ningún desplazamiento horizontal (`document.documentElement.scrollWidth <= 375`), contraste legible de la barra y de la barra de tramos, y el refresco al cambiar un ticket de estado. Restablecer el viewport a desktop al terminar. Registrar capturas y pasos como evidencia del ticket. (C15, C16)
+  7. `revisar_presentacion` (MCP) o `valmen ux review --id FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129` sobre `packages/server/web/index.html`: sin colores a mano; un color legítimo se marca con `valmen:allow-color` y su motivo. `valmen secrets` antes de commitear. (C14)
+  8. Entrega: sección `## Pruebas` con los comandos exactos, directorio (raíz del repositorio), resultado esperado, el recorrido manual del paso 6 y el requisito de ambiente (servidor local con un proyecto con delegación abierta o jornada vigente); criterios verificados con `- [x]`; transición a `awaiting_user_tests` y alto para el PO. El manejo del token en `localStorage` no se toca (es de SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129).
 - Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  - Sincronización: ninguno; no hay datos sincronizados ni clientes con versión previa: la vista lee un endpoint ya integrado y el archivo estático se sirve con el servidor, de modo que un cliente con el HTML anterior solo no ve la entrada nueva.
+  - Migración: ninguna; no hay orden de aplicación ni reversión de datos.
+  - Contenedores: ninguno; no cambia la imagen ni su publicación.
+- Tamaño previsto: unas 650 líneas (unas 300 de producción en `index.html`: 130 de CSS, 160 de JS y marcado; unas 350 de pruebas), 16 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit de la rama `valmen/ticket-vista-corrida-celular` devuelve `index.html` y `tests/menu-grupos.test.ts` al estado anterior; sin datos que deshacer ni migración. Parcial: quitar la entrada del menú y la rama `#/resumen` de `navegar` desactiva la vista sin tocar la barra inferior.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -88,9 +84,38 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-VIS-001: La vista «Corrida» DEBE mostrar una tarjeta por feature en curso con sus cuatro contadores y la barra de tramos
-- [ ] R-VIS-002: En pantallas angostas la navegación DEBE ir en una barra inferior y la vista NO DEBE usar tablas ni la escena de Agentes
-- [ ] R-VIS-003: La vista DEBERÍA refrescarse sola y DEBE verse bien en tema claro y oscuro
+- [x] C1: La vista `#/resumen` pinta una tarjeta por cada feature del resumen, con su nombre enlazado a `#/feature/<slug>`
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C2: Cada tarjeta muestra los cuatro contadores: pendientes, en curso, en pruebas del PO, cerrados
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C3: Cada tarjeta muestra la barra de tramos con un segmento por tramo marcado según su avance
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C4: Cada tarjeta muestra el texto «Tramo N de M» del tramo actual
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C5: Cada tarjeta lista las sesiones vivas con su modelo
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C6: Cada tarjeta muestra el consumo medido del tramo
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C7: Bajo las tarjetas, «Espera tu decisión» lista cada elemento de `esperaAlPo` con su ticket enlazado
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C8: Sin features en curso la vista dice «No hay features en curso» sin pintar tarjetas
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C9: Si el endpoint falla, la vista muestra el error con un botón «Reintentar» que vuelve a pedir el resumen
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C10: Por debajo de 768 px el CSS fija la navegación en una barra inferior con `position: fixed` anclada abajo
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C11: La vista no crea tablas ni monta la escena de Agentes
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C12: El menú tiene la entrada «Corrida» hacia `#/resumen` en «En vivo» mientras `#/corrida` sigue pintando Agentes
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts tests/menu-grupos.test.ts tests/vista-corrida.test.ts -->
+- [x] C13: La vista se repinta sola cada pocos segundos mientras está abierta
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
+- [x] C14: Los estilos nuevos usan solo variables del tema, sin colores fijos
+      <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts tests/tema-tokens.test.ts -->
+- [ ] C15: En el navegador a 375x812 en tema claro, la navegación está abajo con el contenido arriba, sin desplazamiento horizontal
+      <!-- verify: manual -->
+- [ ] C16: En el navegador a 375x812 en tema oscuro, la vista conserva contraste legible
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -100,11 +125,32 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/server/web/index.html`: entrada «Corrida» (`#/resumen`) en «En vivo» antes de «Agentes»; `TITULOS.resumen`; rama `nombre === "resumen"` en `navegar`; bloque `Resumen de la corrida` con `tarjetaDeResumen`, `vistaResumenCorrida` (cargando/vacío/error con «Reintentar») y `programarRefrescoDeResumen` (reutiliza `refrescoDeCorrida`, `REFRESCO_DE_CORRIDA_MS`, `puedeRefrescar`); CSS `.res-*` con solo variables del tema; en `@media (max-width: 767px)`, `.lateral nav` pasa a barra inferior fija con `env(safe-area-inset-bottom)`, el `aside` queda como franja superior y `main` lleva `padding-bottom`.
+- `tests/vista-resumen-corrida.test.ts` (nuevo, 14 pruebas, una por C1-C14; vistas por `ejecutarInterfaz`, CSS por lectura del HTML). Vistas en rojo antes de implementar (14 fallos), luego en verde.
+- Cambio a propósito de una prueba existente, declarado en el plan (paso 2): `tests/menu-grupos.test.ts:73-79`, el grupo «En vivo» pasa de [Agentes, Procesos] a [Corrida, Agentes, Procesos] porque R-VIS-002 agrega la entrada. Ninguna otra prueba existente se tocó.
+- `valmen ux review`: 0 colores fijos (EVIDENCE-001).
+- No se hizo la verificación en el navegador (C15, C16): queda para el subagente de verificación.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: raíz del repositorio (o del worktree).
+
+Comandos y resultado esperado (todo en verde):
+
+1. `npx vitest run tests/vista-resumen-corrida.test.ts` — 14 pruebas (C1-C14).
+2. `npx vitest run tests/menu-grupos.test.ts tests/vista-corrida.test.ts tests/tema-tokens.test.ts tests/inicio-decisiones.test.ts tests/vista-cambiar-perfil.test.ts tests/vista-modelos-ajustes.test.ts tests/vista-marco-responsivo.test.ts tests/vista-corrida-jornada-vigente.test.ts` — regresión (166 pruebas).
+3. `valmen ux review --id FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129` — 0 colores fijos.
+
+Validación manual (C15, C16), en el navegador con un servidor local sobre un proyecto con delegación abierta o jornada vigente, viewport 375x812 (`resize_window` preset móvil), en tema claro y luego oscuro (`colorScheme` light y dark):
+
+1. Abrir `#/resumen`: tarjetas por feature con contadores, barra de tramos «Tramo N de M», sesiones, consumo y «Espera tu decisión».
+2. La barra de navegación está fija abajo (desplazable en horizontal por sí sola), el contenido empieza arriba bajo la franja compacta (marca, proyecto, perfil) y nada queda tapado al final de la página.
+3. `document.documentElement.scrollWidth <= 375` en `#/resumen`, `#/inicio`, `#/tickets` y `#/agentes`.
+4. Contraste legible de la barra, la entrada activa, la barra de tramos y las tarjetas en ambos temas.
+5. Cambiar un ticket de estado: la vista se repinta sola (hasta 5 s) sin recargar.
+6. Restablecer el viewport a desktop al terminar.
+
+Requisito de ambiente: servidor local de Mission Control (`valmen serve`) con un proyecto con delegación abierta o jornada vigente.
 
 ## QA
 
@@ -115,7 +161,16 @@ Pendiente de ejecución.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -152,6 +207,105 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:51:08.636Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:52:07.741Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Con qué ruta se publica la vista nueva de resumen, si #/corrida ya es alias de Agentes?\",\"eleccion\":\"Ruta #/resumen (data-vista=resumen), entrada «Corrida» en el grupo En vivo; #/corrida y #/jornadas siguen como alias de Agentes\",\"alternativas\":[\"Tomar #/corrida y cambiar tests/vista-corrida.test.ts (obliga a editar pruebas existentes); ruta #/corrida-resumen\"],\"criterio\":\"Conservador y reversible: no rompe enlaces guardados ni pruebas existentes que fijan el alias (una prueba en verde no se edita)\",\"fuente\":\"tests/vista-corrida.test.ts:200-208; packages/server/web/index.html:14579\",\"reversion\":\"Quitar la entrada del menú y la rama de navegar para #/resumen; no hay datos ni migración\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:52:10.212Z",
+    "action": "analysis-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:427a8846fa19ac9cd212aced044ceb82b91286f266997afe1ada4a979c414aa8\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"analysis\",\"receiptId\":\"GR-20261129-FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129-analysis-1\",\"receiptStateHash\":\"sha256:57102a3a701a04117a6f1bfbe6ad28fa4e469098e4bc72daf5f95cf0488b7a5f\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:52:54.519Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:55:49.436Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:40e2b3923425cb858897a05cd1750ceefb327149e1090d6ad0383f0f7eca4230\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129-plan-1\",\"receiptStateHash\":\"sha256:dfbe5d4c69e48e0eadd5df62546e8c9d97bec1aef06afd79f4b06bc73bd6a251\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:56:08.303Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:40e2b3923425cb858897a05cd1750ceefb327149e1090d6ad0383f0f7eca4230."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:56:08.303Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:56:11.920Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:58:50.340Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:59:11.022Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:59:28.974Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":636,\"borradas\":5,\"total\":641,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/web/index.html\",\"tests/menu-grupos.test.ts\",\"tests/vista-resumen-corrida.test.ts\"]}"
   }
 ]
 ```
