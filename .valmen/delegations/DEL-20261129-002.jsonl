@@ -1,1 +1,2 @@
 {"kind":"grant","id":"DEL-20261129-002","at":"2026-11-29T19:25:54.289Z","actor":"PO","quote":"Sí, delego la feature (Recomendado)","scope":{"feature":"qa-autorizada-por-corrida","tickets":[]}}
+{"kind":"finish","releasedReservations":[],"ticketId":"DEL-20261129-002","at":"2026-11-29T21:20:02.410Z","detail":"3 de 3 tickets cerrados; quedan: ninguno","closed":["SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129","BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129","FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129"],"remaining":[]}
