@@ -20,6 +20,7 @@
  *
  * Transcrito de `ticket.py` L1327-1903. Verificado contra la referencia.
  */
+import { QA_APPROVED_BY_RUN_ACTION, type DetallesDeCierrePorCorrida } from "./qa-corrida-accion.js";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -979,6 +980,11 @@ export interface QaApproveByPolicyRequest {
   readonly environment: string;
   /** `policy:<autorización>:<hash>|recibo:<ruta:línea>`. */
   readonly confirmation: string;
+  /** Si el cierre lo respaldó la autorización de una corrida: deja su evento propio. */
+  readonly corrida?: Omit<DetallesDeCierrePorCorrida, "authorizationId" | "authorizationHash"> & {
+    readonly authorizationId: string;
+    readonly hash: string;
+  };
   readonly now?: (() => Date) | undefined;
 }
 
@@ -1034,8 +1040,18 @@ export function qaApproveByPolicy(request: QaApproveByPolicyRequest): string {
     texto = replaceFrontmatterField(texto, "qa_status", "approved");
     return {
       texto,
-      accion: "qa-approved-by-policy",
-      detalles: `Se registró ${abre} y ${cierra} aprobado por política.`,
+      accion: request.corrida === undefined ? "qa-approved-by-policy" : QA_APPROVED_BY_RUN_ACTION,
+      detalles:
+        request.corrida === undefined
+          ? `Se registró ${abre} y ${cierra} aprobado por política.`
+          : JSON.stringify({
+              authorizationId: request.corrida.authorizationId,
+              authorizationHash: request.corrida.hash,
+              delegation: request.corrida.delegation,
+              quote: request.corrida.quote,
+              receipt: request.corrida.receipt,
+              ciclo: `${abre}/${cierra}`,
+            }),
       salida: `Ciclo QA aprobado por política: ${cierra}`,
     };
   });

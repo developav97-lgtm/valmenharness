@@ -4,7 +4,7 @@ id: FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129
 title: La QA de la corrida cierra tickets elegibles sin promoción y entra en ratify
 type: FEATURE
 module: GATE
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -81,29 +81,29 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: R-QAC-004: Un ticket de la corrida, elegible, con recibo de qa-agent aprobado, cierra su ciclo por política aunque la QA por agente siga en sombra
+- [x] C1: R-QAC-004: Un ticket de la corrida, elegible, con recibo de qa-agent aprobado, cierra su ciclo por política aunque la QA por agente siga en sombra
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "cierra sin sombra ni promoción" -->
-- [ ] C2: R-QAC-004: El ciclo cerrado cita como confirmación la autorización de la corrida, con su id y hash, en vez de a un modelo
+- [x] C2: R-QAC-004: El ciclo cerrado cita como confirmación la autorización de la corrida, con su id y hash, en vez de a un modelo
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "ciclo atribuido a la autorización de la corrida" -->
-- [ ] C3: R-QAC-004: El evento del cierre guarda la autorización, la delegación, la frase del PO
+- [x] C3: R-QAC-004: El evento del cierre guarda la autorización, la delegación, la frase del PO
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "evento con autorización delegación y frase" -->
-- [ ] C4: R-QAC-004: Un ticket fuera de la delegación sigue rechazado por sombra sin escribir nada
+- [x] C4: R-QAC-004: Un ticket fuera de la delegación sigue rechazado por sombra sin escribir nada
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "fuera de la corrida sigue en sombra" -->
-- [ ] C5: R-QAC-004: Un ticket de la corrida cuya delegación terminó vuelve a rechazarse por sombra
+- [x] C5: R-QAC-004: Un ticket de la corrida cuya delegación terminó vuelve a rechazarse por sombra
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "delegación terminada vuelve a sombra" -->
-- [ ] C6: R-QAC-004: Un ticket de la corrida que deja de ser elegible no cierra, aunque la autorización de corrida lo cubra
+- [x] C6: R-QAC-004: Un ticket de la corrida que deja de ser elegible no cierra, aunque la autorización de corrida lo cubra
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "no elegible no cierra" -->
-- [ ] C7: R-QAC-005: decisionesPorRatificar lista el cierre de la corrida con la autorización, la delegación, el recibo
+- [x] C7: R-QAC-005: decisionesPorRatificar lista el cierre de la corrida con la autorización, la delegación, el recibo
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "lista el cierre de la corrida por ratificar" -->
-- [ ] C8: R-QAC-005: La transición a closed se rechaza hasta que la persona ratifica el cierre de la corrida
+- [x] C8: R-QAC-005: La transición a closed se rechaza hasta que la persona ratifica el cierre de la corrida
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "closed exige ratificar el cierre de la corrida" -->
-- [ ] C9: R-QAC-005: El reporte de la jornada nombra los dos cierres de la corrida con su autorización
+- [x] C9: R-QAC-005: El reporte de la jornada nombra los dos cierres de la corrida con su autorización
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "reporte de la jornada nombra los cierres" -->
-- [ ] C10: R-QAC-005: Un cierre por una autorización permanente no deja evento de corrida ni entra en la ratificación
+- [x] C10: R-QAC-005: Un cierre por una autorización permanente no deja evento de corrida ni entra en la ratificación
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "autorización permanente no entra en la ratificación" -->
-- [ ] C11: R-QAC-004: Las pruebas existentes de sombra, cierre por política, decisiones del agente, reporte de la jornada siguen en verde
+- [x] C11: R-QAC-004: Las pruebas existentes de sombra, cierre por política, decisiones del agente, reporte de la jornada siguen en verde
       <!-- test: npx vitest run tests/qa-sombra.test.ts tests/qa-por-politica.test.ts tests/decisiones-del-agente.test.ts tests/jornada-reporte.test.ts -->
-- [ ] C12: R-QAC-005: qa-policy-close de un ticket de la corrida avisa que el cierre entra en valmen ratify
+- [x] C12: R-QAC-005: qa-policy-close de un ticket de la corrida avisa que el cierre entra en valmen ratify
       <!-- test: npx vitest run tests/qa-corrida-cierre.test.ts -t "aviso de ratificar en qa-policy-close" -->
 
 ## Puntos
@@ -114,11 +114,23 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado, sin salirse del alcance:
+
+- `packages/engine/src/qa-policy-close.ts`: `cerrarQaPorPolitica` calcula `autorizacionQueCubre` antes de la comprobación de sombra; solo la omite si cubre una autorización `version === 2` con `source === DELEGACION_FUENTE`. `CierrePorPolitica` añade `porCorrida`.
+- `packages/engine/src/qa-corrida-accion.ts` (nuevo, sin ciclos): la acción `qa-approved-by-run-authorization`.
+- `packages/engine/src/append.ts`: `qaApproveByPolicy` acepta `corrida` y, con él, escribe en la misma escritura el evento con autorización, hash, delegación, frase y recibo.
+- `packages/engine/src/agent-decisions.ts`: `decisionesPorRatificar` lista ese evento (tipo `aprobacion`).
+- `packages/cli/src/commands.ts`: `qaPolicyCloseCommand` avisa que el cierre entra en `valmen ratify`.
+- `tests/qa-corrida-cierre.test.ts`: 11 pruebas (C1 a C10, C12), vistas en rojo antes de implementar.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree (`/Users/juanandrade/Desktop/ValmenHarness/.claude/worktrees/ticket-qa-corrida-cierre-ratifica`). Ambiente: Node 24, git y `npm run build` hecho; sin servicios externos.
+
+- `npx vitest run tests/qa-corrida-cierre.test.ts`: 11 pruebas pasan (C1 a C10 y C12).
+- `npx vitest run tests/qa-sombra.test.ts tests/qa-por-politica.test.ts tests/decisiones-del-agente.test.ts tests/jornada-reporte.test.ts`: siguen en verde, sin editarlas (C11).
+- Cada criterio corre con el comando que lleva debajo.
+- Validación manual: ninguna.
 
 ## QA
 
@@ -247,6 +259,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:12:45.660Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```

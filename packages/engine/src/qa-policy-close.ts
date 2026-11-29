@@ -14,6 +14,7 @@ import { anotarResultadoPorPolitica, qaApproveByPolicy } from "./append.js";
 import { ejecutarGitDeQaAgent, type EjecutorGitQa } from "./qa-agent-git.js";
 import { ultimoReciboConLinea } from "./qa-agent-receipt.js";
 import {
+  DELEGACION_FUENTE,
   autorizacionQueCubre,
   cupoRestante,
   registrarUsoDeCupo,
@@ -28,6 +29,8 @@ export interface CierrePorPolitica {
   readonly authorization: { readonly id: string; readonly hash: string };
   readonly receipt: string;
   readonly delivered: string;
+  /** `true` si el cierre lo respaldó la autorización de una corrida (v2), no una permanente. */
+  readonly porCorrida: boolean;
 }
 
 /** Cierra el ciclo de QA por política, o lanza con el motivo exacto sin dejar nada a medias. */
@@ -45,18 +48,35 @@ export function cerrarQaPorPolitica(request: {
     return r.stdout.trim();
   };
 
-  // En sombra la QA por agente corre y registra, pero no cierra (R-QAAG-008).
-  const modo = modoEfectivoDeQaAgent(paths);
-  if (modo.modo !== "close") {
-    fail(
-      `La QA por agente está en sombra: ${modo.motivo}. El responsable sigue aprobando; \`valmen qa-promote\` la promueve tras 20 tickets concordantes.`,
-      EXIT_INVARIANT,
-    );
-  }
-
   const ubicado = findTicket(paths, ticketId);
   if (ubicado === undefined) fail(`No existe el ticket ${ticketId}.`, EXIT_INVARIANT);
   const ticket = parseTicket(ubicado.text);
+
+  // La autorización de una corrida (v2) cubre a sus tickets sin promoción: la persona la dio para
+  // esa corrida y ratifica el cierre antes de `closed`. Cualquier otra sigue en sombra (R-QAAG-008).
+  const cobertura = autorizacionQueCubre(
+    paths.root,
+    {
+      type: ticket.fields.type,
+      module: ticket.fields.module,
+      riskLevel: "low",
+      id: ticketId,
+      riesgoReal: ticket.fields.risk_level,
+      impactos: declaredImpactIds(ticket),
+    },
+    ahora,
+  );
+  const porCorrida =
+    cobertura !== null && cobertura.version === 2 && cobertura.source === DELEGACION_FUENTE;
+  if (!porCorrida) {
+    const modo = modoEfectivoDeQaAgent(paths);
+    if (modo.modo !== "close") {
+      fail(
+        `La QA por agente está en sombra: ${modo.motivo}. El responsable sigue aprobando; \`valmen qa-promote\` la promueve tras 20 tickets concordantes.`,
+        EXIT_INVARIANT,
+      );
+    }
+  }
   if (ticket.fields.workflow_status !== "awaiting_user_tests") {
     fail(
       `El cierre por política parte de awaiting_user_tests; ${ticketId} está en ${ticket.fields.workflow_status}.`,
@@ -149,6 +169,17 @@ export function cerrarQaPorPolitica(request: {
     buildReference: `commit:${head}`,
     environment: "qa-agent: worktree limpio con la configuración del commit base",
     confirmation: confirmacion,
+    ...(porCorrida
+      ? {
+          corrida: {
+            authorizationId: autorizacion.id,
+            hash: autorizacion.hash,
+            delegation: autorizacion.delegation ?? "",
+            quote: autorizacion.quote,
+            receipt: recibo_ref,
+          },
+        }
+      : {}),
     now: () => ahora,
   });
   transition({ paths, ticketId, entity: "ticket", to: "qa_approved", now: () => ahora });
@@ -164,5 +195,6 @@ export function cerrarQaPorPolitica(request: {
     authorization: { id: autorizacion.id, hash: autorizacion.hash },
     receipt: recibo_ref,
     delivered: head,
+    porCorrida,
   };
 }

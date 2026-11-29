@@ -4301,7 +4301,10 @@ export function qaPolicyCloseCommand(
     const r = cerrarQaPorPolitica({ paths, ticketId: id });
     return ok(
       `QA de ${id} aprobada por política: autorización ${r.authorization.id}, recibo ${r.receipt}, commit ${r.delivered.slice(0, 12)}.\n` +
-        `Para reabrirlo: valmen transition --id ${id} --entity ticket --to changes_requested\n`,
+        `Para reabrirlo: valmen transition --id ${id} --entity ticket --to changes_requested\n` +
+        (r.porCorrida
+          ? `El cierre es de la autorización de la corrida: entra en \`valmen ratify --id ${id}\` antes de closed.\n`
+          : ""),
     );
   } catch (caught) {
     const failure = toFailure(caught);

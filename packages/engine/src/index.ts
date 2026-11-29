@@ -152,6 +152,7 @@ export * from "./qa-authorization-link.js";
 export * from "./qa-policy-verify.js";
 export * from "./qa-policy-close.js";
 export * from "./qa-shadow.js";
+export * from "./qa-corrida-accion.js";
 export * from "./approval-authorization.js";
 export * from "./agent-decisions.js";
 export * from "./authorization-options.js";
