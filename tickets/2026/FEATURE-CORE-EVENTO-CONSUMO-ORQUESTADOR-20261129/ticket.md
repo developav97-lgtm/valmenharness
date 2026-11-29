@@ -143,7 +143,16 @@ Directorio: raíz del repositorio (o del worktree). Sin requisitos de ambiente n
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de orquestacion-tramos en verde: `npx vitest run` — npx vitest run: 369 archivos y 6363 pruebas en verde, 0 fallos; npx tsc -b sin errores. Tras integrar BUGFIX-CLI-ROJOS-PREEXISTENTES-SUITE-20261129.",
+    "reference": "commit:9aa86173e5c29d6318efeab6cc7b3068f584a68d",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -288,6 +297,15 @@ Sin publicar todavía.
     "action": "agent-decisions-ratified",
     "actor": "cli",
     "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Ratificar todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-007\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:40:51.005Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
