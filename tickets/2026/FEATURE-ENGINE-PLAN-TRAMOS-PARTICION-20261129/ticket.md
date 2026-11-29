@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129
 title: journey plan --tramos parte la feature en tramos dentro del presupuesto
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -225,6 +225,24 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:2d4f28c0f13085cce627f76b78eaa4ecd4cc7f6e6eb39416109169521002169e\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129-plan-1\",\"receiptStateHash\":\"sha256:1a87385211bc6b05ab74ef56ae193d28c463eacf9b76ab2eb78bafd55499cbbf\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T15:59:49.251Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:2d4f28c0f13085cce627f76b78eaa4ecd4cc7f6e6eb39416109169521002169e."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T15:59:49.251Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
