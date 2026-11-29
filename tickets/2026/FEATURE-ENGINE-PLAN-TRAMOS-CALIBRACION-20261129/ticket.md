@@ -119,7 +119,26 @@ C17 se verifica con npx tsc --build tsconfig.build.json (la compilación de prod
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "journey plan rechaza --json y --journey porque la tabla de banderas no los declara",
+    "status": "awaiting_retest",
+    "severity": "high",
+    "actual": "valmen journey plan --project valmen-harness --feature orquestacion-tramos --tramos --json sale con 'La bandera --json no existe para journey plan'; la suite final en 20ca0a66 deja en rojo tests/cli-tabla-comandos.test.ts C6 y R-MSG-003 (USAGE documenta journey plan --json y --journey).",
+    "expected": "journey plan acepta --json (booleana) y --journey (con valor) y cli-tabla-comandos pasa",
+    "evidence": [],
+    "affected_files": [
+      "packages/cli/src/command-table.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -140,10 +159,36 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente.
 - `npx tsc -b` — esperado: sin errores; hoy falla solo por los errores previos de otras pruebas listados arriba.
 - Manual: `node packages/cli/dist/main.js journey plan --project <id> --feature <slug> --tramos --json` imprime el plan; con `--journey <JOR>` deja `.valmen/journeys/<JOR>/tramos.json`.
 
+- Resultado del PO: cambios pedidos. La suite final en 20ca0a66 y el CLI real muestran que journey plan rechaza --json y --journey (POINT-001); se aplica la misma decisión del PO para los rojos de la corrida, «Reabrir con QA (Recomendado)» (AskUserQuestion, 2026-11-29).
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:abf2f7a168c3e673317e9c5b13113603feebf44c0f2b0895bcf1039abb8b3267",
+    "environment": "local, checkout principal, suite completa y CLI real",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "Solo la suite completa y el CLI real; las pruebas del responsable quedan tras la corrección"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -321,6 +366,96 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":845,\"borradas\":32,\"total\":877,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/journey-tramos-calibracion.ts\",\"packages/engine/src/journey-tramos.ts\",\"packages/engine/src/revision-previa.ts\",\"tests/journey-tramos-calibracion.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:18:54.708Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:18:55.297Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:18:55.795Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:18:56.285Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:18:56.765Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:18:57.238Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:19:15.470Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:19:16.002Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:19:16.514Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:19:26.465Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

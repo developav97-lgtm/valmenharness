@@ -362,8 +362,9 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
           "--max-tickets",
           "--max-olas",
           "--max-tokens",
+          "--journey",
         ],
-        booleanas: ["--tramos"],
+        booleanas: ["--tramos", "--json"],
       },
       relevo: {
         conValor: ["--journey", "--project", "--tramo", "--transcript", "--session-id"],
