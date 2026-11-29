@@ -269,6 +269,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:19:26.146Z",
+    "action": "reviewer-rejected",
+    "actor": "cli",
+    "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-RELEVO-TRAMO-20261129-plan-1\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"reviewerModel\":\"claude-sonnet-5-5\",\"reason\":\"C7, la cobertura y la correspondencia con el diagnóstico quedan respaldadas. C14 no queda respaldada. El error de D-005 se coloca en `estadoDelTramo`, que usa `--escribir`. `leerRelevo` toma el plan guardado en el JSON y no vuelve a deducir la feature. Además, el fixture del paso 1 no incluye una jornada con dos features y el plan no dice que el error nombre las features. Con una proposición sin respaldo, la decisión es reject.\"}"
   }
 ]
 ```
