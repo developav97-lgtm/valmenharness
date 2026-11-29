@@ -1,0 +1,95 @@
+feature: orquestacion-costos
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "Contexto base y cupo. valmen sync genera el AGENTS corto, valmen contexto mide en vista previa, el brief arranca con un prefijo estable, el plan y el brief del tramo cuentan solo la dependencia integrada, y las reservas de worktree muertas se liberan solas."
+    tickets:
+      - id: FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129
+        title: valmen sync genera un AGENTS corto para subagentes
+        depends_on: []
+        estimated_lines: 340
+        estimated_criteria: 8
+      - id: FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129
+        title: valmen contexto mide el contexto fijo y revisa el índice de memoria
+        depends_on: []
+        estimated_lines: 480
+        estimated_criteria: 11
+      - id: FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129
+        title: Brief con prefijo estable cacheable y skill que espera notificaciones
+        depends_on: []
+        estimated_lines: 380
+        estimated_criteria: 9
+      - id: FEATURE-ENGINE-TRAMO-DEPENDENCIA-INTEGRADA-20261129
+        title: Plan y brief del tramo cuentan solo la dependencia entregada e integrada
+        depends_on: []
+        estimated_lines: 420
+        estimated_criteria: 9
+      - id: BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129
+        title: Reservas de worktree muertas se liberan solas al pedir la ola o crear worktree
+        depends_on: []
+        estimated_lines: 620
+        estimated_criteria: 13
+  - id: S2
+    goal: "Lo que se apoya en el primer tramo. El perfil de subagente sin herramientas de navegador (con revisión humana aparte), valmen contexto --aplicar que archiva sin borrar, y el rol del orquestador en routing.yaml citado en el brief."
+    tickets:
+      - id: SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129
+        title: "Perfil de subagente sin navegador, computer-use ni herramientas ccd"
+        depends_on:
+          - FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129
+        estimated_lines: 360
+        estimated_criteria: 9
+      - id: FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129
+        title: valmen contexto --aplicar acorta el índice y archiva memorias sin borrar
+        depends_on:
+          - FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129
+        estimated_lines: 450
+        estimated_criteria: 11
+      - id: FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129
+        title: "Routing con orquestador en Sonnet 5.5 y Opus 5.5 solo para SYNC, SECURITY y cierre"
+        depends_on:
+          - FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129
+        estimated_lines: 400
+        estimated_criteria: 10
+coverage:
+  - requirement: R-KCTX-001
+    covered_by:
+      - FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129
+  - requirement: R-KCTX-002
+    covered_by:
+      - SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129
+  - requirement: R-KCTX-003
+    covered_by:
+      - FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129
+  - requirement: R-KCTX-004
+    covered_by:
+      - FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129
+  - requirement: R-CACHE-001
+    covered_by:
+      - FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129
+  - requirement: R-CACHE-002
+    covered_by:
+      - FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129
+  - requirement: R-ROL-001
+    covered_by:
+      - FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129
+  - requirement: R-ROL-002
+    covered_by:
+      - FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129
+  - requirement: R-DEP-001
+    covered_by:
+      - FEATURE-ENGINE-TRAMO-DEPENDENCIA-INTEGRADA-20261129
+  - requirement: R-DEP-002
+    covered_by:
+      - FEATURE-ENGINE-TRAMO-DEPENDENCIA-INTEGRADA-20261129
+  - requirement: R-CUPO-001
+    covered_by:
+      - BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129
+  - requirement: R-CUPO-002
+    covered_by:
+      - BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129
+  - requirement: R-CUPO-003
+    covered_by:
+      - BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129
+gaps: []

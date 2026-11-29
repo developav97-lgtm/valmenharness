@@ -1,0 +1,62 @@
+feature: vista-corrida
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "El servidor entrega el resumen de la corrida, de solo lectura y sin token. ValmenServices puede arrancar cada servicio en la IP de Tailscale, y si Tailscale no está conectado el servicio sigue en 127.0.0.1."
+    tickets:
+      - id: FEATURE-SERVER-RESUMEN-CORRIDA-20261129
+        title: Resumen de la corrida por feature en GET /api/corrida/resumen
+        depends_on: []
+        estimated_lines: 550
+        estimated_criteria: 12
+      - id: FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129
+        title: Opción Acceso remoto en ValmenServices sobre la IP de Tailscale
+        depends_on: []
+        estimated_lines: 400
+        estimated_criteria: 9
+  - id: S2
+    goal: "La vista Corrida, pensada primero para el celular, muestra el resumen con barra inferior y en tema claro y oscuro. El panel explica cómo escribir desde lejos con un token que no se guarda en disco."
+    tickets:
+      - id: FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
+        title: Vista Corrida con tarjetas por feature y barra inferior en el celular
+        depends_on:
+          - FEATURE-SERVER-RESUMEN-CORRIDA-20261129
+        estimated_lines: 650
+        estimated_criteria: 14
+      - id: SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129
+        title: Token de escritura remota mostrado una vez y sin guardarse en disco
+        depends_on:
+          - FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129
+        estimated_lines: 350
+        estimated_criteria: 8
+coverage:
+  - requirement: R-RES-001
+    covered_by:
+      - FEATURE-SERVER-RESUMEN-CORRIDA-20261129
+  - requirement: R-RES-002
+    covered_by:
+      - FEATURE-SERVER-RESUMEN-CORRIDA-20261129
+  - requirement: R-RES-003
+    covered_by:
+      - FEATURE-SERVER-RESUMEN-CORRIDA-20261129
+  - requirement: R-VIS-001
+    covered_by:
+      - FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
+  - requirement: R-VIS-002
+    covered_by:
+      - FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
+  - requirement: R-VIS-003
+    covered_by:
+      - FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
+  - requirement: R-REM-001
+    covered_by:
+      - FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129
+  - requirement: R-REM-002
+    covered_by:
+      - FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129
+  - requirement: R-REM-003
+    covered_by:
+      - SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129
+gaps: []

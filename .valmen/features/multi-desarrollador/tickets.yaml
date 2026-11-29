@@ -1,0 +1,80 @@
+feature: multi-desarrollador
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "Identidad y registros que se unen solos. valmen whoami resuelve la persona desde git, o desde people en config.yaml, y las autorizaciones, decisiones y ratificaciones se le atribuyen. index.md queda fuera de git y los JSONL append-only sin cursor llevan merge=union."
+    tickets:
+      - id: FEATURE-CLI-WHOAMI-ATRIBUCION-20261129
+        title: valmen whoami desde git y atribución de autorizaciones a esa persona
+        depends_on: []
+        estimated_lines: 520
+        estimated_criteria: 14
+      - id: CHORE-ENGINE-INDICE-GITIGNORE-UNION-20261129
+        title: index.md generado fuera de git y merge=union para JSONL sin cursor
+        depends_on: []
+        estimated_lines: 220
+        estimated_criteria: 8
+  - id: S2
+    goal: "Dueño e ids sin choques. Features y tickets aceptan owner, tomado del mapa modules o de whoami, y las lecciones y jornadas nuevas llevan la persona en el id. Los ids ya escritos se siguen leyendo igual."
+    tickets:
+      - id: FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129
+        title: Campo owner en features y tickets tomado del mapa modules o de whoami
+        depends_on:
+          - FEATURE-CLI-WHOAMI-ATRIBUCION-20261129
+        estimated_lines: 480
+        estimated_criteria: 13
+      - id: FEATURE-ENGINE-IDS-CON-PERSONA-20261129
+        title: Lecciones AP-persona-NNN y jornadas JOR-AAAAMMDD-persona con identidad
+        depends_on:
+          - FEATURE-CLI-WHOAMI-ATRIBUCION-20261129
+        estimated_lines: 420
+        estimated_criteria: 12
+  - id: S3
+    goal: "Rama de integración por feature. Cada feature tiene su rama feature/persona/feature, que pasa a ser su base-branch, y los worktrees de sus tickets nacen de ella y se integran a ella."
+    tickets:
+      - id: FEATURE-ENGINE-RAMA-POR-FEATURE-20261129
+        title: Rama feature/persona/feature como base de los worktrees de sus tickets
+        depends_on:
+          - FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129
+        estimated_lines: 650
+        estimated_criteria: 16
+  - id: S4
+    goal: "PR a dev preparado. El harness deja listos el comando y la descripción del PR de la rama de la feature a dev, sin push y sin crearlo."
+    tickets:
+      - id: FEATURE-CLI-PREPARAR-PR-DEV-20261129
+        title: Preparar comando y descripción del PR de la rama de la feature a dev
+        depends_on:
+          - FEATURE-ENGINE-RAMA-POR-FEATURE-20261129
+        estimated_lines: 360
+        estimated_criteria: 11
+coverage:
+  - requirement: R-OWN-001
+    covered_by:
+      - FEATURE-CLI-WHOAMI-ATRIBUCION-20261129
+  - requirement: R-OWN-002
+    covered_by:
+      - FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129
+  - requirement: R-OWN-003
+    covered_by:
+      - FEATURE-CLI-WHOAMI-ATRIBUCION-20261129
+  - requirement: R-RAMA-001
+    covered_by:
+      - FEATURE-ENGINE-RAMA-POR-FEATURE-20261129
+  - requirement: R-RAMA-002
+    covered_by:
+      - FEATURE-CLI-PREPARAR-PR-DEV-20261129
+  - requirement: R-REG-001
+    covered_by:
+      - FEATURE-ENGINE-IDS-CON-PERSONA-20261129
+  - requirement: R-REG-002
+    covered_by:
+      - FEATURE-ENGINE-IDS-CON-PERSONA-20261129
+  - requirement: R-REG-003
+    covered_by:
+      - CHORE-ENGINE-INDICE-GITIGNORE-UNION-20261129
+  - requirement: R-REG-004
+    covered_by:
+      - CHORE-ENGINE-INDICE-GITIGNORE-UNION-20261129
+gaps: []
