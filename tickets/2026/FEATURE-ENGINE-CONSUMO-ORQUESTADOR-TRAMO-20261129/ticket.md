@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129
 title: Registrar el consumo de la sesión orquestadora al cerrar el tramo
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -75,37 +75,61 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente — compuerta de plan con evaluador `cascade`; la aprobación es de la política por defecto o del PO, no del agente que planifica.
+- Modo: harness completo (FEATURE de la feature orquestacion-tramos; toca motor y CLI en dos comandos).
+- Alcance: banderas `--transcript <ruta>` y `--session-id <id>` de `journey relevo --escribir`, lectura de la transcripción de la sesión madre, registro del evento con `registrarConsumoDeOrquestador` y una sección de consumo en `journey report`. Exclusiones: la forma del evento, su validación y las guardas contra tickets (ya cerradas en FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129, sin cambios); la skill `corrida-orquestada` (DOCS-ADAPTER-SKILL-TRAMOS-HERMANOS-20261129); el `## Consumo de IA` de los tickets, que no se escribe.
+- Decisiones del agente que el plan aplica: D-001 (referencia = id de la madre; fuente = ruta), D-002 (reescritura con otros números: aviso y salida 0, sin anexar), D-003 (`manual:` solo con `--session-id` sin transcripción; `--transcript` malo falla sin escribir), D-004 (sección «7. Consumo del orquestador» con la suma de los tickets en línea aparte). Las ratifica la persona antes de cerrar.
+- Pruebas existentes cuyo comportamiento cambia: ninguna. `tests/jornada-reporte.test.ts:276-293` fija la presencia y el orden de las seis secciones, y la séptima va después, así que sigue igual; `tests/journey-relevo.test.ts` corre sin las banderas nuevas y su salida («Relevo del tramo N escrito en …», `packages/cli/src/commands.ts:4696`) no cambia en ese caso. No hay versiones de skills fijadas en pruebas que este cambio toque.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: `tests/relevo-consumo.test.ts` (nuevo), con el patrón de proyecto de `tests/journey-relevo.test.ts:35-120` (jornada en `events.jsonl`, feature con `tickets.yaml`, tickets con `writeFixtureTicket`, git falso) y un `home` temporal con `.claude/projects/<proyecto>/<madre>.jsonl` escrito con los ayudantes de `tests/helpers/claude.js` (`mensajeDelAsistente`), con `usage` conocido (entrada, salida, lectura y escritura de caché) y un mensaje repetido por `message.id`; los tickets de la jornada traen una entrada con números en `## Consumo de IA`. Se corre y se ve en rojo (C1–C14).
+  2. `packages/engine/src/transcript-usage.ts`: `resolveSessionTranscript({ transcript?, sessionId?, home? })` nuevo junto a `resolveSubagentTranscript` (`transcript-usage.ts:168`). Con `--transcript` acepta un archivo `<…>/<id>.jsonl` que no está bajo `subagents/` y que existe; la forma `…/subagents/agent-<id>.jsonl` se rechaza con un mensaje que dice que es de un subagente (C6, C7). Con `--session-id` valida el identificador con `IDENTIFICADOR` (`transcript-usage.ts:151`) y busca `<home>/.claude/projects/*/<id>.jsonl`; con exactamente una devuelve `{ path, sessionId }`, con cero devuelve `{ path: null, sessionId, motivo }` (D-003) y con varias falla nombrándolas. Las dos juntas fallan (C8).
+  3. `packages/engine/src/journey-relevo.ts`: `registrarConsumoDelTramo({ project, journeyId, tramo, transcripcion, ahora? })` nuevo, que con la ruta lee el archivo y llama a `usageFromTranscript` (`transcript-usage.ts:56`) y arma la entrada de `registrarConsumoDeOrquestador` (`packages/engine/src/journey-usage.ts:67`) con `model = mainModel`, los cuatro contadores de `total`, `sessionReference` = id de la madre y `source` = ruta (D-001, C1–C4); sin ruta, contadores en `null` y `source = "manual: <motivo>"` (C5). Si `registrarConsumoDeOrquestador` falla porque el `eventId` ya existe con otros números (`journey-usage.ts:93-99`), devuelve `{ appended: false, aviso }` en vez de lanzar (D-002, C10); con los mismos números es idempotente (C9). Corre fuera del `MutationLock` de `escribirRelevo` (`journey-relevo.ts:387`): el candado no es reentrante (`packages/core/src/fs.ts:182-211,234-241`) y `registrarConsumoDeOrquestador` toma el suyo (`journey-usage.ts:71`).
+  4. CLI: `packages/cli/src/command-table.ts:367-370` suma `--transcript` y `--session-id` a `conValor` de `relevo`; `journeyRelevoCommand` (`packages/cli/src/commands.ts:4662`) las rechaza con `--leer` (C8) y, con `--escribir`, primero resuelve la transcripción con `resolveSessionTranscript` (un error ahí sale antes de escribir nada: C6, C7), después llama a `escribirRelevo` (el tramo es reescribible) y al final a `registrarConsumoDelTramo` con el `tramo` que devolvió (el consumo es append-only y va último). La salida suma una línea «Consumo del orquestador del tramo N: …» o el aviso de D-002. `packages/cli/src/main.ts:293` actualiza la línea de ayuda con las dos banderas. Sin ninguna de las dos, el flujo es el de hoy (C14).
+  5. `packages/engine/src/journey-report.ts`: `ReporteDeJornada` gana `consumo: { tramos: OrchestratorUsageEvent[]; tickets: { entradas: number; totalTokens: number | null } }`; `armarReporteDeJornada` (`journey-report.ts:282`) lee `consumoDeOrquestador(project, journeyId)` (`journey-usage.ts:122`) y suma `total_tokens` del bloque `Consumo de IA` de los tickets de la jornada que ya parsea; `renderReporteDeJornada` (`journey-report.ts:370`) añade al final «7. Consumo del orquestador»: una línea por evento `- tramo N · <modelo>: entrada X, salida Y, lectura de caché Z, escritura de caché W (fuente)` o `- tramo N: manual: <motivo>`, o «sin dato» sin eventos, y una línea aparte `- tickets de la jornada (aparte, sin el orquestador): T tokens en E entradas` (D-004, C12, C13). Sigue siendo de solo lectura (C16).
+  6. Verde y refactor: `npx vitest run tests/relevo-consumo.test.ts`, las regresiones `npx vitest run tests/journey-relevo.test.ts`, `npx vitest run tests/jornada-reporte.test.ts` y `npx vitest run tests/consumo-orquestador.test.ts`, y `npx tsc --build tsconfig.build.json`; prueba funcional en el worktree con `node packages/cli/dist/main.js journey relevo --journey <JOR> --escribir --session-id <id>` sobre una jornada de prueba, sin commitear lo generado (C1–C18).
+- Impactos declarados: sincronización, migración y contenedores: ninguno (`sync_impact`, `migration_impact` y `docker_impact` en `false`); el cambio lee una transcripción local y anexa a un JSONL de la jornada que ya existe como formato.
+- Tamaño previsto: unas 560 líneas (200 de producción, 360 de pruebas), 18 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`, `.valmen/config.yaml:33`).
+- Rollback (obligatorio): revertir el commit del ticket: las dos banderas, `resolveSessionTranscript`, `registrarConsumoDelTramo` y la sección 7 desaparecen y `journey relevo` y `journey report` vuelven a su salida actual. Las líneas ya anexadas a «consumo.jsonl» de la jornada quedan como historial append-only y ningún lector las suma a un ticket.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-CONS-001: Al cerrar un tramo, el motor DEBE registrar el consumo de la sesión orquestadora leído de su transcripción
-- [ ] R-CONS-002: El consumo del orquestador NO DEBE sumarse al de los tickets (solo la parte de «Registrar el consumo de la sesión orquestadora al cerrar el tramo»; el resto lo cubre FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129)
+- [ ] C1. R-CONS-001: `journey relevo --escribir --transcript <ruta>` anexa un evento del tramo con los contadores «entrada, salida, lectura de caché, escritura de caché» leídos de la transcripción
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C2. R-CONS-001: el evento lleva como modelo el principal de la transcripción
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C3. R-CONS-001: el evento lleva la ruta de la transcripción como fuente (D-001)
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C4. R-CONS-001: con `--session-id <id>`, el evento lleva los números de `<home>/.claude/projects/<proyecto>/<id>.jsonl`
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C5. R-CONS-001: con `--session-id` sin transcripción encontrada, el evento queda sin contadores, con fuente `manual: <motivo>` (D-003)
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C6. `--transcript` con la forma de un subagente falla sin escribir `tramo-<N>.json`
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C7. `--transcript` con una ruta que no existe falla sin escribir `tramo-<N>.json`
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C8. `--transcript` junto con `--session-id` sale con código de esquema
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C9. Escribir dos veces el relevo del mismo tramo con la misma transcripción deja una sola línea de consumo
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C10. Reescribir el tramo con la transcripción crecida sale con 0 avisando que el tramo ya tiene su medición (D-002)
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C11. R-CONS-002: después de registrar el consumo del tramo, cada `ticket.md` de la jornada conserva sus bytes
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C12. R-CONS-002: `journey report` de una jornada con dos tramos medidos muestra una línea de consumo por tramo en «7. Consumo del orquestador»
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C13. R-CONS-002: la sección 7 muestra el consumo de los tickets en una línea aparte cuyo total no incluye el del orquestador (D-004)
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C14. Regresión de `journey relevo --escribir` sin las banderas nuevas: no crea el archivo de consumo de la jornada
+      <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
+- [ ] C15. Regresión de `journey relevo`: su suite sigue en verde
+      <!-- test: npx vitest run tests/journey-relevo.test.ts -->
+- [ ] C16. Regresión de `journey report`: su suite sigue en verde con las seis secciones
+      <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
+- [ ] C17. Regresión del evento de consumo del orquestador: su suite sigue en verde
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C18. El monorepo compila sin errores de tipos
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -176,6 +200,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:49.448Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Qué referencia de sesión y qué fuente lleva el evento de consumo del tramo?\",\"eleccion\":\"sessionReference = id de la sesión madre (nombre del archivo sin .jsonl); source = ruta absoluta de la transcripción leída\",\"alternativas\":[\"source claude:<id>\",\"sessionReference = ruta\"],\"criterio\":\"La spec pide la ruta como fuente; el id de la madre es la misma referencia que usa add-ai-usage con claude: y no choca con <madre>/agent-<id> de los subagentes\",\"fuente\":\".valmen/features/orquestacion-tramos/spec/t4-consumo/spec.md:13-16; packages/engine/src/append.ts:1147-1150; packages/engine/src/transcript-usage.ts:160\",\"reversion\":\"Cambiar los dos campos en registrarConsumoDelTramo; los eventos ya anexados quedan con la forma anterior\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:49.976Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Qué pasa si el relevo del mismo tramo se reescribe con la misma sesión y otros números?\",\"eleccion\":\"El relevo se reescribe igual; el consumo no se vuelve a anexar y la salida avisa que el tramo ya tiene su medición (salida 0). Con los mismos números es idempotente sin aviso\",\"alternativas\":[\"fallar con EXIT_INVARIANT\",\"anexar un segundo evento\"],\"criterio\":\"consumo.jsonl es append-only y su eventId es jornada+tramo+sesión; tramo-N es reescribible a propósito: fallar castigaría un relevo legítimo. Opción conservadora y reversible\",\"fuente\":\"packages/engine/src/journey-usage.ts:93-99; packages/engine/src/journey-relevo.ts:9-10\",\"reversion\":\"Convertir el aviso en error en journeyRelevoCommand\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:50.435Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Cuándo se registra un evento manual: sin números?\",\"eleccion\":\"Solo con --session-id cuya transcripción no se encuentra: evento manual: con el motivo y el id como referencia. Sin --transcript ni --session-id no se registra nada; --transcript con ruta inexistente o de subagente falla sin escribir\",\"alternativas\":[\"manual: en cada --escribir sin banderas\",\"bandera --sin-transcripcion <motivo>\"],\"criterio\":\"Mantiene journey relevo sin banderas igual que hoy (regresión) y no anexa un manual: en cada reescritura; una ruta explícita equivocada es un error del que llama\",\"fuente\":\".valmen/features/orquestacion-tramos/spec/t4-consumo/spec.md:13-16; packages/engine/src/transcript-usage.ts:184-193\",\"reversion\":\"Agregar la bandera alternativa sin tocar los eventos ya escritos\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:50.886Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿Cómo muestra journey report el consumo del orquestador separado del de los tickets?\",\"eleccion\":\"Una séptima sección «7. Consumo del orquestador» tras la sexta: una línea por tramo con modelo, entrada, salida, lectura y escritura de caché y fuente, y una línea aparte con la suma de total_tokens del ## Consumo de IA de los tickets de la jornada, sin sumarlas\",\"alternativas\":[\"meterlo en la sección 6\",\"línea en la cabecera\"],\"criterio\":\"No mezcla el dato con las seis secciones de R-COR-007 y no rompe tests/jornada-reporte.test.ts:276-293, que fija presencia y orden de las seis\",\"fuente\":\"packages/engine/src/journey-report.ts:370-456; tests/jornada-reporte.test.ts:276-293\",\"reversion\":\"Quitar la sección 7 de renderReporteDeJornada\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:58.087Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
