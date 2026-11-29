@@ -282,6 +282,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-005\",\"pregunta\":\"Cómo se verifica C19 (la skill proyectada coincide con su fuente)\",\"eleccion\":\"Con una prueba en tests/worktree-retiro-por-defecto.test.ts que exige skills/corrida-orquestada idéntica a .valmen/skills/corrida-orquestada y que nombre el retiro por defecto y --conservar, más la regresión tests/skill-corrida-orquestada.test.ts\",\"alternativas\":[\"node packages/cli/dist/main.js sync --check\"],\"criterio\":\"sync --check sale con 2 en un worktree limpio porque las proyecciones .claude/ y .agents/ están en .gitignore y no existen; un criterio que falla por el ambiente no verifica nada; la prueba es determinista\",\"fuente\":\".gitignore:30; .gitignore:37; packages/cli/src/commands.ts:1070-1100; packages/adapter/src/skills.ts:449\",\"reversion\":\"Volver la anotación de C19 a sync --check en un checkout con las proyecciones generadas\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:21:47.929Z",
+    "action": "reviewer-rejected",
+    "actor": "cli",
+    "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129-plan-2\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"reviewerModel\":\"claude-sonnet-5-5\",\"reason\":\"C18 no queda respaldado: el plan nombra `tests/worktree-cli.test.ts` como prueba de regresión de `create`, pero no dice que esa prueba verifique la salida de `create`. El plan además edita ese archivo. Las demás proposiciones en duda sí tienen respaldo en el plan. Con una sola no respaldada, el resultado es reject.\"}"
   }
 ]
 ```
