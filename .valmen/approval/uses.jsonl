@@ -82,3 +82,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129","stage":"plan","usedAt":"2026-11-29T16:33:40.395Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-RELEVO-TRAMO-20261129","stage":"plan","usedAt":"2026-11-29T16:51:45.381Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129","stage":"plan","usedAt":"2026-11-29T16:51:45.949Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129","stage":"plan","usedAt":"2026-11-29T16:52:11.410Z"}

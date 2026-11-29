@@ -291,10 +291,12 @@ Comandos:
   journey plan --project <id> --feature <slug> --tramos [--max-tickets <n>] [--max-olas <n>] [--max-tokens <n>]
                             Vista previa: parte la feature en tramos dentro del presupuesto
                             (12 tickets, 3 olas, 350000 tokens por defecto). No escribe nada.
-  journey relevo --journey <id> (--escribir [--tramo <n>] | --leer) [--project <id>]
+  journey relevo --journey <id> (--escribir [--tramo <n>] [--transcript <ruta> | --session-id <id>] | --leer) [--project <id>]
                             --escribir deja el estado del tramo en .valmen/journeys/<id>/tramo-<n>.json
                             y .md (reescribe el mismo tramo); --leer arma el brief del tramo
                             siguiente con el último tramo escrito. Una jornada de dos features falla.
+                            --transcript/--session-id (solo con --escribir) registran el consumo de la
+                            sesión orquestadora del tramo en consumo.jsonl; sin transcripción, queda manual.
   journey advance --project <id> --fase preparacion [--journey <id>] [--to <destino>]
                             Prepara a mano los planes de la jornada (intake hasta planned, sin aprobar
                             nada). Sin fase y con --fase ejecucion está RETIRADO: no hace nada; la
