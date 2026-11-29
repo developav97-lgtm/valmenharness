@@ -108,6 +108,12 @@ Ninguno.
 - Si excede el tope: no excede el tope (900).
 - Rollback (obligatorio): `git revert` del commit del ticket. `worktree-prune.ts` y las dos pruebas son nuevos; en lo existente se revierte el valor por defecto de `integrate`, el motivo «sesión viva», las dos pruebas editadas y la skill, y `valmen sync` vuelve a proyectarla. Un worktree ya retirado se recrea con `valmen journey worktree create --id <ID>` (su rama estaba integrada) y el recibo de `.valmen/backups/cleanup/` dice carpeta, rama y commit.
 
+### Enmienda E-001 (2026-11-29)
+
+- Motivo: El paso 6 del plan aprobado sube la skill corrida-orquestada de 1.8.0 a 1.9.0, y tests/skill-corrida-orquestada.test.ts:57 fija la versión 1.8.0; el plan no declaró esa prueba entre las que cambian a propósito.
+
+Prueba existente que cambia a propósito (se suma a las dos declaradas): tests/skill-corrida-orquestada.test.ts:57 (C1 «declara nombre, versión y origen») pasa a esperar version: 1.9.0, porque el paso 6 sube la versión de la skill. Ninguna otra aserción de ese archivo cambia.
+
 ## Criterios de aceptación
 
 - [ ] C1 R-WT-001: `valmen journey worktree integrate --id <ID>` sin opciones retira el worktree tras integrar la rama.
@@ -332,6 +338,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:30:38.605Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"El paso 6 del plan aprobado sube la skill corrida-orquestada de 1.8.0 a 1.9.0, y tests/skill-corrida-orquestada.test.ts:57 fija la versión 1.8.0; el plan no declaró esa prueba entre las que cambian a propósito.\",\"fecha\":\"2026-11-29\",\"planHashAnterior\":\"sha256:11aff84a84e34fe50a9c507cd223f8d3fa650298b7c3044292e41ac266a5ce53\",\"planHash\":\"sha256:45fd41d29689e3e25e06171958fd7a8ac88eb1f6dd0763db54bd45204ee5e16d\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:33:40.395Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:45fd41d29689e3e25e06171958fd7a8ac88eb1f6dd0763db54bd45204ee5e16d\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129-plan-4\",\"receiptStateHash\":\"sha256:e1ec768a3994021bfade8e3178b2ee08f45546a696930cc24c519135cee0abc8\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:33:40.939Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-006\",\"pregunta\":\"¿Se sube la skill a 1.9.0 y se edita tests/skill-corrida-orquestada.test.ts:57, que el plan no declaraba?\",\"eleccion\":\"Sí: enmienda E-001 que declara la prueba; la subida ya estaba en el paso 6 del plan aprobado\",\"alternativas\":[\"Mantener la skill en 1.8.0 y no tocar la prueba\"],\"criterio\":\"La versión sube porque cambia el texto de la skill (paso 6); la regla permite cambiar la prueba si el plan lo declara, y la enmienda pasó la compuerta (APPROVE)\",\"fuente\":\"DEL-20261129-001; tests/skill-corrida-orquestada.test.ts:57\",\"reversion\":\"Revertir la enmienda E-001 y volver la skill a 1.8.0\"}"
   }
 ]
 ```
