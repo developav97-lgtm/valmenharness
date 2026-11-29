@@ -4,7 +4,7 @@ id: BUGFIX-CLI-ROJOS-PREEXISTENTES-SUITE-20261129
 title: Rojos preexistentes de la suite y de tsc -b
 type: BUGFIX
 module: CLI
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -162,6 +162,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:35:19.572Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:e30a64445ef017848caf4d5b10baabb58c6f956ed725d1050ff5a5f5b2f6ae6d\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-BUGFIX-CLI-ROJOS-PREEXISTENTES-SUITE-20261129-plan-1\",\"receiptStateHash\":\"sha256:a6a456cf06b9ed8dfcc4b4d5d53ff4aad2a7ff11de0aebf1dd6d07808b8b2234\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:35:20.145Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:e30a64445ef017848caf4d5b10baabb58c6f956ed725d1050ff5a5f5b2f6ae6d."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:35:20.145Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
