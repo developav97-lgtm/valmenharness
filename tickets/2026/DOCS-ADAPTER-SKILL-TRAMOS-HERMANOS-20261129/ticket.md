@@ -4,7 +4,7 @@ id: DOCS-ADAPTER-SKILL-TRAMOS-HERMANOS-20261129
 title: Skill corrida-orquestada con tramos hermanos lanzados por la administradora
 type: DOCS
 module: ADAPTER
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -192,6 +192,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:11:31.783Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:c89a00723dde025ab374943db3f0799ae2a8220452649d9ed64141b01d427b32\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-DOCS-ADAPTER-SKILL-TRAMOS-HERMANOS-20261129-plan-1\",\"receiptStateHash\":\"sha256:33bf2715958bed447b3898ecf2307799a230f6b9d7f01fcb823385009aae3f28\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:11:32.348Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:c89a00723dde025ab374943db3f0799ae2a8220452649d9ed64141b01d427b32."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:11:32.348Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
