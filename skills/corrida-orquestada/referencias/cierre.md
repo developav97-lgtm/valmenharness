@@ -28,7 +28,7 @@ Con el grafo cerrado y los tickets verificados: `valmen feature verify <slug>` y
 
 ## 5. El parte y la limpieza
 
-`valmen journey handoff --id <JORNADA>` corre siempre, aunque nada quede en espera: cierra la jornada. Después `valmen delegation finish --delegation <DEL-…>` cierra la delegación de la corrida con los tickets cerrados y los que quedan. Después `valmen cleanup` en vista previa, con su lista entregada al PO; el `--confirm` lo ejecuta la persona, nunca el orquestador.
+`valmen journey handoff --id <JORNADA>` corre siempre, aunque nada quede en espera: cierra la jornada y retira los worktrees integrados y limpios de los tickets entregados, y dice cuántos retiró y cuántos bytes liberó y qué conservó con su motivo. Después `valmen delegation finish --delegation <DEL-…>` cierra la delegación de la corrida con los tickets cerrados y los que quedan. Después `valmen cleanup` en vista previa (queda para lo que se conservó y los respaldos de sync), con su lista entregada al PO; el `--confirm` lo ejecuta la persona, nunca el orquestador.
 
 ## Después
 

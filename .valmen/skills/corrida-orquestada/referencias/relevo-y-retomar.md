@@ -10,6 +10,8 @@ Se hace tras dos olas, o con unos 300 k de contexto, lo que llegue antes. El orq
 - Ruta: `~/.valmen/corridas/<proyecto>-<JORNADA>.md`. Es texto que escribe el orquestador, no un comando; fuera del repositorio, para no commitearlo.
 - La sesión nueva lee el archivo de estado entero, comprueba con `valmen delegation status` que la delegación sigue abierta y después pide la ola con `valmen journey next --wave`.
 
+`valmen journey relevo --journey <JORNADA> --escribir` también retira los worktrees integrados y limpios de los tickets entregados de la jornada y dice cuántos retiró y cuántos bytes liberó; lo que conservó lleva su motivo y queda en el apartado «Worktrees retirados» del tramo.
+
 Un subagente que vuelve con el informe «relevo por presupuesto» dejó en el ticket lo hecho y lo que falta, y su commit WIP en la rama: se releva con un subagente nuevo armado con `valmen journey brief --id <ID>`, sin `SendMessage` al anterior.
 
 ## La sesión por feature
