@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129
 title: Registrar el consumo de la sesión orquestadora al cerrar el tramo
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -245,6 +245,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:52:11.410Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"quote\":\"El plan respalda las cinco proposiciones. Cubre C1–C18 con pasos y pruebas concretas, responde a las causas y a las hipótesis del diagnóstico, y conserva la salida de `journey relevo` y `journey report` cuando no se usan las banderas nuevas.\",\"planHash\":\"sha256:bd365d31caa1bf350c7ac40ee1ad8cdf019c69a2e1a7957aff9435e959a7728c\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"reviewerModel\":\"claude-sonnet-5-5\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129-plan-1\",\"receiptStateHash\":\"sha256:d834b121c3e8d5824ce4653b21eacad40826c1f4ebb84e2ba8a9e1f15148073d\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:52:22.100Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO) (fuente revisor, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:bd365d31caa1bf350c7ac40ee1ad8cdf019c69a2e1a7957aff9435e959a7728c."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:52:22.100Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
