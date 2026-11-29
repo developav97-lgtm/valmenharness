@@ -20,8 +20,10 @@ export interface OpcionesDeWorktree {
   readonly home?: string;
   readonly git?: EjecutorDeGit;
   readonly proceso?: EjecutorDeProceso;
-  /** `integrate --retirar`: tras integrar, hace lo mismo que `remove`. */
-  readonly retirar?: boolean;
+  /** `integrate --conservar`: integra y deja el worktree, la rama y el cupo (por defecto se retiran). */
+  readonly conservar?: boolean;
+  /** ¿Existe un proceso con este PID? Se inyecta en las pruebas de la «sesión viva». */
+  readonly procesoVivo?: (pid: number) => boolean;
 }
 
 type Subcomando = (
@@ -44,6 +46,7 @@ const motor = (paths: RegistryPaths, ticketId: string, opciones: OpcionesDeWorkt
   ...(opciones.home === undefined ? {} : { home: opciones.home }),
   ...(opciones.git === undefined ? {} : { git: opciones.git }),
   ...(opciones.proceso === undefined ? {} : { proceso: opciones.proceso }),
+  ...(opciones.procesoVivo === undefined ? {} : { procesoVivo: opciones.procesoVivo }),
 });
 
 export const SUBCOMANDOS_DE_WORKTREE: Readonly<Record<string, Subcomando>> = Object.freeze({
@@ -77,7 +80,7 @@ export const SUBCOMANDOS_DE_WORKTREE: Readonly<Record<string, Subcomando>> = Obj
                 ]),
             ...r.avisos.map((a) => `Aviso: ${a}`),
           ].join("\n");
-    if (opciones.retirar !== true) return integracion;
+    if (opciones.conservar === true) return integracion;
     try {
       return `${integracion}\n${textoDeRetiro(quitarWorktree(motor(paths, ticketId, opciones)))}`;
     } catch (caught) {
@@ -121,7 +124,7 @@ export function journeyWorktreeCommand(
   try {
     const resultado = subcomando(paths, id, {
       ...opciones,
-      retirar: flags["retirar"] === true,
+      conservar: flags["conservar"] === true,
     });
     return typeof resultado === "string"
       ? { stdout: `${resultado}\n`, stderr: "", exitCode: EXIT_OK }

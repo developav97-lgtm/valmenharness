@@ -23,7 +23,7 @@ Tras un corte (la sesión se cerró, el equipo se apagó, el contexto se llenó)
 1. `valmen delegation status --delegation <DEL-…>`: dónde va la delegación y qué tickets quedan.
 2. El archivo de estado de la corrida, si existe; si no, el registro manda.
 3. `valmen resume --id <ID>` en cada worktree abierto: estado y siguiente paso salen del ticket que está ahí.
-4. Commitear e integrar lo que haya. Un worktree con trabajo sin commitear se commitea WIP en su rama, con `git add` explícito de los archivos del ticket. `valmen journey worktree integrate --id <ID>` solo integra lo que está en un borde de fase (plan aprobado, ticket en `awaiting_user_tests`). Un worktree en `in_progress` se commitea WIP en su rama y sigue con un subagente nuevo de implementación en su worktree, sin integrarse a medias.
+4. Commitear e integrar lo que haya. Un worktree con trabajo sin commitear se commitea WIP en su rama, con `git add` explícito de los archivos del ticket. `valmen journey worktree integrate --id <ID>` solo integra lo que está en un borde de fase (plan aprobado, ticket en `awaiting_user_tests`). Un worktree en `in_progress` se commitea WIP en su rama y sigue con un subagente nuevo de implementación en su worktree, sin integrarse a medias. Tras integrar en un borde de fase, `integrate` retira el worktree por defecto (`--conservar` lo deja): la siguiente fase vuelve a crearlo con `valmen journey worktree create --id <ID>`.
 5. Alinear el registro: el estado del ticket en el principal refleja el de la rama integrada, y lo que el corte dejó huérfano (un worktree sin ticket, una delegación sin tickets) se dice al PO, no se borra.
 6. Pedir la ola con `valmen journey next --wave`, que cuenta los tickets en curso.
 

@@ -35,7 +35,11 @@ import { type EjecutorDeGit } from "./integration-rules.js";
 import { ejecutarGitDeLimpieza } from "./limpieza-git.js";
 import { readMachineCapacity, releaseMachineCapacity } from "./machine-capacity.js";
 import { ramaBaseDelProyecto } from "./rama-base.js";
-import { INTENTO_DE_WORKTREE, proyectoDeLaMaquina } from "./worktree.js";
+import {
+  INTENTO_DE_WORKTREE,
+  proyectoDeLaMaquina,
+  sesionVivaDelWorktree,
+} from "./worktree.js";
 import { exigirCheckoutPrincipal, nombresDeWorktree } from "./worktree-git.js";
 
 /** Los días de retención de los respaldos de `sync` cuando la configuración no los declara. */
@@ -84,7 +88,12 @@ export interface LimpiezaRequest {
   readonly home?: string | undefined;
   readonly git?: EjecutorDeGit | undefined;
   readonly ahora?: Date | undefined;
+  /** ¿Existe un proceso con este PID? Por defecto una señal 0; se inyecta en las pruebas. */
+  readonly procesoVivo?: ((pid: number) => boolean) | undefined;
 }
+
+/** `cleanup` conserva el worktree de un ticket sin cerrar; `prune` no mira el estado del ticket (D-002). */
+type ModoDeLimpieza = "cleanup" | "prune";
 
 /** `backup-retention-days` de `.valmen/config.yaml`; 30 sin la clave o con un valor que no es un entero positivo. */
 function retencionDeRespaldos(root: string): number {
@@ -205,6 +214,11 @@ function clasificarWorktree(
   sinCerrar: Set<string>,
   git: EjecutorDeGit | undefined,
   ramaBase: string,
+  sesion: {
+    readonly home: string;
+    readonly procesoVivo: ((pid: number) => boolean) | undefined;
+  },
+  modo: ModoDeLimpieza,
 ): ElementoDeLimpieza {
   const raiz = realpathOrSame(paths.root);
   const base = {
@@ -221,6 +235,17 @@ function clasificarWorktree(
   // Sin el filtro del estado del harness: un `.valmen/journeys/` modificado también es trabajo sin commitear.
   const estado = ejecutarGitDeLimpieza(w.absoluta, ["status", "--porcelain", "-uall"], git);
   if (estado.status !== 0 || estado.stdout.trim() !== "") return conservar("árbol sucio");
+  const nombre = basename(w.absoluta);
+  if (
+    nombre.startsWith("ticket-") &&
+    sesionVivaDelWorktree({
+      paths,
+      home: sesion.home,
+      ticketSlug: nombre.slice("ticket-".length),
+      procesoVivo: sesion.procesoVivo,
+    })
+  )
+    return conservar("sesión viva");
   const integrado = ejecutarGitDeLimpieza(
     paths.root,
     ["merge-base", "--is-ancestor", w.commit, ramaBase],
@@ -228,8 +253,11 @@ function clasificarWorktree(
     ramaBase,
   );
   if (integrado.status !== 0) return conservar("commits sin integrar");
-  const nombre = basename(w.absoluta);
-  if (nombre.startsWith("ticket-") && sinCerrar.has(nombre.slice("ticket-".length)))
+  if (
+    modo === "cleanup" &&
+    nombre.startsWith("ticket-") &&
+    sinCerrar.has(nombre.slice("ticket-".length))
+  )
     return conservar("ticket sin cerrar");
   return { ...base, accion: "quitar", motivo: `integrado en ${ramaBase} y limpio` };
 }
@@ -286,18 +314,37 @@ function respaldosDeSync(root: string, ahora: Date): ElementoDeLimpieza[] {
   return elementos;
 }
 
-/** Lo que la limpieza quitaría y lo que conserva, sin escribir ni quitar nada. */
-export function vistaDeLimpieza(request: LimpiezaRequest): VistaDeLimpieza {
+function worktreesClasificados(
+  request: LimpiezaRequest,
+  modo: ModoDeLimpieza,
+): ElementoDeLimpieza[] {
   const { paths, git } = request;
   const ramaBase = ramaBaseDelProyecto(paths.root);
   exigirRamaBase(paths.root, git, ramaBase);
   const sinCerrar = slugsDeTicketsSinCerrar(paths);
-  const worktrees = worktreesDeLaCarpeta(paths.root, git).map((w) =>
-    clasificarWorktree(paths, w, sinCerrar, git, ramaBase),
+  const sesion = { home: request.home ?? homedir(), procesoVivo: request.procesoVivo };
+  return worktreesDeLaCarpeta(paths.root, git).map((w) =>
+    clasificarWorktree(paths, w, sinCerrar, git, ramaBase, sesion, modo),
   );
+}
+
+/** Lo que la limpieza quitaría y lo que conserva, sin escribir ni quitar nada. */
+export function vistaDeLimpieza(request: LimpiezaRequest): VistaDeLimpieza {
+  const worktrees = worktreesClasificados(request, "cleanup");
   return Object.freeze({
     worktrees: Object.freeze(worktrees),
-    respaldos: Object.freeze(respaldosDeSync(paths.root, request.ahora ?? new Date())),
+    respaldos: Object.freeze(
+      respaldosDeSync(request.paths.root, request.ahora ?? new Date()),
+    ),
+  });
+}
+
+/** Lo que `valmen worktree prune` quitaría: solo worktrees, sin mirar si el ticket está cerrado. */
+export function vistaDePoda(request: LimpiezaRequest): {
+  readonly worktrees: readonly ElementoDeLimpieza[];
+} {
+  return Object.freeze({
+    worktrees: Object.freeze(worktreesClasificados(request, "prune")),
   });
 }
 
@@ -360,10 +407,18 @@ function quitarRespaldo(root: string, ruta: string): void {
 
 /** Quita lo quitable de la vista, tras dejar el recibo de recuperación. */
 export function aplicarLimpieza(request: LimpiezaRequest): LimpiezaAplicada {
+  return aplicarVista(request, vistaDeLimpieza(request));
+}
+
+/** Quita los worktrees retirables de `prune`, con el mismo recibo y el mismo git que `aplicarLimpieza`. */
+export function aplicarPoda(request: LimpiezaRequest): LimpiezaAplicada {
+  return aplicarVista(request, { ...vistaDePoda(request), respaldos: [] });
+}
+
+function aplicarVista(request: LimpiezaRequest, vista: VistaDeLimpieza): LimpiezaAplicada {
   const { paths, git } = request;
   const root = paths.root;
   const ahora = request.ahora ?? new Date();
-  const vista = vistaDeLimpieza(request);
   const quitablesW = vista.worktrees.filter((w) => w.accion === "quitar");
   const quitablesR = vista.respaldos.filter((r) => r.accion === "quitar");
 
@@ -465,7 +520,11 @@ export interface WorktreeDelCierre {
   readonly ruta: string;
   readonly bytes: number;
   readonly estado:
-    "integrado" | "cambios sin commitear" | "commits sin integrar" | "ticket sin cerrar";
+    | "integrado"
+    | "cambios sin commitear"
+    | "sesión viva"
+    | "commits sin integrar"
+    | "ticket sin cerrar";
 }
 
 /** Una reserva de cupo del proyecto y si el cierre la liberó. */
@@ -492,6 +551,7 @@ function procesoExiste(pid: number): boolean {
 
 const ESTADO_DEL_CIERRE: Readonly<Record<string, WorktreeDelCierre["estado"]>> = {
   "árbol sucio": "cambios sin commitear",
+  "sesión viva": "sesión viva",
   "commits sin integrar": "commits sin integrar",
   "ticket sin cerrar": "ticket sin cerrar",
 };
@@ -516,7 +576,15 @@ export function inventarioDelCierre(request: {
     const ramaBase = ramaBaseDelProyecto(paths.root);
     const sinCerrar = slugsDeTicketsSinCerrar(paths);
     worktrees = worktreesDeLaCarpeta(paths.root, git).map((w) => {
-      const e = clasificarWorktree(paths, w, sinCerrar, git, ramaBase);
+      const e = clasificarWorktree(
+        paths,
+        w,
+        sinCerrar,
+        git,
+        ramaBase,
+        { home: request.home ?? homedir(), procesoVivo: request.procesoVivo },
+        "cleanup",
+      );
       return {
         ruta: e.ruta,
         bytes: e.bytes,

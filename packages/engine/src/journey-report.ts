@@ -13,6 +13,7 @@ import { join } from "node:path";
 import {
   EXIT_INVARIANT,
   TicketError,
+  type OrchestratorUsageEvent,
   type ParsedTicket,
   parseTicket,
   previewTicketsYaml,
@@ -24,6 +25,7 @@ import { paradasActivas } from "./autonomous-stops.js";
 import { findTicket } from "./discovery.js";
 import { featuresDir } from "./features.js";
 import { leerContrato } from "./journey-handoff.js";
+import { consumoDeOrquestador } from "./journey-usage.js";
 import { readJourneys } from "./journeys.js";
 import { type AuthorizedProject } from "./project-resolution.js";
 import { procedenciaDeTicket } from "./provenance.js";
@@ -93,6 +95,11 @@ export interface ReporteDeJornada {
   readonly reviewResueltos: readonly ReviewResuelto[];
   /** Tickets cuyo registro de recibos no se pudo leer: sus REVIEW dicen «sin dato». */
   readonly reviewSinDato: readonly string[];
+  /** El consumo: el de cada tramo del orquestador y, aparte, el de los tickets de la jornada. */
+  readonly consumo: {
+    readonly tramos: readonly OrchestratorUsageEvent[];
+    readonly tickets: { readonly entradas: number; readonly totalTokens: number | null };
+  };
   readonly pendiente: {
     readonly porRatificar: readonly {
       readonly ticketId: string;
@@ -300,10 +307,19 @@ export function armarReporteDeJornada(request: {
   const porRatificar: { ticketId: string; resumen: string }[] = [];
   const reviewPendientes: ReviewPendiente[] = [];
   const estados: { ticketId: string; estado: string }[] = [];
+  let entradasDeConsumo = 0;
+  let tokensDeTickets: number | null = null;
 
   for (const ticketId of ids) {
     const { entrada, doc } = ticketDelReporte(project, ticketId);
     tickets.push(entrada);
+    for (const uso of (doc?.blocks["Consumo de IA"] ?? []) as unknown as Registro[]) {
+      entradasDeConsumo += 1;
+      const total = uso["total_tokens"];
+      if (typeof total === "number" && Number.isFinite(total)) {
+        tokensDeTickets = (tokensDeTickets ?? 0) + total;
+      }
+    }
     if (entrada.estado === "blocked" || entrada.estado === "changes_requested") {
       estados.push({ ticketId, estado: entrada.estado });
     }
@@ -359,6 +375,12 @@ export function armarReporteDeJornada(request: {
     decisiones,
     reviewResueltos,
     reviewSinDato,
+    consumo: {
+      tramos: [...consumoDeOrquestador(project, journeyId)].sort(
+        (a, b) => a.tramo - b.tramo,
+      ),
+      tickets: { entradas: entradasDeConsumo, totalTokens: tokensDeTickets },
+    },
     pendiente: { porRatificar, reviewPendientes, detenidas, estados },
   };
 }
@@ -453,5 +475,24 @@ export function renderReporteDeJornada(reporte: ReporteDeJornada): string {
     ...p.estados.map((x) => `- ${x.ticketId} está en ${x.estado}`),
   ];
   salida.push(...o(pendientes, "nada"));
+
+  salida.push("", "7. Consumo del orquestador");
+  salida.push(
+    ...o(
+      reporte.consumo.tramos.map((e) =>
+        e.input === null
+          ? `- tramo ${e.tramo}: ${e.source}`
+          : `- tramo ${e.tramo} · ${e.model ?? SIN_DATO}: entrada ${e.input}, salida ${e.output}, ` +
+            `lectura de caché ${e.cacheRead}, escritura de caché ${e.cacheWrite} (${e.source})`,
+      ),
+      SIN_DATO,
+    ),
+  );
+  const t = reporte.consumo.tickets;
+  salida.push(
+    `- tickets de la jornada (aparte, sin el orquestador): ${
+      t.totalTokens === null ? SIN_DATO : `${t.totalTokens} tokens`
+    } en ${t.entradas} entradas`,
+  );
   return `${salida.join("\n")}\n`;
 }

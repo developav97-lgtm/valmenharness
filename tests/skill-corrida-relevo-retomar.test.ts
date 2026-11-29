@@ -188,8 +188,8 @@ describe("el tamaño, la versión y la copia", () => {
     expect(r.stdout).not.toContain("La skill `corrida-orquestada` pasa del presupuesto");
   });
 
-  it("C18: la skill declara `version: 1.8.0`", () => {
-    expect(SKILL).toMatch(/^version:\s*1\.8\.0$/m);
+  it("C18: la skill declara `version: 1.9.0`", () => {
+    expect(SKILL).toMatch(/^version:\s*1\.9\.0$/m);
   });
 
   it("C19: la copia de .valmen/skills es idéntica al catálogo, referencias incluidas", () => {

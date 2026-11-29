@@ -1,7 +1,7 @@
 ---
 name: corrida-orquestada
 description: Usar cuando el PO pide ejecutar la jornada de hoy o una feature repartiendo los tickets en subagentes simultáneos, cada uno en su worktree —«ejecuta la jornada», «ejecuta el feature X de corrido»—, o cuando haya que retomar esa corrida. Para tickets uno tras otro sin subagentes, ver corrida-delegada.
-version: 1.8.0
+version: 1.9.0
 origen: valmen
 ---
 
@@ -40,7 +40,7 @@ Con los planes de la ola listos, antes de pedirle nada al PO:
 
 Solo el orquestador, **de a uno** y en el orden en que los subagentes entregaron:
 
-1. `valmen journey worktree integrate --id <ID>` con `--retirar` integra la rama al checkout principal y, si integró, retira el worktree, la rama y el cupo. Si el retiro falla, `valmen journey worktree remove --id <ID>`.
+1. `valmen journey worktree integrate --id <ID>` integra la rama y, si integró, retira por defecto el worktree, la rama y el cupo (`--conservar` si sigue con otra fase). Si falla, `valmen journey worktree remove --id <ID>`.
 2. Commitear la entrega e integrar son parte de la corrida: ningún turno termina en «¿hago el commit?» ni en «¿integro la rama?».
 3. Conflicto: lo resuelves tú si es mecánico, o lo devuelves al subagente con el diff para que corrija en su rama; después reintentas.
 

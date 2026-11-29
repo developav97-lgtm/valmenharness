@@ -221,3 +221,78 @@ export function resolveSubagentTranscript(opciones: {
   }
   return deRuta(candidatas[0] as string) as SubagentTranscript;
 }
+
+/** La transcripción de la sesión madre (la orquestadora) ya resuelta. */
+export interface SessionTranscript {
+  /** La ruta del archivo, o `null` cuando solo se conoce el identificador y no hay archivo. */
+  readonly path: string | null;
+  /** El identificador de la sesión: el nombre del archivo sin `.jsonl`. */
+  readonly sessionId: string;
+  /** Por qué no hay archivo; solo con `path` en `null`. */
+  readonly motivo?: string;
+}
+
+/**
+ * Resuelve la transcripción de la sesión que orquesta, por su ruta o por su identificador.
+ *
+ * Con la ruta acepta un `<…>/<id>.jsonl` que exista y que no sea de un subagente. Con el
+ * identificador lo busca en `<home>/.claude/projects/<proyecto>/<id>.jsonl`: con una sola la devuelve, sin
+ * ninguna devuelve `path: null` y el motivo (el consumo queda `manual:`), con varias falla.
+ */
+export function resolveSessionTranscript(opciones: {
+  readonly transcript?: string | undefined;
+  readonly sessionId?: string | undefined;
+  readonly home?: string | undefined;
+}): SessionTranscript {
+  if (opciones.transcript !== undefined && opciones.sessionId !== undefined) {
+    fail(
+      "Indica la transcripción de la sesión con --transcript o con --session-id, no con las dos.",
+    );
+  }
+  if (opciones.transcript !== undefined) {
+    const ruta = opciones.transcript;
+    if (basename(dirname(ruta)) === "subagents" || /^agent-/.test(basename(ruta))) {
+      fail(
+        `--transcript «${ruta}» es la transcripción de un subagente, no la de la sesión que ` +
+          "orquesta (<…>/<sesión>.jsonl).",
+      );
+    }
+    const coincide = /^([A-Za-z0-9_-]+)\.jsonl$/.exec(basename(ruta));
+    if (coincide === null) {
+      fail(`--transcript debe ser un archivo <…>/<sesión>.jsonl: «${ruta}» no lo es.`);
+    }
+    if (!existsSync(ruta)) fail(`La transcripción de la sesión no existe: ${ruta}`);
+    return { path: ruta, sessionId: (coincide as RegExpExecArray)[1] as string };
+  }
+
+  const sessionId = opciones.sessionId ?? "";
+  if (!IDENTIFICADOR.test(sessionId)) {
+    fail(`--session-id «${sessionId}» no es un identificador de sesión válido.`);
+  }
+  const proyectos = join(opciones.home ?? homedir(), ".claude", "projects");
+  const candidatas: string[] = [];
+  let carpetas: string[] = [];
+  try {
+    carpetas = readdirSync(proyectos);
+  } catch {
+    carpetas = [];
+  }
+  for (const carpeta of carpetas) {
+    const ruta = join(proyectos, carpeta, `${sessionId}.jsonl`);
+    if (existsSync(ruta)) candidatas.push(ruta);
+  }
+  if (candidatas.length > 1) {
+    fail(
+      `Hay ${candidatas.length} transcripciones de la sesión «${sessionId}» bajo ${proyectos}: ` +
+        `${candidatas.join(", ")}. Pasa la ruta con --transcript.`,
+    );
+  }
+  if (candidatas.length === 0) {
+    return {
+      path: null,
+      sessionId,
+      motivo: `no hay transcripción de la sesión ${sessionId} bajo ${proyectos}`,
+    };
+  }
+  return { path: candidatas[0] as string, sessionId };
+}
