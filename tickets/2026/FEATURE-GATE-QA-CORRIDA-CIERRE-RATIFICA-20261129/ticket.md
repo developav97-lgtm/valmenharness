@@ -4,7 +4,7 @@ id: FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129
 title: La QA de la corrida cierra tickets elegibles sin promoción y entra en ratify
 type: FEATURE
 module: GATE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -268,6 +268,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:17:13.058Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
