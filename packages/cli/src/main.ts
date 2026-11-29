@@ -60,6 +60,7 @@ import {
 import { journeyHandoffCommand } from "./journey-handoff.js";
 import { journeyTestsGuideCommand, journeyTestsResultCommand } from "./journey-guion.js";
 import { journeyReportCommand } from "./journey-report.js";
+import { lineasDeArranqueServe } from "./serve-salida.js";
 import { cleanupCommand } from "./limpieza.js";
 import { worktreePruneCommand } from "./worktree-prune.js";
 import { journeyWorktreeCommand } from "./worktree.js";
@@ -1858,26 +1859,15 @@ export async function run(argv: readonly string[]): Promise<number> {
         servidor.listen(puertoFinal, anfitrion, resolve);
       });
 
-      const abierto = anfitrion !== "127.0.0.1" && anfitrion !== "localhost";
       process.stdout.write(
-        [
-          "Mission Control",
-          `  http://${anfitrion === "0.0.0.0" ? primerIpLocal() : anfitrion}:${puertoFinal}`,
-          ...(abierto ? [`  http://127.0.0.1:${puertoFinal}   (esta máquina)`] : []),
-          `  raíz del proyecto   ${options.root}`,
-          "",
-          ...(abierto
-            ? [
-                "  Escucha en la red: cualquiera que llegue puede LEER el registro. Las",
-                "  escrituras (mover tickets, decidir compuertas, aprobar procesos, editar la",
-                "  configuración) exigen el token de abajo. El tráfico no va cifrado: el token",
-                "  viaja en claro, así que úsalo solo en una red de confianza.",
-                `  token de escritura   ${token ?? ""}${tokenDeEntorno ? "   (el de VALMEN_TOKEN)" : "   (generado; no se guarda)"}`,
-                "  Detenlo con Ctrl-C cuando termines.",
-              ]
-            : ["  Escucha solo en 127.0.0.1. Detenlo con Ctrl-C."]),
-          "",
-        ].join("\n"),
+        lineasDeArranqueServe({
+          anfitrion,
+          puerto: puertoFinal,
+          raiz: options.root,
+          ...(token === undefined ? {} : { token }),
+          origenDelToken: tokenDeEntorno ? "entorno" : "generado",
+          ipLocal: anfitrion === "0.0.0.0" ? primerIpLocal() : anfitrion,
+        }).join("\n"),
       );
 
       await new Promise<void>((resolve) => {
