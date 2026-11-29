@@ -4,7 +4,7 @@ id: SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129
 title: Token de escritura remota mostrado una vez y sin guardarse en disco
 type: SECURITY
 module: SERVICES
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -74,7 +74,7 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Plan
 
-- Gate de plan y aprobación: ticket SECURITY: el plan lo aprueba **el PO**, no la política, aun con una autorización vigente; el agente se detiene en `planned`. Análisis aprobado por el PO (recibo analysis-1, «Apruebo el análisis (Recomendado)»).
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan): Juan David Andrade, por AskUserQuestion el 2026-11-29, «Apruebo el plan (Recomendado)». Ticket SECURITY: no lo aprueba la política. Análisis aprobado por el PO (recibo analysis-1, «Apruebo el análisis (Recomendado)»).
 - Orden obligatorio: **primero el CLI** (pasos 1-3, en este repositorio; rige tras integrar y `npm run build`, porque `~/.local/bin/valmen` enlaza a `packages/cli/dist/main.js` del checkout principal), **después la app** (pasos 4-9). Con la app nueva y el CLI viejo, el token de `VALMEN_TOKEN` seguiría impreso al registro (causa 1); por eso el PO instala la app solo tras el build del CLI.
 - Pasos ordenados (los `.swift` están en la carpeta Sources de la app, `/Users/juanandrade/Desktop/ValMenTech/00-Operacion/valmen-services/app`, sin git; no se crean archivos `.swift` para no tocar `ValmenServices.xcodeproj/project.pbxproj`):
   1. Prueba primero, en rojo: `tests/serve-salida-token.test.ts` importa `lineasDeArranqueServe` de `packages/cli/src/serve-salida.ts` (todavía no existe) y comprueba tres casos: (a) anfitrión `100.87.144.45`, token `"tok-de-entorno"` con origen `entorno` → ninguna línea contiene `tok-de-entorno` y una dice `(el de VALMEN_TOKEN; no se imprime)`; (b) mismo anfitrión, token generado → el valor aparece exactamente una vez, seguido de `(generado; no se guarda)`; (c) anfitrión `127.0.0.1` sin token → no hay línea «token de escritura» y sí «Escucha solo en 127.0.0.1». Se corre `npx vitest run tests/serve-salida-token.test.ts` y se observa en rojo (el módulo no existe). (C1, C2, C3)
@@ -233,6 +233,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:47:50.775Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:e1609b56d21ea226a5585279477c8e455279931f7915ab8dd62d1a4557db31eb\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:48:06.542Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:e1609b56d21ea226a5585279477c8e455279931f7915ab8dd62d1a4557db31eb."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:48:06.542Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
