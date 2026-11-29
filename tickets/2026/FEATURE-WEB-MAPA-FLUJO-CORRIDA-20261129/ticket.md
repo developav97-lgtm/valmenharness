@@ -443,6 +443,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:19:19.871Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":28,\"borradas\":3,\"total\":31,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/web/index.html\",\"tests/mapa-flujo-corrida.test.ts\"]}"
   }
 ]
 ```
