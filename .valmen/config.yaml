@@ -101,3 +101,8 @@ autonomous:
     stop-on:
       - test-failure
       - secret-detected
+
+# Opt-in de la persona (R-QAC-001, POINT-001): `valmen delegation grant` crea la autorización
+# de QA por agente de la corrida, acotada a sus tickets y que vence con la delegación.
+# Declarado por orden del PO el 2026-11-29: «agrega tú la clave qa-run-authorization al config».
+qa-run-authorization: true
