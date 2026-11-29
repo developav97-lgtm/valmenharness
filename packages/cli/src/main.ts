@@ -286,6 +286,9 @@ Comandos:
   journey plan --project <id> (--feature <slug> | --tickets <a,b,c>) [--max <n>] [--to <destino>]
                             Arma la jornada del día en el registro de jornadas y envía el
                             plan por Telegram. No despacha ni reserva capacidad.
+  journey plan --project <id> --feature <slug> --tramos [--max-tickets <n>] [--max-olas <n>] [--max-tokens <n>]
+                            Vista previa: parte la feature en tramos dentro del presupuesto
+                            (12 tickets, 3 olas, 350000 tokens por defecto). No escribe nada.
   journey advance --project <id> --fase preparacion [--journey <id>] [--to <destino>]
                             Prepara a mano los planes de la jornada (intake hasta planned, sin aprobar
                             nada). Sin fase y con --fase ejecucion está RETIRADO: no hace nada; la

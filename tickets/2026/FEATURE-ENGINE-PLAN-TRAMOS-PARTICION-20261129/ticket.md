@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129
 title: journey plan --tramos parte la feature en tramos dentro del presupuesto
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -78,37 +78,37 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 R-TRAMO-001: con una feature de 53 tickets pendientes, `journey plan --tramos` imprime en su primera línea «<slug>: 53 tickets → N tramos»
+- [x] C1 R-TRAMO-001: con una feature de 53 tickets pendientes, `journey plan --tramos` imprime en su primera línea «<slug>: 53 tickets → N tramos»
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C2 R-TRAMO-001: con los topes por defecto ningún tramo lleva más de 12 tickets
+- [x] C2 R-TRAMO-001: con los topes por defecto ningún tramo lleva más de 12 tickets
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C3 R-TRAMO-001: con los topes por defecto ningún tramo pasa de 3 olas
+- [x] C3 R-TRAMO-001: con los topes por defecto ningún tramo pasa de 3 olas
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C4 R-TRAMO-001: con los topes por defecto ningún tramo pasa de 350 000 tokens estimados
+- [x] C4 R-TRAMO-001: con los topes por defecto ningún tramo pasa de 350 000 tokens estimados
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C5 R-TRAMO-001: `--max-tickets 5` deja todos los tramos en 5 tickets o menos
+- [x] C5 R-TRAMO-001: `--max-tickets 5` deja todos los tramos en 5 tickets o menos
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C6 R-TRAMO-001: `--max-olas 1` deja todos los tramos en una ola
+- [x] C6 R-TRAMO-001: `--max-olas 1` deja todos los tramos en una ola
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C7 R-TRAMO-001: `--max-tokens 100000` deja todos los tramos en 100 000 tokens estimados o menos
+- [x] C7 R-TRAMO-001: `--max-tokens 100000` deja todos los tramos en 100 000 tokens estimados o menos
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C8 R-TRAMO-001: un tope que no es entero positivo sale con el código de esquema
+- [x] C8 R-TRAMO-001: un tope que no es entero positivo sale con el código de esquema
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C9 R-TRAMO-002: ningún ticket queda en un tramo anterior al de una de sus `depends_on`
+- [x] C9 R-TRAMO-002: ningún ticket queda en un tramo anterior al de una de sus `depends_on`
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C10 R-TRAMO-002: dos tickets sin dependencia que declaran el mismo archivo en `affected_files` quedan en el mismo tramo
+- [x] C10 R-TRAMO-002: dos tickets sin dependencia que declaran el mismo archivo en `affected_files` quedan en el mismo tramo
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C11 R-TRAMO-002: un sprint de 15 tickets con tope de 12 se reparte en dos tramos consecutivos
+- [x] C11 R-TRAMO-002: un sprint de 15 tickets con tope de 12 se reparte en dos tramos consecutivos
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C12 R-TRAMO-002: la salida avisa del corte del sprint que pasa el tope
+- [x] C12 R-TRAMO-002: la salida avisa del corte del sprint que pasa el tope
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C13 R-TRAMO-002: un sprint que cabe en un tramo vacío pero no en el resto del actual abre un tramo nuevo sin cortarse
+- [x] C13 R-TRAMO-002: un sprint que cabe en un tramo vacío pero no en el resto del actual abre un tramo nuevo sin cortarse
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C14 R-TRAMO-001: `journey plan --tramos` deja el registro de jornadas sin cambios
+- [x] C14 R-TRAMO-001: `journey plan --tramos` deja el registro de jornadas sin cambios
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C15 R-TRAMO-001: `journey plan` sin `--tramos` sigue escribiendo la jornada del día
+- [x] C15 R-TRAMO-001: `journey plan` sin `--tramos` sigue escribiendo la jornada del día
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
-- [ ] C16 R-TRAMO-001: los tickets cerrados de la feature no entran en ningún tramo
+- [x] C16 R-TRAMO-001: los tickets cerrados de la feature no entran en ningún tramo
   <!-- test: npx vitest run tests/journey-tramos.test.ts -->
 
 ## Puntos
@@ -119,11 +119,18 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/journey-tramos.ts` (nuevo): `partirEnTramos` (unión-búsqueda por archivo, fusión de ciclos con Tarjan, orden topológico por sprint, empaquetado por sprint con corte nodo a nodo y avisos), `planDeTramosDeFeature` y `renderPlanDeTramos`; exportado desde `packages/engine/src/index.ts`.
+- `packages/cli/src/commands.ts` (`journeyPlanCommand`): rama `--tramos` con `--max-tickets`, `--max-olas` y `--max-tokens` validados como enteros positivos (código de esquema), concurrencia de `topeDeLaOla`; sin `--tramos` el camino no cambia.
+- `packages/cli/src/command-table.ts` y `packages/cli/src/main.ts`: banderas declaradas (necesario para que el analizador acepte `--tramos` y los topes) y línea de ayuda. Fuera del plan literal pero imprescindible; sin efecto en otros comandos.
+- Pruebas primero: `tests/journey-tramos.test.ts` observada en rojo (17 de 18 fallaban) y luego en verde (18 de 18).
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del repositorio (worktree).
+- Comando: `npx vitest run tests/journey-tramos.test.ts`
+- Esperado: 18 pruebas en verde (C1–C16; C10 y C2–C4 con casos extra).
+- Validación manual: ninguna; `--tramos` es de solo lectura.
+- Entorno: Node 24, sin servicios.
 
 ## QA
 
@@ -243,6 +250,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:00:02.747Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:04:44.935Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

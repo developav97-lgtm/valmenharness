@@ -8,7 +8,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { homedir, totalmem } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 import {
@@ -119,6 +119,8 @@ import {
   leerAutorizaciones,
   revocarAutorizacion,
   armarJornada,
+  planDeTramosDeFeature,
+  topeDeLaOla,
   aprobarPlanesElegiblesDeJornada,
   emitirAprobacionesDeJornada,
   advertenciaDeArbolSucio,
@@ -4575,6 +4577,26 @@ export function journeyPlanCommand(
     return error("journey plan requiere --project <id>.", EXIT_SCHEMA);
   try {
     const project = resolveAuthorizedProject({ projectId: proyecto });
+    if (flags["tramos"] !== undefined) {
+      const slug = texto("feature");
+      if (slug === undefined)
+        return error("journey plan --tramos requiere --feature <slug>.", EXIT_SCHEMA);
+      const topes: { tickets?: number; olas?: number; tokens?: number } = {};
+      for (const [bandera, clave] of [
+        ["max-tickets", "tickets"],
+        ["max-olas", "olas"],
+        ["max-tokens", "tokens"],
+      ] as const) {
+        const crudo = flags[bandera];
+        if (crudo === undefined) continue;
+        const numero = typeof crudo === "string" && /^\d+$/.test(crudo) ? Number(crudo) : NaN;
+        if (!Number.isSafeInteger(numero) || numero < 1)
+          return error(`--${bandera} debe ser un entero positivo.`, EXIT_SCHEMA);
+        topes[clave] = numero;
+      }
+      const { tope: concurrencia } = topeDeLaOla({ root: project.root, memoriaTotal: totalmem() });
+      return ok(planDeTramosDeFeature(project, slug, { topes, concurrencia }).texto);
+    }
     const destino = texto("to") ?? "";
     const tickets = texto("tickets");
     const maximo = texto("max");
