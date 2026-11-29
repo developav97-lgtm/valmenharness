@@ -8,11 +8,14 @@
  */
 import {
   type CommandRunner,
+  type EjecutorDeGit,
   armarParteDeJornada,
   cerrarJornada,
   guardarParteDeJornada,
   leerPartesDeJornada,
   renderJourneyHandoffNotification,
+  renderRetiroDeJornada,
+  retirarWorktreesDeLaJornada,
 } from "@valmen/engine";
 import {
   EXIT_INVARIANT,
@@ -37,6 +40,9 @@ export interface OpcionesDeHandoff {
   readonly ahora?: () => Date;
   /** Costura de prueba: el canal de Hermes nunca sale a la red en las pruebas. */
   readonly runner?: CommandRunner;
+  /** Costuras de prueba del retiro de worktrees. */
+  readonly git?: EjecutorDeGit;
+  readonly procesoVivo?: (pid: number) => boolean;
 }
 
 const falla = (stderr: string, exitCode: number): CommandResult => ({
@@ -102,6 +108,15 @@ export function journeyHandoffCommand(
       { journeyId: id, occurredAt: ahora().toISOString() },
       { receivedAt: ahora().toISOString() },
     );
+    // Fuera del candado de `cerrarJornada`; un fallo del retiro es un aviso, no frena el cierre.
+    const retiro = retirarWorktreesDeLaJornada({
+      project,
+      journeyId: id,
+      ahora: ahora(),
+      ...(opciones.home === undefined ? {} : { home: opciones.home }),
+      ...(opciones.git === undefined ? {} : { git: opciones.git }),
+      ...(opciones.procesoVivo === undefined ? {} : { procesoVivo: opciones.procesoVivo }),
+    });
     const lineas = [
       renderJourneyHandoffNotification(parte, SIN_TOPE).body,
       "",
@@ -111,6 +126,8 @@ export function journeyHandoffCommand(
       cierre.appended
         ? `Jornada ${id} cerrada: journey-closed anexado a .valmen/journeys/events.jsonl.`
         : `La jornada ${id} ya estaba cerrada: no se añadió otro journey-closed.`,
+      "",
+      ...renderRetiroDeJornada(retiro),
     ];
     if (to !== undefined) {
       const envio = avisarParteDeJornada({
