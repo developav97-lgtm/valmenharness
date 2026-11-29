@@ -268,6 +268,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:05:12.028Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Se acepta tocar packages/cli/src/command-table.ts, que no estaba en el plan?\",\"eleccion\":\"Sí: declarar --tramos y sus tres topes en la tabla de banderas de journey plan\",\"alternativas\":[\"Revertir y amendar el plan antes de integrar\"],\"criterio\":\"Sin la declaración el CLI rechaza las banderas que el plan pide; el cambio es mecánico y solo afecta a journey plan\",\"fuente\":\"DEL-20261129-001; packages/cli/src/command-table.ts:384\",\"reversion\":\"Revertir las líneas de journey plan en command-table.ts junto con el commit 804a0374\"}"
   }
 ]
 ```
