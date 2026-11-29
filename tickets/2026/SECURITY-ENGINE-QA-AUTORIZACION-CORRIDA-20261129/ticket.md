@@ -4,7 +4,7 @@ id: SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
 title: delegation grant crea la autorización de QA acotada a la corrida y vence con ella
 type: SECURITY
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -45,6 +45,8 @@ El pedido nombra una «autorización de QA de la corrida» que el código no tie
 2. **Sesión desatendida.** `exigirCanalHumano` (`qa-authorization.ts:108`) rechaza crear con `VALMEN_UNATTENDED`, pero `grantDelegation` (`packages/engine/src/delegation.ts:99`) no mira esa marca. Pregunta: ¿un `delegation grant` desatendido registra la delegación sin autorización de QA, o falla entero? Propuesta conservadora: registra la delegación y no crea la autorización, avisándolo en la salida.
 3. **Fuente.** La autorización necesita un `source`. Pregunta: ¿se usa una fuente propia (`delegacion`) que el motor acepta sin estar en `qa-authorization-sources`, porque no la crea `qa-authorize create`, o se exige declararla en `.valmen/config.yaml`? Propuesta conservadora: fuente `delegacion`, aceptada solo por la función de la corrida y nunca por `crearAutorizacion`, para que `qa-authorize create --source delegacion` siga fallando.
 4. **Tope de vigencia.** La spec dice que vence con la delegación (R-QAC-003). Pregunta: ¿lleva además un `validUntil` de respaldo para una delegación que nunca se termina? Propuesta conservadora: sí, 30 días, el valor por defecto de `qa-authorize create` (`packages/cli/src/commands.ts:3466`).
+
+**Decididas por el PO el 2026-11-29** (AskUserQuestion «Apruebo análisis y las 4 (Recomendado)», recibo del gate analysis): las cuatro propuestas conservadoras, tal como están escritas arriba (1 solo el CLI, 2 desatendido registra y avisa, 3 fuente `delegacion`, 4 respaldo a 30 días). No queda ningún supuesto sin decidir.
 
 ## Descripción funcional
 
@@ -89,27 +91,29 @@ El pedido nombra una «autorización de QA de la corrida» que el código no tie
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: ticket SECURITY, riesgo de ampliación de autoridad: el plan se detiene en `planned` y lo aprueba una persona; no aplica la política por defecto.
+- Decisiones del PO (2026-11-29, AskUserQuestion «Apruebo análisis y las 4 (Recomendado)», recibo `GR-20261129-SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129-analysis-1`) sobre las que se construye el plan: D1 solo `valmen delegation grant` (CLI) crea la autorización y `delegar_corrida` (MCP) no; D2 un grant desatendido registra la delegación sin autorización y lo avisa; D3 fuente propia `delegacion`, que `qa-authorize create` sigue rechazando; D4 `validUntil` de respaldo a 30 días.
+- Alcance: el motor de autorizaciones (`packages/engine/src/qa-authorization.ts`), la elegibilidad y el cierre por política (`qa-eligibility.ts`, `qa-policy-close.ts`), la entrada CLI `delegation grant` (`packages/cli/src/delegation.ts`), el listado de `qa-authorize list` (`packages/cli/src/commands.ts`), el aviso de `delegar_corrida` (`packages/mcp/src/tools.ts`) y la regla de la plantilla (`packages/adapter/src/templates.ts`, proyectada a `AGENTS.md`).
+- Exclusiones: el cierre sin sombra (R-QAC-004) y la ratificación (R-QAC-005) son del ticket FEATURE-GATE-QA-CORRIDA-CIERRE-RATIFICA-20261129; no se toca la fórmula del hash v1, ni `qa-authorize create|revoke|link|redeem`, ni el cupo diario; ninguna herramienta MCP crea autorizaciones.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo (una por regla pedida y una de regresión por comando tocado): nuevo `tests/autorizacion-qa-corrida.test.ts` con los casos de C1 a C14 (más el renglón v1 que sigue vigente y la delegación inexistente, dentro de C7 y C15); se corre y se observa en rojo antes de implementar (C1–C14).
+  2. `packages/engine/src/qa-authorization.ts`, tipos: `QaAuthorization.version` pasa a `1 | 2` y gana los campos opcionales `delegation?: string` y `tickets?: readonly string[]`; el renglón v2 lleva `modules: []`, `types` = `TIPOS_AUTORIZABLES`, `maxRisk: "normal"`, `source: "delegacion"` (D3) (C1, C2, C4).
+  3. `hashDeAutorizacion`: para `version === 2` el arreglo canónico añade `delegation` y `tickets` al final; para `version === 1` queda byte a byte igual, de modo que los renglones existentes siguen «vigentes» (C4, C15).
+  4. Nueva `crearAutorizacionDeCorrida({root, delegation, tickets, actor, quote, ahora, env})` en `qa-authorization.ts`: rechaza sesión desatendida (misma marca `UNATTENDED_ENV`), frase vacía y lista de tickets vacía; fija `validUntil` a 30 días (D4) y el cupo diario al número de tickets (mínimo 1); no pasa por `exigirCanalHumano` porque su fuente no está en `qa-authorization-sources`, y a cambio solo la llama el CLI (D1) (C1, C3, C13).
+  5. `crearAutorizacion`: rechaza explícitamente `source === "delegacion"` antes de `exigirCanalHumano`, aunque la configuración la liste (D3) (C6).
+  6. `leerAutorizaciones`: para un renglón v2 calcula el estado leyendo la delegación (`delegationFinish` y la existencia del archivo, exportando un helper de `packages/engine/src/delegation.ts`): terminada con `at <= ahora` es `vencida`, delegación inexistente es `vencida` (cerrada por defecto), y la revocación y el hash siguen mandando. No hay ciclo de imports: `delegation.ts` no importa `qa-authorization.ts` (se confirma con el build) (C7).
+  7. `autorizacionQueCubre`: el parámetro `ticket` gana `id?`, `riesgoReal?` y `impactos?`; una autorización v2 cubre solo si `tickets` contiene el id, el tipo es autorizable, el riesgo real es normal o menor y no hay impacto de sync, migración ni contenedores; una v1 se evalúa igual que hoy (C9, C10, C11, C12).
+  8. `packages/engine/src/qa-eligibility.ts:113` y `packages/engine/src/qa-policy-close.ts:110`: pasan `id`, riesgo real e impactos del ticket a `autorizacionQueCubre`; `qa-policy-verify.ts` ya acepta v2 al buscar por id y hash, sin cambio de código, y una prueba lo fija (C9, C12, C15).
+  9. `packages/cli/src/delegation.ts:812`, rama `grant`: tras `grantDelegation`, si `UNATTENDED_ENV` está puesta no crea nada y la salida lo avisa (D2); si no, calcula los tickets con `delegatedTickets`, llama a `crearAutorizacionDeCorrida` y la salida cita la autorización creada y la `DEL-…` (C1, C13).
+  10. `packages/mcp/src/tools.ts:3528` (`delegar_corrida`): no crea la autorización (D1); el texto de la respuesta dice que la QA por agente de la corrida se habilita con `valmen delegation grant` en el CLI (C14).
+  11. `packages/cli/src/commands.ts:3492` (`qa-authorize list`): añade ` · corrida DEL-…` cuando el renglón es v2; `revoke` queda igual (C5, C8).
+  12. `packages/adapter/src/templates.ts:111`: reescribe la regla conservando la frase «autorización permanente de QA por agente» y añadiendo la excepción: la de una corrida, que `delegation grant` crea ligada a su `DEL-…`, solo cubre los tickets de esa delegación y vence con ella; luego `node packages/cli/dist/main.js sync` regenera `AGENTS.md` (C16, C17).
+  13. Cambio de comportamiento declarado de una prueba existente: `tests/plantillas-compactas.test.ts:212-214` describe la regla «Acciones que nunca se automatizan», y este pedido cambia a propósito esa regla (R-QAC-007). Solo en ese archivo y en esa prueba se permite AÑADIR una aserción de la excepción de la corrida; no se borra ni se relaja ninguna aserción existente (la frase «autorización permanente de QA por agente» y «sin herramienta MCP» se mantienen). Cualquier otra prueba existente que se ponga en rojo se detiene y se reporta en el ticket, sin editarla (C16).
+  14. Se corren solo los archivos de prueba del ticket y `valmen secrets`; la entrega documenta en `## Pruebas` los comandos, el directorio (raíz del repositorio) y el resultado esperado (C1–C17).
+- Impactos declarados: sin sincronización (no hay datos sincronizados ni clientes que actualizar), sin migración (los renglones v1 se leen igual y el hash v1 no cambia; no hay orden de aplicación ni reversión de esquema) y sin contenedores (no hay imagen ni publicación). Sí cambia la plantilla compartida: los proyectos que usan el harness reciben la regla nueva con `valmen sync`.
+- Tamaño previsto: unas 480 líneas (170 de producción, 310 de pruebas), 17 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket en la rama (`git revert`) y correr `valmen sync` para restaurar `AGENTS.md`. Datos: las autorizaciones v2 ya escritas son renglones append-only en `.valmen/qa/authorizations.jsonl` y quedan inertes sin el código que las honra (un lector viejo calcula otro hash y las trata como «revocada», cerrado por defecto); si hace falta apagarlas antes, `valmen qa-authorize revoke --id <QAA-…>`. Nada se borra ni se reescribe.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -118,10 +122,40 @@ El pedido nombra una «autorización de QA de la corrida» que el código no tie
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-QAC-001: `delegation grant` DEBE crear la autorización de QA por agente de la corrida
-- [ ] R-QAC-002: La autorización de la corrida NO DEBE cubrir lo que es de una persona
-- [ ] R-QAC-003: La autorización de la corrida DEBE vencer con la delegación
-- [ ] R-QAC-007: La regla del proyecto DEBE reflejar la nueva autoridad
+- [ ] C1 (R-QAC-001): `valmen delegation grant --quote` en una sesión atendida anexa una autorización v2 ligada a la `DEL-…` de la delegación
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "grant crea la autorización de la corrida" -->
+- [ ] C2 (R-QAC-001): la autorización v2 lista como tickets los de `delegatedTickets` de la delegación
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "alcance de la autorización de la corrida" -->
+- [ ] C3 (R-QAC-001): la autorización de la corrida lleva un `validUntil` de respaldo a 30 días
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "vigencia de respaldo" -->
+- [ ] C4 (R-QAC-001): editar a mano `tickets` en el renglón v2 deja la autorización «revocada»
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "hash v2" -->
+- [ ] C5 (R-QAC-001): `qa-authorize list` muestra la `DEL-…` de la autorización de una corrida
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "list muestra la delegación" -->
+- [ ] C6 (R-QAC-002): `qa-authorize create --source delegacion` falla aunque la configuración la liste como fuente
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "create rechaza la fuente delegacion" -->
+- [ ] C7 (R-QAC-003): terminar la delegación con `delegation finish` deja la autorización de la corrida «vencida»
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "vence al terminar la delegación" -->
+- [ ] C8 (R-QAC-003): `qa-authorize revoke` revoca la autorización de la corrida antes de que la delegación termine
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "revoke sobre la autorización de la corrida" -->
+- [ ] C9 (R-QAC-002): la autorización de la corrida no cubre un ticket de la delegación con impactos de sync, migración o contenedores
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "no cubre un ticket con impactos" -->
+- [ ] C10 (R-QAC-002): la autorización de la corrida no cubre un ticket de riesgo alto
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "no cubre riesgo alto" -->
+- [ ] C11 (R-QAC-002): la autorización de la corrida no cubre un ticket de tipo SECURITY
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "no cubre SECURITY" -->
+- [ ] C12 (R-QAC-002): la autorización de la corrida no cubre un ticket ajeno a la delegación del mismo tipo
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "no cubre un ticket ajeno a la delegación" -->
+- [ ] C13 (R-QAC-002): un `delegation grant` desatendido registra la delegación sin crear autorización
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "grant desatendido" -->
+- [ ] C14 (R-QAC-002): `delegar_corrida` por MCP registra la delegación sin crear autorización
+      <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "delegar_corrida no crea autorización" -->
+- [ ] C15 (R-QAC-001): las pruebas existentes de autorización de QA, delegación y cierre por política siguen en verde
+      <!-- test: npx vitest run tests/autorizacion-qa.test.ts tests/autorizacion-qa-canales.test.ts tests/delegation.test.ts tests/delegation-mcp.test.ts tests/qa-por-politica.test.ts tests/qa-sombra.test.ts -->
+- [ ] C16 (R-QAC-007): la regla de la plantilla cita la excepción de la corrida con su `DEL-…`
+      <!-- test: npx vitest run tests/plantillas-compactas.test.ts -->
+- [ ] C17 (R-QAC-007): `AGENTS.md` refleja la plantilla reescrita sin deriva
+      <!-- test: node packages/cli/dist/main.js sync --check -->
 
 ## Puntos
 
@@ -192,6 +226,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:38:26.918Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por Juan David Andrade (recibo GR-20261129-SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129-analysis-1, canal cli, decidida 2026-11-29T19:38:26.914Z): PO (AskUserQuestion, 2026-11-29): «Apruebo análisis y las 4 (Recomendado)». Proposiciones en banda: diagnostico_explica_el_sintoma y causa_especifica (0.895). Decisiones de Supuestos aceptadas: 1) solo el CLI delegation grant crea la autorización, no el MCP delegar_corrida; 2) grant desatendido registra la delegación sin autorización y avisa; 3) fuente propia delegacion, rechazada por qa-authorize create; 4) validUntil de respaldo a 30 días."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:41:25.868Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
