@@ -592,6 +592,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:07:16.530Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":94,\"borradas\":9,\"total\":103,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/web/index.html\",\"tests/vista-resumen-corrida.test.ts\"]}"
   }
 ]
 ```
