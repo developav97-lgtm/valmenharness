@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129
 title: Plan de tramos calibrado con fases.jsonl, con duración, costo y --json
 type: FEATURE
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -303,6 +303,15 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:3000aaf811725b15a6ed6bc3a1cc50c2d96674f3b0ad749d57f44f3872bb4695\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129-plan-2\",\"receiptStateHash\":\"sha256:6fe1f1d32c705741184c1502ee583630736f3762283f6e07bc95b71ba7b0eef2\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:04:27.340Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
