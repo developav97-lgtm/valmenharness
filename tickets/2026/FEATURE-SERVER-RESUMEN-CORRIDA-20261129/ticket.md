@@ -152,6 +152,14 @@ Las pruebas se vieron en rojo antes de implementar (el módulo `resumen-corrida.
     "description": "E2E S1: valmen serve --host 100.87.144.45 --port 47123 (IP de tailscale ip -4); curl sin token a /api/corrida/resumen → 200 con JSON por feature; POST sin token → 401; lsof: escucha solo en 100.87.144.45, no en 0.0.0.0. La app ValmenServices no se compiló: sin Xcode en la máquina.",
     "reference": "commit:2f037c7e9395af14850ea94a643ac7182702ff0b",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-29",
+    "kind": "x-e2e",
+    "description": "E2E de la feature sobre main: (1) valmen serve --host 100.87.144.45 (tailscale ip -4): escucha solo en esa IP (lsof), GET /api/corrida/resumen sin token devuelve 200 con JSON por feature y POST sin token devuelve 401; (2) con VALMEN_TOKEN el CLI integrado no imprime el token (0 apariciones en la salida); (3) en el navegador a 375x812, en claro y oscuro, #/resumen, #/inicio, #/tickets y #/agentes sin desplazamiento horizontal, barra inferior fija, padding 78 px contra una barra de 62, contenido en y=163 y contraste de 6.4:1 o más; (4) la app ValmenServices no se compiló porque falta Xcode: queda para el PO.",
+    "reference": "commit:e05552f8b5dde3563eb20c419a65c1ed2697239b",
+    "point_id": null
   }
 ]
 ```
@@ -298,6 +306,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:12:35.220Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```
