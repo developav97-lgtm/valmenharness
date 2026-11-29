@@ -1,0 +1,113 @@
+feature: orquestacion-tramos
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "Base independiente. `journey plan --tramos` parte la feature sin romper dependencias, el registro acepta el consumo del orquestador como dato aparte y el worktree se retira al integrar, con `worktree prune` en vista previa."
+    tickets:
+      - id: FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129
+        title: journey plan --tramos parte la feature en tramos dentro del presupuesto
+        depends_on: []
+        estimated_lines: 600
+        estimated_criteria: 14
+      - id: FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129
+        title: Evento de consumo del orquestador separado del consumo de los tickets
+        depends_on: []
+        estimated_lines: 300
+        estimated_criteria: 8
+      - id: FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129
+        title: Retiro seguro de worktrees integrados al integrar y con worktree prune
+        depends_on: []
+        estimated_lines: 600
+        estimated_criteria: 15
+  - id: S2
+    goal: "El plan de tramos se calibra con fases.jsonl y muestra la duración y el costo estimados, con salida --json. El relevo se vuelve un comando que escribe y lee el estado del tramo desde el registro."
+    tickets:
+      - id: FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129
+        title: "Plan de tramos calibrado con fases.jsonl, con duración, costo y --json"
+        depends_on:
+          - FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129
+        estimated_lines: 450
+        estimated_criteria: 11
+      - id: FEATURE-ENGINE-RELEVO-TRAMO-20261129
+        title: journey relevo escribe el estado del tramo y lee el brief del siguiente
+        depends_on:
+          - FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129
+        estimated_lines: 600
+        estimated_criteria: 14
+  - id: S3
+    goal: "Al cerrar un tramo se registra el consumo del orquestador, el relevo y el cierre de jornada retiran solos los worktrees integrados, y la skill manda lanzar los tramos como hermanos."
+    tickets:
+      - id: FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129
+        title: Registrar el consumo de la sesión orquestadora al cerrar el tramo
+        depends_on:
+          - FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129
+          - FEATURE-ENGINE-RELEVO-TRAMO-20261129
+        estimated_lines: 450
+        estimated_criteria: 10
+      - id: FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129
+        title: Relevo y cierre de jornada retiran worktrees integrados y reportan espacio
+        depends_on:
+          - FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129
+          - FEATURE-ENGINE-RELEVO-TRAMO-20261129
+        estimated_lines: 350
+        estimated_criteria: 9
+      - id: DOCS-ADAPTER-SKILL-TRAMOS-HERMANOS-20261129
+        title: Skill corrida-orquestada con tramos hermanos lanzados por la administradora
+        depends_on:
+          - FEATURE-ENGINE-RELEVO-TRAMO-20261129
+        estimated_lines: 200
+        estimated_criteria: 7
+coverage:
+  - requirement: R-TRAMO-001
+    covered_by:
+      - FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129
+  - requirement: R-TRAMO-002
+    covered_by:
+      - FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129
+  - requirement: R-TRAMO-003
+    covered_by:
+      - FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129
+  - requirement: R-TRAMO-004
+    covered_by:
+      - FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129
+  - requirement: R-RELEVO-001
+    covered_by:
+      - FEATURE-ENGINE-RELEVO-TRAMO-20261129
+  - requirement: R-RELEVO-002
+    covered_by:
+      - FEATURE-ENGINE-RELEVO-TRAMO-20261129
+  - requirement: R-RELEVO-003
+    covered_by:
+      - FEATURE-ENGINE-RELEVO-TRAMO-20261129
+  - requirement: R-HERM-001
+    covered_by:
+      - DOCS-ADAPTER-SKILL-TRAMOS-HERMANOS-20261129
+  - requirement: R-HERM-002
+    covered_by:
+      - DOCS-ADAPTER-SKILL-TRAMOS-HERMANOS-20261129
+  - requirement: R-HERM-003
+    covered_by:
+      - DOCS-ADAPTER-SKILL-TRAMOS-HERMANOS-20261129
+  - requirement: R-CONS-001
+    covered_by:
+      - FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129
+  - requirement: R-CONS-002
+    covered_by:
+      - FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129
+      - FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129
+  - requirement: R-WT-001
+    covered_by:
+      - FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129
+  - requirement: R-WT-002
+    covered_by:
+      - FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129
+  - requirement: R-WT-003
+    covered_by:
+      - FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129
+      - FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129
+  - requirement: R-WT-004
+    covered_by:
+      - FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129
+gaps: []
