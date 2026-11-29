@@ -403,6 +403,58 @@ describe("la API del chat", () => {
     expect(cuerpo.error).toContain("500");
   });
 
+  /** Un configurador simulado que anota a qué URL y con qué modelo se le llamó. */
+  function proveedorQueAnota(llamadas: { url: string; model: string }[]): typeof fetch {
+    const responder = proveedor({ summary: "Nada.", changes: [] });
+    return (async (url: string, init?: RequestInit) => {
+      const cuerpo = JSON.parse(String(init?.body)) as { model: string };
+      llamadas.push({ url: String(url), model: cuerpo.model });
+      return responder(url, init);
+    }) as unknown as typeof fetch;
+  }
+
+  it("con el perfil claude-code-completo no manda a OpenRouter un id de la suscripción", async () => {
+    // El 2026-11-29: el rol orchestrator sale del perfil con provider claude-code y
+    // modelo claude-sonnet-5-5; el configurador solo habla con OpenRouter y ese id
+    // ahí no existe («claude-sonnet-5-5 is not a valid model ID»).
+    conCredencial();
+    writeFileSync(
+      join(lab, ".valmen", "profiles.yaml"),
+      "seleccion:\n  proyecto: claude-code-completo\n",
+      "utf8",
+    );
+    writeFileSync(routingPath(lab), "preset: quality\n", "utf8");
+    const llamadas: { url: string; model: string }[] = [];
+    const respuesta = await handleApi(
+      "POST",
+      "/api/chat/config",
+      { message: "x" },
+      { ...context(), fetchImpl: proveedorQueAnota(llamadas) },
+    );
+    expect(llamadas).toHaveLength(1);
+    expect(llamadas[0]?.url).toContain("openrouter.ai");
+    expect(llamadas[0]?.model).not.toBe("claude-sonnet-5-5");
+    expect(llamadas[0]?.model).toContain("/");
+    expect((respuesta.body as { ok: boolean }).ok).toBe(true);
+  });
+
+  it("un orquestador con provider openrouter conserva su modelo", async () => {
+    conCredencial();
+    writeFileSync(
+      routingPath(lab),
+      "preset: balanced\nroles:\n  orchestrator:\n    provider: openrouter\n    model: z-ai/glm-5.3-flash\n",
+      "utf8",
+    );
+    const llamadas: { url: string; model: string }[] = [];
+    await handleApi(
+      "POST",
+      "/api/chat/config",
+      { message: "x" },
+      { ...context(), fetchImpl: proveedorQueAnota(llamadas) },
+    );
+    expect(llamadas[0]?.model).toBe("z-ai/glm-5.3-flash");
+  });
+
   it("rechaza un mensaje vacío", async () => {
     expect((await handleApi("POST", "/api/chat/config", {}, context())).status).toBe(400);
     expect(

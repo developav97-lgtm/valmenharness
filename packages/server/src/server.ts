@@ -2081,7 +2081,12 @@ export async function handleApi(
     // El modelo lo decide el routing, como todo lo demás: el rol `orchestrator`
     // por defecto, que hasta ahora estaba declarado sin consumidor.
     const rutas = readRouting(context.root);
-    const orquestador = rutas.roles.find((ruta) => ruta.role === "orchestrator");
+    // El configurador solo habla con OpenRouter: un rol servido por otro proveedor
+    // (el perfil claude-code-completo lo da a `claude-code` con `claude-sonnet-5-5`)
+    // trae un id que OpenRouter rechaza con un 400. En ese caso se usa el modelo
+    // por defecto del configurador, no se traduce el id a ciegas.
+    const rutaDelRol = rutas.roles.find((ruta) => ruta.role === "orchestrator");
+    const orquestador = rutaDelRol?.provider === "openrouter" ? rutaDelRol : undefined;
 
     try {
       const propuesta = await proposeConfigChange(context.root, {
