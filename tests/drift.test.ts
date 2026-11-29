@@ -189,6 +189,56 @@ describe("lo que no marca, y por qué", () => {
   });
 });
 
+describe("miembros de un contenedor exportado", () => {
+  beforeEach(() => {
+    // Forma real de `packages/core/src/fs.ts`: clase exportada con método estático genérico.
+    archivo(
+      "packages/core/src/fs.ts",
+      [
+        "export class MutationLock {",
+        "  static run<T>(fn: () => T): T {",
+        "    return fn();",
+        "  }",
+        "}",
+        "export const Cfg = { load(x: string) {}, nombre: 1 };",
+        "export namespace Ns {",
+        "  export function hacer() {}",
+        "}",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("no marca la cita a un método genérico de una clase exportada", () => {
+    ticket("BUGFIX-POS-GENERICO-20260924", {
+      plan: "Se envuelve en `MutationLock.run`.",
+    });
+    expect(scanDrift(PATHS(), { todos: true }).findings).toEqual([]);
+  });
+
+  it("no marca la cita a un miembro de un objeto exportado con export const", () => {
+    ticket("BUGFIX-POS-OBJETO-20260924", {
+      plan: "Se usa `Cfg.load` y `Cfg.nombre`.",
+    });
+    expect(scanDrift(PATHS(), { todos: true }).findings).toEqual([]);
+  });
+
+  it("no marca la cita a un miembro de un espacio de nombres exportado", () => {
+    ticket("BUGFIX-POS-ESPACIO-20260924", {
+      plan: "Se llama a `Ns.hacer`.",
+    });
+    expect(scanDrift(PATHS(), { todos: true }).findings).toEqual([]);
+  });
+
+  it("marca un miembro que el objeto no declara", () => {
+    ticket("BUGFIX-POS-AUSENTE-20260924", {
+      plan: "Se usa `Cfg.nada`.",
+    });
+    const informe = scanDrift(PATHS(), { todos: true });
+    expect(informe.findings.map((uno) => uno.kind)).toEqual(["miembro-ausente"]);
+  });
+});
+
 describe("el alcance", () => {
   it("por defecto mira solo los tickets en curso", () => {
     ticket("BUGFIX-POS-ACTIVO-20260924", {
