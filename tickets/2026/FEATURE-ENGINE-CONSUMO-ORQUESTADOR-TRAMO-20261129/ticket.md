@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129
 title: Registrar el consumo de la sesión orquestadora al cerrar el tramo
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -94,41 +94,41 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1. R-CONS-001: `journey relevo --escribir --transcript <ruta>` anexa un evento del tramo con los contadores «entrada, salida, lectura de caché, escritura de caché» leídos de la transcripción
+- [x] C1. R-CONS-001: `journey relevo --escribir --transcript <ruta>` anexa un evento del tramo con los contadores «entrada, salida, lectura de caché, escritura de caché» leídos de la transcripción
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C2. R-CONS-001: el evento lleva como modelo el principal de la transcripción
+- [x] C2. R-CONS-001: el evento lleva como modelo el principal de la transcripción
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C3. R-CONS-001: el evento lleva la ruta de la transcripción como fuente (D-001)
+- [x] C3. R-CONS-001: el evento lleva la ruta de la transcripción como fuente (D-001)
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C4. R-CONS-001: con `--session-id <id>`, el evento lleva los números de `<home>/.claude/projects/<proyecto>/<id>.jsonl`
+- [x] C4. R-CONS-001: con `--session-id <id>`, el evento lleva los números de `<home>/.claude/projects/<proyecto>/<id>.jsonl`
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C5. R-CONS-001: con `--session-id` sin transcripción encontrada, el evento queda sin contadores, con fuente `manual: <motivo>` (D-003)
+- [x] C5. R-CONS-001: con `--session-id` sin transcripción encontrada, el evento queda sin contadores, con fuente `manual: <motivo>` (D-003)
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C6. `--transcript` con la forma de un subagente falla sin escribir `tramo-<N>.json`
+- [x] C6. `--transcript` con la forma de un subagente falla sin escribir `tramo-<N>.json`
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C7. `--transcript` con una ruta que no existe falla sin escribir `tramo-<N>.json`
+- [x] C7. `--transcript` con una ruta que no existe falla sin escribir `tramo-<N>.json`
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C8. `--transcript` junto con `--session-id` sale con código de esquema
+- [x] C8. `--transcript` junto con `--session-id` sale con código de esquema
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C9. Escribir dos veces el relevo del mismo tramo con la misma transcripción deja una sola línea de consumo
+- [x] C9. Escribir dos veces el relevo del mismo tramo con la misma transcripción deja una sola línea de consumo
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C10. Reescribir el tramo con la transcripción crecida sale con 0 avisando que el tramo ya tiene su medición (D-002)
+- [x] C10. Reescribir el tramo con la transcripción crecida sale con 0 avisando que el tramo ya tiene su medición (D-002)
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C11. R-CONS-002: después de registrar el consumo del tramo, cada `ticket.md` de la jornada conserva sus bytes
+- [x] C11. R-CONS-002: después de registrar el consumo del tramo, cada `ticket.md` de la jornada conserva sus bytes
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C12. R-CONS-002: `journey report` de una jornada con dos tramos medidos muestra una línea de consumo por tramo en «7. Consumo del orquestador»
+- [x] C12. R-CONS-002: `journey report` de una jornada con dos tramos medidos muestra una línea de consumo por tramo en «7. Consumo del orquestador»
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C13. R-CONS-002: la sección 7 muestra el consumo de los tickets en una línea aparte cuyo total no incluye el del orquestador (D-004)
+- [x] C13. R-CONS-002: la sección 7 muestra el consumo de los tickets en una línea aparte cuyo total no incluye el del orquestador (D-004)
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C14. Regresión de `journey relevo --escribir` sin las banderas nuevas: no crea el archivo de consumo de la jornada
+- [x] C14. Regresión de `journey relevo --escribir` sin las banderas nuevas: no crea el archivo de consumo de la jornada
       <!-- test: npx vitest run tests/relevo-consumo.test.ts -->
-- [ ] C15. Regresión de `journey relevo`: su suite sigue en verde
+- [x] C15. Regresión de `journey relevo`: su suite sigue en verde
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C16. Regresión de `journey report`: su suite sigue en verde con las seis secciones
+- [x] C16. Regresión de `journey report`: su suite sigue en verde con las seis secciones
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
-- [ ] C17. Regresión del evento de consumo del orquestador: su suite sigue en verde
+- [x] C17. Regresión del evento de consumo del orquestador: su suite sigue en verde
       <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
-- [ ] C18. El monorepo compila sin errores de tipos
+- [x] C18. El monorepo compila sin errores de tipos
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -139,11 +139,17 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado: `resolveSessionTranscript` (`packages/engine/src/transcript-usage.ts`), `registrarConsumoDelTramo` (`packages/engine/src/journey-relevo.ts`), banderas `--transcript` y `--session-id` de `journey relevo --escribir` (`packages/cli/src/commands.ts`, `command-table.ts`, `main.ts`) y la sección «7. Consumo del orquestador» (`packages/engine/src/journey-report.ts`). `occurredAt` del evento = última marca de la transcripción (hace idempotente reescribir con la misma transcripción). `main.ts` se reformateó con Prettier (el formato ya estaba desviado). Pruebas nuevas: `tests/relevo-consumo.test.ts`, vistas en rojo antes de implementar.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del worktree del ticket.
+- `npx vitest run tests/relevo-consumo.test.ts`: 13 pruebas pasan.
+- `npx vitest run tests/journey-relevo.test.ts`: pasan.
+- `npx vitest run tests/jornada-reporte.test.ts`: pasan.
+- `npx vitest run tests/consumo-orquestador.test.ts`: pasan.
+- `npx tsc --build tsconfig.build.json`: sin errores.
+- Validación manual: ninguna.
 
 ## QA
 
@@ -272,6 +278,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:52:51.286Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:56:58.860Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
