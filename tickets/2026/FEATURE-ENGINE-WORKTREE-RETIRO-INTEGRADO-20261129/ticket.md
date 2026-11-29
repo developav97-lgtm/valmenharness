@@ -252,6 +252,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:14:36.934Z",
+    "action": "reviewer-rejected",
+    "actor": "cli",
+    "details": "{\"actor\":\"revisor claude-code/claude-sonnet-5-5 (autorización POLITICA-POR-DEFECTO)\",\"source\":\"revisor\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129-plan-1\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"reviewerModel\":\"claude-sonnet-5-5\",\"reason\":\"El plan respalda C2 y la correspondencia con el diagnóstico. No respalda C6, C15 ni C19, porque les faltan evidencias concretas. Tampoco respalda del todo la cobertura de criterios ni la compatibilidad hacia atrás. Basta una proposición sin respaldo para rechazar.\"}"
   }
 ]
 ```
