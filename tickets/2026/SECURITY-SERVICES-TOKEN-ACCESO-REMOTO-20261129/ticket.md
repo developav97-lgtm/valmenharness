@@ -493,6 +493,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T22:12:24.227Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":0,\"borradas\":0,\"total\":0,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[]}"
   }
 ]
 ```
