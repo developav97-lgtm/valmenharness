@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/referencia-mapa-agentes.jpg",
+      "sha256": "56c7c90995eccd6f9e3d6ab912c282fa0e040170bc71e8e0e24452b868fea154",
+      "bytes": 127429,
+      "kind": "imagen",
+      "description": "Pantallazo de referencia del PO (2026-11-29) para FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129: mapa de agentes con orquestador, herramientas y subagentes",
+      "origin_url": null,
+      "added": "2026-11-29"
+    }
+  ]
+}

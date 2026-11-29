@@ -31,6 +31,12 @@ sprints:
           - FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129
         estimated_lines: 350
         estimated_criteria: 8
+  - id: S3
+    goal: "La vista Corrida muestra el flujo de la corrida de forma visual: orquestador, herramientas y subagentes en ejecución, con su retorno."
+    tickets:
+      - id: FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129
+        depends_on:
+          - FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
 coverage:
   - requirement: R-RES-001
     covered_by:
