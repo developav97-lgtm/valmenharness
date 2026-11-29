@@ -108,7 +108,7 @@ Se pueden **preparar** (dry-run, comandos listos, evidencia), pero las ejecuta u
 - Force-push, reset destructivo, borrar tags.
 - Ampliar la autoridad de edición fuera del alcance declarado, o modificar el gate que lo evalúa: un gate no amplía su propia autoridad.
 - Marcar QA como eximida (exige motivo y confirmación explícita).
-- Crear o ampliar una autorización permanente de QA por agente, o promover la política a cerrar tickets (sin herramienta MCP).
+- Crear o ampliar una autorización permanente de QA por agente, o promover la política a cerrar tickets (sin herramienta MCP). Excepción: la autorización de una corrida, que \`valmen delegation grant\` crea ligada a su \`DEL-…\`, solo cubre los tickets de esa delegación y vence con ella.
 - Crear o ampliar una autorización de aprobación (sin herramienta MCP).
 - Modificar credenciales o la configuración de hosts permitidos.
 `;

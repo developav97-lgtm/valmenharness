@@ -3535,7 +3535,11 @@ async function ejecutarHerramienta(
           quote: texto(args, "palabras") as string,
           actor: texto(args, "actor", false),
         });
-        return bien(`Delegación ${d.id} registrada en .valmen/delegations/${d.id}.jsonl.`);
+        return bien(
+          `Delegación ${d.id} registrada en .valmen/delegations/${d.id}.jsonl. ` +
+            "No se creó autorización de QA por agente: ninguna herramienta MCP la crea; " +
+            "se habilita con `valmen delegation grant` en el CLI de una persona.",
+        );
       }
 
       case "guion_pruebas_po": {

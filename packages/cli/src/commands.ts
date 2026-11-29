@@ -3495,7 +3495,7 @@ export function qaAuthorizeCommand(
         todas
           .map(
             (a) =>
-              `${a.id} · ${a.estado} · ${a.types.join(",")} · ${a.modules.join(",")} · ${a.actor}: «${a.quote}»`,
+              `${a.id} · ${a.estado} · ${a.types.join(",")} · ${a.modules.join(",")}${a.version === 2 ? ` · corrida ${a.delegation ?? "?"}` : ""} · ${a.actor}: «${a.quote}»`,
           )
           .join("\n") + "\n",
       );

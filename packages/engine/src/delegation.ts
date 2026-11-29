@@ -207,6 +207,11 @@ export function delegationEvents(root: string, id: string): DelegationEvent[] {
   return (lines(root, id) ?? []).slice(1).map((l) => l as unknown as DelegationEvent);
 }
 
+/** Si la delegación existe en `.valmen/delegations/`. */
+export function delegationExists(root: string, id: string): boolean {
+  return lines(root, id) !== null;
+}
+
 /** El evento que terminó la delegación, o `null` si sigue abierta. */
 export function delegationFinish(root: string, id: string): DelegationEvent | null {
   const linea = (lines(root, id) ?? []).slice(1).find((l) => l["kind"] === "finish");

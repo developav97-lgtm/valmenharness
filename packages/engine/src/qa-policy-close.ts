@@ -7,7 +7,7 @@
  * sigue vigente. El ciclo queda atribuido a la autorización (id y hash) y al recibo, no al agente.
  * Pasar el ticket a `closed` no es parte de esto: es el paso de siempre.
  */
-import { EXIT_INVARIANT, fail, parseTicket } from "@valmen/core";
+import { EXIT_INVARIANT, declaredImpactIds, fail, parseTicket } from "@valmen/core";
 
 import { type RegistryPaths, findTicket } from "./discovery.js";
 import { anotarResultadoPorPolitica, qaApproveByPolicy } from "./append.js";
@@ -109,7 +109,14 @@ export function cerrarQaPorPolitica(request: {
   // 3. La autorización del recibo sigue vigente, cubre al ticket y le queda cupo.
   const autorizacion = autorizacionQueCubre(
     paths.root,
-    { type: ticket.fields.type, module: ticket.fields.module, riskLevel: "low" },
+    {
+      type: ticket.fields.type,
+      module: ticket.fields.module,
+      riskLevel: "low",
+      id: ticketId,
+      riesgoReal: ticket.fields.risk_level,
+      impactos: declaredImpactIds(ticket),
+    },
     ahora,
   );
   if (

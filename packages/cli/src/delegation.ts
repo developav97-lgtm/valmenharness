@@ -30,6 +30,8 @@ import {
   computeNextStep,
   delegationEvents,
   delegationFinish,
+  UNATTENDED_ENV,
+  crearAutorizacionDeCorrida,
   delegatedTickets,
   delegationProgress,
   dependenciasDelTicket,
@@ -817,7 +819,25 @@ export async function runDelegation(
         quote: texto(flags, "quote") ?? "",
         actor: texto(flags, "actor"),
       });
-      return ok(`Delegación ${d.id} registrada en .valmen/delegations/${d.id}.jsonl.\n`);
+      const registrada = `Delegación ${d.id} registrada en .valmen/delegations/${d.id}.jsonl.\n`;
+      const marca = process.env[UNATTENDED_ENV];
+      if (marca !== undefined && marca !== "") {
+        return ok(
+          `${registrada}Sesión desatendida: no se creó la autorización de QA por agente de la corrida; ` +
+            "esa autoridad es de una persona (`valmen delegation grant` en una sesión atendida).\n",
+        );
+      }
+      const a = crearAutorizacionDeCorrida({
+        root: paths.root,
+        delegation: d.id,
+        tickets: delegatedTickets(paths, d).map((t) => t.id),
+        actor: d.actor,
+        quote: d.quote,
+      });
+      return ok(
+        `${registrada}Autorización de QA por agente ${a.id} creada para la corrida ${d.id}: ` +
+          `cubre ${(a.tickets ?? []).length} ticket(s) y vence cuando la delegación termine.\n`,
+      );
     }
     // `advance --phase` cierra una sola fase del subagente y no pide delegación: se despacha
     // antes de buscarla.

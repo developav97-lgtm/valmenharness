@@ -112,7 +112,14 @@ export function elegibilidadQa(request: ElegibilidadRequest): ResultadoDeElegibi
   // 1. Una autorización vigente cubre su tipo y su módulo, y queda cupo.
   const autorizacion = autorizacionQueCubre(
     paths.root,
-    { type, module, riskLevel: "low" },
+    {
+      type,
+      module,
+      riskLevel: "low",
+      id: ticketId,
+      riesgoReal: riesgo,
+      impactos: declaredImpactIds(ticket),
+    },
     ahora,
   );
   if (autorizacion === null) {

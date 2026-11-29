@@ -212,6 +212,8 @@ describe("lo que frena una acción se queda en la plantilla", () => {
     expect(acciones).toMatch(/autorización permanente de QA por agente/);
     expect(acciones).toMatch(/promover la política a cerrar tickets/);
     expect(acciones).toMatch(/sin herramienta MCP/);
+    // R-QAC-007: la corrida delegada tiene su propia autorización, ligada a su DEL-….
+    expect(acciones).toMatch(/autorización de una corrida.*`DEL-…`.*vence con ella/);
   });
 
   it("conserva los tres pasos de «Continuar un ticket» y no toca el código sin `approved`", () => {

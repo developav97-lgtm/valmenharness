@@ -4,7 +4,7 @@ id: SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129
 title: delegation grant crea la autorización de QA acotada a la corrida y vence con ella
 type: SECURITY
 module: ENGINE
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -122,39 +122,39 @@ El pedido nombra una «autorización de QA de la corrida» que el código no tie
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-QAC-001): `valmen delegation grant --quote` en una sesión atendida anexa una autorización v2 ligada a la `DEL-…` de la delegación
+- [x] C1 (R-QAC-001): `valmen delegation grant --quote` en una sesión atendida anexa una autorización v2 ligada a la `DEL-…` de la delegación
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "grant crea la autorización de la corrida" -->
-- [ ] C2 (R-QAC-001): la autorización v2 lista como tickets los de `delegatedTickets` de la delegación
+- [x] C2 (R-QAC-001): la autorización v2 lista como tickets los de `delegatedTickets` de la delegación
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "alcance de la autorización de la corrida" -->
-- [ ] C3 (R-QAC-001): la autorización de la corrida lleva un `validUntil` de respaldo a 30 días
+- [x] C3 (R-QAC-001): la autorización de la corrida lleva un `validUntil` de respaldo a 30 días
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "vigencia de respaldo" -->
-- [ ] C4 (R-QAC-001): editar a mano `tickets` en el renglón v2 deja la autorización «revocada»
+- [x] C4 (R-QAC-001): editar a mano `tickets` en el renglón v2 deja la autorización «revocada»
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "hash v2" -->
-- [ ] C5 (R-QAC-001): `qa-authorize list` muestra la `DEL-…` de la autorización de una corrida
+- [x] C5 (R-QAC-001): `qa-authorize list` muestra la `DEL-…` de la autorización de una corrida
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "list muestra la delegación" -->
-- [ ] C6 (R-QAC-002): `qa-authorize create --source delegacion` falla aunque la configuración la liste como fuente
+- [x] C6 (R-QAC-002): `qa-authorize create --source delegacion` falla aunque la configuración la liste como fuente
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "create rechaza la fuente delegacion" -->
-- [ ] C7 (R-QAC-003): terminar la delegación con `delegation finish` deja la autorización de la corrida «vencida»
+- [x] C7 (R-QAC-003): terminar la delegación con `delegation finish` deja la autorización de la corrida «vencida»
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "vence al terminar la delegación" -->
-- [ ] C8 (R-QAC-003): `qa-authorize revoke` revoca la autorización de la corrida antes de que la delegación termine
+- [x] C8 (R-QAC-003): `qa-authorize revoke` revoca la autorización de la corrida antes de que la delegación termine
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "revoke sobre la autorización de la corrida" -->
-- [ ] C9 (R-QAC-002): la autorización de la corrida no cubre un ticket de la delegación con impactos de sync, migración o contenedores
+- [x] C9 (R-QAC-002): la autorización de la corrida no cubre un ticket de la delegación con impactos de sync, migración o contenedores
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "no cubre un ticket con impactos" -->
-- [ ] C10 (R-QAC-002): la autorización de la corrida no cubre un ticket de riesgo alto
+- [x] C10 (R-QAC-002): la autorización de la corrida no cubre un ticket de riesgo alto
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "no cubre riesgo alto" -->
-- [ ] C11 (R-QAC-002): la autorización de la corrida no cubre un ticket de tipo SECURITY
+- [x] C11 (R-QAC-002): la autorización de la corrida no cubre un ticket de tipo SECURITY
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "no cubre SECURITY" -->
-- [ ] C12 (R-QAC-002): la autorización de la corrida no cubre un ticket ajeno a la delegación del mismo tipo
+- [x] C12 (R-QAC-002): la autorización de la corrida no cubre un ticket ajeno a la delegación del mismo tipo
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "no cubre un ticket ajeno a la delegación" -->
-- [ ] C13 (R-QAC-002): un `delegation grant` desatendido registra la delegación sin crear autorización
+- [x] C13 (R-QAC-002): un `delegation grant` desatendido registra la delegación sin crear autorización
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "grant desatendido" -->
-- [ ] C14 (R-QAC-002): `delegar_corrida` por MCP registra la delegación sin crear autorización
+- [x] C14 (R-QAC-002): `delegar_corrida` por MCP registra la delegación sin crear autorización
       <!-- test: npx vitest run tests/autorizacion-qa-corrida.test.ts -t "delegar_corrida no crea autorización" -->
-- [ ] C15 (R-QAC-001): las pruebas existentes de autorización de QA, delegación y cierre por política siguen en verde
+- [x] C15 (R-QAC-001): las pruebas existentes de autorización de QA, delegación y cierre por política siguen en verde
       <!-- test: npx vitest run tests/autorizacion-qa.test.ts tests/autorizacion-qa-canales.test.ts tests/delegation.test.ts tests/delegation-mcp.test.ts tests/qa-por-politica.test.ts tests/qa-sombra.test.ts -->
 - [ ] C16 (R-QAC-007): la regla de la plantilla cita la excepción de la corrida con su `DEL-…`
       <!-- test: npx vitest run tests/plantillas-compactas.test.ts -->
-- [ ] C17 (R-QAC-007): `AGENTS.md` refleja la plantilla reescrita sin deriva
+- [x] C17 (R-QAC-007): `AGENTS.md` refleja la plantilla reescrita sin deriva
       <!-- test: node packages/cli/dist/main.js sync --check -->
 
 ## Puntos
@@ -165,11 +165,21 @@ El pedido nombra una «autorización de QA de la corrida» que el código no tie
 
 ## Implementación
 
-Pendiente.
+Hecho (pasos 1 a 13 del plan): pruebas primero (16 en rojo en `tests/autorizacion-qa-corrida.test.ts`, luego en verde); autorización v2 con `delegation` y `tickets` y hash v2 en `packages/engine/src/qa-authorization.ts`; estado «vencida» al terminar o faltar la delegación (`delegationExists` en `delegation.ts`); `autorizacionQueCubre` con id, riesgo real e impactos, pasados desde `qa-eligibility.ts` y `qa-policy-close.ts`; `grant` del CLI crea la autorización (desatendido solo avisa); `delegar_corrida` avisa que no la crea; `qa-authorize list` muestra `corrida DEL-…`; regla de la plantilla con la excepción y `AGENTS.md` regenerado con `valmen sync`; aserción añadida en `tests/plantillas-compactas.test.ts` (paso 13).
+
+**BLOQUEO (alto): prueba existente en rojo.** `tests/plantillas-compactas.test.ts` > «el tope de las plantillas fijas» > «suman 11 500 B o menos»: «las plantillas pesan 11659 B y el tope es 11500 B». Hipótesis: la excepción de la regla (paso 12) suma unos 170 B y el tope de 11 500 B es una decisión del PO del 2026-10-10 que el plan no previó. No se editó ni se omitió; el paso 13 solo permite añadir la aserción de la excepción. Decide una persona: subir el tope, o acortar otro texto de las plantillas. Mientras tanto C16 queda sin verificar y el ticket sigue en `in_progress`.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Requisito: `npm run build` hecho.
+
+- `npx vitest run tests/autorizacion-qa-corrida.test.ts`: 16 de 16 en verde (C1 a C14).
+- `npx vitest run tests/autorizacion-qa.test.ts tests/autorizacion-qa-canales.test.ts tests/delegation.test.ts tests/delegation-mcp.test.ts tests/qa-por-politica.test.ts tests/qa-sombra.test.ts`: 81 de 81 en verde (C15).
+- `npx vitest run tests/plantillas-compactas.test.ts`: 30 de 31; falla solo el tope de 11 500 B (11 659 B). C16 sin verificar hasta decidir el tope.
+- `node packages/cli/dist/main.js sync --check`: sin deriva tras `sync` (C17).
+- `node packages/cli/dist/main.js secrets`: sin secretos.
+
+Validación manual: ninguna.
 
 ## QA
 
@@ -289,6 +299,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:51:40.274Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```

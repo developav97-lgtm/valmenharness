@@ -14,8 +14,15 @@ import { dirname, join } from "node:path";
 
 import { EXIT_INVARIANT, EXIT_SCHEMA, fail } from "@valmen/core";
 
+import { delegationExists, delegationFinish } from "./delegation.js";
 import { fechaLocal, fechaLocalCompacta, qaAuthorizationSources } from "./discovery.js";
 import { UNATTENDED_ENV } from "./plan-approval.js";
+
+/** La fuente de la autorización de una corrida: solo la escribe `valmen delegation grant`. */
+export const DELEGACION_FUENTE = "delegacion";
+
+/** La vigencia de respaldo de la autorización de una corrida, en días (D4). */
+export const VIGENCIA_DE_CORRIDA_DIAS = 30;
 
 /** Los tipos que una autorización puede cubrir: nunca SECURITY, SYNC, INTEGRATION ni AGENT. */
 export const TIPOS_AUTORIZABLES = ["BUGFIX", "IMPROVEMENT", "CHORE", "FEATURE"] as const;
@@ -25,7 +32,8 @@ export const RIESGOS_AUTORIZABLES = ["low", "normal"] as const;
 
 export interface QaAuthorization {
   readonly kind: "qa-authorization-created";
-  readonly version: 1;
+  /** 1: la autorización permanente de una persona; 2: la de una corrida, ligada a su `DEL-…`. */
+  readonly version: 1 | 2;
   readonly id: string;
   readonly types: readonly string[];
   readonly modules: readonly string[];
@@ -38,6 +46,10 @@ export interface QaAuthorization {
   readonly quote: string;
   readonly source: string;
   readonly createdAt: string;
+  /** Solo v2: la delegación a la que está ligada; vence cuando ella termina. */
+  readonly delegation?: string;
+  /** Solo v2: los tickets de la delegación que cubre, y ninguno más. */
+  readonly tickets?: readonly string[];
   /** sha256 de los campos de arriba: quien lea el registro detecta una edición a mano. */
   readonly hash: string;
 }
@@ -65,7 +77,7 @@ export function qaAuthorizationsPath(root: string): string {
 
 /** El hash de una autorización: sobre sus campos en un orden fijo, sin el propio hash. */
 export function hashDeAutorizacion(a: Omit<QaAuthorization, "hash">): string {
-  const canonico = JSON.stringify([
+  const base = [
     a.id,
     a.types,
     a.modules,
@@ -77,7 +89,11 @@ export function hashDeAutorizacion(a: Omit<QaAuthorization, "hash">): string {
     a.quote,
     a.source,
     a.createdAt,
-  ]);
+  ];
+  // El renglón v1 queda byte a byte igual; el v2 añade la delegación y sus tickets al final.
+  const canonico = JSON.stringify(
+    a.version === 2 ? [...base, a.delegation ?? null, a.tickets ?? null] : base,
+  );
   return `sha256:${createHash("sha256").update(canonico, "utf8").digest("hex")}`;
 }
 
@@ -144,6 +160,13 @@ export interface CrearAutorizacionRequest {
 
 /** Crea una autorización: anexa un renglón con la frase literal de quien autoriza. */
 export function crearAutorizacion(request: CrearAutorizacionRequest): QaAuthorization {
+  if (request.source === DELEGACION_FUENTE) {
+    fail(
+      `La fuente «${DELEGACION_FUENTE}» es la de la autorización de una corrida: la crea ` +
+        "`valmen delegation grant`, no `qa-authorize create`.",
+      EXIT_INVARIANT,
+    );
+  }
   exigirCanalHumano(
     request.root,
     request.source,
@@ -228,6 +251,62 @@ export function crearAutorizacion(request: CrearAutorizacionRequest): QaAuthoriz
   return autorizacion;
 }
 
+export interface CrearAutorizacionDeCorridaRequest {
+  readonly root: string;
+  readonly delegation: string;
+  readonly tickets: readonly string[];
+  readonly actor: string;
+  readonly quote: string;
+  readonly ahora?: Date;
+  readonly env?: Readonly<Record<string, string | undefined>>;
+}
+
+/**
+ * Crea la autorización v2 de una corrida: ligada a su `DEL-…`, solo para sus tickets y vigente
+ * mientras la delegación no termine. No pasa por `exigirCanalHumano` (su fuente no es configurable)
+ * y a cambio solo la llama el CLI de una persona: ninguna herramienta MCP la crea.
+ */
+export function crearAutorizacionDeCorrida(
+  request: CrearAutorizacionDeCorridaRequest,
+): QaAuthorization {
+  const marca = (request.env ?? process.env)[UNATTENDED_ENV];
+  if (marca !== undefined && marca !== "") {
+    fail(
+      "Una sesión desatendida no puede crear una autorización de QA: esa autoridad es de una persona.",
+      EXIT_INVARIANT,
+    );
+  }
+  const quote = request.quote.trim();
+  if (quote === "")
+    fail("La autorización de una corrida necesita la frase literal del PO.", EXIT_SCHEMA);
+  const tickets = [...new Set(request.tickets.map((t) => t.trim()).filter((t) => t !== ""))];
+  if (tickets.length === 0)
+    fail("La autorización de una corrida cubre al menos un ticket.", EXIT_SCHEMA);
+  const ahora = request.ahora ?? new Date();
+  const base = {
+    kind: "qa-authorization-created" as const,
+    version: 2 as const,
+    id: `QAA-${fechaLocalCompacta(request.root, ahora)}-${randomBytes(3).toString("hex")}`,
+    types: [...TIPOS_AUTORIZABLES],
+    modules: [] as string[],
+    maxRisk: "normal",
+    dailyQuota: Math.max(1, tickets.length),
+    validFrom: ahora.toISOString(),
+    validUntil: new Date(
+      ahora.getTime() + VIGENCIA_DE_CORRIDA_DIAS * 86_400_000,
+    ).toISOString(),
+    actor: request.actor.trim() || "PO",
+    quote,
+    source: DELEGACION_FUENTE,
+    createdAt: ahora.toISOString(),
+    delegation: request.delegation,
+    tickets,
+  };
+  const autorizacion: QaAuthorization = { ...base, hash: hashDeAutorizacion(base) };
+  anexar(request.root, autorizacion);
+  return autorizacion;
+}
+
 export interface RevocarAutorizacionRequest {
   readonly root: string;
   readonly id: string;
@@ -287,10 +366,19 @@ export function leerAutorizaciones(
             e.id === a.id &&
             new Date(e.revokedAt).getTime() <= ahora.getTime(),
         ) ?? null;
+      // Una corrida vence cuando su delegación termina; sin delegación legible, cerrada por defecto.
+      const corridaVencida =
+        a.version === 2 &&
+        (a.delegation === undefined ||
+          !delegationExists(root, a.delegation) ||
+          ((): boolean => {
+            const fin = delegationFinish(root, a.delegation as string);
+            return fin !== null && new Date(fin.at).getTime() <= ahora.getTime();
+          })());
       const estado: EstadoDeAutorizacion =
         !integra || revocacion !== null
           ? "revocada"
-          : new Date(a.validUntil).getTime() <= ahora.getTime()
+          : corridaVencida || new Date(a.validUntil).getTime() <= ahora.getTime()
             ? "vencida"
             : new Date(a.validFrom).getTime() > ahora.getTime()
               ? "futura"
@@ -312,16 +400,37 @@ const ORDEN_DE_RIESGO = ["low", "normal", "high", "critical"];
 /** La autorización vigente que cubre este ticket (tipo, módulo y riesgo), o `null`. */
 export function autorizacionQueCubre(
   root: string,
-  ticket: { readonly type: string; readonly module: string; readonly riskLevel: string },
+  ticket: {
+    readonly type: string;
+    readonly module: string;
+    readonly riskLevel: string;
+    /** Para una autorización de corrida: el id del ticket, su riesgo real y sus impactos. */
+    readonly id?: string;
+    readonly riesgoReal?: string;
+    readonly impactos?: readonly string[];
+  },
   ahora: Date = new Date(),
 ): AutorizacionConEstado | null {
   return (
-    autorizacionesVigentes(root, ahora).find(
-      (a) =>
-        a.types.includes(ticket.type.toUpperCase()) &&
+    autorizacionesVigentes(root, ahora).find((a) => {
+      if (!a.types.includes(ticket.type.toUpperCase())) return false;
+      if (a.version === 2) {
+        // La de una corrida cubre solo los tickets de su delegación, con riesgo normal o menor y
+        // sin impactos; lo que no se puede comprobar no se cubre.
+        return (
+          ticket.id !== undefined &&
+          (a.tickets ?? []).includes(ticket.id) &&
+          ticket.riesgoReal !== undefined &&
+          ORDEN_DE_RIESGO.indexOf(ticket.riesgoReal) !== -1 &&
+          ORDEN_DE_RIESGO.indexOf(ticket.riesgoReal) <= ORDEN_DE_RIESGO.indexOf(a.maxRisk) &&
+          (ticket.impactos ?? []).length === 0
+        );
+      }
+      return (
         a.modules.includes(ticket.module.toLowerCase()) &&
-        ORDEN_DE_RIESGO.indexOf(ticket.riskLevel) <= ORDEN_DE_RIESGO.indexOf(a.maxRisk),
-    ) ?? null
+        ORDEN_DE_RIESGO.indexOf(ticket.riskLevel) <= ORDEN_DE_RIESGO.indexOf(a.maxRisk)
+      );
+    }) ?? null
   );
 }
 
