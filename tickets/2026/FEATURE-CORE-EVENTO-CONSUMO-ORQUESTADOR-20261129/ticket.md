@@ -4,7 +4,7 @@ id: FEATURE-CORE-EVENTO-CONSUMO-ORQUESTADOR-20261129
 title: Evento de consumo del orquestador separado del consumo de los tickets
 type: FEATURE
 module: CORE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -70,36 +70,50 @@ Memoria consultada (`buscar_memoria` «consumo del orquestador jornada sesión q
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente. Compuerta `plan` con el evaluador `cascade`; con APPROVE la aprueba la política por defecto (`valmen approve-by-authorization --stage plan`), con REVIEW decide el revisor. Decisiones del agente D-001 (archivo propio), D-002 (validador en core) y D-003 (guarda cruzada), por ratificar.
+- Alcance: tipo, validación, escritura append-only y lectura del evento de consumo del orquestador, más la guarda que impide cargarlo a un ticket. Exclusiones: leer la transcripción en `journey relevo --escribir --transcript`, la bandera `--session-id` y mostrarlo en `journey report` (FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129); sin comando de CLI ni herramienta MCP nuevos en este ticket.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: `tests/consumo-orquestador.test.ts` con un caso por criterio C1–C10, observado en rojo antes de implementar (C1–C10).
+  2. `packages/core/src/orchestrator-usage.ts` (nuevo, puro): `ORCHESTRATOR_USAGE_KIND = "journey-orchestrator-usage"`, interfaz `OrchestratorUsageEvent` (`kind`, `version: 1`, `eventId`, `journeyId`, `tramo` entero ≥ 1, `sessionReference`, `model`, `input`, `output`, `cacheRead`, `cacheWrite`, `source`, `occurredAt`, `receivedAt`, `cursor`), `orchestratorUsageEventId(journeyId, tramo, sessionReference)` y `validateOrchestratorUsage(value)` con claves exactas (sin `ticketId`): con números la fuente es la referencia de la transcripción; sin números los cuatro contadores son `null` y `source` empieza por `manual:` con motivo no vacío. Exportarlo en `packages/core/src/index.ts` (C1, C2, C3, C4).
+  3. `packages/engine/src/journey-usage.ts` (nuevo): `orchestratorUsagePath(root)` → `.valmen/journeys/consumo.jsonl`; `registrarConsumoDeOrquestador(project, input)` bajo `MutationLock.run`, con `ensureSecurePath`, cursor `líneas + 1`, `eventId` de `orchestratorUsageEventId`, idempotente ante el mismo hecho y con error ante el mismo `eventId` con contenido distinto; `consumoDeOrquestador(project, journeyId?)` lee, valida con `validateOrchestratorUsage` y filtra por jornada; `sesionesDeOrquestador(root)` devuelve las `sessionReference` con números. Exportarlo en `packages/engine/src/index.ts` (C5, C6, C7, C8).
+  4. Guarda cruzada en `packages/engine/src/append.ts`: `addAiUsage` (`:465`) rechaza una entrada con números cuya `session_reference` esté en `sesionesDeOrquestador`, con mensaje que nombra la jornada; `registrarConsumoDeOrquestador` rechaza una sesión con números que `sessionNumbersAnywhere` (`:381`) ya encuentra en un ticket (C9, C10).
+  5. Regresión de lo tocado: `tests/consumo-fiable.test.ts` (guarda entre tickets de `add-ai-usage`), `tests/journeys.test.ts` (lectura de jornadas) y `tests/jornada-cerrada.test.ts` sin editar (C11, C12, C13).
+  6. Tipos: `npx tsc --build tsconfig.build.json` (C14).
+- Impactos declarados: ninguno; sin sincronización, migración ni contenedores. `.valmen/journeys/events.jsonl` no cambia de formato.
+- Tamaño previsto: unas 330 líneas (150 de producción, 180 de pruebas), 14 criterios.
+- Si excede el tope: no excede el tope (900).
+- Rollback (obligatorio): `git revert` del commit del ticket. Los dos módulos y el archivo de prueba son nuevos; en archivos existentes solo hay dos exportaciones y la guarda de `addAiUsage`. Un `.valmen/journeys/consumo.jsonl` ya escrito queda huérfano: nadie lo lee y se puede conservar como historial.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-CONS-002: El consumo del orquestador NO DEBE sumarse al de los tickets (solo la parte de «Evento de consumo del orquestador separado del consumo de los tickets»; el resto lo cubre FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129)
+- [ ] C1 R-CONS-002: `validateOrchestratorUsage` acepta un evento con contadores numéricos cuya fuente es la referencia de una transcripción.
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C2 R-CONS-002: `validateOrchestratorUsage` rechaza un evento que trae la clave `ticketId`.
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C3 R-CONS-002: `validateOrchestratorUsage` rechaza un evento sin contadores cuya fuente no empieza por `manual:`.
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C4 R-CONS-002: `validateOrchestratorUsage` acepta un evento sin contadores con fuente `manual:` seguida de un motivo.
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C5 R-CONS-002: `registrarConsumoDeOrquestador` anexa el evento a `.valmen/journeys/consumo.jsonl` con cursor consecutivo.
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C6 R-CONS-002: registrar dos veces el mismo hecho del mismo tramo deja una sola línea.
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C7 R-CONS-002: registrar el mismo `eventId` con otros números falla con un error que nombra el `eventId`.
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C8 R-CONS-002: después de registrar consumo, `.valmen/journeys/events.jsonl` conserva sus bytes.
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C9 R-CONS-002: `addAiUsage` rechaza una entrada con números cuya `session_reference` ya figura como orquestadora de una jornada.
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C10 R-CONS-002: `registrarConsumoDeOrquestador` rechaza con números una sesión que ya tiene números en el `## Consumo de IA` de un ticket.
+      <!-- test: npx vitest run tests/consumo-orquestador.test.ts -->
+- [ ] C11 Regresión de `add-ai-usage`: la guarda de una sesión con números en dos tickets sigue igual.
+      <!-- test: npx vitest run tests/consumo-fiable.test.ts -->
+- [ ] C12 Regresión de la lectura de jornadas: `readJourneys` devuelve lo mismo que antes del cambio.
+      <!-- test: npx vitest run tests/journeys.test.ts -->
+- [ ] C13 Regresión del cierre de jornada: `journey handoff` sigue anexando un solo `journey-closed`.
+      <!-- test: npx vitest run tests/jornada-cerrada.test.ts -->
+- [ ] C14 El monorepo compila sin errores de tipos.
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -170,6 +184,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T15:56:49.440Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Dónde se guarda el evento de consumo del orquestador?\",\"eleccion\":\"Archivo propio .valmen/journeys/consumo.jsonl con eventId estable (jornada+tramo+sesión)\",\"alternativas\":[\"nueva clase en .valmen/journeys/events.jsonl\"],\"criterio\":\"Conservador y reversible: events.jsonl se sigue leyendo igual en binarios anteriores y el archivo ya es unible al integrar\",\"fuente\":\"packages/engine/src/journeys.ts:375-379; packages/engine/src/worktree-registros.ts:18-21; .valmen/features/orquestacion-tramos/feature.md:67\",\"reversion\":\"Borrar el módulo nuevo; el archivo consumo.jsonl queda huérfano y nadie lo lee\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T15:56:49.957Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Dónde viven la forma y la validación del evento?\",\"eleccion\":\"Tipo y validador puros en @valmen/core (orchestrator-usage.ts); escritura con MutationLock y lectura en @valmen/engine (journey-usage.ts)\",\"alternativas\":[\"todo en engine/journeys.ts\"],\"criterio\":\"core es puro y sin disco salvo fs.ts; replica validateAiUsage (core) + journeys.ts (engine), y el módulo del ticket es CORE\",\"fuente\":\"AGENTS.md Stack y arquitectura; packages/core/src/blocks.ts:426\",\"reversion\":\"Mover el validador a engine sin cambiar el formato del archivo\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T15:56:50.390Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Cómo se impide que el consumo del orquestador se sume al de un ticket?\",\"eleccion\":\"Guarda cruzada: add-ai-usage rechaza con números una session_reference registrada como orquestadora, y registrar como orquestadora una sesión ya cargada con números en un ticket se rechaza\",\"alternativas\":[\"solo separar el archivo, sin guarda\"],\"criterio\":\"La guarda de doble conteo ya existe entre tickets (R-CTRL-005); extenderla cierra el único camino por el que el número entraría a un ticket\",\"fuente\":\"packages/engine/src/append.ts:388-410\",\"reversion\":\"Quitar la consulta al registro de orquestador en sessionNumbersFound\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T15:57:41.997Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
