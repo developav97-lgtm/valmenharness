@@ -93,3 +93,5 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-SERVER-RESUMEN-CORRIDA-20261129","stage":"plan","usedAt":"2026-11-29T21:38:50.840Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129","stage":"analysis","usedAt":"2026-11-29T21:52:10.212Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129","stage":"plan","usedAt":"2026-11-29T21:55:49.436Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129","stage":"analysis","usedAt":"2026-11-29T23:06:19.657Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129","stage":"plan","usedAt":"2026-11-29T23:10:13.769Z"}
