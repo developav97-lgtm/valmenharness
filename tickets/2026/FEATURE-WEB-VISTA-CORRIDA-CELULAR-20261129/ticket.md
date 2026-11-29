@@ -4,7 +4,7 @@ id: FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
 title: Vista Corrida con tarjetas por feature y barra inferior en el celular
 type: FEATURE
 module: WEB
-workflow_status: planned
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -84,33 +84,33 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: La vista `#/resumen` pinta una tarjeta por cada feature del resumen, con su nombre enlazado a `#/feature/<slug>`
+- [x] C1: La vista `#/resumen` pinta una tarjeta por cada feature del resumen, con su nombre enlazado a `#/feature/<slug>`
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C2: Cada tarjeta muestra los cuatro contadores: pendientes, en curso, en pruebas del PO, cerrados
+- [x] C2: Cada tarjeta muestra los cuatro contadores: pendientes, en curso, en pruebas del PO, cerrados
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C3: Cada tarjeta muestra la barra de tramos con un segmento por tramo marcado según su avance
+- [x] C3: Cada tarjeta muestra la barra de tramos con un segmento por tramo marcado según su avance
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C4: Cada tarjeta muestra el texto «Tramo N de M» del tramo actual
+- [x] C4: Cada tarjeta muestra el texto «Tramo N de M» del tramo actual
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C5: Cada tarjeta lista las sesiones vivas con su modelo
+- [x] C5: Cada tarjeta lista las sesiones vivas con su modelo
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C6: Cada tarjeta muestra el consumo medido del tramo
+- [x] C6: Cada tarjeta muestra el consumo medido del tramo
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C7: Bajo las tarjetas, «Espera tu decisión» lista cada elemento de `esperaAlPo` con su ticket enlazado
+- [x] C7: Bajo las tarjetas, «Espera tu decisión» lista cada elemento de `esperaAlPo` con su ticket enlazado
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C8: Sin features en curso la vista dice «No hay features en curso» sin pintar tarjetas
+- [x] C8: Sin features en curso la vista dice «No hay features en curso» sin pintar tarjetas
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C9: Si el endpoint falla, la vista muestra el error con un botón «Reintentar» que vuelve a pedir el resumen
+- [x] C9: Si el endpoint falla, la vista muestra el error con un botón «Reintentar» que vuelve a pedir el resumen
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C10: Por debajo de 768 px el CSS fija la navegación en una barra inferior con `position: fixed` anclada abajo
+- [x] C10: Por debajo de 768 px el CSS fija la navegación en una barra inferior con `position: fixed` anclada abajo
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C11: La vista no crea tablas ni monta la escena de Agentes
+- [x] C11: La vista no crea tablas ni monta la escena de Agentes
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C12: El menú tiene la entrada «Corrida» hacia `#/resumen` en «En vivo» mientras `#/corrida` sigue pintando Agentes
+- [x] C12: El menú tiene la entrada «Corrida» hacia `#/resumen` en «En vivo» mientras `#/corrida` sigue pintando Agentes
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts tests/menu-grupos.test.ts tests/vista-corrida.test.ts -->
-- [ ] C13: La vista se repinta sola cada pocos segundos mientras está abierta
+- [x] C13: La vista se repinta sola cada pocos segundos mientras está abierta
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts -->
-- [ ] C14: Los estilos nuevos usan solo variables del tema, sin colores fijos
+- [x] C14: Los estilos nuevos usan solo variables del tema, sin colores fijos
       <!-- test: npx vitest run tests/vista-resumen-corrida.test.ts tests/tema-tokens.test.ts -->
 - [ ] C15: En el navegador a 375x812 en tema claro, la navegación está abajo con el contenido arriba, sin desplazamiento horizontal
       <!-- verify: manual -->
@@ -125,11 +125,32 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/server/web/index.html`: entrada «Corrida» (`#/resumen`) en «En vivo» antes de «Agentes»; `TITULOS.resumen`; rama `nombre === "resumen"` en `navegar`; bloque `Resumen de la corrida` con `tarjetaDeResumen`, `vistaResumenCorrida` (cargando/vacío/error con «Reintentar») y `programarRefrescoDeResumen` (reutiliza `refrescoDeCorrida`, `REFRESCO_DE_CORRIDA_MS`, `puedeRefrescar`); CSS `.res-*` con solo variables del tema; en `@media (max-width: 767px)`, `.lateral nav` pasa a barra inferior fija con `env(safe-area-inset-bottom)`, el `aside` queda como franja superior y `main` lleva `padding-bottom`.
+- `tests/vista-resumen-corrida.test.ts` (nuevo, 14 pruebas, una por C1-C14; vistas por `ejecutarInterfaz`, CSS por lectura del HTML). Vistas en rojo antes de implementar (14 fallos), luego en verde.
+- Cambio a propósito de una prueba existente, declarado en el plan (paso 2): `tests/menu-grupos.test.ts:73-79`, el grupo «En vivo» pasa de [Agentes, Procesos] a [Corrida, Agentes, Procesos] porque R-VIS-002 agrega la entrada. Ninguna otra prueba existente se tocó.
+- `valmen ux review`: 0 colores fijos (EVIDENCE-001).
+- No se hizo la verificación en el navegador (C15, C16): queda para el subagente de verificación.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: raíz del repositorio (o del worktree).
+
+Comandos y resultado esperado (todo en verde):
+
+1. `npx vitest run tests/vista-resumen-corrida.test.ts` — 14 pruebas (C1-C14).
+2. `npx vitest run tests/menu-grupos.test.ts tests/vista-corrida.test.ts tests/tema-tokens.test.ts tests/inicio-decisiones.test.ts tests/vista-cambiar-perfil.test.ts tests/vista-modelos-ajustes.test.ts tests/vista-marco-responsivo.test.ts tests/vista-corrida-jornada-vigente.test.ts` — regresión (166 pruebas).
+3. `valmen ux review --id FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129` — 0 colores fijos.
+
+Validación manual (C15, C16), en el navegador con un servidor local sobre un proyecto con delegación abierta o jornada vigente, viewport 375x812 (`resize_window` preset móvil), en tema claro y luego oscuro (`colorScheme` light y dark):
+
+1. Abrir `#/resumen`: tarjetas por feature con contadores, barra de tramos «Tramo N de M», sesiones, consumo y «Espera tu decisión».
+2. La barra de navegación está fija abajo (desplazable en horizontal por sí sola), el contenido empieza arriba bajo la franja compacta (marca, proyecto, perfil) y nada queda tapado al final de la página.
+3. `document.documentElement.scrollWidth <= 375` en `#/resumen`, `#/inicio`, `#/tickets` y `#/agentes`.
+4. Contraste legible de la barra, la entrada activa, la barra de tramos y las tarjetas en ambos temas.
+5. Cambiar un ticket de estado: la vista se repinta sola (hasta 5 s) sin recargar.
+6. Restablecer el viewport a desktop al terminar.
+
+Requisito de ambiente: servidor local de Mission Control (`valmen serve`) con un proyecto con delegación abierta o jornada vigente.
 
 ## QA
 
@@ -140,7 +161,16 @@ Pendiente de ejecución.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -222,6 +252,51 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:40e2b3923425cb858897a05cd1750ceefb327149e1090d6ad0383f0f7eca4230\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129-plan-1\",\"receiptStateHash\":\"sha256:dfbe5d4c69e48e0eadd5df62546e8c9d97bec1aef06afd79f4b06bc73bd6a251\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:56:08.303Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:40e2b3923425cb858897a05cd1750ceefb327149e1090d6ad0383f0f7eca4230."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:56:08.303Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:56:11.920Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:58:50.340Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:59:11.022Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
