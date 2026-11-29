@@ -103,6 +103,12 @@ Sin síntoma de defecto: es una capacidad nueva de la feature orquestacion-tramo
 - Si excede el tope: no excede el tope (`delivery-budget: 900`, `.valmen/config.yaml:33`).
 - Rollback (obligatorio): revertir el commit del ticket (el comando y la opción `incluirCerrados` desaparecen y `journey plan --tramos` sigue igual); las carpetas `.valmen/journeys/<JOR>/tramo-*` son generadas y se borran sin perder historial, que vive en los registros append-only.
 
+### Enmienda E-001 (2026-11-29)
+
+- Motivo: La suite completa (POINT-001) dejó en rojo tests/journey-ola-cli.test.ts C35: el subcomando relevo que agrega este plan cambia a propósito la lista de subcomandos de journey, y el plan no declaró esa prueba.
+
+Prueba existente que cambia a propósito: tests/journey-ola-cli.test.ts, C35 («un subcomando de journey desconocido responde con la lista que incluye next y brief»), pasa a esperar la lista con relevo, en el orden que imprime el CLI. Solo cambia esa aserción.
+
 ## Criterios de aceptación
 
 - [x] C1. R-RELEVO-001: `journey relevo --escribir` deja en `tramo-<N>.json` cada ticket de la jornada en su grupo: «cerrados, en awaiting_user_tests, bloqueados, pendientes»
@@ -141,7 +147,26 @@ Sin síntoma de defecto: es una capacidad nueva de la feature orquestacion-tramo
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "Suite S1 con journey-ola-cli C35 en rojo por el subcomando relevo",
+    "status": "awaiting_retest",
+    "severity": "high",
+    "actual": "tests/journey-ola-cli.test.ts C35 espera la lista 'plan, advance (solo --fase…' y recibe 'plan, relevo, …'. El plan no declaró esa prueba.",
+    "expected": "Suite en verde, con la prueba declarada en el plan si cambia a propósito",
+    "evidence": [],
+    "affected_files": [
+      "tests/journey-ola-cli.test.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -162,10 +187,36 @@ Modo: harness completo. Prueba primero: `tests/journey-relevo.test.ts` (24 casos
 - Validación manual: sobre un proyecto con una jornada de una feature, `node packages/cli/dist/main.js journey relevo --journey <JOR> --escribir` crea `.valmen/journeys/<JOR>/tramo-<N>.json` y `.md`; `--leer` imprime el brief del tramo siguiente; una jornada con tickets de dos features sale con código 6.
 - Ambiente: Node 24, `npm run build` hecho para usar el CLI de `dist`.
 
+- Resultado del PO: cambios pedidos. La suite completa en 2e63a2a8 dejó en rojo pruebas existentes no declaradas en el plan (POINT-001); el PO eligió «Reabrir con QA (Recomendado)» (AskUserQuestion, 2026-11-29).
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:b4db737a30f740679b68ce23c7ac69c66f494ba2877e5f41a8c28d728c340968",
+    "environment": "local, checkout principal, suite completa npx vitest run",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "Solo la suite completa; las pruebas del responsable quedan tras la corrección"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -352,6 +403,114 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":986,\"borradas\":3,\"total\":989,\"tope\":900,\"pasaElTope\":true,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/journey-relevo.ts\",\"packages/engine/src/journey-tramos.ts\",\"tests/journey-relevo.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:16.669Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:22.678Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:47.829Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:48.359Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:55.025Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:55.479Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:44:07.390Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"La suite completa (POINT-001) dejó en rojo tests/journey-ola-cli.test.ts C35: el subcomando relevo que agrega este plan cambia a propósito la lista de subcomandos de journey, y el plan no declaró esa prueba.\",\"fecha\":\"2026-11-29\",\"planHashAnterior\":\"sha256:2a423f56cefba9063fa5443d81010dbf0b12dafde5d89c9dbc37d09914932c1b\",\"planHash\":\"sha256:4a472b072f6487cb2cffe57612f7f123a33700cc81cabfb87084c61bb8947f49\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:51:45.381Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:4a472b072f6487cb2cffe57612f7f123a33700cc81cabfb87084c61bb8947f49\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-RELEVO-TRAMO-20261129-plan-3\",\"receiptStateHash\":\"sha256:15ac769f8e6a8b884ff9b7164ffbb3846115422bd25e6b0da33a2c7b24f96fae\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:53:55.368Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:53:55.931Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:53:56.488Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:54:32.037Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

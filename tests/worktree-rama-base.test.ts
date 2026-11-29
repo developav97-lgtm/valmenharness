@@ -119,7 +119,7 @@ describe("journey worktree sobre la rama base declarada", () => {
     expect(desdeOtra.stderr).toContain('está en "otra", no en dev');
     lab.git("switch", "-q", "dev");
 
-    const integrada = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A }, base);
+    const integrada = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A, conservar: true }, base);
     expect(integrada.stderr).toBe("");
     expect(integrada.exitCode).toBe(0);
     expect(integrada.stdout).toContain("integrada en dev");
@@ -156,7 +156,7 @@ describe("regresión: sin la clave todo sigue sobre main (C10)", () => {
     writeFileSync(join(wt, "a.txt"), "a\n");
     lab.gitEn(wt, "add", "-A");
     lab.gitEn(wt, "commit", "-q", "-m", "rama");
-    const integrada = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A }, base);
+    const integrada = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A, conservar: true }, base);
     expect(integrada.exitCode).toBe(0);
     expect(integrada.stdout).toContain("integrada en main por avance directo");
     const quitada = journeyWorktreeCommand(paths, ["remove"], { id: TICKET_A }, base);

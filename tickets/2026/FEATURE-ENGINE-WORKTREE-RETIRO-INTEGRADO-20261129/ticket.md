@@ -114,6 +114,12 @@ Ninguno.
 
 Prueba existente que cambia a propósito (se suma a las dos declaradas): tests/skill-corrida-orquestada.test.ts:57 (C1 «declara nombre, versión y origen») pasa a esperar version: 1.9.0, porque el paso 6 sube la versión de la skill. Ninguna otra aserción de ese archivo cambia.
 
+### Enmienda E-002 (2026-11-29)
+
+- Motivo: La suite completa (POINT-001) dejó en rojo pruebas existentes que dependen del comportamiento que este plan cambia a propósito (retiro por defecto en integrate y skill corrida-orquestada 1.9.0), y el plan no las declaró.
+
+Pruebas existentes que cambian a propósito (se suman a las declaradas y a E-001): tests/worktree-rama-base.test.ts (C5-C7 e C10, línea 163) y tests/rama-base-restos.test.ts (C12-C15) llaman integrate y luego remove; con el retiro por defecto pasan a llamar integrate con --conservar (conservar: true) para seguir probando remove, o a comprobar el retiro si la prueba lo cubre. tests/skill-corrida-relevo-retomar.test.ts C18 pasa a esperar version: 1.9.0. Ninguna otra aserción cambia.
+
 ## Criterios de aceptación
 
 - [x] C1 R-WT-001: `valmen journey worktree integrate --id <ID>` sin opciones retira el worktree tras integrar la rama.
@@ -160,7 +166,28 @@ Prueba existente que cambia a propósito (se suma a las dos declaradas): tests/s
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "Suite S1 con cuatro pruebas existentes en rojo por el retiro por defecto y la skill 1.9.0",
+    "status": "awaiting_retest",
+    "severity": "high",
+    "actual": "npx vitest run en 2e63a2a8 deja en rojo tests/rama-base-restos.test.ts (create e integrate salen con 0 sin compilar), tests/worktree-rama-base.test.ts:163 (C5-C7 y C10, remove tras integrate) y tests/skill-corrida-relevo-retomar.test.ts (C18 exige version 1.8.0). Hipótesis: integrate ya retira por defecto y el remove posterior no encuentra la rama; la skill subió a 1.9.0. El plan no declaró esas pruebas.",
+    "expected": "Suite en verde, con las pruebas que cambian a propósito declaradas en el plan con ruta:línea",
+    "evidence": [],
+    "affected_files": [
+      "tests/rama-base-restos.test.ts",
+      "tests/worktree-rama-base.test.ts",
+      "tests/skill-corrida-relevo-retomar.test.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -185,10 +212,36 @@ Directorio: raíz del worktree (o del repositorio). Requisitos: Node 24, git y `
 
 Validación manual: en un repositorio con worktrees integrados, `valmen worktree prune` lista los retirables y el espacio; `valmen worktree prune --confirm` desde una terminal de persona (sin CLAUDECODE) los retira.
 
+- Resultado del PO: cambios pedidos. La suite completa en 2e63a2a8 dejó en rojo pruebas existentes no declaradas en el plan (POINT-001); el PO eligió «Reabrir con QA (Recomendado)» (AskUserQuestion, 2026-11-29).
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:4e7b9577aa6234709e07e7db78f6ae482c9b766a53d064e45642bdf95b8beed9",
+    "environment": "local, checkout principal, suite completa npx vitest run",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "Solo la suite completa; las pruebas del responsable quedan tras la corrección"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -393,6 +446,114 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":610,\"borradas\":29,\"total\":639,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/limpieza.ts\",\"packages/cli/src/main.ts\",\"packages/cli/src/worktree-prune.ts\",\"packages/cli/src/worktree.ts\",\"packages/engine/src/limpieza.ts\",\"packages/engine/src/worktree.ts\",\"skills/corrida-orquestada/SKILL.md\",\"skills/corrida-orquestada/referencias/relevo-y-retomar.md\",\"tests/skill-corrida-orquestada.test.ts\",\"tests/worktree-cli.test.ts\",\"tests/worktree-integrar-retirar.test.ts\",\"tests/worktree-prune.test.ts\",\"tests/worktree-retiro-por-defecto.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:16.114Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:23.644Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:49.138Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:49.615Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:55.936Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:43:56.390Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:44:07.864Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-002\",\"motivo\":\"La suite completa (POINT-001) dejó en rojo pruebas existentes que dependen del comportamiento que este plan cambia a propósito (retiro por defecto en integrate y skill corrida-orquestada 1.9.0), y el plan no las declaró.\",\"fecha\":\"2026-11-29\",\"planHashAnterior\":\"sha256:45fd41d29689e3e25e06171958fd7a8ac88eb1f6dd0763db54bd45204ee5e16d\",\"planHash\":\"sha256:85da05017bd0db355044e99603d8225f150d143f47fa3a1afbcc0751627a0469\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:51:45.949Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:85da05017bd0db355044e99603d8225f150d143f47fa3a1afbcc0751627a0469\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129-plan-5\",\"receiptStateHash\":\"sha256:47a9a6a4cb3860579692287e43eeed151c72773399d03ffdbebfb18a87982eca\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:53:56.957Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:53:57.437Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:53:57.929Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:55:24.869Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

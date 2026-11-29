@@ -33,6 +33,7 @@ import {
 import { findTicket } from "./discovery.js";
 import { ESTADOS_ENTREGADOS } from "./dependencias.js";
 import { JOURNEY_ID_RE, altaDeJornada, readJourneys } from "./journeys.js";
+import { registrarConsumoDeOrquestador } from "./journey-usage.js";
 import {
   type WorktreeDeGit,
   esWorktreeDelTicket,
@@ -44,6 +45,7 @@ import { listLearnings } from "./learnings.js";
 import { type AuthorizedProject } from "./project-resolution.js";
 import { featurePorTicket } from "./provenance.js";
 import { scanSecrets } from "./secrets.js";
+import { type SessionTranscript, usageFromTranscript } from "./transcript-usage.js";
 
 /** Un worktree de git, leído como lo da `listarWorktreesDeGit`; inyectable para probar. */
 export type LectorDeWorktrees = (raiz: string) => {
@@ -482,4 +484,88 @@ export function leerRelevo(request: {
     .map((id) => ({ id, estado: estadoDe(project, id) ?? "sin-ticket" }))
     .filter((t) => t.estado !== "closed");
   return { haySiguiente: true, texto: renderBriefDelTramo(guardado, vivos) };
+}
+
+/** El último `timestamp` de la transcripción: hace que escribir dos veces el mismo tramo sea el mismo hecho. */
+function ultimaMarca(contenido: string): string | null {
+  let marca: string | null = null;
+  for (const linea of contenido.split("\n")) {
+    if (linea.trim() === "") continue;
+    try {
+      const t = (JSON.parse(linea) as { timestamp?: unknown }).timestamp;
+      if (typeof t === "string" && !Number.isNaN(Date.parse(t))) marca = t;
+    } catch {
+      // Una línea cortada no cuenta.
+    }
+  }
+  return marca;
+}
+
+/**
+ * Registra el consumo de la sesión orquestadora al cerrar el tramo (R-CONS-001): un evento en
+ * `consumo.jsonl` con los números de su transcripción, o `manual:` sin números si no hay archivo.
+ * El evento es append-only: con otros números para el mismo tramo y sesión no se anexa y se avisa.
+ * Va fuera del candado de `escribirRelevo`, que no es reentrante.
+ */
+export function registrarConsumoDelTramo(request: {
+  readonly project: AuthorizedProject;
+  readonly journeyId: string;
+  readonly tramo: number;
+  readonly transcripcion: SessionTranscript;
+  readonly ahora?: () => Date;
+}): {
+  readonly appended: boolean;
+  readonly aviso: string | null;
+  readonly event: { readonly input: number | null; readonly output: number | null } | null;
+} {
+  const { project, journeyId, tramo, transcripcion } = request;
+  const ahora = (request.ahora?.() ?? new Date()).toISOString();
+  let entrada: Parameters<typeof registrarConsumoDeOrquestador>[1];
+  if (transcripcion.path === null) {
+    entrada = {
+      journeyId,
+      tramo,
+      sessionReference: transcripcion.sessionId,
+      model: null,
+      input: null,
+      output: null,
+      cacheRead: null,
+      cacheWrite: null,
+      source: `manual: ${transcripcion.motivo ?? "sin transcripción"}`,
+      occurredAt: ahora,
+    };
+  } else {
+    const contenido = readFileSync(transcripcion.path, "utf8");
+    const uso = usageFromTranscript(contenido);
+    entrada = {
+      journeyId,
+      tramo,
+      sessionReference: transcripcion.sessionId,
+      model: uso.mainModel,
+      input: uso.total.input,
+      output: uso.total.output,
+      cacheRead: uso.total.cacheRead,
+      cacheWrite: uso.total.cacheWrite,
+      source: transcripcion.path,
+      occurredAt: ultimaMarca(contenido) ?? ahora,
+    };
+  }
+  try {
+    const r = registrarConsumoDeOrquestador(project, entrada);
+    return { appended: r.appended, aviso: null, event: r.event };
+  } catch (caught) {
+    if (
+      caught instanceof TicketError &&
+      caught.message.includes("ya existe con contenido distinto")
+    ) {
+      return {
+        appended: false,
+        aviso:
+          `El tramo ${tramo} de ${journeyId} ya tiene su medición con otros números: ` +
+          "el consumo es append-only y no se reescribe; no se anexó nada.",
+        event: null,
+      };
+    }
+    throw caught;
+  }
 }

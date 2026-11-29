@@ -288,13 +288,18 @@ Comandos:
   journey plan --project <id> (--feature <slug> | --tickets <a,b,c>) [--max <n>] [--to <destino>]
                             Arma la jornada del día en el registro de jornadas y envía el
                             plan por Telegram. No despacha ni reserva capacidad.
-  journey plan --project <id> --feature <slug> --tramos [--max-tickets <n>] [--max-olas <n>] [--max-tokens <n>]
+  journey plan --project <id> --feature <slug> --tramos [--max-tickets <n>] [--max-olas <n>] [--max-tokens <n>] [--json] [--journey <JOR>]
                             Vista previa: parte la feature en tramos dentro del presupuesto
-                            (12 tickets, 3 olas, 350000 tokens por defecto). No escribe nada.
-  journey relevo --journey <id> (--escribir [--tramo <n>] | --leer) [--project <id>]
+                            (12 tickets, 3 olas, 350000 tokens por defecto) y estima duración y costo
+                            con fases.jsonl. --json imprime el plan en JSON; --journey <JOR>
+                            lo guarda en .valmen/journeys/<JOR>/tramos.json. Sin --journey no
+                            escribe nada.
+  journey relevo --journey <id> (--escribir [--tramo <n>] [--transcript <ruta> | --session-id <id>] | --leer) [--project <id>]
                             --escribir deja el estado del tramo en .valmen/journeys/<id>/tramo-<n>.json
                             y .md (reescribe el mismo tramo); --leer arma el brief del tramo
                             siguiente con el último tramo escrito. Una jornada de dos features falla.
+                            --transcript/--session-id (solo con --escribir) registran el consumo de la
+                            sesión orquestadora del tramo en consumo.jsonl; sin transcripción, queda manual.
   journey advance --project <id> --fase preparacion [--journey <id>] [--to <destino>]
                             Prepara a mano los planes de la jornada (intake hasta planned, sin aprobar
                             nada). Sin fase y con --fase ejecucion está RETIRADO: no hace nada; la
@@ -2210,49 +2215,49 @@ export async function run(argv: readonly string[]): Promise<number> {
           : rest[0] === "relevo"
             ? journeyRelevoCommand(options.flags, { root: resolvePaths(options).root })
             : rest[0] === "advance"
-            ? await journeyAdvanceCommand(options.flags)
-            : rest[0] === "next"
-              ? journeyNextCommand(options.flags, { root: resolvePaths(options).root })
-              : rest[0] === "brief"
-                ? journeyBriefCommand(options.flags, { root: resolvePaths(options).root })
-                : rest[0] === "handoff"
-                  ? journeyHandoffCommand(options.flags, {
-                      root: resolvePaths(options).root,
-                    })
-                  : rest[0] === "tests-guide"
-                    ? journeyTestsGuideCommand(options.flags, {
+              ? await journeyAdvanceCommand(options.flags)
+              : rest[0] === "next"
+                ? journeyNextCommand(options.flags, { root: resolvePaths(options).root })
+                : rest[0] === "brief"
+                  ? journeyBriefCommand(options.flags, { root: resolvePaths(options).root })
+                  : rest[0] === "handoff"
+                    ? journeyHandoffCommand(options.flags, {
                         root: resolvePaths(options).root,
                       })
-                    : rest[0] === "tests-result"
-                      ? journeyTestsResultCommand(options.flags, {
+                    : rest[0] === "tests-guide"
+                      ? journeyTestsGuideCommand(options.flags, {
                           root: resolvePaths(options).root,
                         })
-                      : rest[0] === "report"
-                        ? journeyReportCommand(options.flags, {
+                      : rest[0] === "tests-result"
+                        ? journeyTestsResultCommand(options.flags, {
                             root: resolvePaths(options).root,
                           })
-                        : rest[0] === "install-trigger"
-                          ? journeyInstallTriggerCommand(options.flags)
-                          : rest[0] === "notify-plans"
-                            ? journeyNotifyPlansCommand(options.flags)
-                            : rest[0] === "approve-eligible"
-                              ? journeyApproveEligibleCommand(options.flags, {
-                                  root: resolvePaths(options).root,
-                                })
-                              : rest[0] === "clear-stop"
-                                ? journeyClearStopCommand(options.flags)
-                                : rest[0] === "worktree"
-                                  ? journeyWorktreeCommand(
-                                      resolvePaths(options),
-                                      rest.slice(1),
-                                      options.flags,
-                                    )
-                                  : {
-                                      stdout: "",
-                                      stderr:
-                                        "journey admite: plan, relevo, advance (solo --fase preparacion), next, brief, handoff, tests-guide, tests-result, report, notify-plans, approve-eligible, clear-stop, worktree e install-trigger (retirado).\n",
-                                      exitCode: EXIT_SCHEMA,
-                                    };
+                        : rest[0] === "report"
+                          ? journeyReportCommand(options.flags, {
+                              root: resolvePaths(options).root,
+                            })
+                          : rest[0] === "install-trigger"
+                            ? journeyInstallTriggerCommand(options.flags)
+                            : rest[0] === "notify-plans"
+                              ? journeyNotifyPlansCommand(options.flags)
+                              : rest[0] === "approve-eligible"
+                                ? journeyApproveEligibleCommand(options.flags, {
+                                    root: resolvePaths(options).root,
+                                  })
+                                : rest[0] === "clear-stop"
+                                  ? journeyClearStopCommand(options.flags)
+                                  : rest[0] === "worktree"
+                                    ? journeyWorktreeCommand(
+                                        resolvePaths(options),
+                                        rest.slice(1),
+                                        options.flags,
+                                      )
+                                    : {
+                                        stdout: "",
+                                        stderr:
+                                          "journey admite: plan, relevo, advance (solo --fase preparacion), next, brief, handoff, tests-guide, tests-result, report, notify-plans, approve-eligible, clear-stop, worktree e install-trigger (retirado).\n",
+                                        exitCode: EXIT_SCHEMA,
+                                      };
     } else if (command === "review-agent") {
       result = await reviewAgentCommand(resolvePaths(options), options.flags);
     } else if (command === "qa-shadow") {

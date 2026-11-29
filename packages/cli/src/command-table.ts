@@ -366,7 +366,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
         booleanas: ["--tramos"],
       },
       relevo: {
-        conValor: ["--journey", "--project", "--tramo"],
+        conValor: ["--journey", "--project", "--tramo", "--transcript", "--session-id"],
         booleanas: ["--escribir", "--leer"],
       },
       advance: { conValor: ["--project", "--fase", "--journey", "--to"] },

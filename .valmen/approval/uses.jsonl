@@ -78,7 +78,12 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-PLAN-TRAMOS-PARTICION-20261129","stage":"plan","usedAt":"2026-11-29T15:59:32.797Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-RELEVO-TRAMO-20261129","stage":"analysis","usedAt":"2026-11-29T16:10:36.728Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-RELEVO-TRAMO-20261129","stage":"plan","usedAt":"2026-11-29T16:24:49.242Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129","stage":"plan","usedAt":"2026-11-29T16:51:46.479Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-PLAN-TRAMOS-CALIBRACION-20261129","stage":"plan","usedAt":"2026-11-29T17:03:36.840Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129","stage":"plan","usedAt":"2026-11-29T16:24:47.799Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129","stage":"plan","usedAt":"2026-11-29T16:33:40.395Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129","stage":"analysis","usedAt":"2026-11-29T16:52:27.716Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-LIMPIEZA-WORKTREES-RELEVO-CIERRE-20261129","stage":"plan","usedAt":"2026-11-29T17:04:42.421Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-RELEVO-TRAMO-20261129","stage":"plan","usedAt":"2026-11-29T16:51:45.381Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-WORKTREE-RETIRO-INTEGRADO-20261129","stage":"plan","usedAt":"2026-11-29T16:51:45.949Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CONSUMO-ORQUESTADOR-TRAMO-20261129","stage":"plan","usedAt":"2026-11-29T16:52:11.410Z"}

@@ -253,7 +253,7 @@ describe("--escribir deja el estado del tramo (R-RELEVO-001)", () => {
       ["Entregados", idDe(2)],
       ["Bloqueados", idDe(3)],
       ["Pendientes", idDe(4)],
-    ]) {
+    ] as const) {
       expect(apartado(texto, nombre)).toContain(id);
     }
   });
@@ -404,8 +404,8 @@ describe("--leer arma el brief del tramo siguiente (R-RELEVO-003)", () => {
 
 describe("una jornada con tickets de dos features (D-005, D-006)", () => {
   it.each([
-    ["--escribir", { escribir: true }],
-    ["--leer", { leer: true }],
+    ["--escribir", { escribir: true } as const],
+    ["--leer", { leer: true } as const],
   ])("C14: %s sale con 6 nombrando las dos features y sus tickets, sin escribir tramos", (_b, flags) => {
     const r = relevo({ journey: JOR_MIXTA, ...flags }, gitFalso);
     expect(r.exitCode).toBe(EXIT_AMBIGUOUS);

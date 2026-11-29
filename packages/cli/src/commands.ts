@@ -119,9 +119,12 @@ import {
   leerAutorizaciones,
   revocarAutorizacion,
   armarJornada,
+  guardarPlanDeTramos,
   planDeTramosDeFeature,
   type OpcionesDelRelevo,
   escribirRelevo,
+  registrarConsumoDelTramo,
+  resolveSessionTranscript,
   leerRelevo,
   topeDeLaOla,
   aprobarPlanesElegiblesDeJornada,
@@ -4592,13 +4595,25 @@ export function journeyPlanCommand(
       ] as const) {
         const crudo = flags[bandera];
         if (crudo === undefined) continue;
-        const numero = typeof crudo === "string" && /^\d+$/.test(crudo) ? Number(crudo) : NaN;
+        const numero =
+          typeof crudo === "string" && /^\d+$/.test(crudo) ? Number(crudo) : NaN;
         if (!Number.isSafeInteger(numero) || numero < 1)
           return error(`--${bandera} debe ser un entero positivo.`, EXIT_SCHEMA);
         topes[clave] = numero;
       }
-      const { tope: concurrencia } = topeDeLaOla({ root: project.root, memoriaTotal: totalmem() });
-      return ok(planDeTramosDeFeature(project, slug, { topes, concurrencia }).texto);
+      const { tope: concurrencia } = topeDeLaOla({
+        root: project.root,
+        memoriaTotal: totalmem(),
+      });
+      const plan = planDeTramosDeFeature(project, slug, { topes, concurrencia });
+      const jornada = texto("journey");
+      if (jornada !== undefined) guardarPlanDeTramos(project, jornada, plan.json);
+      if (flags["json"] !== undefined) return ok(`${JSON.stringify(plan.json, null, 2)}\n`);
+      return ok(
+        jornada === undefined
+          ? plan.texto
+          : `${plan.texto}Plan guardado en .valmen/journeys/${jornada}/tramos.json.\n`,
+      );
     }
     const destino = texto("to") ?? "";
     const tickets = texto("tickets");
@@ -4664,11 +4679,15 @@ export function journeyRelevoCommand(
   opciones: OpcionesDelRelevo & { readonly home?: string; readonly root?: string } = {},
 ): CommandResult {
   const jornada = typeof flags["journey"] === "string" ? flags["journey"] : undefined;
-  if (jornada === undefined) return error("journey relevo requiere --journey <id>.", EXIT_SCHEMA);
+  if (jornada === undefined)
+    return error("journey relevo requiere --journey <id>.", EXIT_SCHEMA);
   const escribir = flags["escribir"] === true;
   const leer = flags["leer"] === true;
   if (escribir === leer)
-    return error("journey relevo requiere exactamente una de --escribir o --leer.", EXIT_SCHEMA);
+    return error(
+      "journey relevo requiere exactamente una de --escribir o --leer.",
+      EXIT_SCHEMA,
+    );
   let tramo: number | undefined;
   if (flags["tramo"] !== undefined) {
     const crudo = flags["tramo"];
@@ -4676,24 +4695,66 @@ export function journeyRelevoCommand(
     if (!Number.isSafeInteger(tramo) || tramo < 1)
       return error("--tramo debe ser un entero positivo.", EXIT_SCHEMA);
     if (leer)
-      return error("--tramo solo va con --escribir: --leer toma el último tramo escrito.", EXIT_SCHEMA);
+      return error(
+        "--tramo solo va con --escribir: --leer toma el último tramo escrito.",
+        EXIT_SCHEMA,
+      );
+  }
+  const transcript = typeof flags["transcript"] === "string" ? flags["transcript"] : undefined;
+  const sessionId = typeof flags["session-id"] === "string" ? flags["session-id"] : undefined;
+  if (flags["transcript"] === true || flags["session-id"] === true)
+    return error("--transcript y --session-id llevan un valor.", EXIT_SCHEMA);
+  if (transcript !== undefined || sessionId !== undefined) {
+    if (leer)
+      return error(
+        "--transcript y --session-id solo van con --escribir: registran el consumo del tramo que se escribe.",
+        EXIT_SCHEMA,
+      );
+    if (transcript !== undefined && sessionId !== undefined)
+      return error("Indica la sesión con --transcript o con --session-id, no con las dos.", EXIT_SCHEMA);
   }
   try {
     const project = proyectoDeLaOla(flags, opciones);
     if (leer) {
-      const brief = withAccessMode("ask", () => leerRelevo({ project, journeyId: jornada }));
+      const brief = withAccessMode("ask", () =>
+        leerRelevo({ project, journeyId: jornada }),
+      );
       return ok(brief.texto);
     }
+    // La transcripción se resuelve antes de escribir: un error aquí no deja nada a medias.
+    const sesion =
+      transcript === undefined && sessionId === undefined
+        ? null
+        : resolveSessionTranscript({ transcript, sessionId, home: opciones.home });
     const r = escribirRelevo({
       project,
       journeyId: jornada,
       ...(tramo === undefined ? {} : { tramo }),
       ...(opciones.git === undefined ? {} : { git: opciones.git }),
       ...(opciones.topes === undefined ? {} : { topes: opciones.topes }),
-      ...(opciones.concurrencia === undefined ? {} : { concurrencia: opciones.concurrencia }),
+      ...(opciones.concurrencia === undefined
+        ? {}
+        : { concurrencia: opciones.concurrencia }),
       ...(opciones.ahora === undefined ? {} : { ahora: opciones.ahora }),
     });
-    return ok(`Relevo del tramo ${r.tramo} escrito en ${r.json} y ${r.md}.\n`);
+    const base = `Relevo del tramo ${r.tramo} escrito en ${r.json} y ${r.md}.\n`;
+    if (sesion === null) return ok(base);
+    const c = registrarConsumoDelTramo({
+      project,
+      journeyId: jornada,
+      tramo: r.tramo,
+      transcripcion: sesion,
+      ...(opciones.ahora === undefined ? {} : { ahora: opciones.ahora }),
+    });
+    const linea =
+      c.aviso !== null
+        ? `Aviso: ${c.aviso}\n`
+        : `Consumo del orquestador del tramo ${r.tramo}: ${
+            c.event?.input == null
+              ? "sin números (manual)"
+              : `${c.appended ? "registrado" : "ya registrado"} (${sesion.sessionId})`
+          }.\n`;
+    return ok(`${base}${linea}`);
   } catch (caught) {
     const failure = toFailure(caught);
     return error(failure.message, failure.exitCode);
