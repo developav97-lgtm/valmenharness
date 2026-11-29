@@ -71,7 +71,7 @@ function invocaciones(): string[] {
   return readFileSync(join(lab, "invocaciones.log"), "utf8").trim().split("\n");
 }
 
-function valores(r: ReturnType<typeof evaluateWithCommands>): (number | null)[] {
+function valores(r: ReturnType<typeof evaluateWithCommands>): (number | null | undefined)[] {
   return r.answers.map((a) => (a.kind === "noul" ? a.value : null));
 }
 

@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { pendientesDeAvisar } from "../packages/cli/src/hermes.js";
 import { qaPolicyCloseCommand } from "../packages/cli/src/commands.js";
@@ -327,6 +327,7 @@ describe("la atribución no se puede falsificar", () => {
   it("una sesión desatendida puede cerrar por política, pero qa-close sigue rechazándola", () => {
     preparar();
     process.env["VALMEN_UNATTENDED"] = "1";
+    vi.useFakeTimers({ toFake: ["Date"], now: AHORA });
     try {
       expect(() =>
         qaClose({
@@ -338,6 +339,7 @@ describe("la atribución no se puede falsificar", () => {
       ).toThrow(/desatendida/);
       expect(qaPolicyCloseCommand(paths(), { id: ID }).exitCode).toBe(0);
     } finally {
+      vi.useRealTimers();
       delete process.env["VALMEN_UNATTENDED"];
     }
     expect(estado()).toBe("qa_approved");

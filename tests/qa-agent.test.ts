@@ -16,7 +16,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { qaAgentCommand } from "../packages/cli/src/commands.js";
 import {
@@ -339,7 +339,13 @@ describe("el comando", () => {
     autorizar();
     const ticketMd = join(root, "tickets", "2026", ID, "ticket.md");
     const antes = readFileSync(ticketMd, "utf8");
-    const r = qaAgentCommand(paths(), { id: ID, base, delivered });
+    vi.useFakeTimers({ toFake: ["Date"], now: AHORA });
+    let r: ReturnType<typeof qaAgentCommand>;
+    try {
+      r = qaAgentCommand(paths(), { id: ID, base, delivered });
+    } finally {
+      vi.useRealTimers();
+    }
     expect(r.exitCode).toBe(0);
     expect(r.stdout).toContain("APRUEBA");
     expect(readFileSync(ticketMd, "utf8")).toBe(antes);
