@@ -261,6 +261,8 @@ export function partirEnTramos(request: {
 export interface OpcionesDePlanDeTramos {
   readonly topes?: Partial<TopesDeTramo>;
   readonly concurrencia: number;
+  /** Deja los tickets cerrados en el plan para que el número de cada tramo no se corra (D-001). */
+  readonly incluirCerrados?: boolean;
 }
 
 /** Lo que `journey plan --tramos` muestra: el plan de la feature, sin escribir nada. */
@@ -278,7 +280,8 @@ export function planDeTramosDeFeature(
     let archivos: string[] = [];
     if (ubicado !== undefined) {
       const documento = parseTicket(ubicado.text);
-      if (documento.fields.workflow_status === "closed") continue;
+      if (documento.fields.workflow_status === "closed" && opciones.incluirCerrados !== true)
+        continue;
       archivos = declaredFunctionalFiles(documento, ubicado.absolutePath, project.root);
     }
     entradas.push({

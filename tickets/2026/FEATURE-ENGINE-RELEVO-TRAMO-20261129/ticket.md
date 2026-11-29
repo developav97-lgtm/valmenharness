@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-RELEVO-TRAMO-20261129
 title: journey relevo escribe el estado del tramo y lee el brief del siguiente
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -105,37 +105,37 @@ Sin síntoma de defecto: es una capacidad nueva de la feature orquestacion-tramo
 
 ## Criterios de aceptación
 
-- [ ] C1. R-RELEVO-001: `journey relevo --escribir` deja en `tramo-<N>.json` cada ticket de la jornada en su grupo: «cerrados, en awaiting_user_tests, bloqueados, pendientes»
+- [x] C1. R-RELEVO-001: `journey relevo --escribir` deja en `tramo-<N>.json` cada ticket de la jornada en su grupo: «cerrados, en awaiting_user_tests, bloqueados, pendientes»
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C2. R-RELEVO-001: el resumen `tramo-<N>.md` lista los mismos grupos de tickets que el JSON
+- [x] C2. R-RELEVO-001: el resumen `tramo-<N>.md` lista los mismos grupos de tickets que el JSON
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C3. R-RELEVO-001: el JSON trae cada worktree vivo de un ticket de la jornada con «ruta, rama»
+- [x] C3. R-RELEVO-001: el JSON trae cada worktree vivo de un ticket de la jornada con «ruta, rama»
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C4. R-RELEVO-001: el JSON trae las decisiones del PO con su frase literal, leída de la delegación
+- [x] C4. R-RELEVO-001: el JSON trae las decisiones del PO con su frase literal, leída de la delegación
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C5. R-RELEVO-001: el JSON trae las decisiones del agente registradas dentro de la ventana del tramo (D-003)
+- [x] C5. R-RELEVO-001: el JSON trae las decisiones del agente registradas dentro de la ventana del tramo (D-003)
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C6. R-RELEVO-001: el JSON trae las lecciones `AP-…` guardadas dentro de la ventana del tramo (D-003)
+- [x] C6. R-RELEVO-001: el JSON trae las lecciones `AP-…` guardadas dentro de la ventana del tramo (D-003)
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C7. R-RELEVO-001: el JSON trae los pendientes del PO definidos en D-004
+- [x] C7. R-RELEVO-001: el JSON trae los pendientes del PO definidos en D-004
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C8. R-RELEVO-002: una segunda escritura del mismo tramo deja en el md solo el estado nuevo, sin apéndices por fecha
+- [x] C8. R-RELEVO-002: una segunda escritura del mismo tramo deja en el md solo el estado nuevo, sin apéndices por fecha
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C9. R-RELEVO-002: sin `--tramo`, `--escribir` reescribe el tramo que elige D-002
+- [x] C9. R-RELEVO-002: sin `--tramo`, `--escribir` reescribe el tramo que elige D-002
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C10. R-RELEVO-003: `journey relevo --leer` con el tramo 1 escrito y un plan de 4 tramos devuelve el brief del tramo 2 con sus tickets (D-001)
+- [x] C10. R-RELEVO-003: `journey relevo --leer` con el tramo 1 escrito y un plan de 4 tramos devuelve el brief del tramo 2 con sus tickets (D-001)
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C11. R-RELEVO-003: el brief trae lo heredado del tramo anterior: «pendientes del PO, worktrees vivos, lecciones»
+- [x] C11. R-RELEVO-003: el brief trae lo heredado del tramo anterior: «pendientes del PO, worktrees vivos, lecciones»
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C12. R-RELEVO-003: el brief trae los comandos con que arranca el tramo siguiente
+- [x] C12. R-RELEVO-003: el brief trae los comandos con que arranca el tramo siguiente
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C13. R-RELEVO-003: sin tramo siguiente, `--leer` sale con 0 diciendo que no hay tramo siguiente
+- [x] C13. R-RELEVO-003: sin tramo siguiente, `--leer` sale con 0 diciendo que no hay tramo siguiente
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C14. `journey relevo --escribir` y `--leer` sobre una jornada con tickets de dos features salen con código 6 nombrando las dos features y sus tickets, sin escribir `tramo-*.json` (D-005, D-006)
+- [x] C14. `journey relevo --escribir` y `--leer` sobre una jornada con tickets de dos features salen con código 6 nombrando las dos features y sus tickets, sin escribir `tramo-*.json` (D-005, D-006)
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C15. `--leer` sin ningún tramo escrito falla pidiendo correr antes `--escribir`
+- [x] C15. `--leer` sin ningún tramo escrito falla pidiendo correr antes `--escribir`
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C16. Regresión: `journey plan --tramos` mantiene su salida actual sin la opción de incluir cerrados
+- [x] C16. Regresión: `journey plan --tramos` mantiene su salida actual sin la opción de incluir cerrados
       <!-- test: npx vitest run tests/journey-tramos.test.ts -->
 
 ## Puntos
@@ -146,11 +146,21 @@ Sin síntoma de defecto: es una capacidad nueva de la feature orquestacion-tramo
 
 ## Implementación
 
-Pendiente.
+Modo: harness completo. Prueba primero: `tests/journey-relevo.test.ts` (24 casos) se vio en rojo antes de implementar.
+
+- `packages/engine/src/journey-tramos.ts`: `OpcionesDePlanDeTramos.incluirCerrados` (por defecto `false`); la salida de `journey plan --tramos` no cambia (C16).
+- `packages/engine/src/journey-relevo.ts` (nuevo, exportado en `index.ts`): `featureDeLaJornada` (único sitio del error de D-005/D-006, código 6), `estadoDelTramo`, `renderResumenDelTramo`, `escribirRelevo` (bajo `MutationLock`, `atomicWrite`, `scanSecrets`), `leerRelevo` y `renderBriefDelTramo`.
+- CLI: `relevo` en `command-table.ts`, `journeyRelevoCommand` en `commands.ts`, despacho y ayuda en `main.ts`.
+- Decisiones aplicadas tal como están en el plan (D-001 a D-006). Sin pruebas existentes modificadas ni en rojo.
+- Prueba funcional sobre el registro real no corrida: el binding del proyecto apunta al checkout principal y `--escribir` escribiría ahí; la cubren las pruebas con un proyecto de prueba.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del repositorio (el worktree o el checkout con la rama integrada).
+- Comandos: `npx vitest run tests/journey-relevo.test.ts` y `npx vitest run tests/journey-tramos.test.ts`.
+- Resultado esperado: 24 y 18 pruebas en verde (C1–C15 y C16).
+- Validación manual: sobre un proyecto con una jornada de una feature, `node packages/cli/dist/main.js journey relevo --journey <JOR> --escribir` crea `.valmen/journeys/<JOR>/tramo-<N>.json` y `.md`; `--leer` imprime el brief del tramo siguiente; una jornada con tickets de dos features sale con código 6.
+- Ambiente: Node 24, `npm run build` hecho para usar el CLI de `dist`.
 
 ## QA
 
@@ -315,6 +325,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:25:08.439Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:32:32.997Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
