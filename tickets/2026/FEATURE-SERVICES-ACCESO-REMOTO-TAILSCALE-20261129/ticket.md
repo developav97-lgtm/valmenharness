@@ -4,7 +4,7 @@ id: FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129
 title: Opción Acceso remoto en ValmenServices sobre la IP de Tailscale
 type: FEATURE
 module: SERVICES
-workflow_status: planned
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -105,9 +105,9 @@ Ninguno.
       <!-- verify: manual -->
 - [ ] C7: con Tailscale apagado y la elección guardada como activa, el servicio arranca en 127.0.0.1 sin escuchar en ninguna otra interfaz según `lsof` (R-REM-002)
       <!-- verify: manual -->
-- [ ] C8: el script `chk.swift` rechaza como anfitrión toda dirección fuera de 100.64.0.0/10 (R-REM-002)
+- [x] C8: el script `chk.swift` rechaza como anfitrión toda dirección fuera de 100.64.0.0/10 (R-REM-002)
       <!-- verify: manual -->
-- [ ] C9: un `services.json` anterior, sin el campo `remoteAccess`, se lee sin perder ningún servicio
+- [x] C9: un `services.json` anterior, sin el campo `remoteAccess`, se lee sin perder ningún servicio
       <!-- verify: manual -->
 - [ ] C10: `xcodebuild build` del proyecto termina en BUILD SUCCEEDED
       <!-- verify: manual -->
@@ -120,11 +120,32 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho en `/Users/juanandrade/Desktop/ValMenTech/00-Operacion/valmen-services/app/Sources` (sin git; respaldo previo en el scratchpad de la sesión, `Sources.antes-remoto` y `services.json.antes-remoto`). No se creó ningún archivo `.swift` ni se tocó el `pbxproj`.
+
+- `Models.swift`: `Service.remoteAccess: Bool?` (opcional, lee los `services.json` anteriores), `supportsRemoteAccess` (ejecutable `valmen`, trae `serve` y no trae `--host`: solo los dos servicios de Mission Control), `url(host:)` (cambia solo el host y solo si pasa `esIPv4`), `ServiceRuntime.host`, y `enum Tailscale` con `esIPv4` (cuatro octetos decimales, 100 y 64–127), `insertHost` (inserta `--host <ip>` tras `serve`) e `ipActual` (`tailscale ip -4` con ruta absoluta y tiempo máximo de 2 s; cualquier fallo es nil).
+- `ServiceManager.swift`: `tailscaleIP` refrescada fuera del hilo principal cada 10 s y al abrir el menú; `setRemoteAccess` (guarda y reinicia si el servicio corre; con Tailscale caído no activa nada); `start` arma `--host <ip>` solo si la elección está activa, el servicio lo soporta y la IP se revalida en ese momento, si no arranca con el comando tal cual en 127.0.0.1 y deja el aviso; `checkHealth`, `openURL` y la adopción de procesos vivos (`adoptHost`, lee `--host` de `ps` y solo lo acepta si es `esIPv4`) usan `url(host:)`. El `command` guardado no se reescribe y no existe ningún camino con `0.0.0.0`. El manejo del token no se tocó.
+- `MenuViews.swift`: interruptor «Acceso remoto» en el menú contextual (deshabilitado con «Tailscale no está conectado») y etiqueta «REMOTO <ip>» en la fila. `WebPanel.swift`: pie «<ip> · REMOTO (Tailscale)» o «127.0.0.1 · SOLO LOCAL», URL de cabecera y navegador embebido con `url(host:)`, e interruptor junto a «Abrir en el navegador».
+- Hallazgo: esta máquina no tiene Xcode (solo Command Line Tools), así que `xcodebuild build` no corre (`xcode-select: error: tool 'xcodebuild' requires Xcode`). Sustituto honesto: `swiftc -typecheck` sobre los seis archivos da los mismos 68 errores antes y después del cambio, todos en `SettingsView` (`MenuViews.swift:209-259`) por el plugin de macros `SwiftUIMacros` ausente en las Command Line Tools; ninguno en código nuevo. C10 queda sin verificar.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Ambiente: macOS con Tailscale instalado (`/usr/local/bin/tailscale`), Xcode completo para compilar, y `~/.local/bin/valmen` con los dos servicios de Mission Control (puertos 4174 y 4175). `tailscale down`/`up` lo hace el PO.
+
+Automáticas (ya corridas por el agente, directorio `<scratchpad>/chk`):
+- `swiftc -parse-as-library /Users/juanandrade/Desktop/ValMenTech/00-Operacion/valmen-services/app/Sources/Models.swift chk.swift -o chk && ./chk` — esperado `OK: todo verde`. Observado en rojo antes de implementar (`cannot find 'Tailscale' in scope`) y en verde después. Cubre `esIPv4` (3 válidas, 12 rechazadas), `url(host:)`, `supportsRemoteAccess`, `insertHost` y la lectura de un `services.json` sin `remoteAccess` (C8, C9 en su parte de decisión).
+- Lectura del `services.json` real de respaldo con `Service` nuevo: 5 de 5 servicios, ninguno con `remoteAccess`, solo «Harness Saiopen» y «Mission Control Harness» soportan acceso remoto (C9).
+- `./ip` (llama `Tailscale.ipActual()`) devolvió `100.87.144.45` con Tailscale conectado.
+
+Del responsable, tras compilar y abrir la app en Xcode (`ValmenServices.xcodeproj`, esquema `ValmenServices`):
+1. Compilar: `xcodebuild -project ValmenServices.xcodeproj -scheme ValmenServices -configuration Debug build` en `/Users/juanandrade/Desktop/ValMenTech/00-Operacion/valmen-services/app` — esperado `BUILD SUCCEEDED` (C10).
+2. Con Tailscale conectado, clic derecho en «Mission Control Harness» muestra el interruptor «Acceso remoto»; en «Angular SaiOpen» y «Hermes» no aparece (C1).
+3. Activarlo con el servicio iniciado: se reinicia; `ps -ax | grep "serve --host"` muestra `--host 100.87.144.45` (C2); el panel muestra `http://100.87.144.45:4175/` y «100.87.144.45 · REMOTO (Tailscale)» (C3); `lsof -nP -iTCP:4175 -sTCP:LISTEN` muestra la IP de Tailscale y no `*` (C2).
+4. Desactivarlo: `lsof -nP -iTCP:4175 -sTCP:LISTEN` muestra `127.0.0.1` (C4).
+5. Activarlo, salir de la app y volver a abrirla: el interruptor sigue activo y el servicio adopta el proceso con la IP (C5).
+6. `tailscale down`: el interruptor aparece deshabilitado con «Tailscale no está conectado» (C6, esperar hasta 10 s o reabrir el menú).
+7. Con la elección guardada como activa y Tailscale apagado, iniciar el servicio: arranca en `127.0.0.1` y `lsof` no muestra otra interfaz (C7).
+8. Copiar el `services.json` de respaldo anterior a `~/Library/Application Support/ValmenServices/` y abrir la app: están todos los servicios (C9).
+Rollback: restaurar `Sources` desde la copia previa y recompilar.
 
 ## QA
 
@@ -199,6 +220,42 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:c0a8bcf356dde30952da3e28a53cd9a0513ee278630520780c31be7e06fcd8ef\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129-plan-2\",\"receiptStateHash\":\"sha256:86e3b986180e5c936520f74918a2b1d128b207b4d8eeee97d79cb9dfa35f6d60\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:30:33.732Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:c0a8bcf356dde30952da3e28a53cd9a0513ee278630520780c31be7e06fcd8ef."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:30:33.732Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:30:34.477Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:34:16.664Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
