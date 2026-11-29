@@ -4,7 +4,7 @@ id: BUGFIX-CLI-ROJOS-PREEXISTENTES-SUITE-20261129
 title: Rojos preexistentes de la suite y de tsc -b
 type: BUGFIX
 module: CLI
-workflow_status: intake
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -35,52 +35,54 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: dos pruebas de vitest en rojo (`tests/qa-agent.test.ts:336` y `tests/qa-por-politica.test.ts:327`) y tres errores de `npx tsc -b` en pruebas (`tests/comando-unico-ngtest.test.ts:75`, `tests/gate-reuso-arbol.test.ts:152`, `tests/verificador-pantallas.test.ts:177`). Todo está en archivos de prueba: el código de producción se comporta como piden sus tickets.
+- Usuario o rol afectado: el orquestador y el PO, que no pueden anexar la evidencia x-suite de un sprint (add-evidence exige un ticket causante) mientras la suite y `tsc -b` no estén en verde.
+- Comportamiento actual: `npx vitest run tests/qa-agent.test.ts tests/qa-por-politica.test.ts` da 2 fallidas de 25 (exit 3 en lugar de 0), con y sin `CLAUDECODE`, `VALMEN_UNATTENDED` y `CLAUDE_CODE_ENTRYPOINT` en el entorno; `npx tsc -b` da TS2322, TS18048 y TS2322.
+- Comportamiento esperado: las 25 pruebas de esos dos archivos pasan sin depender de la fecha real, y `npx tsc -b` termina sin errores; ninguna aserción cambia.
 
 ## Diagnóstico
 
 - Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+  1. Rojos de vitest — bomba de tiempo en las pruebas, no un defecto del entorno ni del código. Las dos pruebas crean la autorización de QA con el reloj fijo `AHORA = 2026-10-06T08:00Z` (`tests/qa-agent.test.ts:31`, `tests/qa-por-politica.test.ts:31`) y `validDays: 30` (`tests/qa-agent.test.ts:99-111`, `tests/qa-por-politica.test.ts:127-139`), así que vence el 2026-11-05 (`packages/engine/src/qa-authorization.ts:220`). Pero los comandos que prueban no reciben reloj: `qaAgentCommand` llama a `correrQaAgent` sin `ahora` (`packages/cli/src/commands.ts:4318-4337`) y `qaPolicyCloseCommand` a `cerrarQaPorPolitica` sin `ahora` (`packages/cli/src/commands.ts:4294-4301`), y ambos toman `new Date()` (`packages/engine/src/qa-agent.ts:92`, `packages/engine/src/qa-policy-close.ts:41`). Desde el 2026-11-05 la autorización ya no está vigente con la fecha real (`packages/engine/src/qa-authorization.ts:293`): la salida capturada del comando es «NO APRUEBA ✗ no elegible (autorizacion): ninguna autorización vigente cubre el tipo BUGFIX y el módulo POS» y «El ticket ya no es elegible: autorizacion (…)», exit 3. Las pruebas se introdujeron en 793479cf (2026-10-06, SECURITY-ENGINE-COMPUERTA-QA-AGENT-20261005) y 794e31f3 (2026-10-07, SECURITY-ENGINE-QA-POR-POLITICA-20261005), cuando la fecha real caía dentro de los 30 días; por eso ya fallaban en 2f5eeab7. Comprobación: en copias temporales de los dos archivos, fijar solo `Date` en `AHORA` alrededor de la llamada al comando (`vi.useFakeTimers({ toFake: ["Date"], now: AHORA })`) deja 25 de 25 en verde, con las variables de Claude presentes en el entorno.
+  2. `tests/comando-unico-ngtest.test.ts:75` (TS2322): la función auxiliar `valores` declara `(number | null)[]` pero `PropositionAnswer.value` es opcional (`packages/gate/src/decide.ts:409`, así desde 67f978f7 del 2026-09-21); el error nació con la prueba en 1b0dc56c (2026-11-09, IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109).
+  3. `tests/gate-reuso-arbol.test.ts:152` (TS18048): `nuevo.notes.join` sobre `notes?: readonly string[]` (`packages/gate/src/receipt.ts:487`); nació con la prueba en 6b0b4dde (2026-11-09, FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109).
+  4. `tests/verificador-pantallas.test.ts:177` (TS2322): `const conRecibo = (): void => appendReceipt(...)` devuelve en expresión el `string` de `appendReceipt` (`packages/engine/src/receipts.ts:193-197`, que devuelve `string` desde antes de la prueba); nació con la prueba en cf861b7f (2026-11-13, FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113).
+  Los tres errores de tipos no se ven en vitest porque vitest no comprueba tipos; precedente con la misma forma: CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101 (`tickets/2026/CHORE-ENGINE-TIPOS-PRUEBAS-TYPECHECK-VERDE-20261101/ticket.md:49`), corregido sin tocar aserciones.
+- Hipótesis pendientes: ninguna; la hipótesis ambiental (CLAUDECODE, VALMEN_UNATTENDED, CLAUDE_CODE_ENTRYPOINT) quedó descartada: fallan igual con `env -u` y pasan con el reloj fijo aun con esas variables puestas.
+- Consumidores afectados: solo la suite (`npx vitest run`) y `npx tsc -b`; la evidencia x-suite de los sprints S1 y S3 de orquestacion-tramos. Ningún comando ni paquete de producción cambia.
+- Archivos y flujo investigados: `tests/qa-agent.test.ts`, `tests/qa-por-politica.test.ts`, `packages/cli/src/commands.ts:4294-4345`, `packages/engine/src/qa-agent.ts:92`, `packages/engine/src/qa-policy-close.ts:41`, `packages/engine/src/qa-authorization.ts:210-295`, `packages/gate/src/decide.ts:405-409`, `packages/gate/src/receipt.ts:487`, `packages/engine/src/receipts.ts:193`, `tsconfig.json` (strict, exactOptionalPropertyTypes); memoria consultada con `buscar_memoria` (sin aprendizaje previo sobre la bomba de tiempo).
+- Riesgos y compatibilidad: bajo; cambios solo en pruebas. Fijar el reloj con `toFake: ["Date"]` no congela temporizadores ni los procesos `git` que lanzan las pruebas. Alternativa descartada: añadir una bandera `--ahora` a los comandos, que amplía la superficie de producción para servir a una prueba.
+- Impactos de sync, migración, Docker o despliegue: ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente; lo decide la política por defecto del PO sobre el recibo del gate de plan (BUGFIX elegible, sin SECURITY ni impactos).
+- Modo de trabajo: harness completo, porque el ticket ya está registrado y lo pidió el PO; el cambio es chico y solo de pruebas.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. `tests/qa-agent.test.ts:336` («imprime el veredicto…»): importar `vi` de vitest (`:19`) y fijar solo `Date` en `AHORA` alrededor de `qaAgentCommand` (`:342`) con `vi.useFakeTimers({ toFake: ["Date"], now: AHORA })` y `vi.useRealTimers()` en un `finally`. Las aserciones `:343-345` no cambian. Es la corrección del reloj de la prueba (bomba de tiempo de 793479cf, SECURITY-ENGINE-COMPUERTA-QA-AGENT-20261005), no un cambio de comportamiento: se declara aquí por la regla de pruebas en rojo. (C1)
+  2. `tests/qa-por-politica.test.ts:327` («una sesión desatendida…»): importar `vi` (`:12`) y fijar `Date` en `AHORA` alrededor de `qaPolicyCloseCommand` (`:339`), restaurando el reloj en el `finally` existente (`:340`). Aserciones sin cambio; bomba de tiempo de 794e31f3 (SECURITY-ENGINE-QA-POR-POLITICA-20261005). (C2)
+  3. `tests/comando-unico-ngtest.test.ts:73`: el tipo de retorno de `valores` pasa a `(number | null | undefined)[]`, que es lo que devuelve el `map` sobre `PropositionAnswer.value?` (`packages/gate/src/decide.ts:409`); el valor en tiempo de ejecución y las aserciones no cambian. Error de tipos nacido en 1b0dc56c (IMPROVEMENT-GATE-COMANDOS-UNICOS-NGTEST-20261109). (C3, C4)
+  4. `tests/gate-reuso-arbol.test.ts:152`: `(nuevo.notes ?? []).join("\n")`; la aserción `toContain(origen.id)` sigue igual y sigue fallando si no hay notas. Error nacido en 6b0b4dde (FEATURE-GATE-REUSO-ARBOL-CODIGO-20261109). (C3, C4)
+  5. `tests/verificador-pantallas.test.ts:177`: `conRecibo` pasa a cuerpo de bloque `{ appendReceipt(PATHS(), ID, reciboVigente()); }`, descartando el `string` devuelto; mismo efecto. Error nacido en cf861b7f (FEATURE-ENGINE-VERIFICADOR-PANTALLAS-20261113). (C3, C4)
+  6. Correr `npx vitest run tests/qa-agent.test.ts tests/qa-por-politica.test.ts`, `npx vitest run tests/comando-unico-ngtest.test.ts tests/gate-reuso-arbol.test.ts tests/verificador-pantallas.test.ts` y `npx tsc -b`, y revisar con `git diff --stat` que solo cambian los cinco archivos de prueba. (C1, C2, C3, C4, C5)
+- Pruebas: no se agregan pruebas nuevas; las dos pruebas en rojo son la reproducción del defecto (rojo antes del arreglo, comprobado el 2026-11-29 con y sin las variables de Claude) y `npx tsc -b` es la de los tres errores de tipos. No se toca ningún comando, así que no hay prueba de regresión por comando.
+- Impactos declarados: ninguno; sin sincronización, migración ni contenedores.
+- Tamaño previsto: unas 20 líneas, todas de pruebas (0 de producción), 5 criterios.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit de implementación (`git revert <hash>`); solo toca cinco archivos de `tests/`.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ]
+- [ ] C1: la prueba «imprime el veredicto, sale con éxito si aprueba y no escribe en el ticket» de tests/qa-agent.test.ts pasa con la fecha real posterior al vencimiento de la autorización
+      <!-- test: npx vitest run tests/qa-agent.test.ts -->
+- [ ] C2: la prueba «una sesión desatendida puede cerrar por política, pero qa-close sigue rechazándola» de tests/qa-por-politica.test.ts pasa con la fecha real posterior al vencimiento de la autorización
+      <!-- test: npx vitest run tests/qa-por-politica.test.ts -->
+- [ ] C3: npx tsc -b termina sin errores de tipos
+      <!-- test: npx tsc -b -->
+- [ ] C4: las pruebas de los tres archivos corregidos por tipos siguen en verde
+      <!-- test: npx vitest run tests/comando-unico-ngtest.test.ts tests/gate-reuso-arbol.test.ts tests/verificador-pantallas.test.ts -->
+- [ ] C5: el diff de implementación solo toca los cinco archivos de tests/ nombrados en el plan, sin cambiar ninguna aserción
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -142,6 +144,24 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:32:38.789Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:34:18.067Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
