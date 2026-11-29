@@ -4,7 +4,7 @@ id: BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129
 title: El drift reconoce miembros de un objeto exportado y no bloquea por ellos
 type: BUGFIX
 module: GATE
-workflow_status: planned
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -57,7 +57,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: gate de plan con evaluador `cascade` (el plan toca código del motor y su veredicto cierra una transición); la aprobación la da la política por defecto del PO si el gate da APPROVE, o una persona si da REVIEW o BLOCK. Sin SECURITY ni despliegue.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por Juan David Andrade con valmen approve («Apruebo el plan (Recomendado)»); compuerta `plan` decidida y registrada en su recibo.
 - Pasos ordenados:
   1. Pruebas primero, en rojo, en `tests/drift.test.ts`: un `describe("miembros de un contenedor exportado")` con un laboratorio que copia la forma real de `packages/core/src/fs.ts` (`export class MutationLock` con `static run<T>(...)`), un `export const Cfg = { load(x) {}, nombre: 1 }` y un `export namespace Ns { export function hacer() {} }`; los casos de C1 a C3 deben fallar sin el arreglo. Los casos de C4 a C6 son de regresión y ya pasan. (C1, C2, C3, C4, C5, C6)
   2. En `packages/engine/src/drift.ts`, `declara` (línea 279): ampliar el patrón para aceptar parámetros de tipo entre el nombre y el paréntesis, `<[^>\n]*>\s*\(`, sin aceptar `<` suelto. (C1)
@@ -75,17 +75,17 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: R-QAC-006: una cita a un método genérico de una clase exportada (`MutationLock.run`) no produce hallazgo, y el recuento de hallazgos que usa `qa-eligibility` queda en cero
+- [x] C1: R-QAC-006: una cita a un método genérico de una clase exportada (`MutationLock.run`) no produce hallazgo, y el recuento de hallazgos que usa `qa-eligibility` queda en cero
       <!-- test: npx vitest run tests/drift.test.ts -t "método genérico" -->
-- [ ] C2: R-QAC-006: una cita a un miembro de un objeto exportado con `export const` no produce hallazgo
+- [x] C2: R-QAC-006: una cita a un miembro de un objeto exportado con `export const` no produce hallazgo
       <!-- test: npx vitest run tests/drift.test.ts -t "objeto exportado" -->
-- [ ] C3: R-QAC-006: una cita a un miembro de un espacio de nombres exportado no produce hallazgo
+- [x] C3: R-QAC-006: una cita a un miembro de un espacio de nombres exportado no produce hallazgo
       <!-- test: npx vitest run tests/drift.test.ts -t "espacio de nombres" -->
-- [ ] C4: una cita a un miembro que el objeto exportado no declara se sigue marcando como `miembro-ausente`
+- [x] C4: una cita a un miembro que el objeto exportado no declara se sigue marcando como `miembro-ausente`
       <!-- test: npx vitest run tests/drift.test.ts -t "miembro que el objeto no declara" -->
-- [ ] C5: una cita a una clase que no existe en ninguna parte se sigue marcando como `simbolo-ausente`
+- [x] C5: una cita a una clase que no existe en ninguna parte se sigue marcando como `simbolo-ausente`
       <!-- test: npx vitest run tests/drift.test.ts -t "no existe en ninguna parte" -->
-- [ ] C6: un nombre que solo aparece en un comentario sigue sin contar como declaración
+- [x] C6: un nombre que solo aparece en un comentario sigue sin contar como declaración
       <!-- test: npx vitest run tests/drift.test.ts -t "comentario no declara" -->
 
 ## Puntos
@@ -96,11 +96,18 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/drift.ts`, `declara`: el patrón acepta parámetros de tipo entre el nombre y el paréntesis (`run<T>(`), sin aceptar `<` suelto.
+- `packages/engine/src/drift.ts`, `indexar`: registra también como contenedor `export (declare)? (const|let|var|namespace|module|function) Nombre` con inicial mayúscula, en el mismo mapa de clases; `scanDrift` no cambia.
+- `tests/drift.test.ts`: `describe("miembros de un contenedor exportado")` con 4 casos (C1 a C4); C5 y C6 los cubren pruebas ya existentes, que no se tocaron. Se vieron en rojo antes del arreglo (4 fallos) y en verde después (17/17).
+- `drift --id` sobre este ticket: nada que avisar.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del repositorio (worktree del ticket). Ambiente: Node 24, `npm install` hecho.
+- `npx vitest run tests/drift.test.ts` — esperado: 17 pruebas en verde.
+- Por criterio: `npx vitest run tests/drift.test.ts -t "<texto>"` con los textos declarados en C1 a C6.
+- `npx tsc` sin errores; `node packages/cli/dist/main.js drift --id BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129` — esperado: nada que avisar.
+- Validaciones manuales: ninguna.
 
 ## QA
 
@@ -166,6 +173,60 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:38:28.473Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261129-BUGFIX-GATE-DRIFT-MIEMBRO-EXPORTADO-20261129-plan-2, canal cli, decidida 2026-11-29T19:38:28.472Z): por el PO Juan David Andrade (valmen approve): PO por AskUserQuestion 2026-11-29. Proposiciones en banda: criterio_04, criterio_05, criterio_06 (0.79). El revisor enrutado (sonnet) coincide con el productor y no podía decidir. — palabras del PO: «Apruebo el plan (Recomendado)»"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:38:28.752Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:ce410f8889d36edadae5610233069248ba974deadcb52dec79abf093b541b646\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:38:29.000Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:ce410f8889d36edadae5610233069248ba974deadcb52dec79abf093b541b646."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:38:29.000Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:40:02.861Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-29T19:40:20.444Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
