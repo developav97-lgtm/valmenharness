@@ -160,7 +160,28 @@ Prueba existente que cambia a propósito (se suma a las dos declaradas): tests/s
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "Suite S1 con cuatro pruebas existentes en rojo por el retiro por defecto y la skill 1.9.0",
+    "status": "open",
+    "severity": "high",
+    "actual": "npx vitest run en 2e63a2a8 deja en rojo tests/rama-base-restos.test.ts (create e integrate salen con 0 sin compilar), tests/worktree-rama-base.test.ts:163 (C5-C7 y C10, remove tras integrate) y tests/skill-corrida-relevo-retomar.test.ts (C18 exige version 1.8.0). Hipótesis: integrate ya retira por defecto y el remove posterior no encuentra la rama; la skill subió a 1.9.0. El plan no declaró esas pruebas.",
+    "expected": "Suite en verde, con las pruebas que cambian a propósito declaradas en el plan con ruta:línea",
+    "evidence": [],
+    "affected_files": [
+      "tests/rama-base-restos.test.ts",
+      "tests/worktree-rama-base.test.ts",
+      "tests/skill-corrida-relevo-retomar.test.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -393,6 +414,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":610,\"borradas\":29,\"total\":639,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/limpieza.ts\",\"packages/cli/src/main.ts\",\"packages/cli/src/worktree-prune.ts\",\"packages/cli/src/worktree.ts\",\"packages/engine/src/limpieza.ts\",\"packages/engine/src/worktree.ts\",\"skills/corrida-orquestada/SKILL.md\",\"skills/corrida-orquestada/referencias/relevo-y-retomar.md\",\"tests/skill-corrida-orquestada.test.ts\",\"tests/worktree-cli.test.ts\",\"tests/worktree-integrar-retirar.test.ts\",\"tests/worktree-prune.test.ts\",\"tests/worktree-retiro-por-defecto.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:16.114Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
   }
 ]
 ```

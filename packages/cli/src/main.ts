@@ -2210,49 +2210,49 @@ export async function run(argv: readonly string[]): Promise<number> {
           : rest[0] === "relevo"
             ? journeyRelevoCommand(options.flags, { root: resolvePaths(options).root })
             : rest[0] === "advance"
-            ? await journeyAdvanceCommand(options.flags)
-            : rest[0] === "next"
-              ? journeyNextCommand(options.flags, { root: resolvePaths(options).root })
-              : rest[0] === "brief"
-                ? journeyBriefCommand(options.flags, { root: resolvePaths(options).root })
-                : rest[0] === "handoff"
-                  ? journeyHandoffCommand(options.flags, {
-                      root: resolvePaths(options).root,
-                    })
-                  : rest[0] === "tests-guide"
-                    ? journeyTestsGuideCommand(options.flags, {
+              ? await journeyAdvanceCommand(options.flags)
+              : rest[0] === "next"
+                ? journeyNextCommand(options.flags, { root: resolvePaths(options).root })
+                : rest[0] === "brief"
+                  ? journeyBriefCommand(options.flags, { root: resolvePaths(options).root })
+                  : rest[0] === "handoff"
+                    ? journeyHandoffCommand(options.flags, {
                         root: resolvePaths(options).root,
                       })
-                    : rest[0] === "tests-result"
-                      ? journeyTestsResultCommand(options.flags, {
+                    : rest[0] === "tests-guide"
+                      ? journeyTestsGuideCommand(options.flags, {
                           root: resolvePaths(options).root,
                         })
-                      : rest[0] === "report"
-                        ? journeyReportCommand(options.flags, {
+                      : rest[0] === "tests-result"
+                        ? journeyTestsResultCommand(options.flags, {
                             root: resolvePaths(options).root,
                           })
-                        : rest[0] === "install-trigger"
-                          ? journeyInstallTriggerCommand(options.flags)
-                          : rest[0] === "notify-plans"
-                            ? journeyNotifyPlansCommand(options.flags)
-                            : rest[0] === "approve-eligible"
-                              ? journeyApproveEligibleCommand(options.flags, {
-                                  root: resolvePaths(options).root,
-                                })
-                              : rest[0] === "clear-stop"
-                                ? journeyClearStopCommand(options.flags)
-                                : rest[0] === "worktree"
-                                  ? journeyWorktreeCommand(
-                                      resolvePaths(options),
-                                      rest.slice(1),
-                                      options.flags,
-                                    )
-                                  : {
-                                      stdout: "",
-                                      stderr:
-                                        "journey admite: plan, relevo, advance (solo --fase preparacion), next, brief, handoff, tests-guide, tests-result, report, notify-plans, approve-eligible, clear-stop, worktree e install-trigger (retirado).\n",
-                                      exitCode: EXIT_SCHEMA,
-                                    };
+                        : rest[0] === "report"
+                          ? journeyReportCommand(options.flags, {
+                              root: resolvePaths(options).root,
+                            })
+                          : rest[0] === "install-trigger"
+                            ? journeyInstallTriggerCommand(options.flags)
+                            : rest[0] === "notify-plans"
+                              ? journeyNotifyPlansCommand(options.flags)
+                              : rest[0] === "approve-eligible"
+                                ? journeyApproveEligibleCommand(options.flags, {
+                                    root: resolvePaths(options).root,
+                                  })
+                                : rest[0] === "clear-stop"
+                                  ? journeyClearStopCommand(options.flags)
+                                  : rest[0] === "worktree"
+                                    ? journeyWorktreeCommand(
+                                        resolvePaths(options),
+                                        rest.slice(1),
+                                        options.flags,
+                                      )
+                                    : {
+                                        stdout: "",
+                                        stderr:
+                                          "journey admite: plan, relevo, advance (solo --fase preparacion), next, brief, handoff, tests-guide, tests-result, report, notify-plans, approve-eligible, clear-stop, worktree e install-trigger (retirado).\n",
+                                        exitCode: EXIT_SCHEMA,
+                                      };
     } else if (command === "review-agent") {
       result = await reviewAgentCommand(resolvePaths(options), options.flags);
     } else if (command === "qa-shadow") {

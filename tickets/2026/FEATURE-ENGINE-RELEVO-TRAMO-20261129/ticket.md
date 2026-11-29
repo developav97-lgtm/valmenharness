@@ -141,7 +141,26 @@ Sin síntoma de defecto: es una capacidad nueva de la feature orquestacion-tramo
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "Suite S1 con journey-ola-cli C35 en rojo por el subcomando relevo",
+    "status": "open",
+    "severity": "high",
+    "actual": "tests/journey-ola-cli.test.ts C35 espera la lista 'plan, advance (solo --fase…' y recibe 'plan, relevo, …'. El plan no declaró esa prueba.",
+    "expected": "Suite en verde, con la prueba declarada en el plan si cambia a propósito",
+    "evidence": [],
+    "affected_files": [
+      "tests/journey-ola-cli.test.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -352,6 +371,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":986,\"borradas\":3,\"total\":989,\"tope\":900,\"pasaElTope\":true,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/journey-relevo.ts\",\"packages/engine/src/journey-tramos.ts\",\"tests/journey-relevo.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:42:16.669Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
   }
 ]
 ```
