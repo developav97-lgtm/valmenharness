@@ -118,7 +118,16 @@ Ninguno.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de qa-autorizada-por-corrida en verde: `npx vitest run`",
+    "reference": "commit:18a88f142965c728adb1ee8da94dfdf4c34921d3",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -236,6 +245,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":67,\"borradas\":5,\"total\":72,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/drift.ts\",\"tests/drift.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:02:28.969Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

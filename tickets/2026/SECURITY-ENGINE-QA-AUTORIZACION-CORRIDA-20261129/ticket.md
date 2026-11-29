@@ -198,7 +198,16 @@ Validación manual: ninguna.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de qa-autorizada-por-corrida en verde: `npx vitest run`",
+    "reference": "commit:18a88f142965c728adb1ee8da94dfdf4c34921d3",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -361,6 +370,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":417,\"borradas\":19,\"total\":436,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/adapter/src/templates.ts\",\"packages/cli/src/commands.ts\",\"packages/cli/src/delegation.ts\",\"packages/engine/src/delegation.ts\",\"packages/engine/src/qa-authorization.ts\",\"packages/engine/src/qa-eligibility.ts\",\"packages/engine/src/qa-policy-close.ts\",\"packages/mcp/src/tools.ts\",\"tests/autorizacion-qa-corrida.test.ts\",\"tests/plantillas-compactas.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-29T20:02:28.721Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
