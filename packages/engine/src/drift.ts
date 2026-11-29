@@ -282,13 +282,17 @@ function fueraDelProyecto(citada: string): boolean {
 /**
  * `true` si el archivo declara ese miembro.
  *
- * Se busca la **declaración**: asignación, `def`, anotación de tipo o método genérico (`run<T>(`). Un nombre
+ * Se busca la **declaración**: asignación, `def`, anotación de tipo o método genérico (`run<T>(`); una llamada precedida de punto no declara. Un nombre
  * que solo aparece en un comentario o en una cadena no declara nada, y confundir
  * las dos cosas haría que el chequeo aprobara justo lo que tiene que marcar.
  */
 function declara(lineas: readonly string[], miembro: string): boolean {
   const escapado = miembro.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp(`(?:^|[.\\s])${escapado}\\s*(?:<[^>\\n]*>\\s*\\(|=|:|\\(|\\?:)`);
+  // Una llamada precedida de punto (`Cfg.missing()`) es un uso, no una declaración;
+  // tras un punto solo cuenta la asignación (`self.campo = ...`).
+  const re = new RegExp(
+    `(?:(?:^|\\s)${escapado}\\s*(?:<[^>\\n]*>\\s*\\(|=|:|\\(|\\?:)|\\.${escapado}\\s*=(?!=))`,
+  );
   for (const linea of lineas) {
     const limpia = linea.trim();
     if (limpia.startsWith("#") || limpia.startsWith("//") || limpia.startsWith("*"))
