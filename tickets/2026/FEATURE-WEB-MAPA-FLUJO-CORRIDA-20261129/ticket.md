@@ -4,7 +4,7 @@ id: FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129
 title: Mapa visual del flujo de la corrida con orquestador, herramientas y subagentes en ejecución
 type: FEATURE
 module: WEB
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -203,6 +203,24 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:ba71e22584ae5291c3318a2c7e7cd96aa8cc1b7a6e19487ecdac66b964695103\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129-plan-3\",\"receiptStateHash\":\"sha256:7ed1f98672c58f7d1edae4a134dec88b166b8a38f7479fadac676c1428a46aaf\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:10:34.472Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:ba71e22584ae5291c3318a2c7e7cd96aa8cc1b7a6e19487ecdac66b964695103."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:10:34.472Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
