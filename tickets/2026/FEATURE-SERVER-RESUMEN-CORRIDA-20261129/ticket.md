@@ -4,7 +4,7 @@ id: FEATURE-SERVER-RESUMEN-CORRIDA-20261129
 title: Resumen de la corrida por feature en GET /api/corrida/resumen
 type: FEATURE
 module: SERVER
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -58,27 +58,19 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador cascade (el plan toca código y cierra una transición); la aprobación la decide la política por defecto del PO (APPROVE con `valmen approve-by-authorization`, REVIEW con `valmen review-agent --record`), y el PO la ratifica con `valmen ratify` antes de cerrar. No es SECURITY ni despliegue. El análisis pasó a plan por la escalada tras dos recibos REVIEW equivalentes, registrada como D-001 en `## Eventos` con la frase del PO.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/resumen-corrida.test.ts` con registro temporal (`tests/helpers/ola.ts`, patrón de `tests/vista-corrida-jornada-vigente.test.ts`) y un caso por cada criterio C1–C9; verlas fallar porque la ruta no existe. (C1, C2, C3, C4, C5, C6, C7, C8, C9)
+  2. En `packages/engine/src/journey-relevo.ts`, exportar `delegacionAbierta` (hoy local, línea 213) sin cambiar su comportamiento. (C1)
+  3. En `packages/server/src/agentes.ts`, añadir `herramientas: number | null` a `Lectura` y a `AgenteDeCorrida`, contando bloques `tool_use` en `leerTranscript` (línea 164); campo aditivo, sin tocar los existentes. (C3, C10)
+  4. Crear `packages/server/src/resumen-corrida.ts` con `leerResumenDeCorrida(root, opciones)`: features en curso = delegaciones abiertas con feature más la feature de la jornada vigente (`featureDeLaJornada`, con try/catch); por feature, tramo actual y total con `planDeTramosDeFeature({ incluirCerrados: true })` (sin descomposición, 1 de 1), contadores por estado de los tickets del grafo, sesiones vivas con `leerAgentesDeCorrida` (orquestador a la feature de la jornada vigente, subagentes por ticket), «espera al PO» (plan `planned`, `awaiting_user_tests`, `decisionesPorRatificar`, `stop` de la delegación, `blocked`) y consumo (`consumoDeOrquestador` del tramo, más `tokensSubagentes` y `costeUsd` de los tramos posteriores como restante). Una feature con registro roto sale con `aviso`. No escribe. (C1, C2, C3, C4, C5, C6, C7, C8)
+  5. En `packages/server/src/server.ts`, registrar `GET /api/corrida/resumen` junto a `/api/corrida/agentes` (línea 1166), con el proyecto autorizado como ahí y sin exigir token (el GET ya queda fuera de `exigirTokenEnEscritura`, línea 247). (C5, C9)
+  6. Correr `npx vitest run tests/resumen-corrida.test.ts` hasta verde y la regresión de los comandos tocados; `npx tsc`; `valmen secrets`. (C10)
+  7. Entrega: la sección `## Pruebas` lleva los comandos, el directorio (raíz del repo), el resultado esperado y la verificación manual con `valmen serve --host <ip>` y `curl` sin token. (C11)
+- Impactos declarados: sincronización: ninguno, el endpoint solo lee y no toca datos ya sincronizados ni a clientes sin actualizar; migración: ninguna, sin esquemas ni orden de aplicación; contenedores: ninguno, sin imagen ni publicación.
+- Tamaño previsto: unas 560 líneas (190 de producción, 370 de pruebas), 11 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket; el endpoint es nuevo y `herramientas` es un campo aditivo, así que ningún consumidor existente depende de ellos y no queda estado que deshacer.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -87,9 +79,28 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-RES-001: `GET /api/corrida/resumen` DEBE devolver, por feature en curso, su tramo, sus sesiones vivas y sus contadores de tickets
-- [ ] R-RES-002: El resumen DEBE traer lo que espera al PO y el consumo del tramo
-- [ ] R-RES-003: El resumen NO DEBE escribir nada y DEBE responder sin token aunque el servidor escuche fuera de la máquina
+- [ ] C1 (R-RES-001): para una feature con plan de 4 tramos y el primero cerrado, `GET /api/corrida/resumen` devuelve su tramo como 2 de 4
+      <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
+- [ ] C2 (R-RES-001): para una feature sin plan de tramos, el resumen devuelve su tramo como 1 de 1
+      <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
+- [ ] C3 (R-RES-001): el resumen lista las sesiones vivas de la feature con su modelo y su conteo de herramientas
+      <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
+- [ ] C4 (R-RES-001): el resumen trae los contadores de tickets pendientes, en curso, en `awaiting_user_tests` y cerrados
+      <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
+- [ ] C5 (R-RES-001): sin jornada ni delegación abierta, el resumen responde 200 con la lista de features vacía
+      <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
+- [ ] C6 (R-RES-002): con dos tickets en `awaiting_user_tests`, «espera al PO» los lista con su ticket y su acción
+      <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
+- [ ] C7 (R-RES-002): el resumen trae el consumo medido del tramo y el estimado restante del plan de tramos
+      <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
+- [ ] C8 (R-RES-003): pedir el resumen no modifica ningún archivo del registro
+      <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
+- [ ] C9 (R-RES-003): con el servidor abierto a la red y token de escritura, el resumen responde 200 sin token
+      <!-- test: npx vitest run tests/resumen-corrida.test.ts -->
+- [ ] C10: los comandos existentes que el cambio toca (`/api/corrida/agentes`, la vista Corrida y el relevo) mantienen su comportamiento anterior
+      <!-- test: npx vitest run tests/agentes-obsoletos.test.ts tests/actividad-agentes.test.ts tests/vista-corrida-jornada-vigente.test.ts tests/journey-relevo.test.ts -->
+- [ ] C11: contra un servidor real abierto a la red, `curl` sin token a `/api/corrida/resumen` devuelve 200 con JSON
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -160,6 +171,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:36:02.481Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Se continúa al plan tras dos REVIEW equivalentes del gate analysis?\",\"eleccion\":\"Sí, por la política «Escalada tras dos bloqueos semánticos equivalentes» (AGENTS.md), autorizada por el PO; no es aprobación del modelo. Frase literal del PO por AskUserQuestion: «Sí, sigue al plan (Recomendado)». Evidencia: recibos GR-20261129-FEATURE-SERVER-RESUMEN-CORRIDA-20261129-analysis-1 y GR-20261129-FEATURE-SERVER-RESUMEN-CORRIDA-20261129-analysis-2 (cascade, review, ambos solo por causa_especifica=0.895 en banda 0.1–0.9); tras el primero se precisó la causa con hechos y ruta:línea (server.ts:1166, sin corrida/resumen) y el segundo dio lo mismo; nombra_archivos_reales y clasificacion escalaron sin contradecir el análisis.\",\"alternativas\":[\"Detenerse en analyzed y esperar al PO\",\"Reescribir de nuevo el diagnóstico y una tercera corrida\"],\"criterio\":\"AGENTS.md: tras dos bloqueos equivalentes con la corrección comprobable ya incorporada, una autorización explícita vigente del PO permite continuar sin tercera corrida.\",\"fuente\":\"AGENTS.md:Escalada tras dos bloqueos semánticos equivalentes; .valmen/receipts/FEATURE-SERVER-RESUMEN-CORRIDA-20261129.jsonl\",\"reversion\":\"Volver el ticket a analyzed y pedir una decisión humana sobre el gate analysis.\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:36:39.358Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por PO (política Escalada tras dos bloqueos semánticos equivalentes) (recibo GR-20261129-FEATURE-SERVER-RESUMEN-CORRIDA-20261129-analysis-2, canal cli, decidida 2026-11-29T21:36:39.354Z): PO: «Sí, sigue al plan (Recomendado)». causa_especifica=0.895 quedó en banda de revisión en dos recibos equivalentes (analysis-1 y analysis-2); se aprueba igual porque el diagnóstico ya nombra la causa como hecho comprobable con ruta:línea (server.ts:1166 sin ruta resumen; ningún módulo del servidor junta jornada, delegación, tramos y consumo) y AGENTS.md permite continuar sin tercera corrida con autorización explícita del PO."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-29T21:36:39.849Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
