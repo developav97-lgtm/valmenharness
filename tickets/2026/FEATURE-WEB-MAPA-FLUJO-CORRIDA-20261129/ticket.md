@@ -4,8 +4,8 @@ id: FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129
 title: Mapa visual del flujo de la corrida con orquestador, herramientas y subagentes en ejecución
 type: FEATURE
 module: WEB
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -98,13 +98,13 @@ Ninguno. Decisiones del agente (a registrar con `valmen agent-decision` al imple
       <!-- test: npx vitest run tests/resumen-corrida.test.ts tests/vista-resumen-corrida.test.ts tests/vista-corrida.test.ts -->
 - [x] C11: los estilos `.mapa-*` usan solo variables del tema, sin colores a mano
       <!-- test: npx vitest run tests/mapa-flujo-corrida.test.ts -t "C11:" -->
-- [ ] C12: a 375x812 el mapa no desborda en horizontal
+- [x] C12: a 375x812 el mapa no desborda en horizontal
       <!-- verify: manual -->
-- [ ] C13: el mapa se lee bien en tema claro
+- [x] C13: el mapa se lee bien en tema claro
       <!-- verify: manual -->
-- [ ] C14: el mapa se lee bien en tema oscuro
+- [x] C14: el mapa se lee bien en tema oscuro
       <!-- verify: manual -->
-- [ ] C15: `revisar_presentacion` no reporta colores a mano nuevos en `packages/server/web/index.html`
+- [x] C15: `revisar_presentacion` no reporta colores a mano nuevos en `packages/server/web/index.html`
       <!-- verify: manual -->
 
 ## Puntos
@@ -114,18 +114,22 @@ Ninguno. Decisiones del agente (a registrar con `valmen agent-decision` al imple
   {
     "id": "POINT-001",
     "title": "Las barras de herramientas cortan el nombre",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "low",
     "actual": "En escritorio y a 375 px, en ambos temas, .mapa-barra tiene ancho proporcional a su cuenta y overflow hidden con ellipsis: las barras de pocas llamadas muestran «mc…» o «mcp__…», y tres herramientas mcp__* distintas no se distinguen",
     "expected": "El nombre (corto: sin el prefijo mcp__<servidor>__) y la cuenta se leen completos en cada barra, y la barra conserva su ancho proporcional",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-005"
+    ],
     "affected_files": [
       "packages/server/web/index.html"
     ],
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -158,6 +162,8 @@ Manuales (C12-C15), servidor local con una corrida en curso, vista `#/resumen`:
 
 - Resultado del PO: falló — «Sí, corrige (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
 
+- Resultado del PO: pasaron — «Apruebo y cierra (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
@@ -184,6 +190,27 @@ Manuales (C12-C15), servidor local con una corrida en curso, vista `#/resumen`:
     "not_covered": [
       "Las barras de herramientas cortan el nombre (POINT-001)"
     ]
+  },
+  {
+    "id": "QA-003",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:99ed1ce5ac6f1347e64b66b07b10892864ba13d1f1012203f1d890164d1f5e63",
+    "environment": "local: Mission Control, escritorio y 375x812, claro y oscuro, main b344f4f7",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-004",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Apruebo y cierra (Recomendado)",
+    "not_covered": []
   }
 ]
 ```
@@ -207,6 +234,36 @@ Manuales (C12-C15), servidor local con una corrida en curso, vista `#/resumen`:
     "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
     "reference": null,
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S3 de vista-corrida en verde: `npx vitest run`",
+    "reference": "commit:b344f4f7f4186b9c5d5ad922003eeb912fa99ea0",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-29",
+    "kind": "x-e2e",
+    "description": "E2E del mapa sobre main b344f4f7: en el navegador, en escritorio y a 375x812, en claro y oscuro, #/resumen muestra el orquestador, las barras de herramientas con nombres cortos y la cuenta completa, el subagente en ejecución y el retorno «N entregas de vuelta al orquestador». scrollWidth 375, .mapa 309/309, contraste de 5.01:1 o más. GET /api/corrida/resumen con llamadas, descripcion y entregas",
+    "reference": "commit:b344f4f7f4186b9c5d5ad922003eeb912fa99ea0",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/web/index.html",
+      "packages/server/src/resumen-corrida.ts",
+      "packages/server/src/agentes.ts",
+      "tests/mapa-flujo-corrida.test.ts"
+    ]
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "pruebas del ticket y su regresión en verde; suite S3 6446 en verde; navegador: C12-C14 y POINT-001 pasan",
+    "reference": "worktree:sha256:99ed1ce5ac6f1347e64b66b07b10892864ba13d1f1012203f1d890164d1f5e63",
+    "point_id": "POINT-001"
   }
 ]
 ```
@@ -214,19 +271,101 @@ Manuales (C12-C15), servidor local con una corrida en curso, vista `#/resumen`:
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-11-29",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Apruebo y cierra (Recomendado)"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "Mapa del flujo en #/resumen (orquestador, barras de herramientas, subagentes y retorno) con variables del tema; GET /api/corrida/resumen suma llamadas, descripcion y entregas de forma aditiva",
+    "functional_summary": "El PO ve en la vista Corrida el flujo de la corrida: el orquestador, qué herramientas usa, los subagentes en ejecución y lo que vuelve",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: interfaz y endpoint aditivo"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual: sesión orquestadora de la corrida vista-corrida (Opus 5.5) con subagentes Sonnet 5.5; sirvió varios tickets, así que no se reparten números",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 5 tickets (SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129 ×46, FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129 ×36, FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129 ×33, FEATURE-SERVER-RESUMEN-CORRIDA-20261129 ×30, SECURITY-WEB-TOKEN-SOLO-MEMORIA-PESTANA-20261129 ×5), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 58271837 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Corrida orquestada: vista-corrida\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a9f034e3e6fc37712",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 15 intervención(es) sobre el registro, 0 con fallo. 15 de 28 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 7 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 3080255 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 135942,
+    "output_tokens": 20506,
+    "total_tokens": 3236703,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a9f034e3e6fc37712",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-aeb6d022bdb5c7498",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 5 intervención(es) sobre el registro, 0 con fallo. 5 de 22 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 3 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 2396146 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 96174,
+    "output_tokens": 19625,
+    "total_tokens": 2511945,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-aeb6d022bdb5c7498",
+    "confidence": "high",
+    "id": "CONSUMO-004"
+  }
+]
 ```
 
 ## Release
@@ -452,6 +591,159 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":28,\"borradas\":3,\"total\":31,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/web/index.html\",\"tests/mapa-flujo-corrida.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:25.448Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:26.172Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:54.093Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: pasaron."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:54.489Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:55.528Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:56.273Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:56.948Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-004 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:57.632Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:58.313Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:58.980Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Apruebo y cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-003\",\"EVENT-005\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:23:59.675Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:24:01.800Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:24:02.122Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-038",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:24:02.435Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-039",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:24:02.770Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-040",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:24:03.047Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-041",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:24:03.300Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
