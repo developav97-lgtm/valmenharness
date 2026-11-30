@@ -124,7 +124,8 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 - [x] C13. Regresión: la elegibilidad, la aprobación por autorización y el siguiente paso mantienen su comportamiento
       <!-- test: npx vitest run tests/elegibilidad-aprobacion.test.ts tests/autorizacion-aprobacion.test.ts tests/next-step.test.ts -->
 - [ ] C14. La versión nueva de POLITICA-POR-DEFECTO deja intactos los hashes de las versiones anteriores
-      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -->
+      <!-- verify: manual -->
+      <!-- Lo verifica el PO al aplicar el parche `politica-por-defecto-20261129.patch` (decisión del PO del 2026-11-29 por AskUserQuestion: «Parche para el final (Recomendado)»): crear la versión es de una persona. -->
 
 ## Puntos
 
@@ -158,7 +159,13 @@ Comandos y resultado esperado:
 - `npx vitest run tests/review-aprobacion-regla.test.ts` → 22 pasan (C1 a C5, C7, C8, C10).
 - `npx vitest run tests/review-aprobacion-lectura.test.ts` → 15 pasan (C6, C9, C11, C12).
 - `npx vitest run tests/elegibilidad-aprobacion.test.ts tests/autorizacion-aprobacion.test.ts tests/next-step.test.ts` → verde (C13, 155 pruebas).
-- `npx vitest run tests/politica-por-defecto-versiones.test.ts` → **1 en rojo (C7, existente) a propósito**, 11 en verde incluida C14. Ver «Alto» en `## Implementación`.
+- `npx vitest run tests/politica-por-defecto-versiones.test.ts` → verde sin el parche (la versión nueva no está en la rama).
+- Paso 6, de una persona (PO, 2026-11-29, AskUserQuestion: «Parche para el final (Recomendado)»): la versión nueva `POLITICA_POR_DEFECTO_20261129` y C7 ajustada a tres versiones (el plan aprobado añade a propósito una tercera versión, que es lo que C7 contaba) van en `tickets/2026/FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129/politica-por-defecto-20261129.patch`. El PO, en la raíz del repositorio y con `main` integrado:
+  1. Revisar el parche y, si quiere, fijar `validFrom`/`createdAt` (hoy `2026-11-30T00:00:00.000Z`; cambiarlos cambia el hash).
+  2. `git apply tickets/2026/FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129/politica-por-defecto-20261129.patch`
+  3. `npx vitest run tests/politica-por-defecto-versiones.test.ts` → 12 en verde (C7 con tres versiones y C14). Con el parche, las cinco suites del ticket dieron 138 en verde en el worktree.
+  4. `valmen approval-authorize list` → la versión del 2026-11-30 con hash distinto de las dos anteriores.
+  5. `git add packages/engine/src/approval-authorization.ts tests/politica-por-defecto-versiones.test.ts && git commit -m "registro(FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129): versión nueva de POLITICA-POR-DEFECTO por frase del PO del 2026-11-29"`
 - `npx tsc --build tsconfig.build.json` → sin errores. (`tsc --noEmit -p tsconfig.json` ya traía errores ajenos en `tests/barra-movil-mas`, `mapa-corrida-v2` y `mapa-flujo-corrida`.)
 - `valmen secrets` → sin hallazgos.
 
