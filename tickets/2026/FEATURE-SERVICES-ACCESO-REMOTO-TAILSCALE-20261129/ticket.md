@@ -91,11 +91,11 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: el menú de cada servicio que ejecuta `valmen serve` muestra el interruptor «Acceso remoto» (R-REM-001)
+- [x] C1: el menú de cada servicio que ejecuta `valmen serve` muestra el interruptor «Acceso remoto» (R-REM-001)
       <!-- verify: manual -->
-- [ ] C2: con Tailscale conectado, activar «Acceso remoto» reinicia el servicio con `--host <IP de Tailscale>`, visible en su línea de comando de `ps` (R-REM-001)
+- [x] C2: con Tailscale conectado, activar «Acceso remoto» reinicia el servicio con `--host <IP de Tailscale>`, visible en su línea de comando de `ps` (R-REM-001)
       <!-- verify: manual -->
-- [ ] C3: con el acceso remoto activo el panel muestra `http://<IP>:<puerto>/` en lugar de «SOLO LOCAL» (R-REM-001)
+- [x] C3: con el acceso remoto activo el panel muestra `http://<IP>:<puerto>/` en lugar de «SOLO LOCAL» (R-REM-001)
       <!-- verify: manual -->
 - [ ] C4: desactivar «Acceso remoto» reinicia el servicio en 127.0.0.1, como lo muestra `lsof -iTCP:<puerto> -sTCP:LISTEN` (R-REM-001)
       <!-- verify: manual -->
@@ -187,6 +187,22 @@ Rollback: restaurar `Sources` desde la copia previa y recompilar.
     "kind": "x-build",
     "description": "Xcode 27.2 (27B52): xcodebuild -project ValmenServices.xcodeproj -scheme ValmenServices -configuration Release build → ** BUILD SUCCEEDED ** (código de salida 0), con el código de los dos tickets (acceso remoto y token). La app compilada reemplazó ~/Applications/ValmenServices.app (respaldo previo en el scratchpad de la sesión) y abrió (pid 10348). Logs de logs/ de Mission Control y Harness Saiopen sin la palabra token antes de activar el acceso remoto.",
     "reference": "commit:9f5020facaa9403b8c9e833932be557da9ea559e",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-11-29",
+    "kind": "x-qa-cli",
+    "description": "Con «Acceso remoto» activado por el PO en Mission Control Harness: ps muestra «valmen --root … serve --host 100.87.144.45 --port 4175» (pid 10485), y lsof muestra que escucha solo en 100.87.144.45:4175, no en * ni en 0.0.0.0. tailscale ip -4 da 100.87.144.45 (C2).",
+    "reference": "commit:1919b6ccfbbbf44240dd5c838ec0c53f7084a645",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-006",
+    "date": "2026-11-29",
+    "kind": "x-po-observa",
+    "description": "El PO, por AskUserQuestion (2026-11-29), vio «Interruptor en el menú» (C1) y «URL con la IP» (C3), y abrió la vista desde el celular por Tailscale: «me dejo acceder a ver los features y las corridas».",
+    "reference": "commit:1919b6ccfbbbf44240dd5c838ec0c53f7084a645",
     "point_id": null
   }
 ]
@@ -334,6 +350,24 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:48:45.075Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:50:43.079Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-006."
   }
 ]
 ```

@@ -116,9 +116,9 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
       <!-- verify: manual -->
 - [x] C9: `Tailscale.insertHost` rechaza `0.0.0.0`.
       <!-- verify: manual -->
-- [ ] C10: Con acceso remoto activo, el registro del servicio en `~/Library/Application Support/ValmenServices/logs/` no contiene el valor del token.
+- [x] C10: Con acceso remoto activo, el registro del servicio en `~/Library/Application Support/ValmenServices/logs/` no contiene el valor del token.
       <!-- verify: manual -->
-- [ ] C11: R-REM-003: el panel muestra una vez el token con los pasos para escribir desde lejos.
+- [x] C11: R-REM-003: el panel muestra una vez el token con los pasos para escribir desde lejos.
       <!-- verify: manual -->
 - [ ] C12: Tras «Ya lo guardé», el panel deja de mostrar el token.
       <!-- verify: manual -->
@@ -263,6 +263,30 @@ Reprueba de POINT-001 (el PO, con la app recompilada en Xcode):
     "kind": "x-build",
     "description": "Xcode 27.2: xcodebuild Release → BUILD SUCCEEDED con WebPanel.swift (WKWebsiteDataStore.nonPersistent), ServiceManager.swift y Models.swift del ticket; la app instalada en ~/Applications ya es esta compilación.",
     "reference": "commit:9f5020facaa9403b8c9e833932be557da9ea559e",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-11-29",
+    "kind": "x-qa-cli",
+    "description": "Con acceso remoto activo (pid 10485), el token llega por el entorno (VALMEN_TOKEN, 43 caracteres) y no por la línea de comando. Ese valor aparece 0 veces en logs/, services.json, UserDefaults (ai.valmen.valmen-services), ~/Library/LaunchAgents, ~/Library/WebKit, Caches y HTTPStorages de la app; el WebKit de la app no se modifica desde el 29-sep (almacén no persistente). El log del servicio dice «token de escritura (el de VALMEN_TOKEN; no se imprime)» (C10, POINT-001).",
+    "reference": "commit:1919b6ccfbbbf44240dd5c838ec0c53f7084a645",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-006",
+    "date": "2026-11-29",
+    "kind": "x-po-observa",
+    "description": "El PO (2026-11-29): «si en el mission control veo el tocken» (C11, aviso en el panel). Desde el celular por Tailscale la lectura entra sin token, como se diseñó; un POST sin token a http://100.87.144.45:4175 devuelve 401.",
+    "reference": "commit:1919b6ccfbbbf44240dd5c838ec0c53f7084a645",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-007",
+    "date": "2026-11-29",
+    "kind": "x-po-observa",
+    "description": "El PO (2026-11-29), desde el celular por Tailscale, envió «Pedir un cambio»: «ya me pidió el token y funcionó». La escritura POST /api/chat/config exigió el token del panel y lo aceptó. El error que siguió (HTTP 400 del proveedor por el id de modelo del configurador) no es de este ticket.",
+    "reference": "commit:1919b6ccfbbbf44240dd5c838ec0c53f7084a645",
     "point_id": null
   }
 ]
@@ -536,6 +560,33 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:48:46.318Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:52:20.136Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-006."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-29",
+    "at": "2026-11-29T23:56:37.023Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-007."
   }
 ]
 ```

@@ -9,6 +9,24 @@
       "description": "Pantallazo de referencia del PO (2026-11-29) para FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129: mapa de agentes con orquestador, herramientas y subagentes",
       "origin_url": null,
       "added": "2026-11-29"
+    },
+    {
+      "path": "assets/referencia-saicloud-tablero.png",
+      "sha256": "b9f936a942e243c3b983c24b89574bb3a74480513c56696389ea03171e1124ec",
+      "bytes": 276069,
+      "kind": "imagen",
+      "description": "Pantallazo de SaiCloud del PO (2026-11-29), referencia de barra inferior con Más y hoja de opciones para FEATURE-WEB-BARRA-MOVIL-MAS-20261129",
+      "origin_url": null,
+      "added": "2026-11-29"
+    },
+    {
+      "path": "assets/referencia-saicloud-menu-mas.png",
+      "sha256": "7cea1b0ce28d6e0629b9f01282fcbd1bce0074c11ad351b15d1c9d000cd14e76",
+      "bytes": 186912,
+      "kind": "imagen",
+      "description": "Pantallazo de SaiCloud del PO (2026-11-29), referencia de barra inferior con Más y hoja de opciones para FEATURE-WEB-BARRA-MOVIL-MAS-20261129",
+      "origin_url": null,
+      "added": "2026-11-29"
     }
   ]
 }

@@ -37,6 +37,10 @@ sprints:
       - id: FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129
         depends_on:
           - FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
+      - id: FEATURE-WEB-BARRA-MOVIL-MAS-20261129
+        title: Barra inferior móvil con cuatro entradas y un Más que abre una hoja de opciones
+        depends_on:
+          - FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129
 coverage:
   - requirement: R-RES-001
     covered_by:
