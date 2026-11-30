@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129
 title: Registro append-only de aprobaciones y sección Aprobaciones del agente
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -62,7 +62,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan): Juan David Andrade, 2026-11-29, por AskUserQuestion: «Apruebo el plan (Recomendado)»; REVIEW del recibo plan-1 decidido con gate-decide.
 - Pasos ordenados:
   1. Pruebas primero (rojo): crear `tests/registro-aprobacion-agente.test.ts` con un caso por regla del ticket (C1 a C10) y reutilizar los fixtures de `tests/elegibilidad-aprobacion.test.ts` (ticket, recibos, autorización) y de `tests/agente-revisor.test.ts` (revisor); verlas fallar sin el código. (C1 a C12)
   2. Crear `packages/engine/src/approval-register.ts` con: la constante `SECCION_DE_APROBACIONES`, el tipo `EntradaDeAprobacionDelAgente` (fecha, etapa, recibo, veredicto, proposiciones, quién, motivo, autorización), `renderEntradaDeAprobacion` (texto en español, decimales con coma), `anexarEntradaDeAprobacion(texto, entrada)` pura (crea `### Aprobaciones del agente` al final de `## Evidencia`, después del bloque JSON, solo si falta; añade siempre al final de la sección; no toca una línea previa) y `proposicionesEnDuda(recibo)` (las de banda media que no aprobaron, con su `value`). (C2, C4, C5)
@@ -188,6 +188,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:56:37.328Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261129-FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129-plan-1, canal cli, decidida 2026-11-30T03:56:37.324Z): Ninguna proposición bajo 0,5: criterio_02=0.82, criterio_04=0.895, criterio_07=0.79, criterio_10=0.82, criterio_11=0.895, cubre_todos_los_criterios=0.87, corresponde_a_la_investigacion=0.78 y compatibilidad_hacia_atras=0.895 son detalle de redacción de criterios que el plan ya cubre con pruebas; el revisor no pudo decidir (mismo modelo que el productor). El PO lo aprueba por AskUserQuestion: «Apruebo el plan (Recomendado)»."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:56:37.886Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:f0091acf920071a2918e18a505f41873538bc1f3d9f13f61cbd8262b6cf27ddb\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:56:47.834Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:f0091acf920071a2918e18a505f41873538bc1f3d9f13f61cbd8262b6cf27ddb."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:56:47.834Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
