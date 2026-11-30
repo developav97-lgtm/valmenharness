@@ -146,7 +146,16 @@ Validación manual de la persona (el ticket no la hace): con el dist ya integrad
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-30",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de orquestacion-costos en rojo: `npx vitest run` — Rojos de S2: mcp-server, next-step (x2), vista-modelos-ajustes por ROUTING; adapters y config-view también por SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 (archivo .claude/agents/valmen-subagente.md)",
+    "reference": "commit:e39a031de1cda4fbeadddfa81da5aa80f0d466e7",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -291,6 +300,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":431,\"borradas\":26,\"total\":457,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/contexto.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/contexto.ts\",\"tests/contexto-aplicar.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:52:43.520Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

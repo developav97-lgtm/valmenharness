@@ -146,7 +146,16 @@ Directorio: raíz del worktree. Sin requisitos de ambiente ni validaciones manua
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-30",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de orquestacion-costos en rojo: `npx vitest run` — 8 rojos en 5 archivos: adapters, config-view (x3) cuentan archivos proyectados sin AGENTS.subagente.md ni valmen-subagente.md; mcp-server, next-step (x2), vista-modelos-ajustes esperan Opus en análisis/plan",
+    "reference": "commit:e39a031de1cda4fbeadddfa81da5aa80f0d466e7",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -255,6 +264,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":144,\"borradas\":23,\"total\":167,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/journey-brief.ts\",\"skills/corrida-orquestada/SKILL.md\",\"tests/brief-prefijo-estable.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:52:41.350Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
