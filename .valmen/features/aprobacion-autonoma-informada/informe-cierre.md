@@ -37,14 +37,70 @@
 
 ## QA cerrada por comando
 
-- ninguno
+- FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129 · ciclo QA-002 · 2026-11-30 · confirmó: Puedes probar ratificar y cerrar tu
+  - marcado · test: C1: aprobar un análisis con compuerta APPROVE por `aprobarPorAutorizacion` crea `### Aprobaciones del agente` con la entrada «compuerta APPROVE, sin proposiciones en duda»
+  - marcado · test: C2: la entrada lleva fecha, compuerta, etapa, id del recibo, veredicto, quién aprobó, motivo, autorización
+  - marcado · test: C3: una aprobación del revisor tras un REVIEW escribe la proposición en duda con su puntaje, el motivo del revisor y su modelo
+  - marcado · test: C4: la sección queda dentro de `## Evidencia`, con el ticket todavía válido para `parseTicket`
+  - marcado · test: C5: una segunda aprobación añade una entrada al final, con las líneas anteriores de la sección idénticas
+  - marcado · test: C6: la entrada y el evento de aprobación se escriben en una sola mutación: el ticket nunca tiene uno sin el otro
+  - marcado · test: C7: añadir la sección no cambia `hashDelPlan`, el hash de estado de la compuerta ni el resultado de `aprobacionDePlanVigente`
+  - marcado · test: C8: repetir `aprobarPorAutorizacion` con la aprobación vigente no duplica la entrada
+  - marcado · test: C9: un `reject` del revisor o una barrera que falla no escriben entrada ni evento de aprobación
+  - marcado · test: C10: una aprobación de una persona por `registrarAprobacionDePlan` no escribe la sección
+  - marcado · test: C11: el ticket aprobado por autorización avanza a `approved` como antes
+  - marcado · test: C12: `review-agent --record` conserva su comportamiento anterior
+- FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129 · ciclo QA-006 · 2026-11-30 · confirmó: Puedes probar ratificar y cerrar tu
+  - marcado · test: C1. R-AREV-001: `delegation advance` sin `--reason` aprueba el REVIEW de `analysis` cuando la regla dice «aprueba el agente»
+  - marcado · test: C2. R-AREV-001: `delegation advance` sin `--reason` aprueba el REVIEW de `plan` cuando la regla dice «aprueba el agente»
+  - marcado · test: C3. R-AREV-001: el motivo que guarda el recibo nombra cada proposición en banda con su puntaje
+  - marcado · test: C4. R-AREV-002: con una proposición bajo 0,5 la corrida se detiene sin decidir el recibo
+  - marcado · test: C5. R-AREV-002: con un supuesto pendiente la corrida se detiene citando su pregunta
+  - marcado · test: C6. R-AREV-002: con el mismo REVIEW repetido sobre el mismo estado la corrida se detiene
+  - marcado · test: C7. R-AREV-002: con un ticket SECURITY la corrida se detiene sin decidir el recibo
+  - marcado · test: C8. R-AREV-002: con la política revocada la corrida se detiene sin decidir el recibo
+  - marcado · test: C9. R-AREG-001: la entrada de `### Aprobaciones del agente` lleva el recibo, el puntaje de cada proposición en duda, el motivo y la política
+  - marcado · test: C10. Repetir `delegation advance` no duplica el evento `review-approved` ni su entrada
+  - marcado · test: C11. `decisionesPorRatificar` lista el REVIEW aprobado por la regla
+  - marcado · test: C12. El siguiente paso de `valmen resume` con un REVIEW que la regla aprueba nombra `valmen delegation advance` sin `--reason`
+  - marcado · test: C13. El siguiente paso con un REVIEW que la regla frena es un alto con los motivos de la regla
+  - marcado · test: C14. La herramienta MCP `avanzar_ticket_delegado` sin `motivo` aprueba el REVIEW igual que el CLI
+  - marcado · test: C15. Las skills `corrida-delegada` y `corrida-orquestada` describen la aprobación sin `--reason`
+  - marcado · test: C16. Regresión: las suites existentes de los comandos tocados siguen en verde
+- FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129 · ciclo QA-006 · 2026-11-30 · confirmó: Puedes probar ratificar y cerrar tu
+  - marcado · test: C1 R-AREG-002: `valmen ratify --feature <slug>` agrupa lo pendiente por ticket de la feature
+  - marcado · test: C2 R-AREG-002: la lista muestra, de un plan aprobado tras REVIEW, la proposición en duda con su puntaje
+  - marcado · test: C3 R-AREG-002: la lista muestra el motivo de esa aprobación
+  - marcado · test: C4 R-AREG-002: la lista muestra el criterio de una `agent-decision`
+  - marcado · test: C5 R-AREG-002: un REVIEW aprobado por delegación aparece como pendiente de ratificar
+  - marcado · test: C6 R-AREG-002: `valmen ratify --feature <slug> --actor PO --quote "<frase>"` deja un evento de ratificación en cada ticket con pendientes
+  - marcado · test: C7 R-AREG-002: tras la ratificación en lote, `valmen ratify --id <ID>` de cada ticket no lista nada pendiente
+  - marcado · test: C8 R-AREG-002: sin `--actor` ni `--quote`, `ratify --feature` no escribe en ningún ticket
+  - marcado · test: C9 R-AREG-002: `ratify --feature` con un slug que no existe sale con el código de esquema
+  - marcado · test: C10 R-AREG-002: `ratify --id <ID>` lista lo pendiente con el mismo texto de antes
+  - marcado · test: C11 R-AREG-002: `ratify --id <ID> --actor --quote` ratifica con el mismo evento de antes
+  - marcado · test: C12 R-AREG-002: un `gate-approved` de una persona (canal `cli`) no entra como pendiente del agente
+- FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129 · ciclo QA-004 · 2026-11-30 · confirmó: Puedes probar ratificar y cerrar tu
+  - marcado · test: C1: `valmen feature report <slug>` imprime el informe de una feature con código de salida 0
+  - marcado · test: C2: la sección de tickets los lista en el orden del grafo, cada uno con su estado
+  - marcado · test: C3: la sección de REVIEW lista cada entrada de `### Aprobaciones del agente` con veredicto review, con su ticket, recibo, etapa y aprobador
+  - marcado · test: C4: cada entrada de REVIEW muestra el motivo de la aprobación
+  - marcado · test: C16: cada entrada de REVIEW muestra sus proposiciones en duda con su puntaje
+  - marcado · test: C5: una aprobación con veredicto approve no aparece en la sección de REVIEW
+  - marcado · test: C6: la sección de QA por comando lista los ciclos aprobados por política con sus criterios `test:` marcados
+  - marcado · test: C7: la sección de validación del PO lista los ciclos aprobados con confirmación de una persona, sin los de política
+  - marcado · test: C8: la sección de validación del PO lista cada criterio `verify: manual` con su estado de marca
+  - marcado · test: C9: un ticket sin la sección de aprobaciones se informa «sin dato» en la sección de REVIEW
+  - marcado · test: C17: una entrada de aprobaciones que no se puede leer se cuenta como ilegible sin tumbar el informe
+  - marcado · test: C10: un secreto en el texto del registro no aparece en el informe
+  - marcado · test: C11: un slug sin feature registrada falla con mensaje y código de salida distinto de 0
+  - marcado · test: C12: `delegation finish` de una delegación con feature escribe `.valmen/features/<slug>/informe-cierre.md` citando su ruta
+  - marcado · test: C13: `delegation finish` de una delegación con lista de tickets termina igual que hoy
+  - marcado · test: C18: `delegation finish` con el informe fallando termina como hoy, con el fallo dicho en su salida
+  - marcado · test: C14: `delegation finish` conserva las líneas de salida que ya fijaba su prueba
+  - marcado · test: C15: `journey report` conserva su comportamiento anterior
 
 ## Validación del PO en pantalla
 
-- FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129 · ciclo QA-002 · 2026-11-30 · confirmó: Puedes probar ratificar y cerrar tu
 - FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129 · ciclo QA-004 · 2026-11-30 · confirmó: Ya lo apliqué
 - FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129 · criterio manual · marcado · C14. La versión nueva de POLITICA-POR-DEFECTO deja intactos los hashes de las versiones anteriores
-- FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129 · ciclo QA-006 · 2026-11-30 · confirmó: Puedes probar ratificar y cerrar tu
-- FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129 · ciclo QA-004 · 2026-11-30 · confirmó: Puedes probar ratificar y cerrar tu
-- FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129 · ciclo QA-006 · 2026-11-30 · confirmó: Puedes probar ratificar y cerrar tu
-- FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129 · ciclo QA-004 · 2026-11-30 · confirmó: Puedes probar ratificar y cerrar tu

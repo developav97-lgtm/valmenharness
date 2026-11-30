@@ -215,20 +215,28 @@ function ticketDelInforme(paths: RegistryPaths, ticketId: string): TicketDelInfo
     return vacio(ticketId, SIN_DATO);
   }
   const criterios = criteriosDe(ubicado.text, doc);
-  // «Por comando» es un ciclo cerrado por una política o por la delegación de un ticket cuyos
-  // criterios son todos `test:`; la validación en pantalla es la de una persona o la de un ticket
-  // con criterios `verify: manual` (D-003).
+  // El grupo lo decide cómo se verifican los criterios, no quién confirmó el ciclo: un ticket
+  // cuyos criterios son todos `test:` se probó por comando aunque lo confirme una persona; uno
+  // con criterios `verify: manual` y confirmado por una persona va a la validación del PO. Un
+  // ciclo de política sigue siendo por comando (D-003).
   const soloTest = criterios.test.length > 0 && criterios.manual.length === 0;
   const porComando: CicloDelInforme[] = [];
   const dePersona: CicloDelInforme[] = [];
   const qa = (doc.blocks.QA ?? []) as readonly Record<string, unknown>[];
+  // Solo el último ciclo aprobado: los anteriores los dejó atrás una corrección.
+  let ultimo: { ciclo: Record<string, unknown>; confirmacion: string } | null = null;
   qa.forEach((ciclo, i) => {
     // Un ciclo abre con su entrada pendiente y se cierra con la siguiente: solo cuenta el cierre.
     if (i % 2 === 0 || ciclo["result"] !== "approved") return;
     const confirmacion = ciclo["po_confirmation"];
     if (typeof confirmacion !== "string" || confirmacion.trim() === "") return;
+    ultimo = { ciclo, confirmacion };
+  });
+  if (ultimo !== null) {
+    const { ciclo, confirmacion } = ultimo as { ciclo: Record<string, unknown>; confirmacion: string };
     const politica = parsePolicyConfirmation(confirmacion);
-    const delegacion = politica === null && soloTest ? DELEGACION_RE.exec(confirmacion) : null;
+    const delegacion = politica === null ? DELEGACION_RE.exec(confirmacion) : null;
+    const porComandoEste = soloTest || politica !== null;
     const fila = {
       cicloId: String(ciclo["id"] ?? SIN_DATO),
       fecha: String(ciclo["date"] ?? SIN_DATO),
@@ -237,10 +245,12 @@ function ticketDelInforme(paths: RegistryPaths, ticketId: string): TicketDelInfo
           ? `autorización ${politica.authorizationId} · recibo ${limpio(politica.receipt)}`
           : delegacion !== null
             ? `delegación ${delegacion[1]}`
-            : limpio(confirmacion.trim()),
+            : porComandoEste
+              ? `confirmó: ${limpio(confirmacion.trim())}`
+              : limpio(confirmacion.trim()),
     };
-    (politica === null && delegacion === null ? dePersona : porComando).push(fila);
-  });
+    (porComandoEste ? porComando : dePersona).push(fila);
+  }
   return {
     ticketId,
     estado: doc.fields.workflow_status,

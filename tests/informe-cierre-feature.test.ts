@@ -472,6 +472,38 @@ describe("el informe: QA por comando y validación del PO", () => {
     expect(seccion(armar(), "QA cerrada por comando")).not.toContain(B);
   });
 
+  // Caso real de aprobacion-autonoma-informada (2026-11-30): cinco tickets de motor y CLI, todos
+  // con criterios `test:`, cerrados con la frase del PO; el informe los mandaba a «en pantalla».
+  it("un ticket con todos sus criterios test confirmado por una persona va a QA por comando", () => {
+    writeFileSync(
+      rutaDe(A),
+      renderFixtureTicket({
+        id: A,
+        workflowStatus: "closed",
+        criterios: [
+          "- [x] El modelo guarda cada movimiento.",
+          "      <!-- test: npx vitest run tests/modelo.test.ts -->",
+        ].join("\n"),
+      }),
+      "utf8",
+    );
+    ponerQa(A, [{ confirmacion: "Puedes probar ratificar y cerrar tu" }]);
+    const texto = armar();
+    const qa = seccion(texto, "QA cerrada por comando");
+    expect(qa).toContain(A);
+    expect(qa).toContain("confirmó: Puedes probar ratificar y cerrar tu");
+    expect(qa).toContain("El modelo guarda cada movimiento.");
+    expect(seccion(texto, "Validación del PO en pantalla")).not.toContain(A);
+  });
+
+  it("un ticket con dos ciclos aprobados aparece una sola vez, con el último", () => {
+    ponerQa(A, [{ confirmacion: "primera confirmación" }, { confirmacion: "segunda confirmación" }]);
+    const texto = armar();
+    expect(texto.split(`- ${A} · ciclo`).length - 1).toBe(1);
+    expect(texto).toContain("segunda confirmación");
+    expect(texto).not.toContain("primera confirmación");
+  });
+
   it("C6/C7: sin ciclos dice «ninguno» en vez de inventar", () => {
     const texto = armar();
     expect(seccion(texto, "QA cerrada por comando")).toContain("ninguno");
