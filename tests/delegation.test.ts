@@ -309,8 +309,10 @@ describe("compuertas por delegación", () => {
     expect(aprobacion).toContain("Corre la feature completa");
   });
 
-  it("una REVIEW sin motivo detiene la corrida y no decide nada", async () => {
-    const { r } = await avanzar({ analysis: 0.72 });
+  it("una REVIEW sin motivo que la regla frena detiene la corrida y no decide nada", async () => {
+    // Enmienda E-001 de FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129: un REVIEW sin --reason
+    // ya no detiene por sí solo; detiene cuando la regla frena (proposición bajo 0,5).
+    const { r } = await avanzar({ analysis: 0.45 });
     expect(r.exitCode).toBe(3);
     expect(r.stderr).toContain("--reason");
     expect(estadoDe(A)).toBe("analyzed");

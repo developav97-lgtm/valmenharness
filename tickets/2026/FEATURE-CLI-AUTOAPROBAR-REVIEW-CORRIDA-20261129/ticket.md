@@ -84,6 +84,12 @@ Ninguno.
 - Si excede el tope: no excede el tope (`delivery-budget` 900).
 - Rollback (obligatorio): revertir el commit del ticket (`git revert <hash>`) devuelve `resolverCompuerta`, `computeNextStep`, `decisionesPorRatificar`, la descripción MCP y las skills a su estado anterior; las entradas y eventos `review-approved` ya escritos son append-only y quedan como prosa y eventos inertes (si una resultara errónea se añade otra que la corrige). Si solo hay que apagar la aprobación automática sin revertir, basta revocar la política (`valmen approval-authorize revoke --id POLITICA-POR-DEFECTO --actor <persona> --reason "<motivo>"`): la regla lee la política en cada decisión y vuelve a «de una persona».
 
+### Enmienda E-001 (2026-11-29)
+
+- Motivo: La implementación pone en rojo tests/delegation.test.ts «una REVIEW sin motivo detiene la corrida y no decide nada»: con esta feature un REVIEW sin --reason ya no detiene por sí solo, que es el cambio pedido. El PO lo aprobó por AskUserQuestion: «Apruebo la enmienda (Recomendado)».
+
+Enmienda: este plan cambia a propósito el comportamiento que describe tests/delegation.test.ts:312 («una REVIEW sin motivo detiene la corrida y no decide nada»). Un REVIEW sin --reason en una delegación ya no se detiene si la regla aprueba; se detiene cuando la regla frena. La prueba se ajusta para que conserve su intención con un REVIEW que frena: analysis en 0,45 (proposición bajo 0,5, sigue en la banda de REVIEW), y sigue afirmando que no se decide nada ni se avanza de analyzed.
+
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
      verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
@@ -143,9 +149,21 @@ Hecho (pasos 1 a 8 del plan, sin commitear aún): pruebas nuevas en `tests/autoa
 - Decisión que falta (de una persona): autorizar que esa prueba se actualice (por ejemplo, que su ticket tenga un supuesto pendiente o una proposición bajo 0,5 para seguir cubriendo «sin `--reason` detiene») o enmendar el plan para declararlo.
 - Hallazgo aparte: la regla frena si una proposición `choice` llega sin `confidence` (su `value` es 0): `evaluateChoice` usa `answer.confidence ?? 0`. En recibos reales la trae; no se cambió (la lectura queda fuera del alcance).
 
+### Alto resuelto (2026-11-29)
+
+- El PO aprobó por AskUserQuestion la enmienda E-001: «Apruebo la enmienda (Recomendado)». El plan declara ahora que el ticket cambia a propósito el comportamiento de `tests/delegation.test.ts:312`.
+- Cambio en la prueba, citado: el caso pasa a «una REVIEW sin motivo que la regla frena detiene la corrida y no decide nada» con `analysis` en 0,45 (proposición bajo 0,5, sigue en banda REVIEW); conserva su intención (exit 3, menciona `--reason`, el ticket sigue en `analyzed`, ningún recibo decidido).
+- El plan enmendado dio REVIEW (recibo plan-2) y lo decidió el PO con `gate-decide`.
+- `npx tsc --build tsconfig.build.json` sin errores tras recompilar `dist`.
+
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temporales, sin red ni modelo).
+
+- `npx vitest run tests/autoaprobar-review-corrida.test.ts tests/autoaprobar-review-siguiente-paso.test.ts` → 15 en verde (C1 a C15).
+- `npx vitest run tests/delegation.test.ts tests/ratify-feature-lote.test.ts tests/informe-cierre-feature.test.ts tests/review-aprobacion-regla.test.ts tests/review-aprobacion-lectura.test.ts tests/registro-aprobacion-agente.test.ts tests/next-step.test.ts tests/decisiones-del-agente.test.ts` → verde (C16); con las dos anteriores, 193 de 193.
+- `npx tsc --build tsconfig.build.json` → sin errores.
+- `valmen secrets` → sin hallazgos.
 
 ## QA
 
@@ -274,6 +292,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:31:10.358Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"La implementación pone en rojo tests/delegation.test.ts «una REVIEW sin motivo detiene la corrida y no decide nada»: con esta feature un REVIEW sin --reason ya no detiene por sí solo, que es el cambio pedido. El PO lo aprobó por AskUserQuestion: «Apruebo la enmienda (Recomendado)».\",\"fecha\":\"2026-11-29\",\"planHashAnterior\":\"sha256:8be60b2d0c702cd9c8c8c410fbb4ee1e7b096b2c03713e828a55a04f8f850ee9\",\"planHash\":\"sha256:4501418168690ddba90e5b944a93779177dc5b7912533f555413923f6a10a061\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:34:20.203Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261129-FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129-plan-2, canal cli, decidida 2026-11-30T04:34:20.199Z): Plan enmendado (E-001). Ninguna proposición bajo 0,5: criterio_10 0,65 (idempotencia, con prueba propia); cubre_todos_los_criterios 0,79; clasificacion 0,82; criterio_09 0,86; corresponde_a_la_investigacion 0,874; compatibilidad_hacia_atras, criterio_04, criterio_05, criterio_06, criterio_07, criterio_08 y criterio_14 en 0,895. La enmienda declara el cambio a propósito de tests/delegation.test.ts:312. El PO la aprueba por AskUserQuestion: «Apruebo la enmienda (Recomendado)»."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:34:20.758Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo la enmienda (Recomendado)\",\"planHash\":\"sha256:4501418168690ddba90e5b944a93779177dc5b7912533f555413923f6a10a061\"}"
   }
 ]
 ```
