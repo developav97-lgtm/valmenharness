@@ -4,7 +4,7 @@ id: FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129
 title: Regla de aprobación de REVIEW por política por defecto con freno por falta de datos
 type: FEATURE
 module: GATE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -178,6 +178,10 @@ Hecho (modo del plan aprobado, prueba primero: rojo observado antes de cada piez
 4. `supuestosPendientes(ticketText)` en el mismo módulo, según D-001.
 5. Regresión de lo existente, sin editar: `elegibilidad-aprobacion`, `autorizacion-aprobacion`, `next-step` en verde.
 6. Versión nueva `POLITICA_POR_DEFECTO_20261129` en `packages/engine/src/approval-authorization.ts` (añadida al final de `VERSIONES_DE_POLITICA_POR_DEFECTO`) y prueba C14 en `tests/politica-por-defecto-versiones.test.ts`. **Sin commitear ni activar**: queda en el árbol de trabajo para que la persona la revise. `validFrom` y `createdAt` son el marcador `2026-11-30T00:00:00.000Z`; cambiarlos cambia el hash.
+
+### Corrección de la revisión final: marca de resolución de los supuestos
+
+Punto abierto de la revisión final (`packages/engine/src/review-approval.ts`): `RESUELTO_RE` buscaba «decidido», «resuelto» o «respuesta del PO» en cualquier parte del elemento, así que «Pendiente de respuesta del PO.» y «Aún no decidido por el PO.» contaban como resueltos y el freno no saltaba. Corregido con prueba primero (rojo observado en `tests/review-aprobacion-lectura.test.ts`, verde después): un elemento solo está resuelto si lleva la marca como tal (`Resuelto`, `Decidido`, `Respuesta del PO`, `decidido por el PO`) seguida de `:`, `—`, `–`, `-` o del cierre del negrita, con paréntesis de fecha opcional; un «no», «sin», «falta» o «pendiente de» justo antes la anula; ante la duda, pendiente (D-001). El S-1 del propio ticket (`**Resuelto — Respuesta del PO** (2026-11-29, …)`) sigue contando como resuelto: lo fija una prueba.
 
 ### Alto: una prueba existente se pone en rojo por el paso 6
 
@@ -490,6 +494,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:20:02.483Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
