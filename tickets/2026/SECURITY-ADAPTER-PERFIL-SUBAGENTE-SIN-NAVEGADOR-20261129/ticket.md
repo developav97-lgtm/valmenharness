@@ -4,7 +4,7 @@ id: SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129
 title: Perfil de subagente sin navegador, computer-use ni herramientas ccd
 type: SECURITY
 module: ADAPTER
-workflow_status: analyzed
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -76,7 +76,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: borrador escrito el 2026-11-30 mientras el análisis espera la decisión de una persona (recibo `GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-analysis-1`, REVIEW). La compuerta de plan se corre después de esa decisión; en un SECURITY el plan lo aprueba solo el PO.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan). SECURITY: la política no lo aprueba; la compuerta `plan` (cascade) dio REVIEW por criterio_10=0.87 y el PO aprobó el 2026-11-30 con AskUserQuestion: «Apruebo el plan (Recomendado)».
 - Qué quita el perfil (todo lo que no está en la allowlist, D-001): `mcp__Claude_Browser__*`, `mcp__Control_Chrome__*`, `mcp__claude-in-chrome__*` y `mcp__computer-use__*` (navegador y escritorio); todo `mcp__ccd_*` (sesiones, permisos, ventanas, host, PR, ajustes); los conectores (correo, calendario, Figma, tareas programadas y cualquier MCP que no sea `valmen`); `Agent`, `SendMessage`, `WebFetch`, `WebSearch`, `NotebookEdit` y `mcp__terminal__*`; y del MCP `valmen` las de aprobar, cerrar, delegar y decidir (`avanzar_ticket_delegado`, `cerrar_qa`, `delegar_corrida`, `decidir_estandar`, etc.).
 - Qué conserva (D-002): `Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`, `Skill`, `ToolSearch` y `mcp__valmen__reanudar_ticket`, `ver_ticket`, `validar_ticket`, `mover_ticket`, `buscar_memoria`, `guardar_aprendizaje`, `revisar_secretos`, `revisar_presentacion`, `ver_estandares`.
 - Cómo se desactiva (D-003): `subagent-profile: off` en `.valmen/config.yaml`; sin la clave vale `on`; otro valor falla con el mensaje de los admitidos. Con `off`, `sync` no proyecta el archivo y el brief no nombra tipo; un archivo ya proyectado no se borra (sync no borra) y queda sin uso: se quita a mano.
@@ -88,9 +88,9 @@ Ninguno.
   3. `packages/adapter/src/projection.ts:274-282`: añadir el archivo a `files` solo si `runtimes` incluye `claude` y la clave vale `on` (C1, C6, C7).
   4. `packages/engine/src/journey-brief.ts`: campo `tipoDeSubagente: string | null` en `BriefDeSubagente` (`:75-112`), que vale el id cuando el cliente es `claude`, la fase es análisis, plan o implementación y el archivo existe en el worktree o la raíz (mismo criterio que `contextoBase`, `:178-182`); `renderBrief` añade `Tipo de subagente: valmen-subagente (lánzalo con ese subagent_type y el alias de la fase).` tras el alias (`:250-251`) (C8, C9, C10).
   5. `.valmen/skills/corrida-orquestada/SKILL.md` §Lanzar y `referencias/subagentes-por-fase.md`: lanzar con el tipo que nombra el brief; la verificación en el navegador sin tipo. `valmen sync` y `valmen sync --check` (C12).
-  6. Prueba manual en Claude Code (H1, H2, H3): lanzar un subagente `valmen-subagente` con `model: haiku` y pedirle que liste sus herramientas y cargue `mcp__valmen__buscar_memoria` con `ToolSearch`; anotar el resultado en `## Pruebas` (C13).
+  6. Prueba manual en Claude Code (H1, H2, H3): lanzar un subagente `valmen-subagente` con `model: haiku` y pedirle que liste sus herramientas y cargue `mcp__valmen__buscar_memoria` con `ToolSearch`; anotar el resultado en `## Pruebas` (C13, C14).
 - Impactos declarados: ninguno de sincronización de datos, migración ni contenedores; `valmen sync` proyecta un archivo nuevo en los proyectos que lo corran.
-- Tamaño previsto: unas 330 líneas (110 de producción, 40 de skill, 180 de pruebas), 13 criterios.
+- Tamaño previsto: unas 330 líneas (110 de producción, 40 de skill, 180 de pruebas), 14 criterios.
 - Si excede el tope: no excede el tope (`delivery-budget: 900`).
 - Rollback (obligatorio): `subagent-profile: off` en el proyecto afectado (inmediato, sin código) y quitar el archivo proyectado; en el harness, revertir el commit del ticket y correr `valmen sync`. No hay datos que restaurar.
 
@@ -120,7 +120,9 @@ Ninguno.
       <!-- test: npx vitest run tests/agents-subagente.test.ts tests/journey-brief-comandos.test.ts -->
 - [ ] C12 — `valmen sync --check` queda limpio tras proyectar el perfil en este repositorio.
       <!-- test: node packages/cli/dist/main.js sync --check -->
-- [ ] C13 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` no ve herramientas de navegador, computer-use ni `ccd_*` y puede cargar `mcp__valmen__buscar_memoria`.
+- [ ] C13 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` no ve herramientas de navegador, computer-use ni `ccd_*`.
+      <!-- verify: manual -->
+- [ ] C14 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` carga `mcp__valmen__buscar_memoria` con `ToolSearch`.
       <!-- verify: manual -->
 
 ## Puntos
@@ -228,6 +230,60 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-004\",\"pregunta\":\"¿A qué fases aplica el tipo del perfil?\",\"eleccion\":\"Análisis, plan e implementación; la verificación y el rol agent-verification siguen sin tipo, con el navegador\",\"alternativas\":[\"todas las fases\",\"análisis, plan e implementación\"],\"criterio\":\"La verificación en el navegador la hace un subagente con brief propio y necesita esas herramientas\",\"fuente\":\".valmen/skills/corrida-orquestada/referencias/subagentes-por-fase.md:20-34\",\"reversion\":\"Ampliar o reducir el conjunto de fases en journey-brief.ts\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:10:48.901Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por Juan David Andrade (recibo GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-analysis-1, canal cli, decidida 2026-11-30T13:10:48.894Z): PO por AskUserQuestion el 2026-11-30: «Apruebo el análisis (Recomendado)». La pregunta le mostró diagnostico_explica_el_sintoma=0.86 y causa_especifica=0.86 (nada bajo 0,5): es un requisito nuevo (R-KCTX-002) sin síntoma de defecto, así que el diagnóstico describe lo que falta en el código con ruta:línea en vez de una causa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:11:02.717Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:15:59.745Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-plan-2, canal cli, decidida 2026-11-30T13:15:59.736Z): PO por AskUserQuestion el 2026-11-30: «Apruebo el plan (Recomendado)». La pregunta le mostró criterio_10=0.87 (la parte común del brief no cambia con el perfil activo o apagado), cubierto en el paso 1 con pruebas sobre armarBriefDeSubagente/renderBrief."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:16:00.339Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:262de11ade270b5e6ffe207bcbbd61cd81882dfb9648cdaff91a23c7739d4878\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:16:00.917Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:262de11ade270b5e6ffe207bcbbd61cd81882dfb9648cdaff91a23c7739d4878."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:16:00.917Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
