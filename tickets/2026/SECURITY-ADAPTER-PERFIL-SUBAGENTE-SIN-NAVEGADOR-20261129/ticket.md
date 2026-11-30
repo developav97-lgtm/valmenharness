@@ -4,7 +4,7 @@ id: SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129
 title: Perfil de subagente sin navegador, computer-use ni herramientas ccd
 type: SECURITY
 module: ADAPTER
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -755,6 +755,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-044",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:36:50.778Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
