@@ -309,12 +309,13 @@ describe("la barra inferior y la franja superior en el celular (puntos del naveg
     expect(bloquesMoviles().join("\n")).toMatch(/--alto-barra:\s*\d+px/);
   });
 
-  it("POINT-002: las entradas dejan asomar media entrada y se alinean al desplazarse", () => {
+  it("POINT-002: la barra reparte cinco entradas iguales sin desplazamiento horizontal", () => {
     const barra = reglaMovil(".lateral nav");
-    expect(barra).toMatch(/scroll-snap-type:\s*x\s+(mandatory|proximity)/);
+    expect(barra).not.toMatch(/overflow-x:\s*auto/);
+    expect(barra).not.toMatch(/scroll-snap/);
     const enlace = reglaMovil(".lateral nav a");
-    expect(enlace).toMatch(/scroll-snap-align:\s*start/);
-    expect(enlace).toMatch(/flex:\s*0 0 calc\(\(100vw - \d+px\) \/ \d+\.5\)/);
+    expect(enlace).not.toMatch(/scroll-snap/);
+    expect(enlace).toMatch(/flex:\s*1 1 0/);
   });
 
   it("POINT-003: la franja superior es compacta: sin ruta, rótulo, texto del botón ni estado", () => {
