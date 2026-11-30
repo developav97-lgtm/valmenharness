@@ -4,7 +4,7 @@ id: FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129
 title: Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume
 type: FEATURE
 module: CLI
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -66,27 +66,23 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente. Lo aprueba una persona: este ticket conecta la autonomía de aprobación de REVIEW a los consumidores y un gate no amplía su propia autoridad; ni la política por defecto ni `review-agent` aprueban este plan.
+- Alcance: tres consumidores usan la regla ya integrada (`decidirAprobacionDeReview`) y dejan la aprobación escrita. (1) `resolverCompuerta` aprueba un REVIEW de `analysis` o `plan` sin `--reason` cuando el origen es una delegación y la regla dice «aprueba el agente»; lo usan `delegation advance` y `avanzar_ticket_delegado`, y por tanto la corrida orquestada. (2) `computeNextStep` (`valmen resume` y la salida de `delegation advance --phase`) nombra el paso o el alto según la regla. (3) La aprobación deja un evento `review-approved` y una entrada en `### Aprobaciones del agente`, y `decisionesPorRatificar` la lista.
+- Exclusiones: la regla y su lectura no cambian; `valmen approve` (`approveCommand`) sigue pidiendo `--reason`; el brief del subagente no cambia (`packages/engine/src/journey-brief.ts:475`); `review-agent`, `approve-by-authorization` y los umbrales no cambian; `valmen ratify --feature` y el informe de cierre son de FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129 y FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129; la versión nueva de POLITICA-POR-DEFECTO la aplica el PO y este plan no depende de ella.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo (C1 a C15). `tests/autoaprobar-review-corrida.test.ts`: `advanceDelegated` con un registro temporal que siembra la política (fixtures de `tests/review-aprobacion-lectura.test.ts` y de `tests/delegation.test.ts`, funciones `avanzar` y `escribirA`), un caso por criterio de C1 a C11, C14 y C15 (herramienta MCP con `callTool`, como `tests/delegation-mcp.test.ts`). `tests/autoaprobar-review-siguiente-paso.test.ts`: `computeNextStep` con recibos en REVIEW para C12 y C13. Se observa el rojo con `npx vitest run tests/autoaprobar-review-corrida.test.ts` y `npx vitest run tests/autoaprobar-review-siguiente-paso.test.ts` antes de implementar. (C1 a C15)
+  2. Motivo legible en `packages/engine/src/review-approval.ts`: función pura `motivoDeAprobacionDeReview(recibo, decision, politicaId)` que escribe en español las proposiciones en banda con su puntaje (coma decimal), que ninguna está bajo 0,5, que no hay supuestos ni repetición y la política que cubre al ticket; se exporta ya por el `export *` de `packages/engine/src/index.ts`. (C3, C9)
+  3. En `packages/cli/src/ceremony.ts`, `OrigenDeDecision` gana el campo opcional `reglaDeReview?: boolean`; en `resolverCompuerta`, la rama de `recibo.outcome === "review" && motivo === undefined` (`:143-148`) pasa a: si `origen.reglaDeReview` y la compuerta es `analysis` o `plan`, llama `leerDecisionDeAprobacionDeReview(paths, ticketId, gateId)`; con «aprueba-el-agente» sigue con el motivo de `motivoDeAprobacionDeReview`; con «frena» o «de-una-persona» devuelve el alto con los `motivos` y las `citas` de la regla y conserva la frase «repetí con --reason»; si la lectura lanza, devuelve el alto con el error y no aprueba. Sin `reglaDeReview`, el comportamiento no cambia. (C1, C2, C4 a C8)
+  4. En la misma función, tras `deps.decide` correcto y solo cuando la regla aprobó, `registrarAprobacionDelAgente` (`packages/engine/src/approval-register.ts:166`) con acción `review-approved`, `details` con actor, `source: "politica"`, `quote` de la política, `authorizationId`, `stage`, `receiptId` y `receiptStateHash`, `quien` = la política más la delegación, y el `motivo` generado: una sola mutación para el evento y la entrada. No consume cupo (D-001). (C9, C10)
+  5. En `packages/cli/src/delegation.ts`, `resolverPorDelegacion` pasa `reglaDeReview: true` en el origen que construye (`:153-168`); `options.reason` explícito sigue ganando. `packages/mcp/src/tools.ts`: la descripción de `avanzar_ticket_delegado` (`:2183`) y la de su parámetro `motivo` dicen que sin motivo aplica la regla; el cable no cambia. (C1, C2, C14, C16)
+  6. En `packages/engine/src/agent-decisions.ts`, `ACCIONES_DE_APROBACION` (`:26`) y `decisionesPorRatificar` (`:119`) reconocen `review-approved` con el resumen «la política por defecto aprobó el REVIEW del <etapa> (recibo …): <motivo>», para que `valmen ratify` lo liste y el cierre lo exija ratificado. (C11)
+  7. En `packages/engine/src/next-step.ts`, dentro de `porAutorizacion` (`:208`) y antes de la rama del revisor (`:236`), se consulta la regla con un `try`: «aprueba-el-agente» devuelve el paso «aprueba el agente con `valmen delegation advance --id <ID>` sin `--reason`; la persona lo ratifica en lote»; «frena» devuelve un alto con los motivos y pide la decisión en lote al PO con AskUserQuestion; «de-una-persona» o un error siguen el camino de antes. Cubre `analyzed` (`:329`) y `planned` (`:404`), y de paso la línea «Siguiente» de `cerrarFase`. (C12, C13)
+  8. Skills: `skills/corrida-delegada/SKILL.md` (línea 23) y `skills/corrida-orquestada/SKILL.md` (línea 35) y sus copias en `.valmen/skills/`: una línea nueva que dice que `delegation advance` sin `--reason` aprueba un REVIEW cuando la regla lo permite y que frena citando motivos; la línea del revisor de la orquestada se conserva intacta para no editar `tests/skill-corrida-orquestada.test.ts:208`. (C15)
+  9. Regresión por comando tocado, sin editar nada que ya exista: `npx vitest run tests/delegation.test.ts tests/delegation-mcp.test.ts tests/next-step.test.ts tests/skill-corrida-orquestada.test.ts tests/decisiones-del-agente.test.ts tests/registro-aprobacion-agente.test.ts`. Si una prueba existente sale en rojo, se detiene y se reporta en el ticket: no se edita. Cierra con `npx tsc` y `valmen secrets`. (C16)
+- Impactos declarados: sincronización, migración y contenedores: ninguno (no hay datos sincronizados, migraciones ni imagen que publicar); despliegue: ninguno. Compatibilidad: con `--reason` y sin política vigente el comportamiento es el de hoy, y los clientes que no se actualicen siguen leyendo los mismos eventos y recibos; un ticket sin la sección `### Aprobaciones del agente` la recibe en la primera aprobación.
+- Tamaño previsto: unas 480 líneas (150 de producción, 330 de pruebas), 16 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket (`git revert <hash>`) devuelve `resolverCompuerta`, `computeNextStep`, `decisionesPorRatificar`, la descripción MCP y las skills a su estado anterior; las entradas y eventos `review-approved` ya escritos son append-only y quedan como prosa y eventos inertes (si una resultara errónea se añade otra que la corrige). Si solo hay que apagar la aprobación automática sin revertir, basta revocar la política (`valmen approval-authorize revoke --id POLITICA-POR-DEFECTO --actor <persona> --reason "<motivo>"`): la regla lee la política en cada decisión y vuelve a «de una persona».
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -95,9 +91,38 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-AREV-001: El agente DEBE aprobar un análisis o plan en REVIEW dentro de la política por defecto cuando recomienda aprobar (solo la parte de «Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume»; el resto lo cubre FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129)
-- [ ] R-AREV-002: El agente NO DEBE aprobar un REVIEW cuando falta información (solo la parte de «Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume»; el resto lo cubre FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129)
-- [ ] R-AREG-001: Cada aprobación del agente o del revisor DEBE quedar escrita en el ticket en lenguaje legible (solo la parte de «Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume»; el resto lo cubre FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129)
+- [ ] C1. R-AREV-001: `delegation advance` sin `--reason` aprueba el REVIEW de `analysis` cuando la regla dice «aprueba el agente»
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "aprueba el review del analisis" -->
+- [ ] C2. R-AREV-001: `delegation advance` sin `--reason` aprueba el REVIEW de `plan` cuando la regla dice «aprueba el agente»
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "aprueba el review del plan" -->
+- [ ] C3. R-AREV-001: el motivo que guarda el recibo nombra cada proposición en banda con su puntaje
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "motivo legible en el recibo" -->
+- [ ] C4. R-AREV-002: con una proposición bajo 0,5 la corrida se detiene sin decidir el recibo
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "proposicion bajo el piso" -->
+- [ ] C5. R-AREV-002: con un supuesto pendiente la corrida se detiene citando su pregunta
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "supuesto pendiente" -->
+- [ ] C6. R-AREV-002: con el mismo REVIEW repetido sobre el mismo estado la corrida se detiene
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "review repetido" -->
+- [ ] C7. R-AREV-002: con un ticket SECURITY la corrida se detiene sin decidir el recibo
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "es de una persona" -->
+- [ ] C8. R-AREV-002: con la política revocada la corrida se detiene sin decidir el recibo
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "politica revocada" -->
+- [ ] C9. R-AREG-001: la entrada de `### Aprobaciones del agente` lleva el recibo, el puntaje de cada proposición en duda, el motivo y la política
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "entrada legible" -->
+- [ ] C10. Repetir `delegation advance` no duplica el evento `review-approved` ni su entrada
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "sin duplicar" -->
+- [ ] C11. `decisionesPorRatificar` lista el REVIEW aprobado por la regla
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "ratificar" -->
+- [ ] C12. El siguiente paso de `valmen resume` con un REVIEW que la regla aprueba nombra `valmen delegation advance` sin `--reason`
+      <!-- test: npx vitest run tests/autoaprobar-review-siguiente-paso.test.ts -t "paso aprueba" -->
+- [ ] C13. El siguiente paso con un REVIEW que la regla frena es un alto con los motivos de la regla
+      <!-- test: npx vitest run tests/autoaprobar-review-siguiente-paso.test.ts -t "paso frena" -->
+- [ ] C14. La herramienta MCP `avanzar_ticket_delegado` sin `motivo` aprueba el REVIEW igual que el CLI
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "herramienta MCP" -->
+- [ ] C15. Las skills `corrida-delegada` y `corrida-orquestada` describen la aprobación sin `--reason`
+      <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "skills" -->
+- [ ] C16. Regresión: las suites existentes de los comandos tocados siguen en verde
+      <!-- test: npx vitest run tests/delegation.test.ts tests/delegation-mcp.test.ts tests/next-step.test.ts tests/skill-corrida-orquestada.test.ts tests/decisiones-del-agente.test.ts tests/registro-aprobacion-agente.test.ts -->
 
 ## Puntos
 
@@ -186,6 +211,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:20:40.707Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
