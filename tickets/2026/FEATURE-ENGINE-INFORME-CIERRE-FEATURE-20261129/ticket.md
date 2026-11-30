@@ -13,7 +13,7 @@ migration_impact: false
 docker_impact: false
 risk_level: normal
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 related_ticket: null
 target_release: null
 released_in: null
@@ -154,6 +154,22 @@ Decisiones del agente a registrar con `valmen agent-decision`: D-001, «QA cerra
     "kind": "x-suite",
     "description": "Suite del sprint S2 de aprobacion-autonoma-informada en rojo: `npx vitest run`",
     "reference": "commit:0490f92106210783e59afca8d37ef189a3131d89",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-30",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de aprobacion-autonoma-informada en verde: `npx vitest run`",
+    "reference": "commit:0c7752f4ca43b955673c337cf83c5f1d9ccaff2d",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-30",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S2 sobre el registro real, sin pantalla: valmen ratify --feature aprobacion-autonoma-informada lista por ticket las decisiones y aprobaciones pendientes con su motivo y los puntajes en duda (EVENT-007 de RATIFY, D-001..D-003); valmen feature report aprobacion-autonoma-informada imprime tickets, REVIEW aprobados por el agente (sin dato donde lo decidió el PO), QA por comando y validación en pantalla (C14 de DECISION, manual y pendiente); resume de un ticket fuera de delegación sigue nombrando review-agent (tests/politica-por-defecto.test.ts:223 en verde en la suite).",
+    "reference": "commit:0c7752f4ca43b955673c337cf83c5f1d9ccaff2d",
     "point_id": null
   }
 ]
@@ -310,6 +326,24 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:05:27.836Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:05:44.060Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```
