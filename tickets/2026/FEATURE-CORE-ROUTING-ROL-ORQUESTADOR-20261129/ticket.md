@@ -4,7 +4,7 @@ id: FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129
 title: Routing con orquestador en Sonnet 5.5 y Opus 5.5 solo para SYNC, SECURITY y cierre
 type: FEATURE
 module: CORE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -138,6 +138,11 @@ Pendiente de ejecución.
   - motivo: compuerta APPROVE, sin proposiciones en duda
   - en duda: ninguna
   - autorización: POLITICA-POR-DEFECTO
+- 2026-11-30 · compuerta plan · etapa plan · recibo GR-20261130-FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129-plan-1 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_03 (0,86), criterio_05 (0,9), criterio_08 (0,86), criterio_09 (0,83), criterio_10 (0,86), criterio_11 (0,86), criterio_12 (0,83), cubre_todos_los_criterios (0,9), corresponde_a_la_investigacion (0,9), compatibilidad_hacia_atras (0,86)
+  - autorización: POLITICA-POR-DEFECTO
 
 ## Retests
 
@@ -218,6 +223,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:38:45.268Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:40e45d53c6c6f66a714bbe2f4b7026bf54ff4bc346211c05c55e2a44e4fb395b\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261130-FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129-plan-1\",\"receiptStateHash\":\"sha256:71ef03a029fca1736ea57428c40d127314314d6da53f8c132b932a7ffd27b258\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:38:45.921Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f), plan sha256:40e45d53c6c6f66a714bbe2f4b7026bf54ff4bc346211c05c55e2a44e4fb395b."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:38:45.921Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
