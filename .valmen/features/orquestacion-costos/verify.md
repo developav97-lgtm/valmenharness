@@ -2,7 +2,7 @@
 
 Feature: `orquestacion-costos` · generado el 2026-11-30 desde el registro de tickets.
 
-Tickets del grafo: 8 · cerrados: 7 · pendientes: 1.
+Tickets del grafo: 8 · cerrados: 8 · pendientes: 0.
 
 ## Tickets
 
@@ -63,11 +63,14 @@ Tickets del grafo: 8 · cerrados: 7 · pendientes: 1.
 
 ### SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 — Perfil de subagente sin navegador, computer-use ni herramientas ccd
 
-- Estado: awaiting_user_tests · QA: pending
+- Estado: closed · QA: approved
+- Cierre técnico: valmen sync proyecta .claude/agents/valmen-subagente.md con una allowlist (sin navegador, computer-use, ccd_*, WebFetch, WebSearch ni Agent) y el frontmatter primero; el brief nombra el tipo en análisis, plan e implementación; subagent-profile: off lo apaga.
+- Cierre funcional: Los subagentes de la corrida arrancan sin las herramientas que no usan, con menos contexto y menos superficie para una inyección. C13 y C14 confirmados por el PO: «Confirmo el cierre (Recomendado)».
 - Evidencia:
   - x-suite: Suite del sprint S2 de orquestacion-costos en rojo: `npx vitest run` — Rojos de S2: mcp-server, next-step (x2), vista-modelos-ajustes por ROUTING; adapters y config-view también por SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 (archivo .claude/agents/valmen-subagente.md)
   - x-suite: Suite del sprint S2 de orquestacion-costos en verde: `npx vitest run` — Tras las correcciones 5452e833, 7a28e2cf y 8362149c: 395 archivos, 6718 pruebas en verde, 49 omitidas (mismo árbol de código que la corrida verde)
   - x-e2e: E2E de la feature en el checkout principal, CLI sin pantalla (docs/evidencia/e2e-orquestacion-costos-20261130.txt): sync --check en 0 con AGENTS.subagente.md de 5892 B y .claude/agents/valmen-subagente.md; contexto en vista previa sobre memoria de prueba temporal; --aplicar archivó 1 memoria en archivo/ sin borrar y guardó el índice previo; repetirlo no aplicó nada; dos briefs comparten 2807 caracteres de prefijo; la ola corre sin reservas muertas. El relevo del tramo no se pudo leer en el E2E (sin tramo escrito): lo cubren tests/tramo-dependencia-integrada.test.ts y tests/routing-rol-orquestador.test.ts.
+  - x-e2e: C13 y C14 en Claude Code sin interfaz sobre el archivo proyectado: el subagente valmen-subagente existe; no tiene herramientas de navegador, computer-use, ccd_*, Control_Chrome, WebFetch, WebSearch ni Agent; ToolSearch cargó mcp__valmen__buscar_memoria y respondió. Grep y Glob no aparecen porque esta versión del cliente no los expone como herramientas aparte. Detalle en docs/evidencia/c13-c14-perfil-subagente-20261130.md
 
 ### FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129 — valmen contexto --aplicar acorta el índice y archiva memorias sin borrar
 
@@ -93,6 +96,4 @@ Tickets del grafo: 8 · cerrados: 7 · pendientes: 1.
 
 ## Pendiente del PO
 
-- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129: en awaiting_user_tests; espera su validación.
-  - criterio manual: C13 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` no ve herramientas de navegador, computer-use ni `ccd_*`.
-  - criterio manual: C14 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` carga `mcp__valmen__buscar_memoria` con `ToolSearch`.
+Nada: todos los tickets están cerrados.

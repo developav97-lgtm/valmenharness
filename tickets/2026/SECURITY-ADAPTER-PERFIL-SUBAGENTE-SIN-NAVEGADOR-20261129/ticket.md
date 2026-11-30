@@ -4,8 +4,8 @@ id: SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129
 title: Perfil de subagente sin navegador, computer-use ni herramientas ccd
 type: SECURITY
 module: ADAPTER
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -132,9 +132,9 @@ Se cambian a propósito `tests/adapters.test.ts` («proyecta a los tres runtimes
       <!-- test: npx vitest run tests/agents-subagente.test.ts tests/journey-brief-comandos.test.ts -->
 - [x] C12 — `valmen sync --check` queda limpio tras proyectar el perfil en este repositorio.
       <!-- test: node packages/cli/dist/main.js sync --check -->
-- [ ] C13 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` no ve herramientas de navegador, computer-use ni `ccd_*`.
+- [x] C13 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` no ve herramientas de navegador, computer-use ni `ccd_*`.
       <!-- verify: manual -->
-- [ ] C14 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` carga `mcp__valmen__buscar_memoria` con `ToolSearch`.
+- [x] C14 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` carga `mcp__valmen__buscar_memoria` con `ToolSearch`.
       <!-- verify: manual -->
 - [x] C15 — El archivo proyectado del perfil empieza por su frontmatter, con la marca de generado después.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
@@ -146,7 +146,7 @@ Se cambian a propósito `tests/adapters.test.ts` («proyecta a los tres runtimes
   {
     "id": "POINT-001",
     "title": "Falló una prueba del PO",
-    "status": "open",
+    "status": "closed",
     "severity": "normal",
     "actual": "Devolver y corregir (Recomendado)",
     "expected": "La prueba del guion pasa.",
@@ -155,14 +155,16 @@ Se cambian a propósito `tests/adapters.test.ts` («proyecta a los tres runtimes
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-009"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-002",
     "title": "adapters y config-view no cuentan .claude/agents/valmen-subagente.md",
-    "status": "open",
+    "status": "closed",
     "severity": "normal",
     "actual": "8 pruebas existentes en rojo en la suite completa",
     "expected": "Las pruebas existentes que describen el comportamiento que cambia a propósito quedan declaradas en el plan y en verde",
@@ -174,14 +176,16 @@ Se cambian a propósito `tests/adapters.test.ts` («proyecta a los tres runtimes
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-009"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-003",
     "title": "Falló una prueba del PO",
-    "status": "open",
+    "status": "closed",
     "severity": "normal",
     "actual": "Devolver y corregir (Recomendado)",
     "expected": "La prueba del guion pasa.",
@@ -190,14 +194,16 @@ Se cambian a propósito `tests/adapters.test.ts` («proyecta a los tres runtimes
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-009"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-004",
     "title": "Claude Code no reconoce valmen-subagente porque la cabecera va antes del frontmatter",
-    "status": "open",
+    "status": "closed",
     "severity": "high",
     "actual": "Una sesión nueva dice que valmen-subagente no existe; el frontmatter empieza en la línea 35",
     "expected": "El frontmatter en la línea 1 y el agente disponible como subagent_type",
@@ -208,7 +214,9 @@ Se cambian a propósito `tests/adapters.test.ts` («proyecta a los tres runtimes
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-009"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -250,6 +258,8 @@ Manuales (del PO, en Claude Code; C13 y C14 quedan sin marcar):
 - Resultado del PO: falló — «Devolver y corregir (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
 
 - Resultado del PO: falló — «Devolver y corregir (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
+
+- Resultado del PO: pasaron — «Confirmo el cierre (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
 
 ## QA
 
@@ -300,6 +310,69 @@ Manuales (del PO, en Claude Code; C13 y C14 quedan sin marcar):
     "not_covered": [
       "C13 y C14 fallan con el archivo proyectado: Claude Code no carga el agente (cabecera antes del frontmatter). Con el frontmatter primero, en copia temporal, pasan. PO: «Devolver y corregir (Recomendado)»"
     ]
+  },
+  {
+    "id": "QA-005",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:3095b15bffab267cd546855b7f46503033a851f995319a0a301b0fbdbf07a3b6",
+    "environment": "Claude Code sin interfaz y suite completa en el checkout principal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-006",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Confirmo el cierre (Recomendado)",
+    "not_covered": []
+  },
+  {
+    "id": "QA-007",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:3095b15bffab267cd546855b7f46503033a851f995319a0a301b0fbdbf07a3b6",
+    "environment": "Claude Code sin interfaz y suite completa en el checkout principal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-008",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Confirmo el cierre (Recomendado)",
+    "not_covered": []
+  },
+  {
+    "id": "QA-009",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:3095b15bffab267cd546855b7f46503033a851f995319a0a301b0fbdbf07a3b6",
+    "environment": "Claude Code sin interfaz y suite completa en el checkout principal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-010",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Confirmo el cierre (Recomendado)",
+    "not_covered": []
   }
 ]
 ```
@@ -346,19 +419,125 @@ Manuales (del PO, en Claude Code; C13 y C14 quedan sin marcar):
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-11-30",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Confirmo el cierre (Recomendado)"
+  },
+  {
+    "id": "RETEST-002",
+    "date": "2026-11-30",
+    "point_id": "POINT-002",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Confirmo el cierre (Recomendado)"
+  },
+  {
+    "id": "RETEST-003",
+    "date": "2026-11-30",
+    "point_id": "POINT-003",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Confirmo el cierre (Recomendado)"
+  },
+  {
+    "id": "RETEST-004",
+    "date": "2026-11-30",
+    "point_id": "POINT-004",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Confirmo el cierre (Recomendado)"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-30",
+    "technical_summary": "valmen sync proyecta .claude/agents/valmen-subagente.md con una allowlist (sin navegador, computer-use, ccd_*, WebFetch, WebSearch ni Agent) y el frontmatter primero; el brief nombra el tipo en análisis, plan e implementación; subagent-profile: off lo apaga.",
+    "functional_summary": "Los subagentes de la corrida arrancan sin las herramientas que no usan, con menos contexto y menos superficie para una inyección. C13 y C14 confirmados por el PO: «Confirmo el cierre (Recomendado)».",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Cada proyecto recibe el perfil con valmen sync; no es un sandbox: Bash conserva red y disco."
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-30",
+    "session_reference": "ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-a6e0fb4bf80dec38d",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-a6e0fb4bf80dec38d, leído de su transcripción. claude-opus-5-5: entrada 84, escritura de caché 154496, lectura de caché 4785893, salida 24688. El total incluye la caché leída.",
+    "input_tokens": 154580,
+    "output_tokens": 24688,
+    "total_tokens": 4965161,
+    "estimated_cost_usd": null,
+    "source": "claude:ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-a6e0fb4bf80dec38d",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-30",
+    "session_reference": "ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-a4954040c7dc2090d",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-a4954040c7dc2090d, leído de su transcripción. claude-sonnet-5-5: entrada 70, escritura de caché 141673, lectura de caché 4047187, salida 20889. El total incluye la caché leída.",
+    "input_tokens": 141743,
+    "output_tokens": 20889,
+    "total_tokens": 4209819,
+    "estimated_cost_usd": null,
+    "source": "claude:ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-a4954040c7dc2090d",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-30",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual: sesión orquestadora de la corrida DEL-20261130-001, que sirvió los 8 tickets de orquestacion-costos",
+    "confidence": "low",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-30",
+    "session_reference": "ff3d66af-a5b6-46eb-af2a-6d0001ebe34d",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 3 tickets (SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 ×62, FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129 ×52, FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129 ×27), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 87627729 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Corrida orquestada: orquestacion-costos\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:ff3d66af-a5b6-46eb-af2a-6d0001ebe34d",
+    "confidence": "high",
+    "id": "CONSUMO-004"
+  }
+]
 ```
 
 ## Release
@@ -764,6 +943,321 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-045",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:01.912Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: pasaron."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-046",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:02.321Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-047",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:02.893Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-048",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:03.794Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-006 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-049",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:12.362Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-050",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:17.916Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-007."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-051",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:18.660Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-008 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-052",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:29.515Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-053",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:30.057Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-054",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:30.644Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-055",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:31.180Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-056",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:31.718Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-057",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:32.274Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-058",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:32.818Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-059",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:33.401Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-060",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:34.001Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-061",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:34.534Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-062",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:35.077Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-063",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:35.640Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-009."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-064",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:36.273Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-065",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:36.786Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-002 para POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-066",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:37.329Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-003 para POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-067",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:37.872Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-004 para POINT-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-068",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:38.411Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-010 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-069",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:38.953Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-070",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:39.470Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-071",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:40.020Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-072",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:40.563Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-073",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:40:41.131Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-074",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:41:05.445Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-075",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:41:06.110Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-076",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:41:06.662Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-077",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:41:09.731Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-078",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:41:10.050Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-079",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:41:10.631Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

@@ -2,9 +2,9 @@
 schema_version: 2
 id: orquestacion-costos
 title: Costos de la corrida: contexto base liviano, caché, modelo por rol, dependencia integrada y cupo que se libera solo
-state: decomposed
+state: complete
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Costos de la corrida: contexto base liviano, caché, modelo por rol, dependencia integrada y cupo que se libera solo

@@ -7,7 +7,7 @@
 - FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129 — closed
 - FEATURE-ENGINE-TRAMO-DEPENDENCIA-INTEGRADA-20261129 — closed
 - BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129 — closed
-- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 — awaiting_user_tests
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 — closed
 - FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129 — closed
 - FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129 — closed
 
@@ -28,6 +28,9 @@
 - SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · 2026-11-30 · etapa plan · recibo GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-plan-3 · aprobó una persona: Juan David Andrade (canal cli)
   - motivo: PO por AskUserQuestion el 2026-11-30: «Devolver y corregir (Recomendado)», con la enmienda del plan del SECURITY aprobada por esa misma frase. criterio_07=0.895 y criterio_10=0.895 en banda (nada bajo 0,5): son criterios ya verificados en la entrega; la enmienda solo declara las pruebas adapters y config-view que cuentan el archivo proyectado.
   - en duda: criterio_07 (0,895), criterio_10 (0,895), corresponde_a_la_investigacion (0,7899999999999999), compatibilidad_hacia_atras (0,8599999999999999)
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · 2026-11-30 · etapa plan · recibo GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-plan-4 · aprobó una persona: Juan David Andrade (canal cli)
+  - motivo: PO por AskUserQuestion el 2026-11-30: «Devolver y corregir (Recomendado)», cuya opción describía esta enmienda (cabecera debajo del frontmatter, prueba en rojo, sync y repetir C13/C14). criterio_05=0.895, criterio_09=0.895 y criterio_10=0.87 en banda, nada bajo 0,5: son criterios ya verificados que la enmienda no toca.
+  - en duda: criterio_05 (0,895), criterio_09 (0,895), criterio_10 (0,8739999999999999), cubre_todos_los_criterios (0,895), corresponde_a_la_investigacion (0,7549999999999999), compatibilidad_hacia_atras (0,8599999999999999)
 - FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129 · 2026-11-30 · etapa analysis · recibo GR-20261130-FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129-analysis-1 · aprobó una persona: Juan David Andrade (canal cli)
   - motivo: PO por AskUserQuestion el 2026-11-30: «Apruebo el análisis (Recomendado)». La pregunta le mostró causa_especifica=0.895 (única en banda): es un requisito nuevo sin defecto, así que la causa es la ausencia de --aplicar en valmen contexto.
   - en duda: causa_especifica (0,895)
@@ -133,5 +136,6 @@
 
 ## Validación del PO en pantalla
 
-- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · criterio manual · pendiente · C13 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` no ve herramientas de navegador, computer-use ni `ccd_*`.
-- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · criterio manual · pendiente · C14 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` carga `mcp__valmen__buscar_memoria` con `ToolSearch`.
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · ciclo QA-010 · 2026-11-30 · confirmó: Confirmo el cierre (Recomendado)
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · criterio manual · marcado · C13 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` no ve herramientas de navegador, computer-use ni `ccd_*`.
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · criterio manual · marcado · C14 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` carga `mcp__valmen__buscar_memoria` con `ToolSearch`.
