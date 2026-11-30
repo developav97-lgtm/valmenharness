@@ -176,15 +176,31 @@ export function armarBriefDeSubagente(request: ArmarBriefRequest): BriefDeSubage
       motivoNoLanzable === null
         ? Object.freeze({ k: PRESUPUESTO_DE_CONTEXTO_K, seccion: seccionDelRelevo(estado) })
         : null,
-    contratoDeEntrega: contratoDeEntrega(ticketId),
-    prohibiciones: prohibiciones(project.root, worktree, nombreDeLaSuite(project.root)),
+    contratoDeEntrega: contratoDeEntrega(),
+    prohibiciones: prohibiciones(project.root, nombreDeLaSuite(project.root)),
     bloqueSecurity: esSecurity ? bloqueSecurity() : [],
   });
 }
 
-/** El brief en texto, listo para pegarlo como prompt del subagente. */
+/** Marca dónde termina el texto común a todo ticket del proyecto y empieza lo propio del ticket. */
+export const SEPARADOR_DEL_TICKET = "=== Desde aquí, lo propio del ticket ===";
+
+/**
+ * El brief en texto, listo para pegarlo como prompt del subagente. Hasta el separador, el texto es
+ * el mismo para todo ticket del proyecto (prefijo estable para la caché de prompts).
+ */
 export function renderBriefDeSubagente(brief: BriefDeSubagente): string {
-  const lineas = [
+  const lineas: string[] = [
+    "Brief de subagente de la corrida orquestada: hasta el separador, el texto es el mismo para todo ticket del proyecto.",
+    "",
+    "Contrato de entrega:",
+    ...brief.contratoDeEntrega.map((linea) => `- ${linea}`),
+    "",
+    "Lo que NO haces:",
+    ...brief.prohibiciones.map((linea) => `- ${linea}`),
+    "",
+    SEPARADOR_DEL_TICKET,
+    "",
     `Brief de subagente — ${brief.ticketId}: ${brief.titulo}`,
     ...(brief.traspaso === null
       ? []
@@ -290,12 +306,6 @@ export function renderBriefDeSubagente(brief: BriefDeSubagente): string {
       );
     }
   }
-
-  lineas.push("", "Contrato de entrega:");
-  for (const linea of brief.contratoDeEntrega) lineas.push(`- ${linea}`);
-
-  lineas.push("", "Lo que NO haces:");
-  for (const linea of brief.prohibiciones) lineas.push(`- ${linea}`);
 
   if (brief.bloqueSecurity.length > 0) {
     lineas.push("", "Ticket SECURITY — solo persona:");
@@ -411,12 +421,12 @@ function compuertasPorFase(
   ];
 }
 
-function contratoDeEntrega(ticketId: string): string[] {
+function contratoDeEntrega(): string[] {
   return [
     "Antes de implementar, el diagnóstico y el plan se escriben en el ticket (no en la conversación) y te detienes en el alto que declare el siguiente paso.",
     "Al implementar, la sección `## Pruebas` del ticket lleva el contrato: comandos exactos, directorio de ejecución, resultado esperado, validaciones manuales y requisitos de ambiente.",
     "Los criterios de aceptación que verificaste quedan marcados con `- [x]`; el que no pudiste verificar queda sin marcar y lo dices.",
-    `El consumo de IA no lo escribes tú: el orquestador registra tu transcripción con \`valmen delegation transcript --id ${ticketId} --phase <fase> --subagent-id <agentId>\` y el cierre lee de ella los números; el \`manual:\` queda solo para un ticket sin transcripción utilizable, y entonces se registra con \`registrar_consumo_ia\`.`,
+    `El consumo de IA no lo escribes tú: el orquestador registra tu transcripción con \`valmen delegation transcript --id <ID> --phase <fase> --subagent-id <agentId>\` (el id está en la primera línea tras el separador) y el cierre lee de ella los números; el \`manual:\` queda solo para un ticket sin transcripción utilizable, y entonces se registra con \`registrar_consumo_ia\`.`,
     "Corre `valmen secrets` antes de commitear.",
     "Al terminar análisis, plan e implementación haz un commit WIP en la rama del worktree con el ticket y sus recibos (`valmen delegation advance --phase` imprime el comando de las dos primeras fases), sin `tickets/index.md`: lo regenera el orquestador al integrar.",
     "Commit solo en la rama del worktree, con `git add` explícito de los archivos del ticket; nunca `git add -A`. Sin push ni merge: integrar es del orquestador.",
@@ -470,10 +480,10 @@ function nombreDeLaSuite(raiz: string): string {
   }
 }
 
-function prohibiciones(raiz: string, worktree: WorktreeSugerido, suite: string): string[] {
+function prohibiciones(raiz: string, suite: string): string[] {
   return [
     "No apruebes nada que decida una persona: la aprobación del plan sin autorización vigente, la QA, el cierre, un release ni un despliegue. Si una compuerta da REVIEW o BLOCK, detente y reporta; no la fuerces.",
-    `No toques el checkout principal (${raiz}) ni otros worktrees: trabajas solo en ${worktree.ruta}.`,
+    `No toques el checkout principal (${raiz}) ni otros worktrees: trabajas solo en el worktree de «Dónde trabajas».`,
     `No corras ${suite} sin archivos ni el módulo o la app entera de un comando del ticket: corre solo los archivos de prueba del ticket, los comandos de sus criterios. La suite completa es del sprint: la corre el orquestador al cerrar el sprint.`,
     "No repitas un comando de prueba sin haber editado archivos desde su última corrida: no prueba nada nuevo, y `valmen gate qa-mechanical` reutiliza el recibo aprobado sobre el mismo árbol de código.",
     "No hagas push, merge, tag ni despliegue.",

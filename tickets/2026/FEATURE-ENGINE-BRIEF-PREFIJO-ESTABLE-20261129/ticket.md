@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129
 title: Brief con prefijo estable cacheable y skill que espera notificaciones
 type: FEATURE
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -97,23 +97,23 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: Dos briefs de implementación de tickets distintos del mismo proyecto son idénticos byte a byte hasta el separador (R-CACHE-001)
+- [x] C1: Dos briefs de implementación de tickets distintos del mismo proyecto son idénticos byte a byte hasta el separador (R-CACHE-001)
       <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
-- [ ] C2: El texto anterior al separador es el mismo para un ticket en `intake` y uno en `approved` (R-CACHE-001)
+- [x] C2: El texto anterior al separador es el mismo para un ticket en `intake` y uno en `approved` (R-CACHE-001)
       <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
-- [ ] C3: El texto anterior al separador no contiene el id, el título ni la ruta del worktree del ticket (R-CACHE-001)
+- [x] C3: El texto anterior al separador no contiene el id, el título ni la ruta del worktree del ticket (R-CACHE-001)
       <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
-- [ ] C4: Después del separador vienen, en orden, el id, el estado, el plan aprobado, los criterios y la tabla de comandos del ticket (R-CACHE-001)
+- [x] C4: Después del separador vienen, en orden, el id, el estado, el plan aprobado, los criterios y la tabla de comandos del ticket (R-CACHE-001)
       <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
-- [ ] C5: Los briefs conservan el contrato de entrega, lo que no se hace y la tabla de comandos, y `journey brief --out` escribe el mismo texto (regresión de `journey brief`)
+- [x] C5: Los briefs conservan el contrato de entrega, lo que no se hace y la tabla de comandos, y `journey brief --out` escribe el mismo texto (regresión de `journey brief`)
       <!-- test: npx vitest run tests/journey-brief.test.ts tests/journey-brief-comandos.test.ts tests/journey-brief-wip.test.ts tests/journey-brief-worktree.test.ts tests/brief-contexto-contenido.test.ts tests/brief-pruebas-puntuales.test.ts tests/consumo-desde-fases.test.ts tests/contexto-orquestador.test.ts tests/journey-ola-cli.test.ts -->
-- [ ] C6: El bloque «Ticket SECURITY — solo persona» de un ticket SECURITY queda después del separador (R-CACHE-001)
+- [x] C6: El bloque «Ticket SECURITY — solo persona» de un ticket SECURITY queda después del separador (R-CACHE-001)
       <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
-- [ ] C7: `skills/corrida-orquestada/SKILL.md` manda esperar la notificación de fin de cada subagente mientras corren (R-CACHE-002)
+- [x] C7: `skills/corrida-orquestada/SKILL.md` manda esperar la notificación de fin de cada subagente mientras corren (R-CACHE-002)
       <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
-- [ ] C8: `skills/corrida-orquestada/SKILL.md` prohíbe repetir `journey next --wave` y leer el estado de los subagentes mientras corren (R-CACHE-002)
+- [x] C8: `skills/corrida-orquestada/SKILL.md` prohíbe repetir `journey next --wave` y leer el estado de los subagentes mientras corren (R-CACHE-002)
       <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
-- [ ] C9: `SKILL.md` no pasa de 6335 bytes, su copia proyectada es idéntica y las pruebas de la skill siguen en verde (regresión de la skill)
+- [x] C9: `SKILL.md` no pasa de 6335 bytes, su copia proyectada es idéntica y las pruebas de la skill siguen en verde (regresión de la skill)
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts tests/solapa-suite-sprint.test.ts tests/skills-catalogo-tope.test.ts -->
 
 ## Puntos
@@ -124,11 +124,18 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/journey-brief.ts`: constante exportada `SEPARADOR_DEL_TICKET`; `renderBriefDeSubagente` arranca con una línea fija, «Contrato de entrega:» y «Lo que NO haces:», y después del separador va todo lo propio del ticket (id y título, estado, dónde trabajas, siguiente paso, modelos, plan, criterios, pruebas puntuales, skills, presupuesto, tabla de comandos) y al final el bloque SECURITY. `contratoDeEntrega()` sin parámetro (`<ID>` y «el id está en la primera línea tras el separador») y `prohibiciones` sin la ruta del worktree.
+- `skills/corrida-orquestada/SKILL.md` (y copia en `.valmen/skills/`): frase de espera de la notificación de fin de cada subagente, sin repetir `journey next --wave` ni leer su estado; se acortó texto redundante para quedar en 6300 B (tope 6335). `valmen sync` no regeneró la copia, se copió con `cp` y `cmp` la confirma idéntica.
+- Prueba nueva `tests/brief-prefijo-estable.test.ts` (7 casos), vista en rojo antes de implementar. Ninguna prueba existente se editó.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree. Sin requisitos de ambiente ni validaciones manuales.
+
+- `npx vitest run tests/brief-prefijo-estable.test.ts` → 7 pruebas en verde (C1–C4, C6–C8).
+- `npx vitest run tests/journey-brief.test.ts tests/journey-brief-comandos.test.ts tests/journey-brief-wip.test.ts tests/journey-brief-worktree.test.ts tests/brief-contexto-contenido.test.ts tests/brief-pruebas-puntuales.test.ts tests/consumo-desde-fases.test.ts tests/contexto-orquestador.test.ts tests/journey-ola-cli.test.ts` → en verde (C5).
+- `npx vitest run tests/skill-corrida-orquestada.test.ts tests/solapa-suite-sprint.test.ts tests/skills-catalogo-tope.test.ts` → en verde (C9).
+- `npx tsc --build tsconfig.build.json` → sin errores.
 
 ## QA
 
@@ -230,6 +237,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:29:26.471Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
