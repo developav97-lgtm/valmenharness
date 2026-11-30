@@ -3021,6 +3021,60 @@
           grid-template-columns: repeat(3, minmax(0, 1fr));
         }
       }
+      .mapa-col {
+        display: contents;
+      }
+      /* Escritorio y tableta: el mapa se reparte en columnas para no alargarse hacia abajo. */
+      @media (min-width: 768px) {
+        .mapa {
+          display: grid;
+          grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+          gap: 10px 12px;
+          align-items: start;
+        }
+        .mapa-cab,
+        .mapa > .res-consumo,
+        .mapa > .mapa-reg {
+          grid-column: 1 / -1;
+        }
+        .mapa-col {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          min-width: 0;
+        }
+        .mapa-col-vuelta {
+          grid-column: 1 / -1;
+        }
+        .mapa-col-agentes .mapa-subs {
+          order: -1;
+          grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        }
+        .mapa-col-agentes .mapa-cat-grupos {
+          grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        }
+        .mapa-conector {
+          display: none;
+        }
+      }
+      @media (min-width: 1100px) {
+        .mapa {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 0.9fr);
+        }
+        .mapa-col-vuelta {
+          grid-column: 3;
+        }
+        .mapa-col-agentes .mapa-subs {
+          grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        }
+        .mapa-col-vuelta .mapa-registro {
+          grid-template-columns: auto minmax(0, 1fr);
+        }
+        .mapa-col-vuelta .mapa-registro span:nth-child(3n) {
+          grid-column: 1 / -1;
+          margin-bottom: 4px;
+        }
+      }
       .res-consumo {
         color: var(--tenue);
         font-size: 12.5px;
@@ -12285,9 +12339,18 @@
         const subs = caja(mapa.querySelector(".mapa-subs"));
         const tarjeta = caja(mapa.querySelector(`[data-agente="${viaje.agente}"]`)) ?? subs;
         if (!orq || !retorno || !tarjeta) return null;
+        const cuerpo = { x: tarjeta.x + tarjeta.w / 2, y: tarjeta.y + tarjeta.h / 2 };
+        if (tarjeta.x >= orq.x + orq.w) {
+          // Escritorio: el orquestador queda a la izquierda de los agentes; el viaje va de columna a columna.
+          const sale = { x: orq.x + orq.w, y: orq.y + orq.h / 2 };
+          if (viaje.tipo === "ida") return [sale, { x: tarjeta.x - 4, y: sale.y }, { x: tarjeta.x - 4, y: cuerpo.y }, cuerpo];
+          const centroVuelta = { x: retorno.x + retorno.w / 2, y: retorno.y + retorno.h / 2 };
+          const arriba = Math.min(orq.y, tarjeta.y, retorno.y) - 4;
+          const entra = { x: orq.x + orq.w / 2, y: orq.y };
+          return [cuerpo, { x: centroVuelta.x, y: cuerpo.y }, centroVuelta, { x: centroVuelta.x, y: arriba }, { x: entra.x, y: arriba }, entra];
+        }
         const medio = orq.x + orq.w / 2;
         const salida = { x: medio, y: orq.y + orq.h };
-        const cuerpo = { x: tarjeta.x + tarjeta.w / 2, y: tarjeta.y + tarjeta.h / 2 };
         if (viaje.tipo === "ida") return [salida, { x: medio, y: tarjeta.y - 4 }, { x: cuerpo.x, y: tarjeta.y - 4 }, cuerpo];
         const centroRetorno = { x: retorno.x + retorno.w / 2, y: retorno.y + retorno.h / 2 };
         return [cuerpo, { x: cuerpo.x, y: centroRetorno.y }, centroRetorno, { x: medio, y: centroRetorno.y }, salida];
@@ -12518,20 +12581,27 @@
         personajes.push(pOrq);
         filaOrq.append(pOrq.lienzo, textoOrq);
         nodoOrq.append(filaOrq);
-        mapa.append(nodoOrq, el("div", undefined, "mapa-conector"));
+        // Tres columnas en escritorio: orquestador y herramientas; agentes y catálogo; vuelta y registro.
+        // En el celular las columnas son transparentes (display: contents) y el orden es el de siempre.
+        const colOrq = el("div", undefined, "mapa-col mapa-col-orq");
+        const colAgentes = el("div", undefined, "mapa-col mapa-col-agentes");
+        const colVuelta = el("div", undefined, "mapa-col mapa-col-vuelta");
+        colOrq.append(nodoOrq, el("div", undefined, "mapa-conector"));
 
         const herr = el("section", undefined, "mapa-seccion mapa-herr");
         herr.append(el("h4", `Herramientas · orquestador · ${orq && orq.herramientas !== null ? `${orq.herramientas} llamadas` : sinDato(null)}`));
         herr.append(barrasDeHerramientas(orq?.llamadas));
-        mapa.append(herr, catalogoDelMapa(f), el("div", undefined, "mapa-conector"));
+        colOrq.append(herr);
+        colAgentes.append(catalogoDelMapa(f), el("div", undefined, "mapa-conector"));
 
         const subs = el("div", undefined, "mapa-subs");
         subagentes.forEach((s, i) => subs.append(tarjetaDeSubagente(s, personajes, i + 1)));
-        mapa.append(subs);
+        colAgentes.append(subs);
         const entregas = Number(f.entregas) || 0;
         const retorno = el("div", `${entregas} ${entregas === 1 ? "entrega" : "entregas"} de vuelta al orquestador`, "mapa-retorno");
         retorno.setAttribute("aria-label", `${entregas} entregas de vuelta al orquestador`);
-        mapa.append(retorno, registroDelMapa(f));
+        colVuelta.append(retorno, registroDelMapa(f));
+        mapa.append(colOrq, colAgentes, colVuelta);
         registrarViajesDelMapa(f, mapa, personajes);
         return mapa;
       }
