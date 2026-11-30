@@ -4,8 +4,8 @@ id: FEATURE-WEB-MAPA-CORRIDA-V2-20261129
 title: Mapa animado de la corrida v2 con orquestador, catálogo de agentes, agentes en ejecución y registro
 type: FEATURE
 module: WEB
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -110,9 +110,9 @@ Ninguno.
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
 - [x] C15. `revisar_presentacion` no avisa de colores a mano nuevos
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C16. A 375x812 el mapa no desborda horizontalmente en ambos temas
+- [x] C16. A 375x812 el mapa no desborda horizontalmente en ambos temas
       <!-- verify: manual -->
-- [ ] C17. En escritorio el mapa muestra el mensajero en ambos temas
+- [x] C17. En escritorio el mapa muestra el mensajero en ambos temas
       <!-- verify: manual -->
 
 ## Puntos
@@ -122,25 +122,29 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "El personaje pixel solo se ve mientras viaja una tarea",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "normal",
     "actual": "Con datos reales y sin cambios de estado, data-mensajero=quieto y no hay canvas: el mapa no muestra ningún personaje",
     "expected": "El orquestador y cada subagente en ejecución muestran siempre su personaje (en reposo o trabajando, con rebote leve) y el mensajero sale en cada cambio real de estado; con prefers-reduced-motion, personajes quietos",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-006"
+    ],
     "affected_files": [
       "packages/server/web/index.html"
     ],
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-002",
     "title": "Los tickets sueltos de la jornada vigente no salen en el mapa",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "normal",
     "actual": "Con una jornada vigente de tickets sin feature (JOR-20261129-5), GET /api/corrida/resumen da features vacías y la vista dice «No hay features en curso»",
     "expected": "La jornada vigente con tickets sueltos sale como un grupo propio en el resumen y en el mapa, con su orquestador, sus subagentes y sus contadores",
@@ -152,14 +156,16 @@ Ninguno.
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-003",
     "title": "El consumo restante muestra decimales de tokens",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "low",
     "actual": "El pie dice «restan ~12.464.259,036 de subagentes»",
     "expected": "Los tokens se muestran redondeados a entero («restan ~12.464.259»)",
@@ -170,14 +176,16 @@ Ninguno.
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-004",
     "title": "Sin sesiones vivas el mapa queda vacío",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "normal",
     "actual": "Al terminar el turno del orquestador (end_turn) su sesión pasa a termino, el resumen la filtra (resumen-corrida.ts, filtro estado !== termino) y la vista pinta solo «Sin sesiones vivas» y el registro (index.html mapaDeFlujo): sin personaje, herramientas ni catálogo. El PO lo vio en Safari y en el celular tras reiniciar el servicio",
     "expected": "El mapa muestra siempre la última sesión principal de la jornada o feature en estado «en reposo», con su personaje quieto, sus herramientas, el catálogo y el registro; los subagentes terminados cuentan en entregas; «Sin sesiones vivas» solo si nunca hubo sesión",
@@ -189,7 +197,9 @@ Ninguno.
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -221,6 +231,8 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
 - Resultado del PO: falló — «Sí, corrige los 3 (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
 
 - Resultado del PO: falló — «ya recargue y sigo viendo igual, en el celuar se ve igual tambien. yo ya reinicie el servicio desde la app pero sigue igual en ambos» (Juan David Andrade, Mission Control, 2026-11-29)
+
+- Resultado del PO: pasaron — «Se ve bien, cierra» (Juan David Andrade, Mission Control, 2026-11-29)
 
 ## QA
 
@@ -271,6 +283,27 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
     "not_covered": [
       "POINT-004: sin sesiones vivas el mapa queda vacío"
     ]
+  },
+  {
+    "id": "QA-005",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:7255078024e2c8510816b0f3994a7d5d4ab727b25cb37e4c6f5e7eca28db407f",
+    "environment": "Safari y celular del PO por Tailscale, servicio sobre 6d909db5",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-006",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Se ve bien, cierra",
+    "not_covered": []
   }
 ]
 ```
@@ -318,6 +351,14 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
     "description": "Suite completa sobre fec70af5 tras POINT-004: 377 archivos y 6492 pruebas en verde. El servicio por Tailscale se reinició con el mismo token sobre este commit y GET /api/corrida/resumen devuelve la jornada JOR-20261129-5 con su sesión principal.",
     "reference": "commit:fec70af59b5f2e47ee8e31d871aee51605887817",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-006",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "pruebas del ticket y regresión en verde; suite 6492 en verde; navegador a 375 px; 4 puntos con retest aprobado; prueba del PO",
+    "reference": "worktree:sha256:7255078024e2c8510816b0f3994a7d5d4ab727b25cb37e4c6f5e7eca28db407f",
+    "point_id": "POINT-001"
   }
 ]
 ```
@@ -325,19 +366,95 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-11-29",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Se ve bien, cierra"
+  },
+  {
+    "id": "RETEST-002",
+    "date": "2026-11-29",
+    "point_id": "POINT-002",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Se ve bien, cierra"
+  },
+  {
+    "id": "RETEST-003",
+    "date": "2026-11-29",
+    "point_id": "POINT-003",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Se ve bien, cierra"
+  },
+  {
+    "id": "RETEST-004",
+    "date": "2026-11-29",
+    "point_id": "POINT-004",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Se ve bien, cierra"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "Mapa animado v2 en #/resumen: orquestador (en reposo si terminó), herramientas, catálogo de .claude/agents, subagentes con avance por estado del ticket, mensajeros con el sprite pixel en cada cambio real, registro; jornadas de tickets sueltos como grupo propio",
+    "functional_summary": "El PO ve la corrida como un mapa animado con el orquestador, sus herramientas, los subagentes y las tareas que van y vuelven, en el celular y en el escritorio",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: endpoint aditivo e interfaz"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual: sesión orquestadora (Opus 5.5) con subagentes Sonnet 5.5; sirvió varios tickets, así que no se reparten números",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a3fd3d6185447ac3a",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 4 intervención(es) sobre el registro, 0 con fallo. 4 de 33 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 7 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 5055140 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 171466,
+    "output_tokens": 48361,
+    "total_tokens": 5274967,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a3fd3d6185447ac3a",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -878,6 +995,186 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-060",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:14.129Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: pasaron."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-061",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:15.156Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-062",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:16.925Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-063",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:17.876Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-064",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:19.120Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-002 para POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-065",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:20.422Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-003 para POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-066",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:21.614Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-004 para POINT-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-067",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:22.746Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-006 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-068",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:23.728Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-069",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:24.664Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-070",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:25.617Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-071",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:26.620Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-072",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:27.606Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-073",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:28.525Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Se ve bien, cierra\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\",\"D-005\",\"D-006\",\"D-007\",\"D-008\",\"D-009\",\"EVENT-012\",\"EVENT-014\",\"D-010\",\"EVENT-021\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-074",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:29.596Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-075",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:32.319Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-076",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:32.693Z",
+    "action": "criteria-marked",
+    "actor": "cli",
+    "details": "Criterio(s) manual(es) marcado(s) por la confirmación de quien los probó (2): «C16. A 375x812 el mapa no desborda horizontalmente en ambos », «C17. En escritorio el mapa muestra el mensajero en ambos tem». Palabras: «Se ve bien, cierra»"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-077",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:33.053Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-006."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-078",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:33.391Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-079",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:28:33.668Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
