@@ -4,7 +4,7 @@ id: FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129
 title: Regla de aprobación de REVIEW por política por defecto con freno por falta de datos
 type: FEATURE
 module: GATE
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -97,31 +97,31 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Criterios de aceptación
 
-- [ ] C1. R-AREV-001: con todas las proposiciones con veredicto en 0,5 o más, sin supuestos pendientes ni repetición, un REVIEW de un FEATURE normal devuelve «aprueba el agente»
+- [x] C1. R-AREV-001: con todas las proposiciones con veredicto en 0,5 o más, sin supuestos pendientes ni repetición, un REVIEW de un FEATURE normal devuelve «aprueba el agente»
       <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "aprueba con una proposicion menor" -->
-- [ ] C2. R-AREV-001: con un revisor que no aplica, un REVIEW sin otra falta devuelve «aprueba el agente»
+- [x] C2. R-AREV-001: con un revisor que no aplica, un REVIEW sin otra falta devuelve «aprueba el agente»
       <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "revisor no aplica" -->
-- [ ] C3. R-AREV-001: con un revisor que rechazó, un REVIEW con todas las proposiciones en 0,5 o más devuelve «aprueba el agente» con el rechazo en los motivos
+- [x] C3. R-AREV-001: con un revisor que rechazó, un REVIEW con todas las proposiciones en 0,5 o más devuelve «aprueba el agente» con el rechazo en los motivos
       <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "revisor rechazo" -->
-- [ ] C4. R-AREV-002: con una proposición con veredicto en 0,31, un REVIEW devuelve «frena» citando su puntaje
+- [x] C4. R-AREV-002: con una proposición con veredicto en 0,31, un REVIEW devuelve «frena» citando su puntaje
       <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "proposicion baja" -->
-- [ ] C5. R-AREV-002: con dos recibos REVIEW seguidos de igual stateHash, la regla devuelve «frena»
+- [x] C5. R-AREV-002: con dos recibos REVIEW seguidos de igual stateHash, la regla devuelve «frena»
       <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "review repetido" -->
-- [ ] C6. R-AREV-002: con un supuesto sin resolver, la regla devuelve «frena» citando su pregunta
+- [x] C6. R-AREV-002: con un supuesto sin resolver, la regla devuelve «frena» citando su pregunta
       <!-- test: npx vitest run tests/review-aprobacion-lectura.test.ts -t "supuestos" -->
-- [ ] C7. R-AREV-003: con un ticket SECURITY en REVIEW sobre 0,5, la regla devuelve «de una persona»
+- [x] C7. R-AREV-003: con un ticket SECURITY en REVIEW sobre 0,5, la regla devuelve «de una persona»
       <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "security" -->
-- [ ] C8. R-AREV-003: con migration_impact, despliegue declarado o riesgo alto, la regla devuelve «de una persona»
+- [x] C8. R-AREV-003: con migration_impact, despliegue declarado o riesgo alto, la regla devuelve «de una persona»
       <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "barreras" -->
-- [ ] C9. R-AREV-003: con la política revocada, la regla devuelve «de una persona» sin reiniciar
+- [x] C9. R-AREV-003: con la política revocada, la regla devuelve «de una persona» sin reiniciar
       <!-- test: npx vitest run tests/review-aprobacion-lectura.test.ts -t "politica revocada" -->
-- [ ] C10. Con una proposición aislada en 0,04 por contradicción del evaluador, la regla devuelve «frena»
+- [x] C10. Con una proposición aislada en 0,04 por contradicción del evaluador, la regla devuelve «frena»
       <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "contradiccion del evaluador" -->
-- [ ] C11. La lectura del registro deja idénticos los archivos del ticket y los recibos
+- [x] C11. La lectura del registro deja idénticos los archivos del ticket y los recibos
       <!-- test: npx vitest run tests/review-aprobacion-lectura.test.ts -t "solo lectura" -->
-- [ ] C12. Con un recibo aprobado o bloqueado, la regla no devuelve «aprueba el agente»
+- [x] C12. Con un recibo aprobado o bloqueado, la regla no devuelve «aprueba el agente»
       <!-- test: npx vitest run tests/review-aprobacion-lectura.test.ts -t "sin review" -->
-- [ ] C13. Regresión: la elegibilidad, la aprobación por autorización y el siguiente paso mantienen su comportamiento
+- [x] C13. Regresión: la elegibilidad, la aprobación por autorización y el siguiente paso mantienen su comportamiento
       <!-- test: npx vitest run tests/elegibilidad-aprobacion.test.ts tests/autorizacion-aprobacion.test.ts tests/next-step.test.ts -->
 - [ ] C14. La versión nueva de POLITICA-POR-DEFECTO deja intactos los hashes de las versiones anteriores
       <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -->
@@ -134,11 +134,41 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Implementación
 
-Pendiente.
+Hecho (modo del plan aprobado, prueba primero: rojo observado antes de cada pieza):
+
+1. `tests/review-aprobacion-regla.test.ts` (22 casos) y `tests/review-aprobacion-lectura.test.ts` (15), en rojo antes de implementar.
+2. Regla pura `decidirAprobacionDeReview` en `packages/gate/src/review-approval.ts`, exportada desde `packages/gate/src/index.ts`. Orden: de una persona (SECURITY, migration_impact, despliegue, riesgo fuera de low/normal, block, rechazo humano, política revocada o que no cubre), luego «no hay REVIEW» y los frenos (supuesto pendiente, proposición con veredicto bajo 0,5, REVIEW repetido con igual stateHash), y si nada frena, aprueba el agente. El estado del revisor solo queda en los motivos.
+3. Lectura `leerDecisionDeAprobacionDeReview` en `packages/engine/src/review-approval.ts`, exportada desde `packages/engine/src/index.ts`: reutiliza `elegibilidadDeAprobacion` (despliegue), `autorizacionDeAprobacionQueCubre` y `politicaPorDefectoVigente` (política leída en el instante de decidir, sin caché) y `readReceipts`/`currentReceipts`. No escribe nada.
+4. `supuestosPendientes(ticketText)` en el mismo módulo, según D-001.
+5. Regresión de lo existente, sin editar: `elegibilidad-aprobacion`, `autorizacion-aprobacion`, `next-step` en verde.
+6. Versión nueva `POLITICA_POR_DEFECTO_20261129` en `packages/engine/src/approval-authorization.ts` (añadida al final de `VERSIONES_DE_POLITICA_POR_DEFECTO`) y prueba C14 en `tests/politica-por-defecto-versiones.test.ts`. **Sin commitear ni activar**: queda en el árbol de trabajo para que la persona la revise. `validFrom` y `createdAt` son el marcador `2026-11-30T00:00:00.000Z`; cambiarlos cambia el hash.
+
+### Alto: una prueba existente se pone en rojo por el paso 6
+
+`tests/politica-por-defecto-versiones.test.ts`, caso C7 («la versión del 2026-10-13 conserva el hash…»), afirma que `VERSIONES_DE_POLITICA_POR_DEFECTO` tiene exactamente dos `validFrom`. Con la tercera versión que ordena el paso 6 falla: `expected [ '2026-10-13…', …(2) ] to deeply equal [ '2026-10-13…', …(1) ]`. Hipótesis: C7 fija la lista completa y no solo el hash de la primera; el plan no declara que C7 cambie. Por la regla de pruebas existentes **no se editó**. La persona decide: ajustar C7 a tres versiones al revisar el diff, o ajustar C14. Hasta entonces el comando de C14 (el archivo entero) sale en rojo solo por C7; el caso C14 en sí pasa.
+
+Fuera del plan, sin tocar: conectar la regla a `resolverCompuerta`, `computeNextStep` y `avanzar_ticket_delegado` (FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (el worktree del ticket). Sin requisitos de ambiente: registros temporales, sin red ni modelo.
+
+Comandos y resultado esperado:
+
+- `npx vitest run tests/review-aprobacion-regla.test.ts` → 22 pasan (C1 a C5, C7, C8, C10).
+- `npx vitest run tests/review-aprobacion-lectura.test.ts` → 15 pasan (C6, C9, C11, C12).
+- `npx vitest run tests/elegibilidad-aprobacion.test.ts tests/autorizacion-aprobacion.test.ts tests/next-step.test.ts` → verde (C13, 155 pruebas).
+- `npx vitest run tests/politica-por-defecto-versiones.test.ts` → **1 en rojo (C7, existente) a propósito**, 11 en verde incluida C14. Ver «Alto» en `## Implementación`.
+- `npx tsc --build tsconfig.build.json` → sin errores. (`tsc --noEmit -p tsconfig.json` ya traía errores ajenos en `tests/barra-movil-mas`, `mapa-corrida-v2` y `mapa-flujo-corrida`.)
+- `valmen secrets` → sin hallazgos.
+
+Validación manual de la persona, versión nueva de POLITICA-POR-DEFECTO (paso 6, no commiteada):
+
+1. Revisar el diff: `git diff packages/engine/src/approval-authorization.ts tests/politica-por-defecto-versiones.test.ts`.
+2. Decidir qué pasa con C7 (ajustarla a tres versiones) y fijar `validFrom` y `createdAt` al activar.
+3. Confirmar el hash nuevo y que las dos anteriores no cambian: `valmen approval-authorize list`.
+4. Commitear: `git add packages/engine/src/approval-authorization.ts tests/politica-por-defecto-versiones.test.ts && git commit -m "registro(FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129): versión nueva de POLITICA-POR-DEFECTO por frase del PO del 2026-11-29"`.
+5. Rollback: `valmen approval-authorize revoke --id POLITICA-POR-DEFECTO --actor <persona> --reason "<motivo>"` o revertir ese commit.
 
 ## QA
 
@@ -258,6 +288,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:02:15.644Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
