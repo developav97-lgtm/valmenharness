@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129
 title: Informe de cierre de feature con REVIEW aprobados y QA por comando o en pantalla
 type: FEATURE
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -162,11 +162,14 @@ Decisiones del agente a registrar con `valmen agent-decision`: D-001, «QA cerra
 - `packages/cli/src/features.ts`: subcomando `feature report` (alias `informe`), de solo lectura; ayuda en `main.ts` y `feature.subcomandos` en `command-table.ts`.
 - `packages/cli/src/delegation.ts`: `finishDelegated` escribe el informe cuando la delegación es de feature, envuelto en try/catch; la salida añade una línea al final con la ruta o con el fallo.
 - Pruebas: `tests/informe-cierre-feature.test.ts` (22 casos, vistos en rojo antes por módulo ausente).
+- Corrección de la revisión final (a): `feature-report.ts` clasificaba la QA solo por la forma `policy:`, y una QA cerrada por `delegation close` (palabras «— delegación DEL-… del PO») dejaba un ticket de motor con criterios todos `test:` en «Validación del PO en pantalla». Ahora van a «QA cerrada por comando» las confirmaciones de política o de delegación de un ticket con criterios `test:` y sin `verify: manual`; «en pantalla» queda para la confirmación de una persona o los tickets con criterios manuales. Ajusta D-001 con una `agent-decision` nueva.
+- Corrección (b): el informe también lee los recibos (`readReceipts`) y lista los REVIEW aprobados por una persona con `gate-decide` (`humanDecision` approve), con su motivo, quién decidió y sus proposiciones en duda; cada entrada se rotula «aprobó el agente» o «aprobó una persona» (R-AINF-002). Un rechazo no se lista y un recibo ya citado en la sección no se repite.
+- Pruebas nuevas (rojo antes, verde después): delegación con criterios test a QA por comando, tickets manuales siguen en pantalla, REVIEW de persona listado y rotulado, rechazo no listado. Total 27 casos.
 
 ## Pruebas
 
 - Directorio: la raíz del repositorio (worktree del ticket). Requisitos: Node 24 y `npm install` hecho; sin red.
-- `npx vitest run tests/informe-cierre-feature.test.ts` — esperado: 22 pruebas en verde.
+- `npx vitest run tests/informe-cierre-feature.test.ts` — esperado: 27 pruebas en verde.
 - `npx vitest run tests/delegacion-cierre-corrida.test.ts` — esperado: 16 en verde (regresión de `delegation finish`).
 - `npx vitest run tests/jornada-reporte.test.ts` — esperado: 16 en verde (regresión de `journey report`).
 - `npx vitest run tests/registro-aprobacion-agente.test.ts` — esperado: 16 en verde.
@@ -477,6 +480,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:21:23.356Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Qué ciclo de QA va a «QA cerrada por comando» cuando lo cerró una delegación y no una política?\",\"eleccion\":\"Por comando: ciclo aprobado cuya confirmación es de política (policy:) o de delegación (— delegación DEL-… del PO) en un ticket con todos sus criterios test: y ninguno verify: manual. En pantalla: confirmación de una persona, o un ticket con criterios verify: manual. Los REVIEW resueltos por una persona con gate-decide se listan como «aprobó una persona», distintos de «aprobó el agente». Ajusta D-001, que clasificaba solo por la forma policy:.\",\"alternativas\":[\"Clasificar solo por la forma de po_confirmation (dejaba los tickets de motor cerrados por delegation close en pantalla); leer el actor del evento\"],\"criterio\":\"R-AINF-003: cerrado por comando es todos test: más ciclo aprobado; R-AINF-002: cada REVIEW resuelto, sin importar quién\",\"fuente\":\".valmen/features/aprobacion-autonoma-informada/spec/a3-informe/spec.md:12\",\"reversion\":\"Volver a clasificar solo por parsePolicyConfirmation en packages/engine/src/feature-report.ts; no toca datos del registro\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:21:27.582Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:21:42.101Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":161,\"borradas\":13,\"total\":174,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/feature-report.ts\",\"tests/informe-cierre-feature.test.ts\"]}"
   }
 ]
 ```

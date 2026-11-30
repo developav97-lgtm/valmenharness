@@ -27,6 +27,7 @@ import { ordenDelGrafo } from "./delegation.js";
 import { findTicket, type RegistryPaths } from "./discovery.js";
 import { featuresDir } from "./features.js";
 import { limpio, SIN_DATO } from "./journey-report.js";
+import { currentReceipts, readReceipts } from "./receipts.js";
 
 /** Una aprobación del agente con veredicto review, tal como la deja la sección del ticket. */
 export interface ReviewDelInforme {
@@ -37,13 +38,17 @@ export interface ReviewDelInforme {
   readonly quien: string;
   readonly motivo: string;
   readonly enDuda: string;
+  /** Quién resolvió el REVIEW: el agente (sección del ticket) o una persona (`gate-decide`). */
+  readonly origen: "agente" | "persona";
 }
 
 /** Lo que `leerAprobacionesDelAgente` saca del texto de un ticket. */
 export interface AprobacionesLeidas {
   /** `false` si el ticket no tiene la sección. */
   readonly haySeccion: boolean;
-  readonly entradas: readonly (Omit<ReviewDelInforme, "ticketId"> & { readonly veredicto: string })[];
+  readonly entradas: readonly (Omit<ReviewDelInforme, "ticketId" | "origen"> & {
+    readonly veredicto: string;
+  })[];
   /** Entradas que no se pudieron leer: se cuentan, no tumban. */
   readonly ilegibles: number;
 }
@@ -64,6 +69,8 @@ export interface TicketDelInforme {
   readonly ticketId: string;
   readonly estado: string;
   readonly aprobaciones: AprobacionesLeidas;
+  /** REVIEW que una persona aprobó con `gate-decide`: viven en los recibos, no en la sección. */
+  readonly reviewsDeLaPersona: readonly ReviewDelInforme[];
   readonly ciclosPorComando: readonly CicloDelInforme[];
   readonly ciclosDeLaPersona: readonly CicloDelInforme[];
   readonly criteriosTest: readonly CriterioDelInforme[];
@@ -148,6 +155,42 @@ function criteriosDe(
   return { test, manual };
 }
 
+/** Las palabras que deja `delegation close` cuando cierra en nombre de la delegación del PO. */
+const DELEGACION_RE = /— delegación (DEL-[A-Za-z0-9-]+) del PO\b/;
+
+/**
+ * Los REVIEW que una persona aprobó con `gate-decide`: recibos con veredicto review y decisión
+ * humana de aprobar. El rechazo no es una aprobación y no se lista. Un recibo ilegible se salta.
+ */
+function reviewsDeLaPersona(paths: RegistryPaths, ticketId: string): ReviewDelInforme[] {
+  let recibos: ReturnType<typeof currentReceipts>;
+  try {
+    recibos = currentReceipts(readReceipts(paths, ticketId));
+  } catch {
+    return [];
+  }
+  return recibos
+    .filter((r) => r.outcome === "review" && r.humanDecision?.decision === "approve")
+    .reverse()
+    .map((r) => {
+      const dudas = r.propositions.filter((p) => p.inBand === true);
+      const decision = r.humanDecision as NonNullable<typeof r.humanDecision>;
+      return {
+        ticketId,
+        fecha: decision.decidedAt.slice(0, 10),
+        etapa: r.gate,
+        recibo: r.id,
+        quien: `${decision.actor} (canal ${decision.channel})`,
+        motivo: decision.reason.trim() === "" ? "sin frase registrada" : decision.reason.trim(),
+        enDuda:
+          dudas.length === 0
+            ? "ninguna"
+            : dudas.map((p) => `${p.id} (${String(p.value).replace(".", ",")})`).join(", "),
+        origen: "persona" as const,
+      };
+    });
+}
+
 const vacio = (
   ticketId: string,
   estado: string,
@@ -155,6 +198,7 @@ const vacio = (
   ticketId,
   estado,
   aprobaciones: { haySeccion: false, entradas: [], ilegibles: 0 },
+  reviewsDeLaPersona: [],
   ciclosPorComando: [],
   ciclosDeLaPersona: [],
   criteriosTest: [],
@@ -170,6 +214,11 @@ function ticketDelInforme(paths: RegistryPaths, ticketId: string): TicketDelInfo
   } catch {
     return vacio(ticketId, SIN_DATO);
   }
+  const criterios = criteriosDe(ubicado.text, doc);
+  // «Por comando» es un ciclo cerrado por una política o por la delegación de un ticket cuyos
+  // criterios son todos `test:`; la validación en pantalla es la de una persona o la de un ticket
+  // con criterios `verify: manual` (D-003).
+  const soloTest = criterios.test.length > 0 && criterios.manual.length === 0;
   const porComando: CicloDelInforme[] = [];
   const dePersona: CicloDelInforme[] = [];
   const qa = (doc.blocks.QA ?? []) as readonly Record<string, unknown>[];
@@ -179,21 +228,24 @@ function ticketDelInforme(paths: RegistryPaths, ticketId: string): TicketDelInfo
     const confirmacion = ciclo["po_confirmation"];
     if (typeof confirmacion !== "string" || confirmacion.trim() === "") return;
     const politica = parsePolicyConfirmation(confirmacion);
+    const delegacion = politica === null && soloTest ? DELEGACION_RE.exec(confirmacion) : null;
     const fila = {
       cicloId: String(ciclo["id"] ?? SIN_DATO),
       fecha: String(ciclo["date"] ?? SIN_DATO),
       confirmacion:
-        politica === null
-          ? limpio(confirmacion.trim())
-          : `autorización ${politica.authorizationId} · recibo ${limpio(politica.receipt)}`,
+        politica !== null
+          ? `autorización ${politica.authorizationId} · recibo ${limpio(politica.receipt)}`
+          : delegacion !== null
+            ? `delegación ${delegacion[1]}`
+            : limpio(confirmacion.trim()),
     };
-    (politica === null ? dePersona : porComando).push(fila);
+    (politica === null && delegacion === null ? dePersona : porComando).push(fila);
   });
-  const criterios = criteriosDe(ubicado.text, doc);
   return {
     ticketId,
     estado: doc.fields.workflow_status,
     aprobaciones: leerAprobacionesDelAgente(ubicado.text),
+    reviewsDeLaPersona: reviewsDeLaPersona(paths, ticketId),
     ciclosPorComando: porComando,
     ciclosDeLaPersona: dePersona,
     criteriosTest: criterios.test,
@@ -222,17 +274,23 @@ export function renderInformeDeFeature(informe: InformeDeFeature): string {
 
   lineas.push("", "## REVIEW aprobados por el agente", "");
   const review: string[] = [];
+  const lineaDeReview = (e: Omit<ReviewDelInforme, "origen">, origen: ReviewDelInforme["origen"]): string[] => [
+    `- ${e.ticketId} · ${e.fecha} · etapa ${limpio(e.etapa)} · recibo ${limpio(e.recibo)} · ` +
+      `${origen === "persona" ? "aprobó una persona" : "aprobó el agente"}: ${limpio(e.quien)}`,
+    `  - motivo: ${limpio(e.motivo)}`,
+    `  - en duda: ${limpio(e.enDuda)}`,
+  ];
   for (const x of t) {
-    if (!x.aprobaciones.haySeccion) {
+    const deLaPersona = x.reviewsDeLaPersona;
+    if (!x.aprobaciones.haySeccion && deLaPersona.length === 0) {
       review.push(`- ${x.ticketId}: ${SIN_DATO} (el ticket no tiene «${SECCION_DE_APROBACIONES}»)`);
       continue;
     }
-    for (const e of x.aprobaciones.entradas.filter((a) => a.veredicto === "review")) {
-      review.push(
-        `- ${x.ticketId} · ${e.fecha} · etapa ${limpio(e.etapa)} · recibo ${limpio(e.recibo)} · aprobó: ${limpio(e.quien)}`,
-        `  - motivo: ${limpio(e.motivo)}`,
-        `  - en duda: ${limpio(e.enDuda)}`,
-      );
+    const delAgente = x.aprobaciones.entradas.filter((a) => a.veredicto === "review");
+    const yaEnSeccion = new Set(delAgente.map((a) => a.recibo));
+    for (const e of delAgente) review.push(...lineaDeReview({ ...e, ticketId: x.ticketId }, "agente"));
+    for (const e of deLaPersona) {
+      if (!yaEnSeccion.has(e.recibo)) review.push(...lineaDeReview(e, "persona"));
     }
     if (x.aprobaciones.ilegibles > 0) {
       review.push(`- ${x.ticketId}: ${x.aprobaciones.ilegibles} ilegible(s) en la sección`);
