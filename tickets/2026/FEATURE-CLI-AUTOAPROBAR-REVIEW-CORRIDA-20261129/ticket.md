@@ -4,7 +4,7 @@ id: FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129
 title: Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume
 type: FEATURE
 module: CLI
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -66,7 +66,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente. Lo aprueba una persona: este ticket conecta la autonomía de aprobación de REVIEW a los consumidores y un gate no amplía su propia autoridad; ni la política por defecto ni `review-agent` aprueban este plan.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan): Juan David Andrade, 2026-11-29, por AskUserQuestion: «Apruebo el plan (Recomendado)». Lo aprueba una persona: este ticket conecta la autonomía de aprobación de REVIEW a los consumidores y un gate no amplía su propia autoridad; ni la política por defecto ni `review-agent` aprueban este plan.
 - Alcance: tres consumidores usan la regla ya integrada (`decidirAprobacionDeReview`) y dejan la aprobación escrita. (1) `resolverCompuerta` aprueba un REVIEW de `analysis` o `plan` sin `--reason` cuando el origen es una delegación y la regla dice «aprueba el agente»; lo usan `delegation advance` y `avanzar_ticket_delegado`, y por tanto la corrida orquestada. (2) `computeNextStep` (`valmen resume` y la salida de `delegation advance --phase`) nombra el paso o el alto según la regla. (3) La aprobación deja un evento `review-approved` y una entrada en `### Aprobaciones del agente`, y `decisionesPorRatificar` la lista.
 - Exclusiones: la regla y su lectura no cambian; `valmen approve` (`approveCommand`) sigue pidiendo `--reason`; el brief del subagente no cambia (`packages/engine/src/journey-brief.ts:475`); `review-agent`, `approve-by-authorization` y los umbrales no cambian; `valmen ratify --feature` y el informe de cierre son de FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129 y FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129; la versión nueva de POLITICA-POR-DEFECTO la aplica el PO y este plan no depende de ella.
 - Pasos ordenados:
@@ -220,6 +220,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:24:13.616Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261129-FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129-plan-1, canal cli, decidida 2026-11-30T04:24:13.609Z): Ninguna proposición bajo 0,5: criterio_10 en 0,72 (idempotencia de delegation advance, con prueba propia en el plan); criterio_04, criterio_05, criterio_07, criterio_08, criterio_14 y compatibilidad_hacia_atras en 0,895; criterio_06 en 0,881; cubre_todos_los_criterios y corresponde_a_la_investigacion en 0,86. Lo aprueba una persona porque el ticket conecta la aprobación autónoma de REVIEW: el PO por AskUserQuestion, «Apruebo el plan (Recomendado)»."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:24:14.188Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:8be60b2d0c702cd9c8c8c410fbb4ee1e7b096b2c03713e828a55a04f8f850ee9\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:24:14.721Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:8be60b2d0c702cd9c8c8c410fbb4ee1e7b096b2c03713e828a55a04f8f850ee9."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:24:14.721Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
