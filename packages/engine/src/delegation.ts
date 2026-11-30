@@ -240,24 +240,30 @@ export function delegationCierre(
 }
 
 /**
- * Si el ticket está en el alcance de alguna delegación viva (ni terminada ni detenida). Es la
- * condición para que `delegation advance` apruebe un REVIEW sin `--reason`.
+ * La delegación viva (ni terminada ni detenida) que cubre al ticket, o `null`. Es la condición para
+ * que la regla de aprobación de REVIEW apruebe sin una persona (E-002); si varias lo cubren,
+ * la primera por orden de id.
  */
-export function ticketEnDelegacionViva(paths: RegistryPaths, ticketId: string): boolean {
+export function delegacionVivaQueCubre(paths: RegistryPaths, ticketId: string): Delegation | null {
   const dir = delegationsDir(paths.root);
-  if (!existsSync(dir)) return false;
-  for (const archivo of readdirSync(dir).filter((n) => n.endsWith(".jsonl"))) {
+  if (!existsSync(dir)) return null;
+  for (const archivo of readdirSync(dir).filter((n) => n.endsWith(".jsonl")).sort()) {
     const id = archivo.replace(/\.jsonl$/, "");
     try {
       if (delegationCierre(paths.root, id).estado !== "viva") continue;
       const d = readDelegation(paths.root, id);
       if (d === null) continue;
-      if (delegatedTickets(paths, d).some((t) => t.id === ticketId)) return true;
+      if (delegatedTickets(paths, d).some((t) => t.id === ticketId)) return d;
     } catch {
       continue;
     }
   }
-  return false;
+  return null;
+}
+
+/** Si el ticket está en el alcance de alguna delegación viva. */
+export function ticketEnDelegacionViva(paths: RegistryPaths, ticketId: string): boolean {
+  return delegacionVivaQueCubre(paths, ticketId) !== null;
 }
 
 /** El evento que terminó la delegación, o `null` si sigue abierta. */

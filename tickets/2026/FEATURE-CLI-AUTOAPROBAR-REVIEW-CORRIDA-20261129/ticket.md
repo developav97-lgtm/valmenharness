@@ -4,7 +4,7 @@ id: FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129
 title: Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume
 type: FEATURE
 module: CLI
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -305,11 +305,21 @@ Hecho (pasos 1 a 8 del plan, sin commitear aún): pruebas nuevas en `tests/autoa
 - El plan enmendado dio REVIEW (recibo plan-2) y lo decidió el PO con `gate-decide`.
 - `npx tsc --build tsconfig.build.json` sin errores tras recompilar `dist`.
 
+### Corrección de la revisión final (E-002, 2026-11-30)
+
+- POINT-004: `resolverCompuerta` (`packages/cli/src/ceremony.ts`) consulta la regla con o sin `--reason` en el REVIEW de `analysis` y `plan` de una delegación; si frena o es de una persona, se detiene sin decidir el recibo y el mensaje ya no sugiere «repetí con --reason». `--reason` solo se suma al motivo de un REVIEW que la regla aprueba.
+- POINT-005: la regla exige una delegación viva que cubra el ticket; `delegacionVivaQueCubre` (`packages/engine/src/delegation.ts`) la devuelve y `ticketEnDelegacionViva` la usa. Cubre `delegation advance`, `resolverCompuerta` y la herramienta MCP (comparten `resolverPorDelegacion`).
+- POINT-006: todo REVIEW aprobado por la regla, con o sin `--reason`, deja el evento y su entrada; el motivo y la línea `autorización:` nombran la autorización que lo cubre (`autorizacionDeAprobacionQueCubre`), no siempre la política por defecto.
+- POINT-007: `packages/engine/src/next-step.ts` nombra `--delegation <DEL-…>` con la delegación viva que cubre el ticket.
+- Pruebas (rojo y luego verde): 8 nuevas, 7 en `tests/autoaprobar-review-corrida.test.ts` (describe «E-002») y 1 en `tests/autoaprobar-review-siguiente-paso.test.ts`; todas fallaban antes del arreglo. Ninguna prueba existente describía que `--reason` aprueba un REVIEW que la regla frena: no se editó ninguna.
+- Skills: sin cambio; `corrida-delegada` ya dice que `--reason` no salta la regla y `corrida-orquestada` está al borde del presupuesto (una línea más lo supera: lo comprueba `tests/skill-corrida-relevo-retomar.test.ts` C17). `valmen sync` no avisa del presupuesto.
+- Retest de POINT-004 a POINT-007: no anotado; `add-retest` exige `in_qa` y la confirmación del PO, y el ticket está en `in_progress`. Quedan para el QA. POINT-008 es del resultado del PO («Corregir todo ahora») y se cierra con ellos.
+
 ## Pruebas
 
 Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temporales, sin red ni modelo).
 
-- `npx vitest run tests/autoaprobar-review-corrida.test.ts tests/autoaprobar-review-siguiente-paso.test.ts` → 15 en verde (C1 a C15).
+- `npx vitest run tests/autoaprobar-review-corrida.test.ts tests/autoaprobar-review-siguiente-paso.test.ts` → 23 en verde (C1 a C15 y los 8 casos de E-002).
 - `npx vitest run tests/delegation.test.ts tests/ratify-feature-lote.test.ts tests/informe-cierre-feature.test.ts tests/review-aprobacion-regla.test.ts tests/review-aprobacion-lectura.test.ts tests/registro-aprobacion-agente.test.ts tests/next-step.test.ts tests/decisiones-del-agente.test.ts` → verde (C16); con las dos anteriores, 193 de 193.
 - `npx tsc --build tsconfig.build.json` → sin errores.
 - `valmen secrets` → sin hallazgos.
@@ -814,6 +824,24 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Corregir todo ahora (Recomendado)\",\"planHash\":\"sha256:b17870c7c904513cb713bdb0b1231760264b3812e489eace9e9b493ccbe7b34d\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-044",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:25:32.733Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-045",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:25:53.699Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":201,\"borradas\":45,\"total\":246,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/ceremony.ts\",\"packages/engine/src/delegation.ts\",\"packages/engine/src/next-step.ts\",\"tests/autoaprobar-review-corrida.test.ts\",\"tests/autoaprobar-review-siguiente-paso.test.ts\"]}"
   }
 ]
 ```

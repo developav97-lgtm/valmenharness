@@ -50,7 +50,7 @@ import {
 import { motivoDeArbolNoVigente } from "./arbol-probado.js";
 import { POLITICA_POR_DEFECTO_ID } from "./approval-authorization.js";
 import { elegibilidadDeAprobacion } from "./approval-eligibility.js";
-import { ticketEnDelegacionViva } from "./delegation.js";
+import { delegacionVivaQueCubre } from "./delegation.js";
 import { type RegistryPaths, codeReviewExigida } from "./discovery.js";
 import { leerDecisionDeAprobacionDeReview } from "./review-approval.js";
 import { verificacionDePantallaPendiente } from "./e2e-visual.js";
@@ -245,12 +245,14 @@ export function computeNextStep(
       } catch {
         regla = undefined;
       }
-      if (regla?.veredicto === "aprueba-el-agente" && ticketEnDelegacionViva(paths, id)) {
+      const viva =
+        regla?.veredicto === "aprueba-el-agente" ? delegacionVivaQueCubre(paths, id) : null;
+      if (viva !== null) {
         return paso(
           fase,
           [
             `La compuerta \`${etapa}\` quedó en review y la regla de aprobación dice que lo aprueba el ` +
-              `agente: \`valmen delegation advance --id ${id}\` sin \`--reason\` la decide con el ` +
+              `agente: \`valmen delegation advance --id ${id} --delegation ${viva.id}\` sin \`--reason\` la decide con el ` +
               `motivo y los puntajes, y avanza (${mover(destino)} si no avanza solo). La persona lo ` +
               `ratifica en lote antes de cerrar (\`valmen ratify --id ${id}\`).`,
           ],
@@ -262,7 +264,7 @@ export function computeNextStep(
           alto:
             `la regla de aprobación frena el REVIEW de \`${etapa}\` (${citar(recibo)}): ` +
             `${regla.motivos.join("; ")}. Pide la decisión en lote al PO con AskUserQuestion ` +
-            "—opciones con su efecto y la recomendada primero—; no se aprueba con `--reason` sin su respuesta.",
+            "—opciones con su efecto y la recomendada primero—; `--reason` no salta el freno.",
           noHacer: [NO_CODIGO_SIN_APROBAR],
         });
       }
