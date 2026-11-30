@@ -4,7 +4,7 @@ id: FEATURE-WEB-MAPA-CORRIDA-V2-20261129
 title: Mapa animado de la corrida v2 con orquestador, catálogo de agentes, agentes en ejecución y registro
 type: FEATURE
 module: WEB
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -118,7 +118,63 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "El personaje pixel solo se ve mientras viaja una tarea",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Con datos reales y sin cambios de estado, data-mensajero=quieto y no hay canvas: el mapa no muestra ningún personaje",
+    "expected": "El orquestador y cada subagente en ejecución muestran siempre su personaje (en reposo o trabajando, con rebote leve) y el mensajero sale en cada cambio real de estado; con prefers-reduced-motion, personajes quietos",
+    "evidence": [],
+    "affected_files": [
+      "packages/server/web/index.html"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "Los tickets sueltos de la jornada vigente no salen en el mapa",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Con una jornada vigente de tickets sin feature (JOR-20261129-5), GET /api/corrida/resumen da features vacías y la vista dice «No hay features en curso»",
+    "expected": "La jornada vigente con tickets sueltos sale como un grupo propio en el resumen y en el mapa, con su orquestador, sus subagentes y sus contadores",
+    "evidence": [],
+    "affected_files": [
+      "packages/server/src/resumen-corrida.ts",
+      "packages/server/web/index.html"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-003",
+    "title": "El consumo restante muestra decimales de tokens",
+    "status": "open",
+    "severity": "low",
+    "actual": "El pie dice «restan ~12.464.259,036 de subagentes»",
+    "expected": "Los tokens se muestran redondeados a entero («restan ~12.464.259»)",
+    "evidence": [],
+    "affected_files": [
+      "packages/server/web/index.html"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -143,10 +199,36 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
 - Manual C17 (escritorio, ambos temas): lo mismo a ancho de escritorio; al cambiar el estado de un subagente (aparece o entrega) el mensajero sale del orquestador y llega a la tarjeta o al bloque de retorno; «Pausar animación» lo deja quieto.
 - Ambiente: Node 24, `npm run build` previo para que `packages/cli/dist/web` coincida con la fuente.
 
+- Resultado del PO: falló — «Sí, corrige los 3 (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:af2a90d3ce0dc7c4edd64a76164cdc408d0db98bd054b7570943356b92a3508c",
+    "environment": "local: Mission Control 127.0.0.1:4186, 375x812 y escritorio, claro y oscuro",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "POINT-001 personaje solo en viaje; POINT-002 tickets sueltos fuera del mapa; POINT-003 decimales del consumo"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -396,6 +478,87 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":1168,\"borradas\":33,\"total\":1201,\"tope\":900,\"pasaElTope\":true,\"via\":\"worktree\",\"rutas\":[\"packages/server/src/agentes.ts\",\"packages/server/src/resumen-corrida.ts\",\"packages/server/web/index.html\",\"tests/mapa-corrida-v2.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:08:28.377Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:08:29.252Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:08:30.483Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:08:33.970Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:08:34.291Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:08:35.298Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:08:36.102Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:08:36.931Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:08:37.685Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
   }
 ]
 ```
