@@ -4,7 +4,7 @@ id: FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129
 title: valmen sync genera un AGENTS corto para subagentes
 type: FEATURE
 module: ADAPTER
-workflow_status: planned
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -56,7 +56,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente de la aprobación por la política vigente (autorización del PO o revisor); sin SECURITY ni despliegue, riesgo normal. Las decisiones D-001 y D-002 (`valmen agent-decision`) las ratifica la persona antes de cerrar.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261130-001 del 2026-11-30 («Sí, delego (Recomendado)»); compuerta `plan` decidida y registrada en su recibo.
 - Modo de trabajo: harness completo, porque cruza tres paquetes (adapter, cli, engine) y cambia lo proyectado para todo proyecto.
 - Alcance: archivo proyectado `AGENTS.subagente.md`, su tope y su verificación, la cita en el brief, documentación y regeneración del archivo en este repositorio. Fuera de alcance: perfil de subagente sin herramientas de navegador ni la importación `@AGENTS.md` de `CLAUDE.md` (R-KCTX-002, S2), `valmen contexto` (otros tickets), cambiar el texto de `AGENTS.md`.
 - Pasos ordenados:
@@ -200,6 +200,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:30:13.575Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"delegacion\",\"quote\":\"Sí, delego (Recomendado)\",\"planHash\":\"sha256:92ffd4d4eff3db1e9c6079d2166a511f1ab91b801cebbb0ddc84ec573da3700c\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:30:13.993Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente delegacion), plan sha256:92ffd4d4eff3db1e9c6079d2166a511f1ab91b801cebbb0ddc84ec573da3700c."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:30:13.993Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:30:14.252Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
