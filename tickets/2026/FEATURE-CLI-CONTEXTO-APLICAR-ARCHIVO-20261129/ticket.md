@@ -4,7 +4,7 @@ id: FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129
 title: valmen contexto --aplicar acorta el índice y archiva memorias sin borrar
 type: FEATURE
 module: CLI
-workflow_status: analyzed
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -57,16 +57,16 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente de la política por defecto (REVIEW o APPROVE de la compuerta de plan); sin impacto crítico (sin SECURITY, migración ni despliegue).
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan). La compuerta `plan` (cascade) quedó en REVIEW con un criterio distinto en banda en cada corrida (último criterio_19=0.72, nada bajo 0,5); el PO aprobó el 2026-11-30 con AskUserQuestion: «Apruebo el plan (Recomendado)».
 - Pasos ordenados:
   1. Pruebas primero: crear `tests/contexto-aplicar.test.ts` con la fixture de `tests/contexto-vista-previa.test.ts` (100 entradas, 30 archivables, `home` temporal de `tests/helpers/ola.ts`) y un caso en rojo por criterio C1–C15; observarlas fallar (la bandera aún no existe). (C1–C15)
-  2. Motor, `packages/engine/src/contexto.ts`: agregar `aplicarRevision({ memoryDir, indice, revision, fecha })` que (a) mueve cada archivable con `renameSync` a `archivo/<subruta>`, sufijando `-2`, `-3` si el destino existe y anteponiendo la línea `<!-- archivado desde: <ruta> el <fecha> -->` mediante escritura del destino y retiro del original solo tras verificar el destino; (b) ignora y conserva toda ruta con `..` o absoluta; (c) ante cualquier error de un archivo lo deja en `noArchivadas` con su motivo y sigue; (d) guarda el índice previo en `archivo/MEMORY.antes-<fecha>.md`, y escribe el índice nuevo a un temporal y lo renombra, quitando las entradas archivadas y acortando con `acortarEntrada` (recorta el gancho con «…» a 150; deja tal cual si solo el prefijo ya pasa); (e) devuelve `{ archivadas, noArchivadas, acortadas }`. Reutiliza `LINEA_CORTA_MAX` y `ENTRADA`. (C1–C7, C9–C14)
+  2. Motor, `packages/engine/src/contexto.ts`: agregar `aplicarRevision({ memoryDir, indice, revision, fecha })` que (a) mueve cada archivable con `renameSync` a `archivo/<subruta>`, sufijando `-2`, `-3` si el destino existe y anteponiendo la línea `<!-- archivado desde: <ruta> el <fecha> -->` mediante escritura del destino y retiro del original solo tras verificar el destino; (b) ignora y conserva toda ruta con `..` o absoluta; (c) ante cualquier error de un archivo lo deja en `noArchivadas` con su motivo y sigue; (d) guarda el índice previo en `archivo/MEMORY.antes-<fecha>.md`, y escribe el índice nuevo a un temporal y lo renombra, quitando las entradas archivadas y acortando con `acortarEntrada` (recorta el gancho con «…» a 150; deja tal cual si solo el prefijo ya pasa); (e) si no hay nada que archivar ni que acortar, no escribe ningún archivo —tampoco el índice previo de (d)— y la salida dice «nada que aplicar»; (f) devuelve `{ archivadas, noArchivadas, acortadas }`. Reutiliza `LINEA_CORTA_MAX` y `ENTRADA`. (C1–C7, C9–C14, C19)
   3. CLI, `packages/cli/src/contexto.ts`: leer `flags["aplicar"] === true`; tras imprimir la vista previa (hoy `:55-74`) cambiar la última línea a «Aplicado: …» y llamar a `aplicarRevision`; sin la bandera mantener «Vista previa: no se cambió nada.»; con `--json` agregar `aplicado` al informe. Sin `--aplicar` el flujo no cambia. (C8, C15, C16)
   4. Tabla y ayuda: `packages/cli/src/command-table.ts:230` agrega `--aplicar` a `booleanas`; `packages/cli/src/main.ts:261-263` actualiza la línea de `USAGE` con `[--aplicar]` y dice que archiva sin borrar. (C17, C18)
   5. Correr, en este orden y sin repetir sin editar: `npx vitest run tests/contexto-aplicar.test.ts`, `npx vitest run tests/contexto-vista-previa.test.ts`, `npx vitest run tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts`, `npx tsc --build tsconfig.build.json`, `valmen secrets`. No se corre la suite completa (es del sprint). (C1–C18)
   6. Entrega: completar `## Pruebas` con comandos, directorio (raíz del worktree), resultado esperado y la validación manual de la persona, que corre `valmen contexto --project <id>` real y después `--aplicar` sobre su memoria (el ticket no lo hace); marcar los criterios con `- [x]` y pasar a `awaiting_user_tests`.
 - Impactos declarados: ninguno de sincronización, migración ni contenedores: no cambia el esquema del registro ni `valmen sync`; sí escribe en la memoria de la persona (`~/.claude/projects/<proyecto>/memory`) solo con `--aplicar` explícito, y es reversible porque nada se borra: cada memoria queda en `archivo/` con su ruta original y el índice previo se guarda.
-- Tamaño previsto: unas 330 líneas (90 de producción, 240 de pruebas), 18 criterios; contra `delivery-budget` 900.
+- Tamaño previsto: unas 330 líneas (90 de producción, 240 de pruebas), 19 criterios; contra `delivery-budget` 900.
 - Si excede el tope: no excede el tope.
 - Rollback (obligatorio): revertir el commit (`git revert`) quita la bandera. Los datos aplicados se deshacen sin código: mover de vuelta cada archivo de `archivo/` a la carpeta de memoria (la primera línea anotada dice su ruta) y restaurar `archivo/MEMORY.antes-<fecha>.md` como `MEMORY.md`.
 
@@ -88,7 +88,7 @@ Ninguno.
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
 - [ ] C8. Con `--aplicar`, la salida muestra la vista previa antes de lo aplicado
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C9. Al repetir `--aplicar`, ningún archivo cambia
+- [ ] C9. Un segundo `--aplicar` sobre la memoria ya aplicada no escribe ningún archivo
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
 - [ ] C10. Con `--aplicar`, una memoria sin vínculo comprobable se conserva en su lugar
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
@@ -98,7 +98,7 @@ Ninguno.
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
 - [ ] C13. Con `--aplicar`, si mover una memoria falla, su original sigue en su lugar
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C14. Con `--aplicar`, una memoria cuyo traslado falla sale en `noArchivadas` con código 0
+- [ ] C14. Con `--aplicar`, una memoria cuyo traslado falla sale en `noArchivadas`
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
 - [ ] C15. Con `--aplicar --json`, el informe trae `aplicado` con lo archivado
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
@@ -108,6 +108,8 @@ Ninguno.
       <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts -->
 - [ ] C18. Los tipos del motor compilan sin errores
       <!-- test: npx tsc --build tsconfig.build.json -->
+- [ ] C19. Con `--aplicar`, un traslado fallido no cambia el código de salida 0 del comando
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
 
 ## Puntos
 
@@ -196,6 +198,60 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:16:23.348Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por Juan David Andrade (recibo GR-20261130-FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129-analysis-1, canal cli, decidida 2026-11-30T13:16:23.344Z): PO por AskUserQuestion el 2026-11-30: «Apruebo el análisis (Recomendado)». La pregunta le mostró causa_especifica=0.895 (única en banda): es un requisito nuevo sin defecto, así que la causa es la ausencia de --aplicar en valmen contexto."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:16:26.926Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:38:27.890Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261130-FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129-plan-4, canal cli, decidida 2026-11-30T15:38:27.882Z): PO por AskUserQuestion el 2026-11-30: «Apruebo el plan (Recomendado)». La pregunta le mostró criterio_19=0.72 (un traslado fallido no cambia el código de salida 0), única en banda, cubierta por el paso 2 (c) y su prueba con fixtures."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:38:28.505Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:9839fdcf763c047769b25bec179c2bc34fbe238bae73dce138495a7fc5627ab9\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:38:29.058Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:9839fdcf763c047769b25bec179c2bc34fbe238bae73dce138495a7fc5627ab9."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:38:29.058Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
