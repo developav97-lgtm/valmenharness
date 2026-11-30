@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129
 title: Brief con prefijo estable cacheable y skill que espera notificaciones
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -71,27 +71,24 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (toca código del motor y una skill, y su veredicto cierra `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisiones del agente: D-001 el separador es una constante exportada de texto fijo; D-002 el prefijo no depende de la fase (contrato y prohibiciones son iguales en las cuatro), con lo que cumple «misma fase y mismo proyecto» y algo más.
+- Alcance y exclusiones:
+  - R-CACHE-001: reordenar `renderBriefDeSubagente` y quitar dos datos del ticket de lo común; sin cambiar el contenido de las reglas ni el modelo `BriefDeSubagente`.
+  - R-CACHE-002: una frase en `skills/corrida-orquestada/SKILL.md`.
+  - Fuera del alcance: no se mide el cobro de la caché; no se cambia `valmen resume`, `next-step.ts` ni la tabla de comandos; no se toca `skills/corrida-orquestada/referencias/*` salvo necesidad (el tope de `SKILL.md` está casi lleno: 6325 de 6335 B que exige `tests/solapa-suite-sprint.test.ts:234-236`).
+- Pruebas existentes que cambian a propósito: ninguna. Las del brief usan `toContain` y el orden relativo (contrato antes de «Lo que NO haces», encabezado antes de «Dónde trabajas:»), que se conserva (`tests/journey-brief.test.ts:154-177`, `tests/journey-brief-comandos.test.ts:93`). Si una cae en rojo, se detiene y se reporta en el ticket.
+- Consumidores cuyo comportamiento cambia: `journeyBriefCommand` (`packages/cli/src/commands.ts:4582`) imprime o escribe con `--out` el brief reordenado; ningún otro módulo llama a `renderBriefDeSubagente`.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo. Nuevo `tests/brief-prefijo-estable.test.ts`, con `crearEntornoOla` y `writeFixtureTicket` como `tests/brief-contexto-contenido.test.ts:15-40`: dos tickets distintos en `approved` y uno en `intake` y uno SECURITY; parte cada brief en `SEPARADOR_DEL_TICKET` y compara prefijos y sufijos. Lee `skills/corrida-orquestada/SKILL.md` para la regla de espera. Correr `npx vitest run tests/brief-prefijo-estable.test.ts` y verlas en rojo (C1–C4, C6–C8). (C1, C2, C3, C4, C6, C7, C8)
+  2. `packages/engine/src/journey-brief.ts`: constante exportada `SEPARADOR_DEL_TICKET` («=== Desde aquí, lo propio del ticket ===»); `contratoDeEntrega()` sin parámetro, con `<ID>` en la línea del consumo de IA y la indicación «el id está en la primera línea tras el separador»; `prohibiciones` sin la ruta del worktree: «trabajas solo en el worktree de «Dónde trabajas»», conservando `No toques el checkout principal (<raíz>)`. (C1, C2, C3)
+  3. Mismo archivo, `renderBriefDeSubagente`: primero una línea fija («Brief de subagente de la corrida orquestada: hasta el separador, el texto es el mismo para todo ticket del proyecto.»), «Contrato de entrega:» y «Lo que NO haces:»; después el separador y, sin cambiar su contenido ni su orden interno, todo lo que hoy va antes (título con id, encabezado de subagente nuevo, estado, dónde trabajas, siguiente paso, modelos, plan, criterios, pruebas puntuales, skills, presupuesto, tabla de comandos) y al final el bloque SECURITY. (C1–C4, C6)
+  4. `skills/corrida-orquestada/SKILL.md`: en «Lanzar los subagentes» (`:28`), una frase: mientras los subagentes corren, el orquestador espera la notificación de fin de cada uno y no repite `journey next --wave` ni lee su estado. Para no pasar de 6335 B se acorta texto redundante de ese mismo archivo, sin quitar frases que exigen `tests/skill-corrida-orquestada.test.ts` ni `tests/solapa-suite-sprint.test.ts`; `valmen sync` regenera la copia en `.valmen/skills/`. (C7, C8, C9)
+  5. Regresión y compilación, sin editar lo existente: `npx vitest run tests/brief-prefijo-estable.test.ts tests/journey-brief.test.ts tests/journey-brief-comandos.test.ts tests/journey-brief-wip.test.ts tests/journey-brief-worktree.test.ts tests/brief-contexto-contenido.test.ts tests/brief-pruebas-puntuales.test.ts tests/consumo-desde-fases.test.ts tests/contexto-orquestador.test.ts tests/journey-ola-cli.test.ts tests/skill-corrida-orquestada.test.ts tests/solapa-suite-sprint.test.ts tests/skills-catalogo-tope.test.ts` y `npx tsc --build tsconfig.build.json`. (C5, C9)
+  6. Entrega: contrato en `## Pruebas`, criterios marcados, `valmen secrets` y commit WIP en la rama con `git add` explícito de `packages/engine/src/journey-brief.ts`, `skills/corrida-orquestada/SKILL.md`, su copia en `.valmen/skills/`, la prueba nueva y el ticket.
+- Impactos declarados: ninguno. Sincronización: sin datos sincronizados ni clientes desactualizados; la copia de la skill se regenera con `valmen sync` y los briefs ya escritos no cambian. Migración: ninguna que ordenar ni revertir. Contenedores: ninguna imagen que publicar. `sync_impact`, `migration_impact` y `docker_impact` siguen en falso.
+- Tamaño previsto: unas 190 líneas (40 de producción y de skill, 150 de pruebas), 9 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): revertir el commit del ticket; el brief vuelve a salir con lo propio del ticket al principio y la skill sin la frase de espera. No hay datos persistidos que deshacer: el brief se genera al pedirlo.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -100,8 +97,24 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-CACHE-001: El brief DEBE empezar con un prefijo estable y dejar al final lo propio del ticket
-- [ ] R-CACHE-002: La skill DEBE mandar que el orquestador espere las notificaciones y NO DEBE consultar en bucle
+- [ ] C1: Dos briefs de implementación de tickets distintos del mismo proyecto son idénticos byte a byte hasta el separador (R-CACHE-001)
+      <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
+- [ ] C2: El texto anterior al separador es el mismo para un ticket en `intake` y uno en `approved` (R-CACHE-001)
+      <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
+- [ ] C3: El texto anterior al separador no contiene el id, el título ni la ruta del worktree del ticket (R-CACHE-001)
+      <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
+- [ ] C4: Después del separador vienen, en orden, el id, el estado, el plan aprobado, los criterios y la tabla de comandos del ticket (R-CACHE-001)
+      <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
+- [ ] C5: Los briefs conservan el contrato de entrega, lo que no se hace y la tabla de comandos, y `journey brief --out` escribe el mismo texto (regresión de `journey brief`)
+      <!-- test: npx vitest run tests/journey-brief.test.ts tests/journey-brief-comandos.test.ts tests/journey-brief-wip.test.ts tests/journey-brief-worktree.test.ts tests/brief-contexto-contenido.test.ts tests/brief-pruebas-puntuales.test.ts tests/consumo-desde-fases.test.ts tests/contexto-orquestador.test.ts tests/journey-ola-cli.test.ts -->
+- [ ] C6: El bloque «Ticket SECURITY — solo persona» de un ticket SECURITY queda después del separador (R-CACHE-001)
+      <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
+- [ ] C7: `skills/corrida-orquestada/SKILL.md` manda esperar la notificación de fin de cada subagente mientras corren (R-CACHE-002)
+      <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
+- [ ] C8: `skills/corrida-orquestada/SKILL.md` prohíbe repetir `journey next --wave` y leer el estado de los subagentes mientras corren (R-CACHE-002)
+      <!-- test: npx vitest run tests/brief-prefijo-estable.test.ts -->
+- [ ] C9: `SKILL.md` no pasa de 6335 bytes, su copia proyectada es idéntica y las pruebas de la skill siguen en verde (regresión de la skill)
+      <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts tests/solapa-suite-sprint.test.ts tests/skills-catalogo-tope.test.ts -->
 
 ## Puntos
 
@@ -172,6 +185,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:24:30.571Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
