@@ -214,6 +214,7 @@ import {
   ticketsPath,
   guardarConsumoDeFases,
   resumenDeConsumoDeFases,
+  reconcileMachineCapacity,
 } from "@valmen/engine";
 import { guardarFotoEnTicket } from "@valmen/server";
 
@@ -4522,6 +4523,15 @@ export function journeyNextCommand(
     }
   }
   try {
+    // Las reservas de worktrees que ya no existen no cuentan: se liberan antes de calcular la ola.
+    // Un error aquí es un aviso, no un fallo de la ola.
+    let liberadas = "";
+    try {
+      const n = reconcileMachineCapacity({ home: opciones.home ?? homedir() }).recovered.length;
+      if (n > 0) liberadas = `Reservas de worktree liberadas: ${n}\n`;
+    } catch (caught) {
+      liberadas = `Aviso: no se pudo reconciliar el cupo de la máquina: ${String(caught)}\n`;
+    }
     return withAccessMode("ask", () => {
       const project = proyectoDeLaOla(flags, opciones);
       const ola = calcularOlaDeJornada({
@@ -4546,7 +4556,8 @@ export function journeyNextCommand(
               siguientePasoDeJornada({ project, journey: jornada, ola }),
             );
       return ok(
-        avisoDelOrquestador(project.root, flags["modelo-sesion"]) +
+        liberadas +
+          avisoDelOrquestador(project.root, flags["modelo-sesion"]) +
           renderOlaDeJornada(ola) +
           siguiente +
           avisoDeArbolSucio(project.root, propias),

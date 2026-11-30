@@ -4,7 +4,7 @@ id: BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129
 title: Reservas de worktree muertas se liberan solas al pedir la ola o crear worktree
 type: BUGFIX
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -75,21 +75,21 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: la reconciliación libera una reserva de intento `worktree` cuya carpeta no existe y cuyo pid no está vivo, y lo dice con «worktree inexistente» (R-CUPO-001)
+- [x] C1: la reconciliación libera una reserva de intento `worktree` cuya carpeta no existe y cuyo pid no está vivo, y lo dice con «worktree inexistente» (R-CUPO-001)
 <!-- test: npx vitest run tests/cupo-reserva-worktree.test.ts -t "worktree inexistente" -->
-- [ ] C2: la reconciliación conserva una reserva de intento `worktree` cuya carpeta existe y cuya rama no está integrada, aunque su pid esté muerto (R-CUPO-002)
+- [x] C2: la reconciliación conserva una reserva de intento `worktree` cuya carpeta existe y cuya rama no está integrada, aunque su pid esté muerto (R-CUPO-002)
 <!-- test: npx vitest run tests/cupo-reserva-worktree.test.ts -t "worktree vivo" -->
-- [ ] C3: la reconciliación conserva una reserva sin carpeta cuyo pid sigue vivo, porque su creación está en curso
+- [x] C3: la reconciliación conserva una reserva sin carpeta cuyo pid sigue vivo, porque su creación está en curso
 <!-- test: npx vitest run tests/cupo-reserva-worktree.test.ts -t "creación en curso" -->
-- [ ] C4: `journey worktree create` reconcilia antes de reclamar el cupo, crea el worktree con el tope lleno de reservas muertas y dice cuántas liberó (R-CUPO-003)
+- [x] C4: `journey worktree create` reconcilia antes de reclamar el cupo, crea el worktree con el tope lleno de reservas muertas y dice cuántas liberó (R-CUPO-003)
 <!-- test: npx vitest run tests/cupo-reserva-worktree.test.ts -t "al crear" -->
-- [ ] C5: `journey next --wave` libera dos reservas de worktrees inexistentes con tope 2, lista dos tickets y dice «liberadas: 2» (R-CUPO-003)
+- [x] C5: `journey next --wave` libera dos reservas de worktrees inexistentes con tope 2, lista dos tickets y dice «liberadas: 2» (R-CUPO-003)
 <!-- test: npx vitest run tests/cupo-reserva-worktree.test.ts -t "ola" -->
-- [ ] C6: `journey next --wave` sin reservas muertas imprime la misma salida que antes, sin línea de liberadas
+- [x] C6: `journey next --wave` sin reservas muertas imprime la misma salida que antes, sin línea de liberadas
 <!-- test: npx vitest run tests/journey-ola-cli.test.ts -->
-- [ ] C7: `journey worktree create` con el tope lleno de reservas vivas sigue fallando con «no tiene cupo»
+- [x] C7: `journey worktree create` con el tope lleno de reservas vivas sigue fallando con «no tiene cupo»
 <!-- test: npx vitest run tests/worktree-cli.test.ts -->
-- [ ] C8: la reconciliación por actividad `finished` o `failed` sigue recuperando como antes
+- [x] C8: la reconciliación por actividad `finished` o `failed` sigue recuperando como antes
 <!-- test: npx vitest run tests/machine-capacity.test.ts -->
 
 ## Puntos
@@ -100,11 +100,23 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado (D-001, D-002), prueba primero: `tests/cupo-reserva-worktree.test.ts` nació en rojo (6 de 10 fallaban) y quedó en verde.
+
+- `packages/engine/src/machine-capacity.ts`: `INTENTO_DE_WORKTREE` vive aquí (`worktree.ts` lo reexporta); `reconcileMachineCapacity` libera una reserva de intento `worktree` cuando su carpeta `.claude/worktrees/ticket-<slug>` no existe y el pid falta o no está vivo; carpeta presente, pid vivo o cualquier error de lectura la conservan. Nuevos `carpetaExiste?` inyectable y `motivos` («worktree inexistente: <ticket>»).
+- `packages/engine/src/worktree.ts`: `crearWorktree` reconcilia antes de reclamar el cupo y devuelve `liberadas`; un fallo al reconciliar se anota en `avisos` y no impide crear.
+- `packages/cli/src/worktree.ts`: `create` imprime «Reservas muertas liberadas: N» solo si N > 0.
+- `packages/cli/src/commands.ts`: `journey next --wave` reconcilia antes de calcular la ola y antepone «Reservas de worktree liberadas: N» si N > 0; un error se vuelve aviso y la ola sigue. El cálculo del cupo de la ola no cambia (D-002).
+- Sin tocar: `limpieza.ts`, el formato de `machine-capacity.json`, el pid de la sesión del worktree.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (o su worktree). Ambiente: Node 24, `npm install` hecho; las pruebas usan HOME temporal y no tocan `~/.valmen/machine-capacity.json`.
+
+- `npx vitest run tests/cupo-reserva-worktree.test.ts` (C1 a C5, C7; filtros `-t "worktree inexistente"`, `"worktree vivo"`, `"creación en curso"`, `"al crear"`, `"ola"`): 11 pruebas en verde.
+- `npx vitest run tests/journey-ola-cli.test.ts` (C6): 12 en verde.
+- `npx vitest run tests/worktree-cli.test.ts` (C7): 6 en verde.
+- `npx vitest run tests/machine-capacity.test.ts` (C8): 12 en verde.
+- Validación manual: ninguna; el cambio no toca interfaz.
 
 ## QA
 
@@ -233,6 +245,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:05:01.166Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
