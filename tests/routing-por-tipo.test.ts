@@ -222,12 +222,15 @@ describe("la excepción por tipo en las fases de la sesión", () => {
     expect(otro.stdout).toContain("Modelo de tu fase (implementation): claude-sonnet-5-5");
   });
 
-  it("C10: sin por-tipo: el tipo SYNC resuelve lo mismo que sin tipo", () => {
+  it("C10: sin por-tipo: del proyecto el tipo SYNC resuelve lo mismo que sin tipo, salvo el análisis", () => {
     sembrar(null);
     const base = { cliente: "claude" as const, estado: "approved" };
-    expect(fasesDeSesion(entorno.root, { ...base, tipo: "SYNC" })).toEqual(
-      fasesDeSesion(entorno.root, base),
-    );
+    const conTipo = fasesDeSesion(entorno.root, { ...base, tipo: "SYNC" });
+    const sinTipo = fasesDeSesion(entorno.root, base);
+    // El perfil claude-code-completo fija el análisis de SYNC en Opus 5.5 (ticket ROUTING-ROL-ORQUESTADOR, D-003).
+    const sinAnalisis = (s: typeof conTipo) => s.fases.filter((f) => f.fase !== "analysis");
+    expect(sinAnalisis(conTipo).map((f) => f.model)).toEqual(sinAnalisis(sinTipo).map((f) => f.model));
+    expect(conTipo.fases.find((f) => f.fase === "analysis")?.model).toBe("claude-opus-5-5");
   });
 
   it("C11: ver_perfiles con tipo SYNC muestra la excepción en la implementación", async () => {

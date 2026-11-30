@@ -197,12 +197,14 @@ describe("R-AJU-004: cambiar de perfil muestra qué cambia antes de aplicarlo", 
       "Orquestador",
       "Arquitecto",
       "Especificación de UI",
+      // El revisor del perfil claude-code-completo pasó a Opus 5.5 a propósito (ticket ROUTING-ROL-ORQUESTADOR).
+      "Revisor",
     ]);
     const [analisis] = filas as [NodoFalso];
-    expect(conClase(analisis, "antes")[0]?._texto).toBe("claude-opus-5-5 · alto");
+    expect(conClase(analisis, "antes")[0]?._texto).toBe("claude-sonnet-5-5 · alto");
     expect(conClase(analisis, "despues")[0]?._texto).toBe("gpt-6-luna · medio");
     expect(conClase(vista.contenido, "nota-cambio")[0]?._texto).toBe(
-      "Las 6 compuertas y revisiones no cambian: siguen en Jev y OpenRouter.",
+      "Las 5 compuertas y revisiones restantes no cambian: siguen en Jev y OpenRouter.",
     );
     const avisos = conClase(vista.contenido, "aviso-fase");
     expect(avisos).toHaveLength(1);
