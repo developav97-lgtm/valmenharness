@@ -4,7 +4,7 @@ id: FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129
 title: Opción Acceso remoto en ValmenServices sobre la IP de Tailscale
 type: FEATURE
 module: SERVICES
-workflow_status: qa_approved
+workflow_status: closed
 qa_status: approved
 release_status: unreleased
 user_visible: false
@@ -97,13 +97,13 @@ Ninguno.
       <!-- verify: manual -->
 - [x] C3: con el acceso remoto activo el panel muestra `http://<IP>:<puerto>/` en lugar de «SOLO LOCAL» (R-REM-001)
       <!-- verify: manual -->
-- [ ] C4: desactivar «Acceso remoto» reinicia el servicio en 127.0.0.1, como lo muestra `lsof -iTCP:<puerto> -sTCP:LISTEN` (R-REM-001)
+- [ ] C4: desactivar «Acceso remoto» reinicia el servicio en 127.0.0.1, como lo muestra `lsof -iTCP:<puerto> -sTCP:LISTEN` (R-REM-001) — no aplica: aceptado sin probar por el PO, que eligió «Cerrar como no probados (Recomendado)» el 2026-11-29 con el servicio sin reiniciar, la app sin cerrar y Tailscale conectado
       <!-- verify: manual -->
-- [ ] C5: la elección de acceso remoto se conserva por servicio tras reiniciar la app (R-REM-001)
+- [ ] C5: la elección de acceso remoto se conserva por servicio tras reiniciar la app (R-REM-001) — no aplica: aceptado sin probar por el PO, que eligió «Cerrar como no probados (Recomendado)» el 2026-11-29 con el servicio sin reiniciar, la app sin cerrar y Tailscale conectado
       <!-- verify: manual -->
-- [ ] C6: con Tailscale apagado, «Acceso remoto» aparece deshabilitado con el motivo «Tailscale no está conectado» (R-REM-002)
+- [ ] C6: con Tailscale apagado, «Acceso remoto» aparece deshabilitado con el motivo «Tailscale no está conectado» (R-REM-002) — no aplica: aceptado sin probar por el PO, que eligió «Cerrar como no probados (Recomendado)» el 2026-11-29 con el servicio sin reiniciar, la app sin cerrar y Tailscale conectado
       <!-- verify: manual -->
-- [ ] C7: con Tailscale apagado y la elección guardada como activa, el servicio arranca en 127.0.0.1 sin escuchar en ninguna otra interfaz según `lsof` (R-REM-002)
+- [ ] C7: con Tailscale apagado y la elección guardada como activa, el servicio arranca en 127.0.0.1 sin escuchar en ninguna otra interfaz según `lsof` (R-REM-002) — no aplica: aceptado sin probar por el PO, que eligió «Cerrar como no probados (Recomendado)» el 2026-11-29 con el servicio sin reiniciar, la app sin cerrar y Tailscale conectado
       <!-- verify: manual -->
 - [x] C8: el script `chk.swift` rechaza como anfitrión toda dirección fuera de 100.64.0.0/10 (R-REM-002)
       <!-- verify: manual -->
@@ -521,6 +521,15 @@ Sin publicar todavía.
     "action": "close-attempted",
     "actor": "cli",
     "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-30T02:01:09.968Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

@@ -2,7 +2,7 @@
 schema_version: 2
 id: vista-corrida
 title: Vista de la corrida: resumen por feature, vista para el celular y acceso remoto por Tailscale
-state: decomposed
+state: complete
 created: 2026-11-29
 updated: 2026-11-29
 ---

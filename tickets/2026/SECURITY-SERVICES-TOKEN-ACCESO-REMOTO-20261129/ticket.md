@@ -4,7 +4,7 @@ id: SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129
 title: Token de escritura remota mostrado una vez y sin guardarse en disco
 type: SECURITY
 module: SERVICES
-workflow_status: qa_approved
+workflow_status: closed
 qa_status: approved
 release_status: unreleased
 user_visible: false
@@ -120,19 +120,19 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
       <!-- verify: manual -->
 - [x] C11: R-REM-003: el panel muestra una vez el token con los pasos para escribir desde lejos.
       <!-- verify: manual -->
-- [ ] C12: Tras «Ya lo guardé», el panel deja de mostrar el token.
+- [x] C12: Tras «Ya lo guardé», el panel deja de mostrar el token. — marcado por el PO: «Si ya los puntos pasan esta todo bien»
       <!-- verify: manual -->
-- [ ] C13: Tras detener el servicio, el panel no muestra el token anterior.
+- [ ] C13: Tras detener el servicio, el panel no muestra el token anterior. — no aplica: aceptado sin probar por el PO, que eligió «Cerrar como no probados (Recomendado)» el 2026-11-29 con el servicio sin reiniciar, la app sin cerrar y Tailscale conectado
       <!-- verify: manual -->
 - [x] C14: Tras reiniciar el servicio, el panel muestra un token distinto del anterior.
       <!-- verify: manual -->
-- [ ] C15: Al adoptar un servicio remoto ya vivo, el panel avisa que el token no está disponible.
+- [ ] C15: Al adoptar un servicio remoto ya vivo, el panel avisa que el token no está disponible. — no aplica: aceptado sin probar por el PO, que eligió «Cerrar como no probados (Recomendado)» el 2026-11-29 con el servicio sin reiniciar, la app sin cerrar y Tailscale conectado
       <!-- verify: manual -->
-- [ ] C16: El aviso de token no disponible trae el botón «Reiniciar».
+- [ ] C16: El aviso de token no disponible trae el botón «Reiniciar». — no aplica: aceptado sin probar por el PO, que eligió «Cerrar como no probados (Recomendado)» el 2026-11-29 con el servicio sin reiniciar, la app sin cerrar y Tailscale conectado
       <!-- verify: manual -->
 - [x] C17: Sin acceso remoto, el entorno del servicio no lleva `VALMEN_TOKEN`.
       <!-- verify: manual -->
-- [ ] C18: Sin acceso remoto, el panel no muestra aviso de token.
+- [ ] C18: Sin acceso remoto, el panel no muestra aviso de token. — no aplica: aceptado sin probar por el PO, que eligió «Cerrar como no probados (Recomendado)» el 2026-11-29 con el servicio sin reiniciar, la app sin cerrar y Tailscale conectado
       <!-- verify: manual -->
 - [x] C19: El typecheck con `swiftc` de los tres archivos sin interfaz de la app (paso 9) termina sin errores.
       <!-- verify: manual -->
@@ -834,6 +834,15 @@ Sin publicar todavía.
     "action": "close-attempted",
     "actor": "cli",
     "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-045",
+    "date": "2026-11-29",
+    "at": "2026-11-30T02:01:12.682Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
