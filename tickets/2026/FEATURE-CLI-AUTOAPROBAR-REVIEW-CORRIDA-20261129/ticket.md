@@ -4,7 +4,7 @@ id: FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129
 title: Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume
 type: FEATURE
 module: CLI
-workflow_status: awaiting_user_tests
+workflow_status: changes_requested
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -170,6 +170,22 @@ Enmienda: este plan cambia a propósito el comportamiento que describe tests/del
     "qa_cycles": [],
     "terminal_reason": null,
     "related_ticket": null
+  },
+  {
+    "id": "POINT-003",
+    "title": "Falló una prueba del PO",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Anota fallo (Recomendado)",
+    "expected": "La prueba del guion pasa.",
+    "evidence": [],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
   }
 ]
 ```
@@ -203,10 +219,36 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temp
 - `npx tsc --build tsconfig.build.json` → sin errores.
 - `valmen secrets` → sin hallazgos.
 
+- Resultado del PO: falló — «Anota fallo (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:a2ddecbaa3c7530796e16f56e0f7af0d2e55c5a9b9df02ec35dc68b69d552fc5",
+    "environment": "checkout principal, suite completa (npx vitest run)",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "failed",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "POINT-001: tests/politica-por-defecto.test.ts:223 y C17 de tests/skill-corrida-relevo-retomar.test.ts en rojo en la suite S2 (commit 0490f921)"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -411,6 +453,60 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:54:29.300Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:54:29.733Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:54:30.006Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:54:47.702Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:54:48.324Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado failed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:54:48.903Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
   }
 ]
 ```
