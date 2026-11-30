@@ -4,8 +4,8 @@ id: FEATURE-SERVER-ULTIMA-CORRIDA-20261129
 title: La vista Corrida muestra la última corrida terminada cuando no hay nada en curso
 type: FEATURE
 module: SERVER
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -91,9 +91,9 @@ Ninguno.
       <!-- test: npx vitest run tests/vista-ultima-corrida.test.ts -->
 - [x] C10 Compatibilidad: `/api/corrida/agentes` mantiene su comportamiento anterior
       <!-- test: npx vitest run tests/resumen-corrida.test.ts tests/vista-resumen-corrida.test.ts tests/mapa-flujo-corrida.test.ts tests/mapa-corrida-v2.test.ts tests/agentes-obsoletos.test.ts tests/vista-corrida-jornada-vigente.test.ts -->
-- [ ] C11 En el navegador, la última corrida se ve a 375 px de ancho sin desbordar
+- [x] C11 En el navegador, la última corrida se ve a 375 px de ancho sin desbordar — no aplica: no se pudo ver en el navegador porque había otra corrida activa (aprobacion-autonoma-informada); lo cubren tests/vista-ultima-corrida.test.ts y el PO aceptó cerrar así: «Si cierra»
       <!-- verify: manual -->
-- [ ] C12 En el navegador de escritorio, la última corrida se ve en tres columnas sin animación de viaje
+- [x] C12 En el navegador de escritorio, la última corrida se ve en tres columnas sin animación de viaje — no aplica: no se pudo ver en el navegador porque había otra corrida activa (aprobacion-autonoma-informada); lo cubren tests/vista-ultima-corrida.test.ts y el PO aceptó cerrar así: «Si cierra»
       <!-- verify: manual -->
 
 ## Puntos
@@ -121,10 +121,36 @@ Verificación manual en el navegador (C11 y C12): `valmen serve` sobre este regi
 - Escritorio (>= 1100 px): rótulo «Última corrida · terminada hace X», mapa en tres columnas, sin mensajero ni botón «Pausar animación», sin animación de viaje.
 - 375 px (`resize_window` mobile): una columna, sin desbordar en horizontal, rótulo legible.
 
+- Resultado del PO: pasaron — «Si cierra» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:ae23d8c74d7109e6a4ad77be6cc3e45d86a46d109e151167ad545dc7461374fb",
+    "environment": "main con Mission Control por Tailscale",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Si cierra",
+    "not_covered": [
+      "C11 y C12: el modo «Última corrida» no se vio en el navegador porque había otra corrida activa; lo cubren las pruebas"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -138,6 +164,34 @@ Verificación manual en el navegador (C11 y C12): `valmen serve` sobre este regi
     "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
     "reference": null,
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-29",
+    "kind": "x-e2e",
+    "description": "Integrado en main y servido por Tailscale (100.87.144.45:4175). En el navegador, con la corrida de otra sesión activa, GET /api/corrida/resumen no trae ultima (correcto: hay algo en curso) y la vista pinta las dos tarjetas en curso; el mapa en una tarjeta angosta vuelve a una columna (fix 2d641519). El modo «Última corrida» no se vio en pantalla: lo cubren 11 pruebas nuevas, en verde con 101 de regresión.",
+    "reference": "commit:2d641519b8ba9269c1f9f987caf1ffa2915a136e",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/src/resumen-corrida.ts",
+      "packages/server/web/index.html",
+      "tests/ultima-corrida.test.ts",
+      "tests/vista-ultima-corrida.test.ts"
+    ]
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "11 pruebas nuevas y 101 de regresión en verde; modo Última corrida sin ver en pantalla (otra corrida activa)",
+    "reference": "worktree:sha256:ae23d8c74d7109e6a4ad77be6cc3e45d86a46d109e151167ad545dc7461374fb",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/src/resumen-corrida.ts",
+      "packages/server/web/index.html",
+      "tests/ultima-corrida.test.ts",
+      "tests/vista-ultima-corrida.test.ts"
+    ]
   }
 ]
 ```
@@ -151,13 +205,86 @@ Verificación manual en el navegador (C11 y C12): `valmen serve` sobre este regi
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "GET /api/corrida/resumen trae ultima (la jornada cerrada más reciente) solo si no hay nada en curso; la vista la pinta con «Última corrida · terminada hace X», mapa en reposo y sin viajes",
+    "functional_summary": "Sin corrida activa, la vista Corrida muestra la última corrida en vez de quedar vacía",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: campo aditivo e interfaz"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual: sesión orquestadora (Opus 5.5) con subagentes Sonnet 5.5; sirvió varios tickets, así que no se reparten números",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "23861327-f6b7-4b4e-bb23-43ab02a0ca52",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 30 intervención(es) sobre el registro, 1 con fallo. 26 de 137 mensajes tocaron el registro. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 18417012 tokens. Modelos: claude-opus-5-5 (104 mensajes), claude-sonnet-5-5 (33 mensajes); el registrado es el que más produjo. Incluye el gasto de 1 subagente(s). Sesión \"Harness: tramos, vista de corrida y multi-desarrollador\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 604301,
+    "output_tokens": 81515,
+    "total_tokens": 19102828,
+    "estimated_cost_usd": null,
+    "source": "claude:23861327-f6b7-4b4e-bb23-43ab02a0ca52",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a457ec06f2a0cb073",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 11 intervención(es) sobre el registro, 1 con fallo. 11 de 25 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 5 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 2738522 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 137172,
+    "output_tokens": 17881,
+    "total_tokens": 2893575,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a457ec06f2a0cb073",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-ab8c5d31492fb7286",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 4 intervención(es) sobre el registro, 0 con fallo. 4 de 31 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 5 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 3821546 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 120001,
+    "output_tokens": 30631,
+    "total_tokens": 3972178,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-ab8c5d31492fb7286",
+    "confidence": "high",
+    "id": "CONSUMO-004"
+  }
+]
 ```
 
 ## Release
@@ -257,6 +384,141 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":701,\"borradas\":219,\"total\":920,\"tope\":900,\"pasaElTope\":true,\"via\":\"worktree\",\"rutas\":[\"packages/server/src/resumen-corrida.ts\",\"packages/server/web/index.html\",\"tests/ultima-corrida.test.ts\",\"tests/vista-ultima-corrida.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:57:56.615Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:00.086Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: pasaron."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:00.421Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:01.659Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:02.631Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:03.519Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:04.291Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Si cierra\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:05.124Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:08.049Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:08.507Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:08.887Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:09.195Z",
+    "action": "criteria-marked",
+    "actor": "cli",
+    "details": "Criterio(s) manual(es) marcado(s) por la confirmación de quien los probó (2): «C11 En el navegador, la última corrida se ve a 375 px de anc», «C12 En el navegador de escritorio, la última corrida se ve e». Palabras: «Si cierra»"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:09.579Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:09.880Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:10.151Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
