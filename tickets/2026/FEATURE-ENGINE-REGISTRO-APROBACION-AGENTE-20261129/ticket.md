@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129
 title: Registro append-only de aprobaciones y sección Aprobaciones del agente
 type: FEATURE
 module: ENGINE
-workflow_status: intake
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -45,43 +45,38 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el motor (`@valmen/engine`) deja, además del evento JSON y el recibo, una entrada legible por cada aprobación que el agente o el revisor registran (R-AREG-001, solo la parte del registro). Entra una primitiva `registrarAprobacionDelAgente` y la sección `### Aprobaciones del agente` del ticket, y se cablean los dos escritores que ya existen en el motor: `aprobarPorAutorizacion` (política o autorización) y `registrarDecisionDelRevisor` (revisor con `approve`). Fuera de alcance, por el grafo: llamar a la primitiva desde la corrida delegada, la orquestada y `resume` (FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129), `ratify --feature` (FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129) y el informe de cierre (FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129).
+- Usuario o rol afectado: el PO que ratifica antes de cerrar y quien audita un ticket meses después; hoy deben reconstruir quién aprobó, con qué recibo y por qué leyendo un evento con JSON dentro de `## Eventos` y el recibo en `.valmen/receipts/`.
+- Comportamiento actual: `aprobarPorAutorizacion` anexa un evento `plan-approved` o `analysis-approved` con JSON en `details` (`packages/engine/src/approval-eligibility.ts:465-476`) y `registrarDecisionDelRevisor` hace lo mismo más una versión nueva del recibo (`packages/engine/src/reviewer.ts:682-703`). En el cuerpo del ticket no queda nada legible: ninguna sección dice la fecha, el veredicto de la compuerta, las proposiciones en duda con su puntaje, quién aprobó ni el motivo.
+- Comportamiento esperado: cada vez que el motor registra una aprobación del agente o del revisor, en la misma escritura atómica del evento se añade una entrada a `### Aprobaciones del agente` (sección append-only, se crea si no existe) con fecha, compuerta, etapa, id del recibo, veredicto, proposiciones que no pasaron con su puntaje, quién aprobó, motivo y autorización. Una aprobación con compuerta APPROVE dice «compuerta APPROVE, sin proposiciones en duda». Una aprobación humana (`approve-plan`, `gate-decide`) no deja entrada: la sección es del agente.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): no hay ningún escritor de texto legible para las aprobaciones del agente; el motor solo escribe eventos JSON. (1) `aprobarPorAutorizacion` (`packages/engine/src/approval-eligibility.ts:385`) arma `detalles` (`:465-475`) y llama `appendEvent` (`:476`); esa función (`packages/engine/src/mutate.ts:283`) pasa por `finalizeMutation` (`:234`) con `text: document.text`, es decir, no modifica el cuerpo. (2) `registrarDecisionDelRevisor` (`packages/engine/src/reviewer.ts:581` en adelante), con `approve`, consume el cupo (`:675`), versiona el recibo (`:682`) y anexa el evento (`:687`), también sin tocar el cuerpo. (3) `aprobarPlanConFrase` (`packages/cli/src/ceremony.ts:183`) registra la aprobación por delegación con `registrarAprobacionDePlan` (`packages/engine/src/plan-approval.ts:173`), que tampoco escribe nada legible. Ninguna parte del motor conoce el encabezado `### Aprobaciones del agente` (búsqueda en `packages/*/src`, `tests` y `.valmen`: solo aparece en la spec de la feature).
+- Hipótesis pendientes: (a) dónde va la sección sin invalidar aprobaciones: no puede ir en `## Plan`, `## Diagnóstico`, `## Descripción funcional`, `## Criterios de aceptación` ni `## Solicitud original`, porque `buildGateState` (`packages/engine/src/state.ts:25-47`) las hashea en el recibo y `hashDelPlan` (`packages/engine/src/plan-approval.ts:40`) hashea `## Plan`; escribir ahí después de aprobar volvería vencido el recibo (AP-007: `reviewer.ts:241`, `approval-eligibility.ts:415`) y el plan aprobado. Falta comprobar en la prueba (C7) que ningún hash cambia al añadir la sección bajo `## Evidencia`. (b) `## Implementación` la lee `journey-report.ts:164` como «cómo funciona» y `release.ts:114` busca SHAs, así que mezclar ahí contaminaría esas lecturas; `## Evidencia` no la lee ningún consumidor como prosa (búsqueda de `sections.Evidencia` sin resultados en `packages/*/src`) y su contrato (append-only, hechos registrados) es el mismo.
+- Consumidores afectados: `parseBlocks` (`packages/core/src/parser.ts:309`) exige exactamente un bloque json en `## Evidencia`; la prosa posterior al bloque no cuenta y `replaceBlock` (`packages/core/src/edit.ts:105`, regex perezoso hasta el primer cierre) no la toca, así que anexarla conserva el esquema de 15 secciones (`packages/core/src/contract.ts:59`). Los lectores de eventos de aprobación no cambian (`approval-eligibility.ts:554-620`, `agent-decisions.ts:113-160`, `plan-approval.ts:100-140`): siguen leyendo el evento. Tests que inspeccionan el ticket tras aprobar: `tests/elegibilidad-aprobacion.test.ts`, `tests/agente-revisor.test.ts`, `tests/autorizacion-aprobacion.test.ts`, `tests/autorizacion-aprobacion-canales.test.ts`.
+- Archivos y flujo investigados: `packages/engine/src/approval-eligibility.ts:385-482` (aprobación por autorización, con su salida «ya vigente» en `:435-452` que no escribe), `packages/engine/src/reviewer.ts:560-720` (registro del revisor; `reject` no aprueba y no genera entrada), `packages/engine/src/plan-approval.ts:28-60,160-260` (eventos y fuentes), `packages/engine/src/mutate.ts:150-310` (mutación atómica: valida el registro, añade evento, revalida, escribe), `packages/engine/src/state.ts:25-47`, `packages/core/src/{contract,parser,edit}.ts`, `packages/gate/src/decide.ts:436-460` (forma de cada proposición evaluada: `id`, `value`, `inBand`, `reason`, `description`) y la spec `a2-registro`. Memoria consultada: AP-007 (una compuerta en bloque no impide avanzar si la aprobación no queda en el recibo) y SECURITY-ENGINE-APROBACION-POR-REVISOR-20261007, de donde salen las barreras que no se tocan.
+- Riesgos y compatibilidad: el riesgo central es que añadir texto al ticket cambie un hash que respalda una aprobación; se mitiga eligiendo `## Evidencia` y con una prueba que compara `hashDelPlan`, `hashState(buildGateState(...))` y `aprobacionDePlanVigente` antes y después. Segundo riesgo: la entrada y el evento deben ser una sola escritura; por eso se escribe con `finalizeMutation` y un texto nuevo en vez de dos llamadas. Tercero: un ticket viejo sin la sección la recibe al primer registro; uno que ya la tiene, solo una línea más; nada se reescribe. Compatibilidad: ningún evento ni recibo cambia de forma, y los clientes que no actualicen siguen leyendo los mismos eventos.
+- Decisión del agente (validable): la sección vive bajo `## Evidencia`, no bajo `## Plan`. Alternativa descartada: `## Implementación`. Criterio: no invalida hashes ni contamina lectores de prosa. Se revierte moviendo la constante `SECCION_DE_APROBACIONES` a otra sección canónica.
+- Impactos de sync, migración, Docker o despliegue: ninguno; es texto del registro de tickets, sin sincronización, migraciones, contenedores ni despliegue.
 
 ## Plan
 
 - Gate de plan y aprobación:
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero (rojo): crear `tests/registro-aprobacion-agente.test.ts` con un caso por regla del ticket (C1 a C10) y reutilizar los fixtures de `tests/elegibilidad-aprobacion.test.ts` (ticket, recibos, autorización) y de `tests/agente-revisor.test.ts` (revisor); verlas fallar sin el código. (C1 a C12)
+  2. Crear `packages/engine/src/approval-register.ts` con: la constante `SECCION_DE_APROBACIONES`, el tipo `EntradaDeAprobacionDelAgente` (fecha, etapa, recibo, veredicto, proposiciones, quién, motivo, autorización), `renderEntradaDeAprobacion` (texto en español, decimales con coma), `anexarEntradaDeAprobacion(texto, entrada)` pura (crea `### Aprobaciones del agente` al final de `## Evidencia`, después del bloque JSON, solo si falta; añade siempre al final de la sección; no toca una línea previa) y `proposicionesEnDuda(recibo)` (las de banda media que no aprobaron, con su `value`). (C2, C4, C5)
+  3. En el mismo archivo, `appendEventoConAprobacion(paths, ticketId, action, details, entrada, now?)`: igual que `appendEvent` (`packages/engine/src/mutate.ts:283`) pero llama `finalizeMutation` con el texto que devuelve `anexarEntradaDeAprobacion`, de modo que evento y entrada son una escritura atómica; calcula la fecha con `fechaDelDia` y `zonaDelProyecto` y el id del evento como `EVENT-` más la longitud de `Eventos` más uno. Se exporta también `registrarAprobacionDelAgente` (la entrada completa a partir de un recibo y quién aprueba), que es lo que usará FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129 desde delegación y `resume`. (C6)
+  4. Cablear `aprobarPorAutorizacion` en `packages/engine/src/approval-eligibility.ts:476`: cambiar `appendEvent` por `appendEventoConAprobacion` con la entrada de la política o la autorización («compuerta APPROVE, sin proposiciones en duda»); la salida «ya vigente» (`registrada: false`) no escribe nada. (C1, C2, C8)
+  5. Cablear `registrarDecisionDelRevisor` en `packages/engine/src/reviewer.ts:687` solo para `approve`: la entrada lleva las proposiciones del recibo con su puntaje, el motivo del revisor, su modelo (`resultado.revisor.model`) y la autorización; el `reject` y las barreras que fallan siguen sin escribir sección. (C3, C9)
+  6. Exportar el módulo nuevo desde `packages/engine/src/index.ts` y correr `npx tsc` sobre el motor. (C4)
+  7. Pasar el rojo a verde, y correr las regresiones por comando tocado: `tests/elegibilidad-aprobacion.test.ts` (`approve-by-authorization`), `tests/agente-revisor.test.ts` (`review-agent --record`) y `tests/autorizacion-aprobacion.test.ts`. Una prueba existente en rojo no se edita: se detiene y se reporta. (C7, C10, C11, C12)
+- Impactos declarados: ninguno. Sincronización, migración y contenedores no aplican: es texto del registro de tickets; un ticket sin la sección la recibe en el primer registro y los clientes que no se actualicen siguen leyendo los mismos eventos y recibos.
+- Tamaño previsto: unas 480 líneas (130 de producción, 350 de pruebas), 12 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit; la sección es solo texto añadido y no la lee ningún consumidor, así que quitar el código deja las entradas ya escritas como prosa inerte en `## Evidencia`. Si una entrada resultara errónea, no se edita (append-only): se añade otra que la corrige. Se vuelve al comportamiento anterior reponiendo `appendEvent` en los dos escritores.
+
+Decisión sobre lo no resuelto: la delegación (`registrarAprobacionDePlan` con `viaDelegacion`, `packages/engine/src/plan-approval.ts:173`) y el REVIEW aprobado con `--reason` no se cablean aquí: el grafo las asigna a FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129, que depende de este ticket y consume `registrarAprobacionDelAgente`.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -90,7 +85,30 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-AREG-001: Cada aprobación del agente o del revisor DEBE quedar escrita en el ticket en lenguaje legible (solo la parte de «Registro append-only de aprobaciones y sección Aprobaciones del agente»; el resto lo cubre FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129)
+- [ ] C1: aprobar un análisis con compuerta APPROVE por `aprobarPorAutorizacion` crea `### Aprobaciones del agente` con la entrada «compuerta APPROVE, sin proposiciones en duda»
+      <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
+- [ ] C2: la entrada lleva fecha, compuerta, etapa, id del recibo, veredicto, quién aprobó, motivo, autorización
+      <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
+- [ ] C3: una aprobación del revisor tras un REVIEW escribe la proposición en duda con su puntaje, el motivo del revisor y su modelo
+      <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
+- [ ] C4: la sección queda dentro de `## Evidencia`, con el ticket todavía válido para `parseTicket`
+      <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
+- [ ] C5: una segunda aprobación añade una entrada al final, con las líneas anteriores de la sección idénticas
+      <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
+- [ ] C6: la entrada y el evento de aprobación se escriben en una sola mutación: el ticket nunca tiene uno sin el otro
+      <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
+- [ ] C7: añadir la sección no cambia `hashDelPlan`, el hash de estado de la compuerta ni el resultado de `aprobacionDePlanVigente`
+      <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
+- [ ] C8: repetir `aprobarPorAutorizacion` con la aprobación vigente no duplica la entrada
+      <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
+- [ ] C9: un `reject` del revisor o una barrera que falla no escriben entrada ni evento de aprobación
+      <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
+- [ ] C10: una aprobación de una persona por `registrarAprobacionDePlan` no escribe la sección
+      <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
+- [ ] C11: el ticket aprobado por autorización avanza a `approved` como antes
+      <!-- test: npx vitest run tests/elegibilidad-aprobacion.test.ts tests/autorizacion-aprobacion.test.ts -->
+- [ ] C12: `review-agent --record` conserva su comportamiento anterior
+      <!-- test: npx vitest run tests/agente-revisor.test.ts -->
 
 ## Puntos
 
@@ -152,6 +170,24 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:51:43.892Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:53:27.734Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
