@@ -41,6 +41,11 @@ import {
   topeDeLaOla,
 } from "./journey-wave.js";
 import { type TopesDeTramo, planDeTramosDeFeature } from "./journey-tramos.js";
+import {
+  type DisponibilidadDeTramo,
+  disponibilidadDeTramo,
+  lineasDeDisponibilidad,
+} from "./tramo-dependencias.js";
 import { listLearnings } from "./learnings.js";
 import { type EjecutorDeGit } from "./integration-rules.js";
 import { type RetiroDeJornada, renderRetiroDeJornada, retirarWorktreesDeLaJornada } from "./jornada-retiro.js";
@@ -313,6 +318,7 @@ export function estadoDelTramo(
   const { total, particion } = planDeTramosDeFeature(project, feature, {
     concurrencia,
     incluirCerrados: true,
+    worktrees: vivos,
     ...(request.topes === undefined ? {} : { topes: request.topes }),
   });
 
@@ -441,6 +447,7 @@ export function escribirRelevo(
 export function renderBriefDelTramo(
   guardado: TramoGuardado,
   vivos: readonly { readonly id: string; readonly estado: string }[],
+  disponibilidad?: DisponibilidadDeTramo,
 ): string {
   const siguiente = guardado.plan.tramos[guardado.tramo];
   if (siguiente === undefined) return "";
@@ -454,6 +461,16 @@ export function renderBriefDelTramo(
     "## Tickets del tramo",
     ...lista(vivos.map((v) => `${v.id} (${v.estado})`)),
     "",
+    ...(disponibilidad === undefined
+      ? []
+      : [
+          "## Listos para empezar",
+          ...lista(lineasDeDisponibilidad(disponibilidad).listos),
+          "",
+          "## En espera",
+          ...lista(lineasDeDisponibilidad(disponibilidad).enEspera),
+          "",
+        ]),
     "## Heredado del tramo anterior",
     "",
     "### Pendientes del PO",
@@ -512,7 +529,11 @@ export function leerRelevo(request: {
   const vivos = siguiente.tickets
     .map((id) => ({ id, estado: estadoDe(project, id) ?? "sin-ticket" }))
     .filter((t) => t.estado !== "closed");
-  return { haySiguiente: true, texto: renderBriefDelTramo(guardado, vivos) };
+  const disponibilidad = disponibilidadDeTramo(
+    project,
+    vivos.map((v) => v.id),
+  );
+  return { haySiguiente: true, texto: renderBriefDelTramo(guardado, vivos, disponibilidad) };
 }
 
 /** El último `timestamp` de la transcripción: hace que escribir dos veces el mismo tramo sea el mismo hecho. */
