@@ -4,7 +4,7 @@ id: FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129
 title: Regla de aprobación de REVIEW por política por defecto con freno por falta de datos
 type: FEATURE
 module: GATE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -79,7 +79,7 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente. Este plan lo aprueba solo el PO (la regla cambia quién decide un REVIEW y un gate no amplía su propia autoridad): ni la política, ni `approve-by-authorization`, ni `review-agent`.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan): Juan David Andrade, 2026-11-29, por AskUserQuestion: «Apruebo el plan (Recomendado)». Lo aprueba solo el PO (la regla cambia quién decide un REVIEW y un gate no amplía su propia autoridad): ni la política, ni `approve-by-authorization`, ni `review-agent`.
 - Alcance: una regla nueva, pura y de solo lectura, con su lectura del registro y la versión nueva de POLITICA-POR-DEFECTO (S-1, respuesta del PO «Versión nueva»). Ningún veredicto escribe en el registro.
 - Exclusiones: conectar la regla a `resolverCompuerta`, a `computeNextStep`, a `avanzar_ticket_delegado` y escribir el evento de aprobación (FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129); la sección `### Aprobaciones del agente` (FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129); la banda del REVIEW y sus umbrales; `review-agent`, `registrarDecisionDelRevisor` y `approval-eligibility` no cambian de comportamiento.
 - Pasos ordenados:
@@ -222,6 +222,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:01:50.636Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261129-FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129-plan-1, canal cli, decidida 2026-11-30T04:01:50.633Z): criterio_12=0.78 es la única proposición en banda: C12 fija que un recibo approve o block no deja aprobar al agente y el plan lo cubre con la prueba «sin review»; el PO aprueba el plan por AskUserQuestion: «Apruebo el plan (Recomendado)». Lo decide una persona porque el ticket cambia quién decide un REVIEW."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:01:58.677Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:78c299d66cd3cbb8d71f7592160cf03b799611fe90a1b014b413ca6e17ed9c55\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:01:59.203Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:78c299d66cd3cbb8d71f7592160cf03b799611fe90a1b014b413ca6e17ed9c55."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:01:59.203Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
