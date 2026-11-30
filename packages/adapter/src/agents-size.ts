@@ -70,12 +70,17 @@ function leerPresupuesto(
   return valor;
 }
 
+/** La estimación de tokens del repositorio: un token cada cuatro bytes, redondeado hacia arriba. */
+export function estimarTokens(bytes: number): number {
+  return Math.ceil(bytes / 4);
+}
+
 /** Mide un `AGENTS.md` ya proyectado contra el presupuesto, si lo hay. */
 export function measureAgentsMd(content: string, budget: number | null): AgentsMdSize {
   const bytes = Buffer.byteLength(content, "utf8");
   return {
     bytes,
-    estimatedTokens: Math.ceil(bytes / 4),
+    estimatedTokens: estimarTokens(bytes),
     budget,
     exceeded: budget !== null && bytes > budget,
   };
