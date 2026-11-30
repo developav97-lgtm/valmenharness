@@ -41,6 +41,7 @@ const ARCHIVOS_GENERADOS = [
   ".claude/settings.json",
   "CLAUDE.md",
   ".worktreeinclude",
+  ".claude/agents/valmen-subagente.md",
   ".codex/config.toml",
   ".codex/rules/valmen.rules",
   ".opencode/opencode.json",
@@ -232,11 +233,12 @@ describe("guardar la configuración", () => {
       { path: ".claude/settings.json", stale: true },
       { path: "CLAUDE.md", stale: true },
       { path: ".worktreeinclude", stale: true },
+      { path: ".claude/agents/valmen-subagente.md", stale: true },
       { path: ".codex/config.toml", stale: true },
       { path: ".codex/rules/valmen.rules", stale: true },
       { path: ".opencode/opencode.json", stale: true },
     ]);
-    expect(impacto?.stale).toBe(9);
+    expect(impacto?.stale).toBe(10);
     expect(impacto?.changesAgentsMd).toBe(true);
   });
 });
@@ -245,7 +247,7 @@ describe("guardar la configuración", () => {
 
 describe("regenerar los archivos proyectados", () => {
   it("escribe AGENTS.md y deja de haber nada pendiente", () => {
-    expect(projectionImpact(lab, CONFIG)?.stale).toBe(9);
+    expect(projectionImpact(lab, CONFIG)?.stale).toBe(10);
 
     const resultado = syncProjections(lab);
     expect(resultado.ok).toBe(true);

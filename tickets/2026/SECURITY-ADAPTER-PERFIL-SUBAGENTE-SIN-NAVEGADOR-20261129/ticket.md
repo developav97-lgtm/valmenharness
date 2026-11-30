@@ -4,7 +4,7 @@ id: SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129
 title: Perfil de subagente sin navegador, computer-use ni herramientas ccd
 type: SECURITY
 module: ADAPTER
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -94,6 +94,12 @@ Ninguno.
 - Si excede el tope: no excede el tope (`delivery-budget: 900`).
 - Rollback (obligatorio): `subagent-profile: off` en el proyecto afectado (inmediato, sin código) y quitar el archivo proyectado; en el harness, revertir el commit del ticket y correr `valmen sync`. No hay datos que restaurar.
 
+### Enmienda E-001 (2026-11-30)
+
+- Motivo: Suite completa en rojo por pruebas existentes que el pedido cambia a propósito; el PO lo decidió por AskUserQuestion: «Devolver y corregir (Recomendado)»
+
+Se cambian a propósito `tests/adapters.test.ts` («proyecta a los tres runtimes…»: .claude/ pasa de 4 a 5 archivos) y `tests/config-view.test.ts` (lista y conteo de generados): incluyen `.claude/agents/valmen-subagente.md`, que `valmen sync` proyecta por R-KCTX-002.
+
 ## Criterios de aceptación
 
 - [x] C1 — R-KCTX-002: con el perfil activo y el runtime `claude`, `valmen sync` proyecta `.claude/agents/valmen-subagente.md`.
@@ -128,7 +134,43 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "Falló una prueba del PO",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Devolver y corregir (Recomendado)",
+    "expected": "La prueba del guion pasa.",
+    "evidence": [],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "adapters y config-view no cuentan .claude/agents/valmen-subagente.md",
+    "status": "open",
+    "severity": "normal",
+    "actual": "8 pruebas existentes en rojo en la suite completa",
+    "expected": "Las pruebas existentes que describen el comportamiento que cambia a propósito quedan declaradas en el plan y en verde",
+    "evidence": [],
+    "affected_files": [
+      "packages/adapter/src/subagent-profile.ts",
+      "packages/adapter/src/projection.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -163,16 +205,51 @@ Manuales (del PO, en Claude Code; C13 y C14 quedan sin marcar):
 4. Si el paso 3 falla porque falta una herramienta, anota cuál: la allowlist (`SUBAGENT_PROFILE_TOOLS`) se amplía en un ticket nuevo, no a mano.
 5. Para desactivar: `subagent-profile: off` en `.valmen/config.yaml` y quita el archivo proyectado.
 
+- Resultado del PO: falló — «Devolver y corregir (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:30cbdc58c42664e2b50bc8885cc12c7bb4516da728ec2109610b08474701b374",
+    "environment": "checkout principal, npx vitest run",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "La suite completa da 8 rojos en pruebas existentes que el plan no declaró (ver EVIDENCE x-suite); decisión del PO por AskUserQuestion: «Devolver y corregir (Recomendado)»"
+    ]
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-30",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de orquestacion-costos en rojo: `npx vitest run` — Rojos de S2: mcp-server, next-step (x2), vista-modelos-ajustes por ROUTING; adapters y config-view también por SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 (archivo .claude/agents/valmen-subagente.md)",
+    "reference": "commit:e39a031de1cda4fbeadddfa81da5aa80f0d466e7",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -335,6 +412,96 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":339,\"borradas\":4,\"total\":343,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/adapter/src/index.ts\",\"packages/adapter/src/projection.ts\",\"packages/adapter/src/subagent-profile.ts\",\"packages/engine/src/journey-brief.ts\",\"skills/corrida-orquestada/SKILL.md\",\"skills/corrida-orquestada/referencias/subagentes-por-fase.md\",\"tests/perfil-subagente.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:52:43.164Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:53:46.357Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:53:46.708Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:53:46.956Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:08.924Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:12.238Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:12.775Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:13.318Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:13.869Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:56:11.815Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"Suite completa en rojo por pruebas existentes que el pedido cambia a propósito; el PO lo decidió por AskUserQuestion: «Devolver y corregir (Recomendado)»\",\"fecha\":\"2026-11-30\",\"planHashAnterior\":\"sha256:262de11ade270b5e6ffe207bcbbd61cd81882dfb9648cdaff91a23c7739d4878\",\"planHash\":\"sha256:1c8c86dada1e96ca29b4ef10504a2cf33a7b417564383c5de2c703a8e98bfbab\"}"
   }
 ]
 ```
