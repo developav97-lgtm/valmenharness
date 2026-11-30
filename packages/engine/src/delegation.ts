@@ -239,6 +239,27 @@ export function delegationCierre(
     : { estado: "terminada", at: String(fin["at"]) };
 }
 
+/**
+ * Si el ticket está en el alcance de alguna delegación viva (ni terminada ni detenida). Es la
+ * condición para que `delegation advance` apruebe un REVIEW sin `--reason`.
+ */
+export function ticketEnDelegacionViva(paths: RegistryPaths, ticketId: string): boolean {
+  const dir = delegationsDir(paths.root);
+  if (!existsSync(dir)) return false;
+  for (const archivo of readdirSync(dir).filter((n) => n.endsWith(".jsonl"))) {
+    const id = archivo.replace(/\.jsonl$/, "");
+    try {
+      if (delegationCierre(paths.root, id).estado !== "viva") continue;
+      const d = readDelegation(paths.root, id);
+      if (d === null) continue;
+      if (delegatedTickets(paths, d).some((t) => t.id === ticketId)) return true;
+    } catch {
+      continue;
+    }
+  }
+  return false;
+}
+
 /** El evento que terminó la delegación, o `null` si sigue abierta. */
 export function delegationFinish(root: string, id: string): DelegationEvent | null {
   const linea = (lines(root, id) ?? []).slice(1).find((l) => l["kind"] === "finish");

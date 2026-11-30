@@ -50,6 +50,7 @@ import {
 import { motivoDeArbolNoVigente } from "./arbol-probado.js";
 import { POLITICA_POR_DEFECTO_ID } from "./approval-authorization.js";
 import { elegibilidadDeAprobacion } from "./approval-eligibility.js";
+import { ticketEnDelegacionViva } from "./delegation.js";
 import { type RegistryPaths, codeReviewExigida } from "./discovery.js";
 import { leerDecisionDeAprobacionDeReview } from "./review-approval.js";
 import { verificacionDePantallaPendiente } from "./e2e-visual.js";
@@ -244,7 +245,7 @@ export function computeNextStep(
       } catch {
         regla = undefined;
       }
-      if (regla?.veredicto === "aprueba-el-agente") {
+      if (regla?.veredicto === "aprueba-el-agente" && ticketEnDelegacionViva(paths, id)) {
         return paso(
           fase,
           [

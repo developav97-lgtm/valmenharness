@@ -2,7 +2,7 @@
  * El siguiente paso de `valmen resume` ante un REVIEW que la regla de aprobación decide
  * (FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129).
  */
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -60,7 +60,22 @@ function reciboReview(valor: number): GateReceipt {
   return r;
 }
 
-function paso(valor: number, supuestos?: string): string {
+function enDelegacion(): void {
+  const dir = join(root, ".valmen", "delegations");
+  mkdirSync(dir, { recursive: true });
+  const grant = {
+    kind: "grant",
+    id: "DEL-20261129-001",
+    at: "2026-11-29T10:00:00.000Z",
+    actor: "PO",
+    quote: "ejecuta el ticket",
+    scope: { feature: null, tickets: [ID] },
+  };
+  writeFileSync(join(dir, "DEL-20261129-001.jsonl"), `${JSON.stringify(grant)}\n`, "utf8");
+}
+
+function paso(valor: number, supuestos?: string, delegado = true): string {
+  if (delegado) enDelegacion();
   writeFixtureTicket(root, { id: ID, workflowStatus: "analyzed", type: "FEATURE", module: "CLI" });
   if (supuestos !== undefined) {
     writeFileSync(
@@ -83,6 +98,12 @@ describe("el siguiente paso con un REVIEW", () => {
     const t = paso(0.72);
     expect(t).toContain(`valmen delegation advance --id ${ID}`);
     expect(t).toContain("sin `--reason`");
+  });
+
+  it("paso aprueba: sin delegación vigente sigue nombrando al revisor, no delegation advance", () => {
+    const t = paso(0.72, undefined, false);
+    expect(t).not.toContain("delegation advance");
+    expect(t).toContain(`valmen review-agent --id ${ID}`);
   });
 
   it("paso frena: es un alto con los motivos de la regla", () => {

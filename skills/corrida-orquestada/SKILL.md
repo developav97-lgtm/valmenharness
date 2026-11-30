@@ -22,27 +22,27 @@ Antes de la primera ola, con la frase literal del PO que pidió la corrida: `val
 Un subagente por ticket, **en segundo plano** y en su **propio worktree**:
 
 1. `valmen journey worktree create --id <ID>` o `isolation: worktree`.
-2. `valmen journey brief --id <ID>` con `--out <ruta>` escribe el brief en un archivo. Su texto es el **único contexto** del subagente: dale solo la ruta y la orden de leerlo entero.
+2. `valmen journey brief --id <ID>` con `--out <ruta>` escribe el brief en un archivo. Es el **único contexto** del subagente: dale solo la ruta y la orden de leerlo entero.
 3. Con el plan aprobado, la implementación va en un subagente nuevo, con `valmen journey brief --id <ID>` de implementación y el alias que declara. Nunca retomes con `SendMessage` al subagente del análisis para implementar (`referencias/subagentes-por-fase.md`).
 
-El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>` en él; se detiene en el primer alto: plan por aprobar o ticket en `awaiting_user_tests`. Al terminar, lee su informe (8 líneas), registra su transcripción (`referencias/subagentes-por-fase.md`) y vuelve a pedir la ola.
+El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>` en él; se detiene en el primer alto: plan por aprobar o ticket en `awaiting_user_tests`. Al terminar, lee su informe, registra su transcripción (`referencias/subagentes-por-fase.md`) y vuelve a pedir la ola.
 
 ## Aprobar
 
-Con los planes de la ola listos, antes de pedirle nada al PO:
+Con los planes de la ola listos, antes de pedir nada al PO:
 
 1. `valmen journey approve-eligible --journey <id>` aprueba por autorización los planes elegibles —atribuidos a la autorización, nunca al modelo— y los deja en `approved`. `valmen approval-authorize list` muestra las vigentes; `valmen approval-eligibility`, la de un plan.
-2. `valmen delegation advance` sin `--reason` aprueba un REVIEW cuando la regla de aprobación dice que lo aprueba el agente, y frena citando sus motivos si no. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope va con `valmen agent-decision`, sin preguntar.
-3. Lo que la política no cubre va en lote al PO, en la pregunta del inicio o del final, con AskUserQuestion: resume cada pendiente. El PO aprueba, por ticket, con `valmen approve-plan --id <ID> --actor <nombre> --quote "<su frase>"` (por código, `referencias/decisiones-e-ids.md`). Sin frase literal no hay aprobación.
-4. **SECURITY, despliegue y un `block` nunca se aprueban solos**: quedan pendientes para una persona.
+2. `valmen delegation advance` sin `--reason` aprueba un REVIEW si la regla lo permite; si no, frena. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope va con `valmen agent-decision`, sin preguntar.
+3. Lo que la política no cubre va en lote al PO, al inicio o al final, con AskUserQuestion: resume cada pendiente. El PO aprueba, por ticket, con `valmen approve-plan --id <ID> --actor <nombre> --quote "<su frase>"` (`referencias/decisiones-e-ids.md`). Sin frase literal no hay aprobación.
+4. **SECURITY, despliegue y un `block` nunca se aprueban solos**: quedan para una persona.
 
 ## Integrar
 
 Solo el orquestador, **de a uno** y en el orden en que los subagentes entregaron:
 
 1. `valmen journey worktree integrate --id <ID>` integra la rama y, si integró, retira por defecto el worktree, la rama y el cupo (`--conservar` si sigue con otra fase). Si falla, `valmen journey worktree remove --id <ID>`.
-2. Commitear la entrega e integrar son parte de la corrida: ningún turno termina en «¿hago el commit?» ni en «¿integro la rama?».
-3. Conflicto: lo resuelves tú si es mecánico, o lo devuelves al subagente con el diff para que corrija en su rama; después reintentas.
+2. Commitear e integrar son parte de la corrida: ningún turno termina en «¿hago el commit?» ni en «¿integro la rama?».
+3. Conflicto: lo resuelves tú si es mecánico, o lo devuelves al subagente con el diff; después reintentas.
 
 ## Suite completa, una sola vez
 
