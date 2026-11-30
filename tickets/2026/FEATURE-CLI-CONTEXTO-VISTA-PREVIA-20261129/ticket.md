@@ -4,7 +4,7 @@ id: FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129
 title: valmen contexto mide el contexto fijo y revisa el índice de memoria
 type: FEATURE
 module: CLI
-workflow_status: planned
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -56,7 +56,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente. Compuerta `plan` con el evaluador `cascade` (el plan toca código). Con APPROVE la aprueba la política por defecto (`valmen approve-by-authorization --stage plan`); con REVIEW decide el revisor. Decisiones del agente por registrar con `valmen agent-decision` al aprobar: D-001 («cerrada» solo con vínculo comprobable, H2), D-002 (umbral de 150 caracteres como constante, H3), D-003 (carpeta de memoria derivada de la ruta, con `--memory-dir` de salida, H1).
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261130-001 del 2026-11-30 («Sí, delego (Recomendado)»); compuerta `plan` decidida y registrada en su recibo.
 - Alcance: comando nuevo `valmen contexto [--project <id>] [--memory-dir <ruta>] [--json]`, solo lectura, con la lógica en un módulo del motor que `--aplicar` (S2) reutilizará. Exclusiones: `--aplicar` y cualquier escritura (R-KCTX-004, S2), el AGENTS corto (R-KCTX-001), el perfil de subagente (R-KCTX-002), y leer o medir la memoria real del PO o SaiOpenCloud en pruebas (solo fixtures en un `home` temporal).
 - Hechos de los que depende el plan (comprobados en el código):
   - Patrón de comando con vista previa: `cleanupCommand(paths, flags, opciones)` devuelve `CommandResult` con `home`/`ahora` inyectables y `--json` (`packages/cli/src/limpieza.ts:32-98`); despacho en `packages/cli/src/main.ts:1664`, tabla en `packages/cli/src/command-table.ts:230`, ayuda en `packages/cli/src/main.ts:260`.
@@ -179,6 +179,69 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:28:36.703Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cuándo cuenta como cerrada la corrida de una memoria?\",\"eleccion\":\"Solo si nombra una feature complete o una jornada con closedAt; sin vínculo comprobable se conserva\",\"alternativas\":[\"Aceptar la frase «cerrada el …» del índice\"],\"criterio\":\"Opción conservadora del supuesto de la feature\",\"fuente\":\".valmen/features/orquestacion-costos/feature.md:51\",\"reversion\":\"Cambiar la regla en packages/engine/src/contexto.ts\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:28:37.653Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Qué umbral define una línea corta del índice de memoria?\",\"eleccion\":\"150 caracteres, como constante\",\"alternativas\":[\"Clave context-index-line-max en config.yaml\"],\"criterio\":\"Solo vista previa, reversible; no se agrega configuración sin necesidad\",\"fuente\":\"tickets/2026/FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129/ticket.md:51\",\"reversion\":\"Cambiar la constante\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:28:38.612Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Cómo se encuentra la carpeta de memoria del proyecto?\",\"eleccion\":\"Derivada de la ruta absoluta (no alfanuméricos a -), con --memory-dir de salida\",\"alternativas\":[\"Exigir siempre --memory-dir\"],\"criterio\":\"Coincide con la carpeta observada; la bandera cubre lo no comprobado\",\"fuente\":\"tickets/2026/FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129/ticket.md:51\",\"reversion\":\"Quitar la derivación y exigir --memory-dir\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:28:39.725Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"delegacion\",\"quote\":\"Sí, delego (Recomendado)\",\"planHash\":\"sha256:00356ea339aece44e139d5a5b5034718fd9d0d365d7c5a5b03d4e12c13591cf6\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:28:40.202Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente delegacion), plan sha256:00356ea339aece44e139d5a5b5034718fd9d0d365d7c5a5b03d4e12c13591cf6."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:28:40.202Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:28:40.578Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
