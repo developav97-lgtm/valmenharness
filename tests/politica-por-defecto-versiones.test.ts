@@ -43,6 +43,7 @@ const AHORA = new Date("2026-11-02T15:00:00.000Z");
 /** Un instante en el que todavía rige la versión del 2026-10-13. */
 const ANTES = new Date("2026-10-20T15:00:00.000Z");
 const HASH_20261013 = "sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a";
+const HASH_20261101 = "sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9";
 const SUFIJO = "POS-POLITICA-VERSIONES-20261101";
 
 let root: string;
@@ -177,6 +178,7 @@ describe("la política por defecto versionada", () => {
     expect(versiones.map((v) => v.validFrom)).toEqual([
       "2026-10-13T00:00:00.000Z",
       "2026-11-01T00:00:00.000Z",
+      "2026-11-30T00:00:00.000Z",
     ]);
     expect(versiones[0]?.hash).toBe(HASH_20261013);
   });
@@ -244,5 +246,23 @@ describe("la política por defecto versionada", () => {
       AHORA,
     );
     expect(motivo).toContain("ya no está vigente");
+  });
+
+  it("C14: las dos versiones anteriores conservan su hash y la versión nueva tiene otro", async () => {
+    const motor = (await import("../packages/engine/src/index.js")) as Record<string, unknown>;
+    const versiones = motor["VERSIONES_DE_POLITICA_POR_DEFECTO"] as {
+      hash: string;
+      validFrom: string;
+      id: string;
+      quote: string;
+    }[];
+    expect(versiones).toHaveLength(3);
+    expect(versiones[0]?.hash).toBe(HASH_20261013);
+    expect(versiones[1]?.hash).toBe(HASH_20261101);
+    const nueva = versiones[2];
+    expect(nueva?.id).toBe(POLITICA_POR_DEFECTO_ID);
+    expect(nueva?.hash).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect([HASH_20261013, HASH_20261101]).not.toContain(nueva?.hash);
+    expect(nueva?.quote).toContain("yo doy la aprobacion");
   });
 });

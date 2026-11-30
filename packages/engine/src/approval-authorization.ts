@@ -439,10 +439,44 @@ export const POLITICA_POR_DEFECTO: ApprovalAuthorization = (() => {
   return { ...base, hash: hashDeAutorizacionDeAprobacion(base) };
 })();
 
+/**
+ * La versión del 2026-11-29 (decisión del PO, FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129): la
+ * misma cobertura que la del 2026-11-01, pero respaldada por su frase sobre quién decide un
+ * REVIEW. Es otra versión, con otro hash: las dos anteriores no se tocan.
+ *
+ * `validFrom` y `createdAt` son un marcador que fija la persona al activarla: cambiar cualquiera
+ * de los dos cambia el hash. Crearla y activarla es de una persona, no del agente.
+ */
+export const POLITICA_POR_DEFECTO_20261129: ApprovalAuthorization = (() => {
+  const base: Omit<ApprovalAuthorization, "hash"> = {
+    kind: "approval-authorization-created",
+    version: 1,
+    id: POLITICA_POR_DEFECTO_ID,
+    types: [...TIPOS_APROBABLES],
+    modules: ["*"],
+    maxRisk: "normal",
+    impacts: ["sync_impact", "docker_impact"],
+    stages: [...ETAPAS_APROBABLES],
+    mode: "reviewer",
+    dailyQuota: 1000,
+    validFrom: "2026-11-30T00:00:00.000Z",
+    validUntil: "9999-12-31T00:00:00.000Z",
+    actor: "Juan Andrade",
+    quote:
+      "muchas veces un review en el plan o en el analisis no es porque este mal si no porque " +
+      "alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso " +
+      "en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion",
+    source: "politica-por-defecto",
+    createdAt: "2026-11-30T00:00:00.000Z",
+  };
+  return { ...base, hash: hashDeAutorizacionDeAprobacion(base) };
+})();
+
 /** Todas las versiones de la política, de la más antigua a la más nueva. */
 export const VERSIONES_DE_POLITICA_POR_DEFECTO: readonly ApprovalAuthorization[] = [
   POLITICA_POR_DEFECTO_20261013,
   POLITICA_POR_DEFECTO,
+  POLITICA_POR_DEFECTO_20261129,
 ];
 
 /** La versión de la política que rige a `ahora` (la última con `validFrom <= ahora`), o `undefined`. */
