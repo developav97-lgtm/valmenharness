@@ -31,6 +31,11 @@ import {
 } from "./agents-size.js";
 import { SUBAGENT_AGENTS_PATH, projectSubagentAgentsMd } from "./subagent-agents.js";
 import {
+  SUBAGENT_PROFILE_PATH,
+  readSubagentProfile,
+  renderSubagentProfile,
+} from "./subagent-profile.js";
+import {
   CLAUDE_MD_PATH,
   CLAUDE_SETTINGS_PATH,
   OUTPUT_STYLE_PATH,
@@ -271,10 +276,17 @@ export function projectFiles(
       : []),
   ];
 
+  // El perfil de subagente (Claude Code) se proyecta con la clave `subagent-profile` en `on`.
+  const perfilSubagente: ProjectedFile[] =
+    runtimes.includes("claude") && readSubagentProfile(model.config) === "on"
+      ? [{ path: SUBAGENT_PROFILE_PATH, content: renderSubagentProfile(sources) }]
+      : [];
+
   const files: ProjectedFile[] = [
     { path: "AGENTS.md", content: agentsMd },
     { path: SUBAGENT_AGENTS_PATH, content: subagente.content },
     ...claudeCode,
+    ...perfilSubagente,
     ...codex,
     ...denegaciones,
     ...renderAllAgents(agents, sources).filter((file) => enAlcance(file.path)),

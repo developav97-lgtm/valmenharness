@@ -15,7 +15,7 @@ Antes de la primera ola, con la frase literal del PO que pidió la corrida: `val
 
 ## Pedir la ola
 
-`valmen journey next --wave [--concurrency N]` lista los tickets listos. El tope de simultáneos lo da `journey next --wave`; `--concurrency N` manda, salvo contra un tope declarado. Sin jornada: `valmen journey plan --project <id> --feature <slug>` (o `--tickets a,b,c`; `--max <n>`). No lances más.
+`valmen journey next --wave [--concurrency N]` lista los tickets listos. El tope de simultáneos lo da `journey next --wave`; `--concurrency N` manda, salvo contra un tope declarado. Sin jornada: `valmen journey plan --project <id> --feature <slug>` (o `--tickets a,b,c`; `--max <n>`).
 
 ## Lanzar los subagentes
 
@@ -23,17 +23,17 @@ Un subagente por ticket, **en segundo plano** y en su **propio worktree**:
 
 1. `valmen journey worktree create --id <ID>` o `isolation: worktree`.
 2. `valmen journey brief --id <ID>` con `--out <ruta>` escribe el brief en un archivo. Es el **único contexto** del subagente: dale solo la ruta y la orden de leerlo entero.
-3. Con el plan aprobado, la implementación va en un subagente nuevo, con el `journey brief` de implementación y su alias. Nunca retomes con `SendMessage` al subagente del análisis para implementar (`referencias/subagentes-por-fase.md`).
+3. Con el plan aprobado, la implementación va en un subagente nuevo, con `valmen journey brief --id <ID>` de implementación y el alias que declara. Si el brief nombra un «Tipo de subagente», lánzalo con ese `subagent_type`; la verificación en el navegador va sin tipo. Nunca retomes con `SendMessage` al subagente del análisis para implementar (`referencias/subagentes-por-fase.md`).
 
-El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>` en él; se detiene en el primer alto: plan por aprobar o `awaiting_user_tests`. Mientras corren, el orquestador espera la notificación de fin de cada uno: no repite `valmen journey next --wave` ni lee su estado. Al terminar, lee su informe, registra su transcripción (`referencias/subagentes-por-fase.md`) y pide la ola.
+El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>` en él; se detiene en el primer alto. Mientras corren, el orquestador espera la notificación de fin de cada uno: no repite `valmen journey next --wave` ni lee su estado. Al terminar, lee su informe, registra su transcripción (`referencias/subagentes-por-fase.md`) y pide la ola.
 
 ## Aprobar
 
 Con los planes de la ola listos, antes de pedir nada al PO:
 
-1. `valmen journey approve-eligible --journey <id>` aprueba por autorización los planes elegibles —atribuidos a la autorización, nunca al modelo— y los deja en `approved`. `valmen approval-authorize list` muestra las vigentes; `valmen approval-eligibility`, la de un plan.
-2. `valmen delegation advance` sin `--reason` aprueba un REVIEW si la regla lo permite; si no, frena. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope va con `valmen agent-decision`, sin preguntar.
-3. Lo que la política no cubre va en lote al PO, al inicio o al final, con AskUserQuestion: resume cada pendiente. El PO aprueba, por ticket, con `valmen approve-plan --id <ID> --actor <nombre> --quote "<su frase>"` (`referencias/decisiones-e-ids.md`). Sin frase literal no hay aprobación.
+1. `valmen journey approve-eligible --journey <id>` aprueba por autorización los planes elegibles —atribuidos a la autorización, nunca al modelo—. `valmen approval-authorize list` muestra las vigentes; `valmen approval-eligibility`, la de un plan.
+2. `valmen delegation advance` sin `--reason` aprueba un REVIEW si la regla lo permite; si no, frena. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record` sin AskUserQuestion. Partir un ticket por el tope: `valmen agent-decision`, sin preguntar.
+3. Lo que la política no cubre va en lote al PO con AskUserQuestion. El PO aprueba, por ticket, con `valmen approve-plan --id <ID> --actor <nombre> --quote "<su frase>"` (`referencias/decisiones-e-ids.md`). Sin frase literal no hay aprobación.
 4. **SECURITY, despliegue y un `block` nunca se aprueban solos**: quedan para una persona.
 
 ## Integrar
@@ -54,7 +54,7 @@ De la suite muestra solo las líneas `Test Files` y `Tests` y los fallos. No peg
 
 ## Relevo y sesión por feature
 
-La administradora lanza cada tramo con el brief de `valmen journey relevo --journey <JOR> --leer`: un tramo no lanza a otro. Al agotar el presupuesto: `relevo --escribir`. Cada feature va en una sesión nueva, no en la madre (`referencias/relevo-y-retomar.md`).
+La administradora lanza cada tramo con el brief de `valmen journey relevo --journey <JOR> --leer`: un tramo no lanza a otro. Al agotar el presupuesto: `relevo --escribir`. Cada feature se ejecuta en una sesión nueva, no en la sesión madre (`referencias/relevo-y-retomar.md`).
 
 ## Retomar una corrida cortada
 

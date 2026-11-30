@@ -32,8 +32,10 @@ import { readExecutionActivity } from "./execution-activity.js";
 import { estadoDelArbolDeTrabajo } from "./integration-commit.js";
 import { type EjecutorDeGit } from "./integration-rules.js";
 import {
+  INTENTO_DE_WORKTREE,
   claimMachineCapacity,
   readMachineCapacity,
+  reconcileMachineCapacity,
   releaseMachineCapacity,
 } from "./machine-capacity.js";
 import { resolveAuthorizedProject, type AuthorizedProject } from "./project-resolution.js";
@@ -47,8 +49,7 @@ import {
   tieneRecetaDeCompilacion,
 } from "./worktree-git.js";
 
-/** El intento con el que el worktree de un ticket reserva y libera su cupo. */
-export const INTENTO_DE_WORKTREE = "worktree";
+export { INTENTO_DE_WORKTREE };
 
 export interface WorktreeRequest {
   readonly paths: RegistryPaths;
@@ -67,6 +68,8 @@ export interface WorktreeCreado {
   readonly ramaBase: string;
   readonly commit: string;
   readonly reserva: "reservada" | "no-declarada";
+  /** Cuántas reservas de worktree muertas se liberaron antes de reclamar el cupo. */
+  readonly liberadas: number;
   readonly avisos: readonly string[];
 }
 
@@ -232,7 +235,17 @@ export function crearWorktree(request: WorktreeRequest): WorktreeCreado {
           executionId: `worktree-${slug}`,
         });
   let reservada = false;
+  let liberadas = 0;
   if (project !== null && identity !== null) {
+    // Las reservas de worktrees que ya no existen no deben ocupar el tope: se liberan antes de reclamar.
+    try {
+      liberadas = reconcileMachineCapacity({
+        home,
+        procesoVivo: request.procesoVivo,
+      }).recovered.length;
+    } catch (caught) {
+      avisos.push(`No se pudo reconciliar el cupo de la máquina: ${String(caught)}`);
+    }
     const reserva = claimMachineCapacity({
       home,
       project,
@@ -375,6 +388,7 @@ export function crearWorktree(request: WorktreeRequest): WorktreeCreado {
       ramaBase,
       commit,
       reserva: reservada ? ("reservada" as const) : ("no-declarada" as const),
+      liberadas,
       avisos: Object.freeze(avisos),
     });
   } catch (caught) {

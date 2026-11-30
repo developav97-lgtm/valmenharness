@@ -54,6 +54,7 @@ export const SUBCOMANDOS_DE_WORKTREE: Readonly<Record<string, Subcomando>> = Obj
     const r = crearWorktree(motor(paths, ticketId, opciones));
     return [
       `Worktree creado: ${r.carpeta} (rama ${r.rama}, desde ${r.ramaBase} en ${r.commit.slice(0, 12)}).`,
+      ...(r.liberadas > 0 ? [`Reservas muertas liberadas: ${r.liberadas}`] : []),
       `Cupo de la máquina: ${r.reserva === "reservada" ? "reservado" : "sin reservar"}.`,
       ...r.avisos.map((a) => `Aviso: ${a}`),
     ].join("\n");

@@ -1,6 +1,6 @@
 /** Capacidad local compartida entre los proyectos autorizados de una máquina. */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -29,6 +29,9 @@ export interface MachineCapacityReservation {
   readonly pid?: number;
 }
 
+/** El intento con el que el worktree de un ticket reserva y libera su cupo. */
+export const INTENTO_DE_WORKTREE = "worktree";
+
 /** Minutos de margen sobre el tope de la política antes de dar por muerta una corrida. */
 const MARGEN_DE_RECUPERACION_MINUTOS = 5;
 
@@ -51,6 +54,8 @@ export interface ReleaseMachineCapacityResult extends MachineCapacitySnapshot {
 
 export interface ReconcileMachineCapacityResult extends MachineCapacitySnapshot {
   readonly recovered: readonly MachineCapacityReservation[];
+  /** Por qué se liberó cada reserva de worktree sin carpeta («worktree inexistente: <ticket>»). */
+  readonly motivos: readonly string[];
 }
 
 interface StoredCapacity {
@@ -165,13 +170,17 @@ export function reconcileMachineCapacity(request: {
   readonly home: string;
   readonly ahora?: (() => Date) | undefined;
   readonly procesoVivo?: ((pid: number) => boolean) | undefined;
+  /** ¿Existe esta carpeta? Por defecto el disco; se inyecta en las pruebas. */
+  readonly carpetaExiste?: ((ruta: string) => boolean) | undefined;
 }): ReconcileMachineCapacityResult {
   const ahora = request.ahora?.() ?? new Date();
   const procesoVivo = request.procesoVivo ?? procesoExiste;
+  const carpetaExiste = request.carpetaExiste ?? existsSync;
   return MutationLock.run(capacityDirectory(request.home), () => {
     const context = contextFor(request.home);
     const stored = readStored(request.home, context.machineId);
     const recovered: MachineCapacityReservation[] = [];
+    const motivos: string[] = [];
     const retained = stored.reservations.filter((reservation) => {
       let project: AuthorizedProject;
       try {
@@ -183,6 +192,25 @@ export function reconcileMachineCapacity(request: {
         return true;
       }
       if (project.machineId !== context.machineId) return true;
+      if (reservation.attemptId === INTENTO_DE_WORKTREE) {
+        // Una reserva de worktree no deja actividad: su señal es la carpeta y el proceso que la creó.
+        // Cualquier duda (error al leer, carpeta presente, pid vivo) la conserva.
+        try {
+          const carpeta = join(
+            project.root,
+            ".claude",
+            "worktrees",
+            `ticket-${reservation.executionId.replace(/^worktree-/, "")}`,
+          );
+          if (carpetaExiste(carpeta)) return true;
+          if (reservation.pid !== undefined && procesoVivo(reservation.pid)) return true;
+        } catch {
+          return true;
+        }
+        motivos.push(`worktree inexistente: ${reservation.ticketId}`);
+        recovered.push(reservation);
+        return false;
+      }
       const identity = createExecutionIdentity(reservation);
       const activity = readExecutionActivity(project, identity, reservation.attemptId).at(
         -1,
@@ -226,6 +254,7 @@ export function reconcileMachineCapacity(request: {
     return Object.freeze({
       ...snapshot(context, next),
       recovered: Object.freeze(recovered),
+      motivos: Object.freeze(motivos),
     });
   });
 }
