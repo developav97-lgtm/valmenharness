@@ -4,8 +4,8 @@ id: FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129
 title: Opción Acceso remoto en ValmenServices sobre la IP de Tailscale
 type: FEATURE
 module: SERVICES
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: qa_approved
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -147,10 +147,39 @@ Del responsable, tras compilar y abrir la app en Xcode (`ValmenServices.xcodepro
 8. Copiar el `services.json` de respaldo anterior a `~/Library/Application Support/ValmenServices/` y abrir la app: están todos los servicios (C9).
 Rollback: restaurar `Sources` desde la copia previa y recompilar.
 
+- Resultado del PO: pasaron — «Sí, cierra (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:57d98f0af4294c64ddaa73cf91f3aeead65c97c9ca92b4a54ea1804b8259d624",
+    "environment": "Mac del PO con Xcode 27.2, ValmenServices Release instalado (Sources sin git, sha256 del contenido 57d98f0af4294c64ddaa73cf91f3aeead65c97c9ca92b4a54ea1804b8259d624), Tailscale 100.87.144.45",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Sí, cierra (Recomendado)",
+    "not_covered": [
+      "C4: volver a 127.0.0.1 al desactivar el acceso remoto, comprobado con lsof",
+      "C5: que la elección se conserve tras reiniciar la app",
+      "C6: interruptor deshabilitado con Tailscale apagado",
+      "C7: arranque en 127.0.0.1 con Tailscale apagado y la elección activa"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -217,13 +246,56 @@ Rollback: restaurar `Sources` desde la copia previa y recompilar.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "ValmenServices (fuera del repositorio): remoteAccess opcional, Tailscale.esIPv4 (100.64.0.0/10) y --host al arrancar; sin IP válida, 127.0.0.1; nunca 0.0.0.0. BUILD SUCCEEDED con Xcode 27.2; ps y lsof muestran solo 100.87.144.45. No cubiertos: C4, C5, C6 y C7 (aceptado por el PO: «Sí, cierra (Recomendado)»)",
+    "functional_summary": "El PO activa por servicio el acceso remoto por Tailscale y abre Mission Control desde el celular",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "requiere recompilar ValmenServices (hecho)"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual: sesión orquestadora de vista-corrida (Opus 5.5) con subagentes Sonnet 5.5 y Opus 5.5; sirvió varios tickets, así que no se reparten números",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 6 tickets (SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129 ×68, FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129 ×55, FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129 ×36, FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129 ×35, FEATURE-SERVER-RESUMEN-CORRIDA-20261129 ×30), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 85882244 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Corrida orquestada: vista-corrida\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -368,6 +440,87 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-006."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:32.421Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: pasaron."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:32.738Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:41.073Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:48.994Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:50.754Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:53.100Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Sí, cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:53.882Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:52:20.596Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:52:20.861Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
   }
 ]
 ```

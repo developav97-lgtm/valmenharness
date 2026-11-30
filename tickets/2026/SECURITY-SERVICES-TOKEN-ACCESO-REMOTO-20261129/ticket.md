@@ -4,8 +4,8 @@ id: SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129
 title: Token de escritura remota mostrado una vez y sin guardarse en disco
 type: SECURITY
 module: SERVICES
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: qa_approved
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -124,7 +124,7 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
       <!-- verify: manual -->
 - [ ] C13: Tras detener el servicio, el panel no muestra el token anterior.
       <!-- verify: manual -->
-- [ ] C14: Tras reiniciar el servicio, el panel muestra un token distinto del anterior.
+- [x] C14: Tras reiniciar el servicio, el panel muestra un token distinto del anterior.
       <!-- verify: manual -->
 - [ ] C15: Al adoptar un servicio remoto ya vivo, el panel avisa que el token no está disponible.
       <!-- verify: manual -->
@@ -144,7 +144,7 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
   {
     "id": "POINT-001",
     "title": "El token pegado en el panel queda en disco por WebKit",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "high",
     "actual": "WebPanel.swift:261 crea el navegador con WKWebView(), que usa el almacén persistente por defecto; con acceso remoto, el token que se pega en la primera escritura queda en localStorage («valmen.token», index.html:5312) dentro de ~/Library/WebKit",
     "expected": "El panel usa WKWebsiteDataStore.nonPersistent(), así que nada de la sesión web del panel llega a disco; «Ver en Mission Control» en el navegador del sistema queda declarado como riesgo en el ticket",
@@ -153,7 +153,9 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -194,6 +196,8 @@ Reprueba de POINT-001 (el PO, con la app recompilada en Xcode):
 
 - Resultado del PO: falló — «Corregir ahora (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
 
+- Resultado del PO: pasaron — «Sí, cierra (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
@@ -219,6 +223,33 @@ Reprueba de POINT-001 (el PO, con la app recompilada en Xcode):
     "po_confirmation": null,
     "not_covered": [
       "El token pegado en el panel de la Mac persiste en ~/Library/WebKit (POINT-001): WebPanel.swift:261"
+    ]
+  },
+  {
+    "id": "QA-003",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:d138fd69174a6a7ffe56f65a836f27d17854ec7f7446060969b1813fbd21bcb6",
+    "environment": "Mac del PO con Xcode 27.2, ValmenServices Release instalado, Tailscale 100.87.144.45, celular del PO",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-004",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Sí, cierra (Recomendado)",
+    "not_covered": [
+      "C12: el token se oculta tras «Ya lo guardé»",
+      "C13: el panel queda sin token al detener el servicio",
+      "C15: aviso de token no disponible al adoptar un servicio remoto vivo",
+      "C16: botón «Reiniciar» en ese aviso",
+      "C18: sin aviso de token cuando no hay acceso remoto"
     ]
   }
 ]
@@ -288,6 +319,14 @@ Reprueba de POINT-001 (el PO, con la app recompilada en Xcode):
     "description": "El PO (2026-11-29), desde el celular por Tailscale, envió «Pedir un cambio»: «ya me pidió el token y funcionó». La escritura POST /api/chat/config exigió el token del panel y lo aceptó. El error que siguió (HTTP 400 del proveedor por el id de modelo del configurador) no es de este ticket.",
     "reference": "commit:1919b6ccfbbbf44240dd5c838ec0c53f7084a645",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-008",
+    "date": "2026-11-29",
+    "kind": "x-qa-cli",
+    "description": "El PO reinició el servicio desde ValmenServices (pid 58987, hijo de la app, 20:26). El token del entorno cambió: huella sha256 6999c615… contra a4bcdc82… del anterior (C14). El valor nuevo aparece 0 veces en logs/, services.json, WebKit y Caches de la app. Escucha solo en 100.87.144.45:4175.",
+    "reference": "commit:995e1d6c526690fdd7d48b24f1ff8752baef4a24",
+    "point_id": null
   }
 ]
 ```
@@ -295,19 +334,101 @@ Reprueba de POINT-001 (el PO, con la app recompilada en Xcode):
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-11-29",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Sí, cierra (Recomendado)"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "El CLI no imprime el token de VALMEN_TOKEN (serve-salida.ts); ValmenServices lo genera con SecRandomCopyBytes, lo pasa por el entorno y lo muestra una vez; el WKWebView del panel usa un almacén no persistente. Verificado: token distinto por reinicio y 0 veces en disco; escritura sin token 401. No cubiertos: C12, C13, C15, C16 y C18 (aceptado por el PO: «Sí, cierra (Recomendado)»)",
+    "functional_summary": "El PO escribe desde el celular por Tailscale con un token que ve una vez en el panel y que no queda guardado en la Mac",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "requiere recompilar ValmenServices (hecho) y el CLI integrado"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual: sesión orquestadora de vista-corrida (Opus 5.5) con subagentes Sonnet 5.5 y Opus 5.5; sirvió varios tickets, así que no se reparten números",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17",
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. Sesión **compartida**: trabajó 6 tickets (SECURITY-SERVICES-TOKEN-ACCESO-REMOTO-20261129 ×68, FEATURE-SERVICES-ACCESO-REMOTO-TAILSCALE-20261129 ×55, FEATURE-WEB-MAPA-FLUJO-CORRIDA-20261129 ×36, FEATURE-WEB-VISTA-CORRIDA-CELULAR-20261129 ×35, FEATURE-SERVER-RESUMEN-CORRIDA-20261129 ×30), así que su costo no se reparte y acá no se registran números. Costo completo de la sesión: no declarado por el proveedor, 85882244 tokens (sin los subagentes con ticket propio). Registralo en el ticket cuya sesión sea propia, o declaralo compartido donde corresponda. Sesión \"Corrida orquestada: vista-corrida\".",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a525a50abc68f091d",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 14 intervención(es) sobre el registro, 1 con fallo. 14 de 40 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 11 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 4659031 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 155093,
+    "output_tokens": 32447,
+    "total_tokens": 4846571,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a525a50abc68f091d",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a324dce5aaf7cd717",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 7 intervención(es) sobre el registro, 0 con fallo. 7 de 26 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 5 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 2570330 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 79870,
+    "output_tokens": 15939,
+    "total_tokens": 2666139,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a324dce5aaf7cd717",
+    "confidence": "high",
+    "id": "CONSUMO-004"
+  }
+]
 ```
 
 ## Release
@@ -587,6 +708,132 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-007."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:49:30.827Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-008."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:33.134Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: pasaron."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:33.536Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:35.240Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:48.164Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:49.937Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-004 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:51.548Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-038",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:52.318Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-039",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:54.643Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Sí, cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-040",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:51:55.414Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-041",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:52:16.446Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-042",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:52:16.777Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-043",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:52:17.281Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-044",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:52:17.528Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
   }
 ]
 ```
