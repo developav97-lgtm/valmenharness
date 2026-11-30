@@ -176,6 +176,27 @@ Validación manual (navegador, servidor de la interfaz levantado desde el worktr
     "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
     "reference": null,
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S3 de vista-corrida en verde: `npx vitest run`",
+    "reference": "commit:de6a4a79ded9cfe9ee374fbe1d4af0acbcadf7b0",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-29",
+    "kind": "x-e2e",
+    "description": "Navegador sobre main de6a4a79, 375x812, claro y oscuro: 5 entradas (Inicio, Tickets, Features, Corrida y Más), nav 375/375 sin desplazamiento, objetivos de 55 px, viewport-fit=cover y env(safe-area-inset-bottom) en la regla del nav. La hoja de Más tiene 7 vistas con icono, nombre, chevron y badge; el foco va al primer enlace, Escape la cierra y elegir navega y la cierra. Contraste mínimo 6.19:1. En escritorio el menú lateral no cambia",
+    "reference": "commit:de6a4a79ded9cfe9ee374fbe1d4af0acbcadf7b0",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/web/index.html",
+      "tests/barra-movil-mas.test.ts",
+      "tests/vista-resumen-corrida.test.ts"
+    ]
   }
 ]
 ```
@@ -322,6 +343,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":545,\"borradas\":16,\"total\":561,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/web/index.html\",\"tests/barra-movil-mas.test.ts\",\"tests/vista-resumen-corrida.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-30T00:20:12.915Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-30T00:20:13.734Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```
