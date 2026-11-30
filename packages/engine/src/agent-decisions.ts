@@ -11,10 +11,13 @@
  * `agent-decisions-ratified` por ratificación. Entran a la ratificación también las aprobaciones
  * de análisis y plan que respaldó la política por defecto, porque nadie las miró al darlas.
  */
+import { existsSync } from "node:fs";
+
 import { EXIT_INVARIANT, EXIT_SCHEMA, type ParsedTicket, fail } from "@valmen/core";
 
 import { POLITICA_POR_DEFECTO_ID } from "./approval-authorization.js";
 import { type RegistryPaths, findTicket } from "./discovery.js";
+import { decompositionPath, readDecomposition } from "./materialize.js";
 import { appendEvent, readAndValidate } from "./mutate.js";
 import { QA_APPROVED_BY_RUN_ACTION } from "./qa-corrida-accion.js";
 import { PLAN_AMENDED_ACTION } from "./plan-amendment.js";
@@ -48,6 +51,10 @@ export interface PorRatificar {
   readonly evento: string;
   readonly tipo: "decision" | "aprobacion";
   readonly resumen: string;
+  /** El motivo con que se aprobó, si el ticket lo guarda en `### Aprobaciones del agente`. */
+  readonly motivo?: string;
+  /** Las proposiciones que quedaron en duda, con su puntaje. */
+  readonly proposiciones?: string;
 }
 
 type Evento = Record<string, unknown>;
@@ -115,6 +122,34 @@ function esDeLaPolitica(evento: Evento): boolean {
   return detalles(evento)["authorizationId"] === POLITICA_POR_DEFECTO_ID;
 }
 
+/**
+ * La entrada de `### Aprobaciones del agente` cuyo recibo coincide: su motivo y las proposiciones
+ * en duda. `undefined` si el ticket no la guarda.
+ */
+function entradaDeAprobacion(
+  documento: ParsedTicket,
+  recibo: string,
+): { motivo: string; proposiciones: string } | undefined {
+  const lineas = documento.text.split("\n");
+  const i = lineas.findIndex((l) => l.startsWith("- ") && l.includes(`recibo ${recibo} ·`));
+  if (i < 0) return undefined;
+  let motivo = "";
+  let proposiciones = "";
+  for (const linea of lineas.slice(i + 1)) {
+    if (!linea.startsWith("  - ")) break;
+    if (linea.startsWith("  - motivo: ")) motivo = linea.slice("  - motivo: ".length).trim();
+    if (linea.startsWith("  - en duda: ")) proposiciones = linea.slice("  - en duda: ".length).trim();
+  }
+  return { motivo, proposiciones };
+}
+
+/** `true` si la aprobación la hizo una delegación (una corrida), no una persona. */
+function esDeLaDelegacion(evento: Evento): boolean {
+  const accion = String(evento["action"]);
+  if (accion === "gate-approved") return /\bcanal delegation\b/.test(String(evento["details"] ?? ""));
+  return accion === "plan-approved" && detalles(evento)["source"] === "delegacion";
+}
+
 /** Lo que el agente decidió o aprobó después de la última ratificación. */
 export function decisionesPorRatificar(documento: ParsedTicket): PorRatificar[] {
   const eventos = eventosDe(documento);
@@ -151,19 +186,29 @@ export function decisionesPorRatificar(documento: ParsedTicket): PorRatificar[] 
           `(${String(d["authorizationHash"])}, delegación ${String(d["delegation"])}) aprobó la QA ` +
           `(recibo ${String(d["receipt"])}); se reabre con \`valmen transition --entity ticket --to changes_requested\``,
       });
+    } else if (esDeLaDelegacion(e) && !esDeLaPolitica(e)) {
+      const texto = e["action"] === "gate-approved" ? String(e["details"] ?? "") : "plan aprobado por la delegación";
+      pendientes.push({ evento: id, tipo: "aprobacion", resumen: `${id}: ${texto}` });
     } else if (esDeLaPolitica(e)) {
       const etapa = e["action"] === "plan-approved" ? "el plan" : "el análisis";
       const d = detalles(e);
       const quien = d["source"] === "revisor" ? "el revisor" : "la política por defecto";
       const recibo = String(d["receiptId"] ?? "sin recibo");
+      const entrada = entradaDeAprobacion(documento, recibo);
+      const base =
+        enmiendaQueCubre === undefined
+          ? `${id}: ${quien} aprobó ${etapa} (recibo ${recibo})`
+          : `${id}: ${quien} aprobó la enmienda ${String(enmiendaQueCubre["id"])} del plan ` +
+            `(motivo: ${String(enmiendaQueCubre["motivo"])}; recibo ${recibo})`;
+      const extra =
+        entrada === undefined
+          ? ""
+          : ` — motivo: ${entrada.motivo}; en duda: ${entrada.proposiciones}`;
       pendientes.push({
         evento: id,
         tipo: "aprobacion",
-        resumen:
-          enmiendaQueCubre === undefined
-            ? `${id}: ${quien} aprobó ${etapa} (recibo ${recibo})`
-            : `${id}: ${quien} aprobó la enmienda ${String(enmiendaQueCubre["id"])} del plan ` +
-              `(motivo: ${String(enmiendaQueCubre["motivo"])}; recibo ${recibo})`,
+        resumen: base + extra,
+        ...(entrada === undefined ? {} : { motivo: entrada.motivo, proposiciones: entrada.proposiciones }),
       });
     }
   }
@@ -221,4 +266,42 @@ export function ratificarDecisiones(request: RatificarRequest): { ratificadas: s
     request.now,
   );
   return { ratificadas };
+}
+
+/** Lo pendiente de cada ticket de una feature; omite los que no existen y los que no tienen nada. */
+export function pendientesDeFeature(
+  paths: RegistryPaths,
+  slug: string,
+): { ticketId: string; pendientes: PorRatificar[] }[] {
+  if (!existsSync(decompositionPath(paths.root, slug)))
+    fail(`No existe la feature ${slug} o no está descompuesta.`, EXIT_SCHEMA);
+  const salida: { ticketId: string; pendientes: PorRatificar[] }[] = [];
+  for (const t of readDecomposition(paths, slug).tickets) {
+    if (findTicket(paths, t.id) === undefined) continue;
+    const pendientes = decisionesPorRatificar(ubicar(paths, t.id));
+    if (pendientes.length > 0) salida.push({ ticketId: t.id, pendientes });
+  }
+  return salida;
+}
+
+export interface RatificarFeatureRequest extends Omit<RatificarRequest, "ticketId"> {
+  readonly slug: string;
+}
+
+/** Ratifica, con una sola frase, lo pendiente de cada ticket de la feature que tenga algo. */
+export function ratificarFeature(request: RatificarFeatureRequest): {
+  tickets: { ticketId: string; ratificadas: string[] }[];
+} {
+  assertSesionAtendida("ratificar las decisiones del agente", request.env ?? process.env);
+  if (request.actor.trim() === "")
+    fail("Ratificar necesita a la persona que ratifica: falta --actor.", EXIT_SCHEMA);
+  if (request.quote.trim() === "")
+    fail("Ratificar necesita las palabras de la persona: falta --quote.", EXIT_SCHEMA);
+  const { slug, ...base } = request;
+  return {
+    tickets: pendientesDeFeature(request.paths, slug).map(({ ticketId }) => ({
+      ticketId,
+      ...ratificarDecisiones({ ...base, ticketId }),
+    })),
+  };
 }

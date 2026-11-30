@@ -4,7 +4,7 @@ id: FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129
 title: Ratificación en lote por feature con motivo en valmen ratify
 type: FEATURE
 module: CLI
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -76,40 +76,40 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 R-AREG-002: `valmen ratify --feature <slug>` agrupa lo pendiente por ticket de la feature
+- [x] C1 R-AREG-002: `valmen ratify --feature <slug>` agrupa lo pendiente por ticket de la feature
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C2 R-AREG-002: la lista muestra, de un plan aprobado tras REVIEW, la proposición en duda con su puntaje
+- [x] C2 R-AREG-002: la lista muestra, de un plan aprobado tras REVIEW, la proposición en duda con su puntaje
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C3 R-AREG-002: la lista muestra el motivo de esa aprobación
+- [x] C3 R-AREG-002: la lista muestra el motivo de esa aprobación
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C4 R-AREG-002: la lista muestra el criterio de una `agent-decision`
+- [x] C4 R-AREG-002: la lista muestra el criterio de una `agent-decision`
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C5 R-AREG-002: un REVIEW aprobado por delegación aparece como pendiente de ratificar
+- [x] C5 R-AREG-002: un REVIEW aprobado por delegación aparece como pendiente de ratificar
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C6 R-AREG-002: `valmen ratify --feature <slug> --actor PO --quote "<frase>"` deja un evento de ratificación en cada ticket con pendientes
+- [x] C6 R-AREG-002: `valmen ratify --feature <slug> --actor PO --quote "<frase>"` deja un evento de ratificación en cada ticket con pendientes
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C7 R-AREG-002: tras la ratificación en lote, `valmen ratify --id <ID>` de cada ticket no lista nada pendiente
+- [x] C7 R-AREG-002: tras la ratificación en lote, `valmen ratify --id <ID>` de cada ticket no lista nada pendiente
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C8 R-AREG-002: sin `--actor` ni `--quote`, `ratify --feature` no escribe en ningún ticket
+- [x] C8 R-AREG-002: sin `--actor` ni `--quote`, `ratify --feature` no escribe en ningún ticket
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C9 R-AREG-002: `ratify --feature` con un slug que no existe sale con el código de esquema
+- [x] C9 R-AREG-002: `ratify --feature` con un slug que no existe sale con el código de esquema
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C10 R-AREG-002: `ratify --id <ID>` lista lo pendiente con el mismo texto de antes
+- [x] C10 R-AREG-002: `ratify --id <ID>` lista lo pendiente con el mismo texto de antes
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C11 R-AREG-002: `ratify --id <ID> --actor --quote` ratifica con el mismo evento de antes
+- [x] C11 R-AREG-002: `ratify --id <ID> --actor --quote` ratifica con el mismo evento de antes
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
-- [ ] C12 R-AREG-002: un `gate-approved` de una persona (canal `cli`) no entra como pendiente del agente
+- [x] C12 R-AREG-002: un `gate-approved` de una persona (canal `cli`) no entra como pendiente del agente
   <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
 ## Puntos
@@ -120,11 +120,18 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho con prueba primero (cinco casos en rojo, luego verde):
+- `packages/engine/src/agent-decisions.ts`: `PorRatificar` con `motivo` y `proposiciones`; `entradaDeAprobacion` lee la entrada de `### Aprobaciones del agente` por recibo; los `gate-approved` de canal delegation y los `plan-approved` con fuente `delegacion` entran como pendientes (canal `cli` no); `pendientesDeFeature` y `ratificarFeature` (valida sesión, actor y frase antes de escribir; omite tickets sin pendientes, D-001; un evento por ticket, D-002). Un slug sin `tickets.yaml` sale con código de esquema.
+- `packages/cli/src/commands.ts`, `command-table.ts`, `main.ts`: `ratify --feature <slug>` (lista agrupada o ratificación en lote); `--feature` con `--id` se rechaza (D-003); sin `--feature` el camino no cambia.
+- Prueba: `tests/ratify-feature-lote.test.ts` (C1-C12 en cinco casos).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree/repositorio. Sin requisitos de ambiente.
+- `npx vitest run tests/ratify-feature-lote.test.ts` — esperado: 5 pruebas verdes.
+- Regresión: `npx vitest run tests/decisiones-del-agente.test.ts tests/qa-corrida-cierre.test.ts tests/plan-amend.test.ts tests/jornada-reporte.test.ts` — esperado: verdes (66 en total con la anterior).
+- `npx tsc -b packages/engine packages/cli` sin errores (los errores de `npx tsc -b` completo están en `tests/barra-movil-mas`, `mapa-corrida-v2` y `mapa-flujo-corrida`, ajenos al ticket).
+- Manual: `valmen ratify --feature <slug>` lista por ticket; con `--actor` y `--quote` ratifica.
 
 ## QA
 
@@ -252,6 +259,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:09:25.677Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:11:58.714Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
