@@ -142,6 +142,7 @@ Hecho según el plan aprobado (D-001 a D-004), pruebas primero en rojo y luego e
 - `valmen sync` proyectó `.claude/agents/valmen-subagente.md` (ignorado por git: `.claude/` está en `.gitignore`, así que el archivo no viaja en el commit; cada checkout lo proyecta con `valmen sync`).
 
 Ninguna prueba existente se editó ni se puso en rojo.
+- Corrección del orquestador al integrar (2026-11-30): la línea nueva de la skill dejó `skills/corrida-orquestada/SKILL.md` en 6484 B y puso en rojo `tests/solapa-suite-sprint.test.ts` C13 (tope 6335); además `tests/skill-corrida-relevo-retomar.test.ts` C1 y C13 estaban en rojo desde el recorte de FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129. No se editó ninguna prueba: se recortó la skill a 6331 B y se restituyeron las frases que esas pruebas exigen; las 19 suites que leen la skill dan 473/473.
 
 ## Pruebas
 
