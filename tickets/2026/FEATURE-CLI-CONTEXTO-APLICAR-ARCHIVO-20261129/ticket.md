@@ -57,36 +57,57 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente de la política por defecto (REVIEW o APPROVE de la compuerta de plan); sin impacto crítico (sin SECURITY, migración ni despliegue).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero: crear `tests/contexto-aplicar.test.ts` con la fixture de `tests/contexto-vista-previa.test.ts` (100 entradas, 30 archivables, `home` temporal de `tests/helpers/ola.ts`) y un caso en rojo por criterio C1–C15; observarlas fallar (la bandera aún no existe). (C1–C15)
+  2. Motor, `packages/engine/src/contexto.ts`: agregar `aplicarRevision({ memoryDir, indice, revision, fecha })` que (a) mueve cada archivable con `renameSync` a `archivo/<subruta>`, sufijando `-2`, `-3` si el destino existe y anteponiendo la línea `<!-- archivado desde: <ruta> el <fecha> -->` mediante escritura del destino y retiro del original solo tras verificar el destino; (b) ignora y conserva toda ruta con `..` o absoluta; (c) ante cualquier error de un archivo lo deja en `noArchivadas` con su motivo y sigue; (d) guarda el índice previo en `archivo/MEMORY.antes-<fecha>.md`, y escribe el índice nuevo a un temporal y lo renombra, quitando las entradas archivadas y acortando con `acortarEntrada` (recorta el gancho con «…» a 150; deja tal cual si solo el prefijo ya pasa); (e) devuelve `{ archivadas, noArchivadas, acortadas }`. Reutiliza `LINEA_CORTA_MAX` y `ENTRADA`. (C1–C7, C9–C14)
+  3. CLI, `packages/cli/src/contexto.ts`: leer `flags["aplicar"] === true`; tras imprimir la vista previa (hoy `:55-74`) cambiar la última línea a «Aplicado: …» y llamar a `aplicarRevision`; sin la bandera mantener «Vista previa: no se cambió nada.»; con `--json` agregar `aplicado` al informe. Sin `--aplicar` el flujo no cambia. (C8, C15, C16)
+  4. Tabla y ayuda: `packages/cli/src/command-table.ts:230` agrega `--aplicar` a `booleanas`; `packages/cli/src/main.ts:261-263` actualiza la línea de `USAGE` con `[--aplicar]` y dice que archiva sin borrar. (C17, C18)
+  5. Correr, en este orden y sin repetir sin editar: `npx vitest run tests/contexto-aplicar.test.ts`, `npx vitest run tests/contexto-vista-previa.test.ts`, `npx vitest run tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts`, `npx tsc --build tsconfig.build.json`, `valmen secrets`. No se corre la suite completa (es del sprint). (C1–C18)
+  6. Entrega: completar `## Pruebas` con comandos, directorio (raíz del worktree), resultado esperado y la validación manual de la persona, que corre `valmen contexto --project <id>` real y después `--aplicar` sobre su memoria (el ticket no lo hace); marcar los criterios con `- [x]` y pasar a `awaiting_user_tests`.
+- Impactos declarados: ninguno de sincronización, migración ni contenedores: no cambia el esquema del registro ni `valmen sync`; sí escribe en la memoria de la persona (`~/.claude/projects/<proyecto>/memory`) solo con `--aplicar` explícito, y es reversible porque nada se borra: cada memoria queda en `archivo/` con su ruta original y el índice previo se guarda.
+- Tamaño previsto: unas 330 líneas (90 de producción, 240 de pruebas), 18 criterios; contra `delivery-budget` 900.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit (`git revert`) quita la bandera. Los datos aplicados se deshacen sin código: mover de vuelta cada archivo de `archivo/` a la carpeta de memoria (la primera línea anotada dice su ruta) y restaurar `archivo/MEMORY.antes-<fecha>.md` como `MEMORY.md`.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-KCTX-004: `valmen contexto --aplicar` DEBE acortar el índice y archivar sin borrar
+- [ ] C1. Con `--aplicar`, cada memoria archivable de la fixture queda en `archivo/`
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C2. Con `--aplicar`, la memoria archivada empieza con `<!-- archivado desde: <ruta> el <fecha> -->` seguida de su cuerpo intacto
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C3. Con `--aplicar`, el índice reescrito omite las entradas archivadas
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C4. Con `--aplicar`, ninguna entrada del índice pasa de 150 caracteres
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C5. Con `--aplicar`, una entrada acortada conserva su enlace `(archivo.md)`
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C6. Con `--aplicar`, ningún archivo de la memoria desaparece del árbol
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C7. Con `--aplicar`, el índice previo queda guardado en `archivo/MEMORY.antes-<fecha>.md`
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C8. Con `--aplicar`, la salida muestra la vista previa antes de lo aplicado
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C9. Al repetir `--aplicar`, ningún archivo cambia
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C10. Con `--aplicar`, una memoria sin vínculo comprobable se conserva en su lugar
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C11. Con `--aplicar`, si `archivo/<nombre>` existe, la memoria nueva se guarda con sufijo `-2`
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C12. Con `--aplicar`, una entrada con ruta fuera de la memoria no se mueve
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C13. Con `--aplicar`, si mover una memoria falla, su original sigue en su lugar
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C14. Con `--aplicar`, una memoria cuyo traslado falla sale en `noArchivadas` con código 0
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C15. Con `--aplicar --json`, el informe trae `aplicado` con lo archivado
+      <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
+- [ ] C16. Sin `--aplicar`, el comando no escribe nada
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C17. La tabla de comandos, el `USAGE` y el despacho siguen coherentes con `--aplicar` declarada
+      <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts -->
+- [ ] C18. Los tipos del motor compilan sin errores
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
