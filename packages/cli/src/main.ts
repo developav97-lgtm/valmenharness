@@ -258,9 +258,11 @@ Comandos:
   migrate [--dry-run]       Lleva el registro al esquema vigente y limpia del
                             routing los roles que el harness ya no ejecuta.
   sync [--check|--dry-run]  Proyecta .valmen/ a AGENTS.md.
-  contexto [--project <id>] [--memory-dir <ruta>] [--json]
+  contexto [--project <id>] [--memory-dir <ruta>] [--aplicar] [--json]
                             Vista previa, sin escribir: mide en tokens el contexto fijo (CLAUDE.md,
-                            AGENTS.md y MEMORY.md) y revisa el índice de memoria.
+                            AGENTS.md y MEMORY.md) y revisa el índice de memoria. Con --aplicar
+                            archiva sin borrar las memorias de corridas cerradas en archivo/ y
+                            acorta el índice a 150 caracteres por entrada.
   cleanup [--confirm] [--json]
                             Lista los worktrees de .claude/worktrees/ ya integrados en la rama base
                             (execution.base-branch, main si falta)

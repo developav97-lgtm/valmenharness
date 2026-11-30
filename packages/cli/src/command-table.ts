@@ -227,7 +227,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
   migrate: { conValor: [], booleanas: ["--dry-run"] },
   adopt: { conValor: ["--machine-id"], booleanas: ["--dry-run", "--codegraph"] },
   sync: { conValor: [], booleanas: ["--check", "--dry-run"] },
-  contexto: { conValor: ["--project", "--memory-dir"], booleanas: ["--json"] },
+  contexto: { conValor: ["--project", "--memory-dir"], booleanas: ["--json", "--aplicar"] },
   cleanup: { conValor: [], booleanas: ["--confirm", "--json"] },
   worktree: { conValor: [], booleanas: ["--confirm", "--json"] },
 
