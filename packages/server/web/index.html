@@ -12508,7 +12508,7 @@
         nodoOrq.setAttribute("aria-label", `Orquestador, ${modeloOrq}`);
         const tituloOrq = el("div", undefined, "mapa-titulo");
         tituloOrq.append(el("strong", "Orquestador"), el("span", modeloOrq, "res-modelo"));
-        if (orq && orq.estado) tituloOrq.append(el("span", orq.estado, "res-estado"));
+        if (orq && orq.estado) tituloOrq.append(el("span", orq.estado === "termino" ? "en reposo" : orq.estado, "res-estado"));
         const ahora = el("p", "ahora: ", "mapa-dato mapa-ahora");
         ahora.append(el("b", sinDato(orq?.ultimaHerramienta ? nombreCortoDeHerramienta(orq.ultimaHerramienta) : null)));
         const textoOrq = el("div", undefined, "mapa-orq-texto");

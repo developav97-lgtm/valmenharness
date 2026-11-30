@@ -4,7 +4,7 @@ id: FEATURE-WEB-MAPA-CORRIDA-V2-20261129
 title: Mapa animado de la corrida v2 con orquestador, catálogo de agentes, agentes en ejecución y registro
 type: FEATURE
 module: WEB
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -177,7 +177,7 @@ Ninguno.
   {
     "id": "POINT-004",
     "title": "Sin sesiones vivas el mapa queda vacío",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "normal",
     "actual": "Al terminar el turno del orquestador (end_turn) su sesión pasa a termino, el resumen la filtra (resumen-corrida.ts, filtro estado !== termino) y la vista pinta solo «Sin sesiones vivas» y el registro (index.html mapaDeFlujo): sin personaje, herramientas ni catálogo. El PO lo vio en Safari y en el celular tras reiniciar el servicio",
     "expected": "El mapa muestra siempre la última sesión principal de la jornada o feature en estado «en reposo», con su personaje quieto, sus herramientas, el catálogo y el registro; los subagentes terminados cuentan en entregas; «Sin sesiones vivas» solo si nunca hubo sesión",
@@ -301,6 +301,14 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
     "kind": "x-e2e",
     "description": "Sobre main ce048f48, servido por Tailscale en 100.87.144.45:4175 (reiniciado con el mismo token): a 375x812 en oscuro, la jornada JOR-20261129-5 sale como grupo propio («Jornada JOR-20261129-5», POINT-002), el orquestador muestra su personaje pixel en canvas y «ahora: browser_batch» con datos reales (POINT-001), las herramientas suman 337 llamadas y el consumo sale sin decimales (POINT-003); scrollWidth 375. Un subagente de prueba sin ticket no aparece en ejecución porque el mapa atribuye los subagentes por ticket; el viaje del mensajero lo cubren las pruebas de tests/mapa-corrida-v2.test.ts. Verificación anterior: contraste mínimo de 4.73 en claro y 6.40 en oscuro, y pausa que funciona.",
     "reference": "commit:ce048f4818e874eb5ec75dda54b84c8080dc8c75",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-29",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
     "point_id": null
   }
 ]
@@ -799,6 +807,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-053",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:22:09.172Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-054",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:22:22.565Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-055",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:22:23.131Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-056",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:22:23.612Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-057",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:22:27.942Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

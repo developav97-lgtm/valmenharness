@@ -685,3 +685,103 @@ describe("corrección: tokens redondeados (POINT-003)", () => {
     expect(texto).toContain("entrada 1.235");
   });
 });
+
+describe("corrección: el orquestador en reposo (POINT-004)", () => {
+  /** La sesión orquestadora que ya cerró su turno (end_turn), con una herramienta llamada y respondida. */
+  function sesionEnReposo(subagentes: string[][] = []): void {
+    escribirSesionDeClaude(entorno.home, {
+      root: entorno.root,
+      id: "orquestadora-1",
+      lineas: [
+        JSON.stringify({ type: "user", timestamp: iso(0), message: { role: "user", content: "orquesta" } }),
+        JSON.stringify({
+          type: "assistant",
+          timestamp: iso(1),
+          message: {
+            id: "p-1",
+            role: "assistant",
+            model: "claude-opus-5-5",
+            content: [{ type: "tool_use", id: "p-h-1", name: "Agent", input: { prompt: "SECRETO-DEL-PROMPT" } }],
+            stop_reason: "tool_use",
+          },
+        }),
+        JSON.stringify({
+          type: "user",
+          timestamp: iso(2),
+          message: { role: "user", content: [{ type: "tool_result", tool_use_id: "p-h-1", content: "ok" }] },
+        }),
+        JSON.stringify({
+          type: "assistant",
+          timestamp: iso(3),
+          message: {
+            id: "p-2",
+            role: "assistant",
+            model: "claude-opus-5-5",
+            content: [{ type: "text", text: "listo" }],
+            stop_reason: "end_turn",
+          },
+        }),
+      ],
+      subagentes,
+      modificado: new Date(T0),
+    });
+  }
+
+  it("R1: sin sesión principal viva, el resumen trae la última con su estado «termino»", async () => {
+    const [a] = montar(1);
+    sesionEnReposo([subagente(a as string, ["Edit"])]);
+    const r = await pedir("/api/corrida/resumen");
+    const principales = ((r.body as Resumen).features[0]?.sesiones ?? []).filter((s) => s.principal);
+    expect(principales).toHaveLength(1);
+    expect(principales[0]).toMatchObject({ estado: "termino", ultimaHerramienta: "Agent", herramientas: 1 });
+    expect(JSON.stringify(r.body)).not.toContain("SECRETO-DEL-PROMPT");
+  });
+
+  it("R2: los subagentes terminados no cuentan como vivos: solo suman entregas", async () => {
+    const [a] = montar(1);
+    sesionEnReposo([subagente(a as string, ["Edit"], true)]);
+    const f = ((await pedir("/api/corrida/resumen")).body as Resumen).features[0];
+    expect((f?.sesiones ?? []).filter((s) => !s.principal)).toEqual([]);
+    expect(f?.entregas).toBe(1);
+  });
+
+  it("R3: una feature cerrada no reaparece por tener una sesión vieja en reposo", async () => {
+    ticketEn(entorno.root, "BUGFIX-WEB-SUELTO-20261129", "closed", { type: "BUGFIX" });
+    createJourney(entorno.project(), {
+      revisionId: "rev-1",
+      journeyId: "JOR-20261129-7",
+      occurredAt: iso(0),
+      tickets: [enJornada("BUGFIX-WEB-SUELTO-20261129", 1)],
+    });
+    sesionEnReposo([subagente("BUGFIX-WEB-SUELTO-20261129", ["Edit"], true)]);
+    const r = (await pedir("/api/corrida/resumen")).body as { features: unknown[] };
+    expect(r.features).toEqual([]);
+  });
+
+  it("R4: con la principal viva sigue saliendo una sola, con su estado vivo", async () => {
+    const [a] = montar(1);
+    sesion([subagente(a as string, ["Edit"])]);
+    const principales = ((await pedir("/api/corrida/resumen")).body as Resumen).features[0]?.sesiones.filter(
+      (s) => s.principal,
+    );
+    expect(principales).toHaveLength(1);
+    expect(principales?.[0]?.estado).not.toBe("termino");
+  });
+
+  it("R5: la vista pinta el orquestador en reposo con «en reposo», «ahora», herramientas y catálogo", async () => {
+    const { contenido } = await abrir({ ...FEATURE, sesiones: [{ ...ORQ, estado: "termino" }] });
+    const texto = textoDe(buscar(contenido, (n) => conClase(n, "mapa-orquestador"))[0]);
+    expect(texto).toContain("en reposo");
+    expect(texto).toMatch(/ahora/i);
+    expect(textoDe(contenido)).not.toContain("Sin sesiones vivas");
+    expect(buscar(contenido, (n) => conClase(n, "mapa-herr"))).toHaveLength(1);
+    expect(buscar(contenido, (n) => conClase(n, "mapa-cat"))).toHaveLength(1);
+    const lienzos = buscar(contenido, (n) => conClase(n, "mapa-personaje"));
+    expect(lienzos[0]?.dataset?.["estado"]).toBe("termino");
+  });
+
+  it("R6: «Sin sesiones vivas» solo aparece si no hubo ninguna sesión", async () => {
+    const { contenido } = await abrir({ ...FEATURE, sesiones: [] });
+    expect(textoDe(contenido)).toContain("Sin sesiones vivas");
+  });
+});

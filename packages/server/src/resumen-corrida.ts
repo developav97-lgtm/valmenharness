@@ -232,7 +232,9 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
     ahora,
     ...(opciones.home === undefined ? {} : { home: opciones.home }),
   });
-  const agentes = todos.filter((a) => a.estado !== "termino");
+  // Vivos y, si la principal ya cerró su turno, esa última sesión principal «en reposo»: con la
+  // misma atribución y la misma ventana de 24 h de la viva; los subagentes terminados no entran.
+  const agentes = todos.filter((a) => a.estado !== "termino" || a.principal);
   const concurrencia =
     opciones.concurrencia ?? topeDeLaOla({ root, memoriaTotal: totalmem() }).tope;
 
@@ -420,7 +422,7 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
       (f.feature !== null && f.feature === featureDeVigente) ||
       f.aviso !== null ||
       f.tickets.pendientes + f.tickets.enCurso + f.tickets.awaitingUserTests > 0 ||
-      f.sesiones.length > 0 ||
+      f.sesiones.some((s) => s.estado !== "termino") ||
       f.esperaAlPo.length > 0,
   );
   return { features: enCurso };
