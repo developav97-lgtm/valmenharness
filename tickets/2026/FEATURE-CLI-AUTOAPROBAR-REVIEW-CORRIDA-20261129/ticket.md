@@ -97,37 +97,37 @@ Enmienda: este plan cambia a propósito el comportamiento que describe tests/del
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1. R-AREV-001: `delegation advance` sin `--reason` aprueba el REVIEW de `analysis` cuando la regla dice «aprueba el agente»
+- [x] C1. R-AREV-001: `delegation advance` sin `--reason` aprueba el REVIEW de `analysis` cuando la regla dice «aprueba el agente»
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "aprueba el review del analisis" -->
-- [ ] C2. R-AREV-001: `delegation advance` sin `--reason` aprueba el REVIEW de `plan` cuando la regla dice «aprueba el agente»
+- [x] C2. R-AREV-001: `delegation advance` sin `--reason` aprueba el REVIEW de `plan` cuando la regla dice «aprueba el agente»
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "aprueba el review del plan" -->
-- [ ] C3. R-AREV-001: el motivo que guarda el recibo nombra cada proposición en banda con su puntaje
+- [x] C3. R-AREV-001: el motivo que guarda el recibo nombra cada proposición en banda con su puntaje
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "motivo legible en el recibo" -->
-- [ ] C4. R-AREV-002: con una proposición bajo 0,5 la corrida se detiene sin decidir el recibo
+- [x] C4. R-AREV-002: con una proposición bajo 0,5 la corrida se detiene sin decidir el recibo
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "proposicion bajo el piso" -->
-- [ ] C5. R-AREV-002: con un supuesto pendiente la corrida se detiene citando su pregunta
+- [x] C5. R-AREV-002: con un supuesto pendiente la corrida se detiene citando su pregunta
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "supuesto pendiente" -->
-- [ ] C6. R-AREV-002: con el mismo REVIEW repetido sobre el mismo estado la corrida se detiene
+- [x] C6. R-AREV-002: con el mismo REVIEW repetido sobre el mismo estado la corrida se detiene
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "review repetido" -->
-- [ ] C7. R-AREV-002: con un ticket SECURITY la corrida se detiene sin decidir el recibo
+- [x] C7. R-AREV-002: con un ticket SECURITY la corrida se detiene sin decidir el recibo
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "es de una persona" -->
-- [ ] C8. R-AREV-002: con la política revocada la corrida se detiene sin decidir el recibo
+- [x] C8. R-AREV-002: con la política revocada la corrida se detiene sin decidir el recibo
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "politica revocada" -->
-- [ ] C9. R-AREG-001: la entrada de `### Aprobaciones del agente` lleva el recibo, el puntaje de cada proposición en duda, el motivo y la política
+- [x] C9. R-AREG-001: la entrada de `### Aprobaciones del agente` lleva el recibo, el puntaje de cada proposición en duda, el motivo y la política
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "entrada legible" -->
-- [ ] C10. Repetir `delegation advance` no duplica el evento `review-approved` ni su entrada
+- [x] C10. Repetir `delegation advance` no duplica el evento `review-approved` ni su entrada
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "sin duplicar" -->
-- [ ] C11. `decisionesPorRatificar` lista el REVIEW aprobado por la regla
+- [x] C11. `decisionesPorRatificar` lista el REVIEW aprobado por la regla
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "ratificar" -->
-- [ ] C12. El siguiente paso de `valmen resume` con un REVIEW que la regla aprueba nombra `valmen delegation advance` sin `--reason`
+- [x] C12. El siguiente paso de `valmen resume` con un REVIEW que la regla aprueba nombra `valmen delegation advance` sin `--reason`
       <!-- test: npx vitest run tests/autoaprobar-review-siguiente-paso.test.ts -t "paso aprueba" -->
-- [ ] C13. El siguiente paso con un REVIEW que la regla frena es un alto con los motivos de la regla
+- [x] C13. El siguiente paso con un REVIEW que la regla frena es un alto con los motivos de la regla
       <!-- test: npx vitest run tests/autoaprobar-review-siguiente-paso.test.ts -t "paso frena" -->
-- [ ] C14. La herramienta MCP `avanzar_ticket_delegado` sin `motivo` aprueba el REVIEW igual que el CLI
+- [x] C14. La herramienta MCP `avanzar_ticket_delegado` sin `motivo` aprueba el REVIEW igual que el CLI
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "herramienta MCP" -->
-- [ ] C15. Las skills `corrida-delegada` y `corrida-orquestada` describen la aprobación sin `--reason`
+- [x] C15. Las skills `corrida-delegada` y `corrida-orquestada` describen la aprobación sin `--reason`
       <!-- test: npx vitest run tests/autoaprobar-review-corrida.test.ts -t "skills" -->
-- [ ] C16. Regresión: las suites existentes de los comandos tocados siguen en verde
+- [x] C16. Regresión: las suites existentes de los comandos tocados siguen en verde
       <!-- test: npx vitest run tests/delegation.test.ts tests/delegation-mcp.test.ts tests/next-step.test.ts tests/skill-corrida-orquestada.test.ts tests/decisiones-del-agente.test.ts tests/registro-aprobacion-agente.test.ts -->
 
 ## Puntos
