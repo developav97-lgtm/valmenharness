@@ -310,6 +310,14 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
     "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
     "reference": null,
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite completa sobre fec70af5 tras POINT-004: 377 archivos y 6492 pruebas en verde. El servicio por Tailscale se reinició con el mismo token sobre este commit y GET /api/corrida/resumen devuelve la jornada JOR-20261129-5 con su sesión principal.",
+    "reference": "commit:fec70af59b5f2e47ee8e31d871aee51605887817",
+    "point_id": null
   }
 ]
 ```
@@ -861,6 +869,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":105,\"borradas\":3,\"total\":108,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/src/resumen-corrida.ts\",\"packages/server/web/index.html\",\"tests/mapa-corrida-v2.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-059",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:25:55.685Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
   }
 ]
 ```
