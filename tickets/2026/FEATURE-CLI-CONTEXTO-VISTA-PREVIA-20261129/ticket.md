@@ -4,7 +4,7 @@ id: FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129
 title: valmen contexto mide el contexto fijo y revisa el índice de memoria
 type: FEATURE
 module: CLI
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -56,36 +56,50 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente. Compuerta `plan` con el evaluador `cascade` (el plan toca código). Con APPROVE la aprueba la política por defecto (`valmen approve-by-authorization --stage plan`); con REVIEW decide el revisor. Decisiones del agente por registrar con `valmen agent-decision` al aprobar: D-001 («cerrada» solo con vínculo comprobable, H2), D-002 (umbral de 150 caracteres como constante, H3), D-003 (carpeta de memoria derivada de la ruta, con `--memory-dir` de salida, H1).
+- Alcance: comando nuevo `valmen contexto [--project <id>] [--memory-dir <ruta>] [--json]`, solo lectura, con la lógica en un módulo del motor que `--aplicar` (S2) reutilizará. Exclusiones: `--aplicar` y cualquier escritura (R-KCTX-004, S2), el AGENTS corto (R-KCTX-001), el perfil de subagente (R-KCTX-002), y leer o medir la memoria real del PO o SaiOpenCloud en pruebas (solo fixtures en un `home` temporal).
+- Hechos de los que depende el plan (comprobados en el código):
+  - Patrón de comando con vista previa: `cleanupCommand(paths, flags, opciones)` devuelve `CommandResult` con `home`/`ahora` inyectables y `--json` (`packages/cli/src/limpieza.ts:32-98`); despacho en `packages/cli/src/main.ts:1664`, tabla en `packages/cli/src/command-table.ts:230`, ayuda en `packages/cli/src/main.ts:260`.
+  - La estimación de tokens del repositorio es `Math.ceil(bytes / 4)` (`packages/adapter/src/agents-size.ts:75-81`); `@valmen/engine` ya depende de `@valmen/adapter` (`packages/engine/package.json:29`), así que el módulo nuevo la reutiliza exportando una función de tokens en el adapter sin duplicar la regla.
+  - El proyecto se resuelve con `proyectoDeLaOla(flags, { home, root })` (`packages/cli/src/commands.ts:4433`): `--project` o el `project-id` de la configuración, y falla con `EXIT_SCHEMA` si no hay ninguno (C10). Estado de features: `listFeatures(root)` (`packages/engine/src/features.ts:182`, campo `state`); jornadas cerradas: `readJourneys(project)` con `closedAt` (`packages/engine/src/journeys.ts:213`).
+  - `~/.claude/projects` ya se lee con `home` inyectable en `packages/engine/src/transcript-usage.ts:198`; las pruebas existentes crean un `home` temporal.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero, observada en rojo antes de implementar: `tests/contexto-vista-previa.test.ts` (nuevo), con una tabla de casos por regla (C1–C10) sobre un `home` y un proyecto temporales con fixtures creados en la prueba (un `MEMORY.md` de 100 entradas con 30 que nombran una feature `complete` y una jornada cerrada del registro de la fixture, entradas de 150 y 151 caracteres, una memoria que solo dice «cerrada»); C6 compara un hash de todos los archivos antes y después. No se lee `~/.claude` real ni SaiOpenCloud.
+  2. `packages/adapter/src/agents-size.ts`: exportar `estimarTokens(bytes)` y que `measureAgentsMd` la use, sin cambiar su salida (C1, C2).
+  3. `packages/engine/src/contexto.ts` (nuevo, exportado en `packages/engine/src/index.ts`): `medirContextoFijo({ root, home, memoryDir })` lista y mide los archivos fijos (`CLAUDE.md` de usuario, de ancestros y de proyecto, `AGENTS.md`, `MEMORY.md`) y suma el total (C1, C2); `carpetaDeMemoria(root, home)` deriva `<home>/.claude/projects/<ruta con no alfanuméricos → "-">/memory` (H1); `revisarIndice({ indice, memoryDir, features, jornadasCerradas })` parsea `- [título](archivo.md) — gancho`, marca entradas de más de `LINEA_CORTA_MAX = 150` caracteres (C3) y clasifica «cerrada» solo si el archivo de la memoria nombra el slug de una feature `complete` o el id de una jornada con `closedAt`; sin ese vínculo o con un archivo ilegible, conserva (C4, C5); `MEMORY.md` ausente da «sin índice de memoria» (C7). Solo `readFileSync`/`readdirSync`: ninguna escritura (C6).
+  4. `packages/cli/src/contexto.ts` (nuevo): `contextoCommand(paths, flags, opciones)` resuelve el proyecto con `proyectoDeLaOla` (C10), llama al motor y formatea: una línea por archivo con `~tokens`, total, entradas largas con ruta, título y largo (sin cuerpo, C9) y las memorias que archivaría `--aplicar`, cerrando con «Vista previa: no se cambió nada.» (C1–C9); `--json` emite el mismo informe (C8); sale con 0 con hallazgos o sin ellos.
+  5. `packages/cli/src/main.ts`: `case "contexto"` junto a `cleanup` (`:1664`) y línea en `USAGE` (`:260`); `packages/cli/src/command-table.ts`: `contexto: { conValor: ["--project", "--memory-dir"], booleanas: ["--json"] }` junto a `cleanup` (`:230`); `packages/cli/src/index.ts` sin cambios (C11).
+  6. Regresión sin editar: `tests/cli-tabla-comandos.test.ts` y `tests/cli-mensajes-coherencia.test.ts` (tabla, `USAGE` y despacho coherentes; `cleanup`, `worktree` y `sync` conservan ayuda y banderas) y `tests/agents-md-tamano.test.ts` (`measureAgentsMd`); tipos con `npx tsc --build tsconfig.build.json`. Si una prueba existente se pone en rojo, se detiene la implementación y se reporta en el ticket.
+- Compatibilidad hacia atrás: solo se agrega un comando, una exportación del adapter y una rama del despacho; ninguna prueba existente cambia de comportamiento ni se edita. `measureAgentsMd` conserva su salida. El comando no escribe, así que no hay datos persistidos que migrar.
+- Impactos declarados: ninguno; sin sincronización, migración ni contenedores. Lee archivos de `~/.claude` de la persona solo al correrse el comando real, nunca en pruebas.
+- Tamaño previsto: unas 480 líneas (170 de producción, 310 de pruebas y fixtures), 11 criterios.
+- Si excede el tope: no excede el tope (900).
+- Rollback (obligatorio): `git revert` del commit del ticket. El comando, su módulo del motor, `contexto.ts` del CLI y su prueba son nuevos; en lo existente se revierte la exportación `estimarTokens`, la rama del despacho, la entrada de la tabla y la línea de `USAGE`. No hay datos que deshacer porque no escribe.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-KCTX-003: `valmen contexto` DEBE medir el contexto fijo y revisar el índice de memoria en vista previa
+- [ ] C1 R-KCTX-003: `valmen contexto` imprime por cada archivo fijo sus tokens estimados como `ceil(bytes / 4)`.
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C2 R-KCTX-003: `valmen contexto` imprime un total fijo igual a la suma de los tokens de sus archivos.
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C3 R-KCTX-003: `valmen contexto` señala las entradas del índice de más de 150 caracteres.
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C4 R-KCTX-003: `valmen contexto` lista como archivables las 30 memorias de corridas cerradas de un índice de 100 entradas.
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C5 R-KCTX-003: `valmen contexto` conserva una memoria que dice «cerrada» sin vínculo comprobable con el registro.
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C6 R-KCTX-003: `valmen contexto` deja idéntico el árbol de archivos de `home` y del proyecto.
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C7 R-KCTX-003: sin `MEMORY.md`, `valmen contexto` sale con 0 y dice «sin índice de memoria».
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C8 R-KCTX-003: `valmen contexto --json` emite los mismos archivos y tokens que el informe de texto.
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C9 R-KCTX-003: el informe de `valmen contexto` no incluye el cuerpo de ninguna memoria.
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C10 R-KCTX-003: sin `--project` ni `project-id` en la configuración, `valmen contexto` sale con 2.
+      <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
+- [ ] C11 Regresión: la tabla de comandos, `USAGE` y el despacho siguen coherentes tras agregar `contexto`.
+      <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts -->
 
 ## Puntos
 
@@ -156,6 +170,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:26:27.311Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
