@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129
 title: Informe de cierre de feature con REVIEW aprobados y QA por comando o en pantalla
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -60,39 +60,60 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente; la decide la política por defecto del PO (APPROVE por `valmen approve-by-authorization`, REVIEW por `valmen review-agent --record`).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero (rojo): crear `tests/informe-cierre-feature.test.ts` con un caso por regla (C1 a C13, C16 a C18), fixtures de feature con `tickets.yaml` y tickets con `### Aprobaciones del agente` (formato de `renderEntradaDeAprobacion`, `packages/engine/src/approval-register.ts:78`) y ciclos de `## QA`; verlas fallar sin el código. (C1 a C13, C16 a C18)
+  2. Crear `packages/engine/src/feature-report.ts` con `leerAprobacionesDelAgente(textoTicket)` (parsea la sección `SECCION_DE_APROBACIONES`; una entrada que no se lee cuenta como «ilegible» y no tumba) y `armarInformeDeFeature(paths, slug)` que usa `readDecomposition` y `ordenDelGrafo` (`packages/engine/src/delegation.ts:326`) para los tickets y su estado, `extractCriteriaSpecs` (`packages/gate/src/dynamic.ts:146`) y `criterionBoxes` (`packages/engine/src/criteria-marks.ts:35`) para los criterios `test:` y `manual`, y los ciclos de `## QA` (`packages/core/src/blocks.ts:198-262`) clasificados con `POLICY_CONFIRMATION_RE` (`:42`). (C2 a C8)
+  3. En el mismo archivo, `renderInformeDeFeature(informe)`: cuatro secciones fijas (tickets, REVIEW aprobados por el agente, QA cerrada por comando, validación del PO en pantalla), una línea por hecho, «sin dato» o «ninguno» cuando falta, y todo texto libre pasa por `limpio` y `SIN_DATO` de `packages/engine/src/journey-report.ts` (se exportan sin cambiar su comportamiento). (C2 a C9)
+  4. Crear `escribirInformeDeCierre(paths, slug)` en el mismo archivo: regenera (no anexa) `.valmen/features/<slug>/informe-cierre.md` junto a `tickets.yaml` y devuelve la ruta. (C10)
+  5. Añadir el subcomando `report` (alias `informe`) al dispatcher de `runFeature` en `packages/cli/src/features.ts:520` con `featureReport`: solo lectura, valida el slug, falla con mensaje y código de salida si no hay feature o `tickets.yaml`; actualizar el mensaje de subcomandos (`:556`), la ayuda (`packages/cli/src/main.ts:505`) y `feature.subcomandos` de `packages/cli/src/command-table.ts:280`. (C1, C11)
+  6. Cablear `finishDelegated` (`packages/cli/src/delegation.ts:721`): con `delegation.scope.feature` no nulo llama `escribirInformeDeCierre` envuelto en try/catch y añade al final de la salida una línea con la ruta o con el fallo; con alcance de lista de tickets no la escribe. Las líneas existentes que fija `tests/delegacion-cierre-corrida.test.ts` no cambian. (C12, C13)
+  7. Exportar el módulo desde `packages/engine/src/index.ts`, correr `npx tsc`, pasar el rojo a verde y correr las regresiones por comando tocado: `tests/delegacion-cierre-corrida.test.ts` (`delegation finish`), `tests/jornada-reporte.test.ts` (`journey report`) y `tests/registro-aprobacion-agente.test.ts`. Una prueba existente en rojo no se edita: se detiene y se reporta. (C14, C15)
+- Impactos declarados: ninguno. Sincronización, migración y contenedores no aplican: es un comando de solo lectura del CLI y un archivo derivado en `.valmen/features/<slug>/`, sin datos sincronizados, esquemas, imágenes ni despliegue.
+- Tamaño previsto: unas 600 líneas (170 de producción, 430 de pruebas), 18 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit; el comando es nuevo y el archivo `informe-cierre.md` es una vista derivada que se borra sin pérdida, porque el registro conserva todos los datos. `delegation finish` vuelve a su salida anterior al quitar la llamada de `finishDelegated`.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
+Decisiones del agente a registrar con `valmen agent-decision`: D-001, «QA cerrada por comando» es un ciclo aprobado cuya `po_confirmation` tiene la forma de política más los criterios `test:` marcados, y «validación del PO en pantalla» es un ciclo aprobado con confirmación humana más los criterios `verify: manual`; D-002, el informe va a `.valmen/features/<slug>/informe-cierre.md` y se regenera.
+
 ## Criterios de aceptación
 
-- [ ] R-AINF-001: El harness DEBE generar un informe de cierre de feature desde el registro
-- [ ] R-AINF-002: El informe DEBE listar los análisis y planes que dieron REVIEW y por qué se aprobaron
-- [ ] R-AINF-003: El informe DEBE separar la QA cerrada por comando de la validación del PO en pantalla
-- [ ] R-AINF-004: El cierre de la corrida DEBERÍA dejar el informe escrito y citarlo
+- [ ] C1: `valmen feature report <slug>` imprime el informe de una feature con código de salida 0
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C2: la sección de tickets los lista en el orden del grafo, cada uno con su estado
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C3: la sección de REVIEW lista cada entrada de `### Aprobaciones del agente` con veredicto review, con su ticket, recibo, etapa y aprobador
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C4: cada entrada de REVIEW muestra el motivo de la aprobación
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C16: cada entrada de REVIEW muestra sus proposiciones en duda con su puntaje
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C5: una aprobación con veredicto approve no aparece en la sección de REVIEW
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C6: la sección de QA por comando lista los ciclos aprobados por política con sus criterios `test:` marcados
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C7: la sección de validación del PO lista los ciclos aprobados con confirmación de una persona, sin los de política
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C8: la sección de validación del PO lista cada criterio `verify: manual` con su estado de marca
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C9: un ticket sin la sección de aprobaciones se informa «sin dato» en la sección de REVIEW
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C17: una entrada de aprobaciones que no se puede leer se cuenta como ilegible sin tumbar el informe
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C10: un secreto en el texto del registro no aparece en el informe
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C11: un slug sin feature registrada falla con mensaje y código de salida distinto de 0
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C12: `delegation finish` de una delegación con feature escribe `.valmen/features/<slug>/informe-cierre.md` citando su ruta
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C13: `delegation finish` de una delegación con lista de tickets termina igual que hoy
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C18: `delegation finish` con el informe fallando termina como hoy, con el fallo dicho en su salida
+      <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
+- [ ] C14: `delegation finish` conserva las líneas de salida que ya fijaba su prueba
+      <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -->
+- [ ] C15: `journey report` conserva su comportamiento anterior
+      <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
 
 ## Puntos
 
@@ -172,6 +193,15 @@ Sin publicar todavía.
     "action": "gate-approved",
     "actor": "cli",
     "details": "Gate analysis aprobado por Juan David Andrade (recibo GR-20261129-FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129-analysis-1, canal cli, decidida 2026-11-30T04:09:54.846Z): causa_especifica=0.895 queda a 0,005 del umbral y el diagnóstico nombra la causa con ruta:línea; el revisor no pudo decidir (mismo modelo que el productor). El PO lo aprueba por AskUserQuestion: «Apruebo el análisis (Recomendado)»."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:10:45.671Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
