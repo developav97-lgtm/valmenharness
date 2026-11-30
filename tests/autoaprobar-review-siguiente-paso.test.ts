@@ -60,9 +60,26 @@ function reciboReview(valor: number): GateReceipt {
   return r;
 }
 
-function enDelegacion(): void {
+function enDelegacion(terminadaAntes = false): void {
   const dir = join(root, ".valmen", "delegations");
   mkdirSync(dir, { recursive: true });
+  if (terminadaAntes) {
+    // Una delegación anterior que ya terminó y cubría el mismo ticket: no es a la que se apunta.
+    const vieja = {
+      kind: "grant",
+      id: "DEL-20261128-001",
+      at: "2026-11-28T10:00:00.000Z",
+      actor: "PO",
+      quote: "ejecuta el ticket",
+      scope: { feature: null, tickets: [ID] },
+    };
+    const fin = { kind: "finish", at: "2026-11-28T18:00:00.000Z" };
+    writeFileSync(
+      join(dir, "DEL-20261128-001.jsonl"),
+      `${JSON.stringify(vieja)}\n${JSON.stringify(fin)}\n`,
+      "utf8",
+    );
+  }
   const grant = {
     kind: "grant",
     id: "DEL-20261129-001",
@@ -74,8 +91,8 @@ function enDelegacion(): void {
   writeFileSync(join(dir, "DEL-20261129-001.jsonl"), `${JSON.stringify(grant)}\n`, "utf8");
 }
 
-function paso(valor: number, supuestos?: string, delegado = true): string {
-  if (delegado) enDelegacion();
+function paso(valor: number, supuestos?: string, delegado = true, terminadaAntes = false): string {
+  if (delegado) enDelegacion(terminadaAntes);
   writeFixtureTicket(root, { id: ID, workflowStatus: "analyzed", type: "FEATURE", module: "CLI" });
   if (supuestos !== undefined) {
     writeFileSync(
@@ -98,6 +115,12 @@ describe("el siguiente paso con un REVIEW", () => {
     const t = paso(0.72);
     expect(t).toContain(`valmen delegation advance --id ${ID}`);
     expect(t).toContain("sin `--reason`");
+  });
+
+  it("paso con --delegation: nombra la delegación viva que cubre el ticket (E-002)", () => {
+    const t = paso(0.72, undefined, true, true);
+    expect(t).toContain(`valmen delegation advance --id ${ID} --delegation DEL-20261129-001`);
+    expect(t).not.toContain("DEL-20261128-001");
   });
 
   it("paso aprueba: sin delegación vigente sigue nombrando al revisor, no delegation advance", () => {

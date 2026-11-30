@@ -31,7 +31,9 @@ import {
   POLITICA_POR_DEFECTO_ID,
   type RegistryPaths,
   appendReceipt,
+  crearAutorizacionDeAprobacion,
   decisionesPorRatificar,
+  finishDelegation,
   grantDelegation,
   readReceipts,
   resolveDelegation,
@@ -276,6 +278,119 @@ describe("la corrida se detiene sin decidir el recibo", () => {
     expect(r.exitCode).toBe(3);
     expect(r.stderr).toContain("revocada");
     expect(sinDecidir()).toBe(true);
+  });
+});
+
+// Enmienda E-002 (revisión final, POINT-004 a POINT-006): `--reason` no salta el freno de la regla ni
+// lo que es de una persona; la regla exige una delegación viva y todo REVIEW aprobado deja su entrada.
+describe("E-002: --reason no salta la regla", () => {
+  const REASON = "el criterio faltante es de otro ticket";
+
+  it("supuesto pendiente con --reason: se detiene y no decide el recibo", async () => {
+    escribirA("intake", { supuestos: "- S-1: ¿qué columna se agrega a la tabla de órdenes?" });
+    const r = await avanzar({ analysis: 0.72 }, REASON);
+    expect(r.exitCode).toBe(3);
+    expect(r.stderr).toContain("¿qué columna se agrega a la tabla de órdenes?");
+    expect(r.stderr).not.toContain("repetí con --reason");
+    expect(sinDecidir()).toBe(true);
+    expect(eventos("review-approved")).toBe(0);
+  });
+
+  it("proposición bajo 0,5 con --reason: se detiene y no decide el recibo", async () => {
+    const r = await avanzar({ analysis: 0.45 }, REASON);
+    expect(r.exitCode).toBe(3);
+    expect(r.stderr).not.toContain("repetí con --reason");
+    expect(sinDecidir()).toBe(true);
+    expect(eventos("review-approved")).toBe(0);
+  });
+
+  it("SECURITY con --reason: es de una persona y no decide el recibo", async () => {
+    escribirA("analyzed", { tipo: "SECURITY" });
+    appendReceipt(PATHS(), A, recibo("analysis", 0.72));
+    const mensaje = await resolverCompuerta(
+      PATHS(),
+      A,
+      "analysis",
+      REASON,
+      deps({ analysis: 0.72 }),
+      {
+        via: "delegación",
+        actor: "Claude Code",
+        canal: "delegation",
+        descripcion: "por delegación",
+        frase: PALABRAS,
+        anotar: () => undefined,
+        reglaDeReview: true,
+      },
+    );
+    expect(mensaje).toContain("SECURITY");
+    expect(mensaje).not.toContain("repetí con --reason");
+    expect(sinDecidir()).toBe(true);
+  });
+
+  it("delegación terminada sin --reason: la regla no aprueba y se detiene", async () => {
+    const d = resolveDelegation(lab, undefined);
+    finishDelegation(PATHS(), d);
+    const r = await advanceDelegated(PATHS(), d, A, {}, deps({ analysis: 0.72 }));
+    expect(r.exitCode).toBe(3);
+    expect(r.stderr).toContain("delegación");
+    expect(sinDecidir()).toBe(true);
+    expect(eventos("review-approved")).toBe(0);
+  });
+
+  it("delegación terminada con --reason: tampoco aprueba", async () => {
+    const d = resolveDelegation(lab, undefined);
+    finishDelegation(PATHS(), d);
+    const r = await advanceDelegated(PATHS(), d, A, { reason: REASON }, deps({ analysis: 0.72 }));
+    expect(r.exitCode).toBe(3);
+    expect(sinDecidir()).toBe(true);
+  });
+
+  it("entrada escrita con --reason: el REVIEW que la regla aprueba deja su entrada con el motivo", async () => {
+    const r = await avanzar({ analysis: 0.72 }, REASON);
+    expect(r.exitCode).toBe(0);
+    expect(eventos("review-approved")).toBe(1);
+    const t = texto();
+    expect(t).toContain("### Aprobaciones del agente");
+    expect(t).toContain("cubre_todos_los_criterios (0,72)");
+    expect(t).toContain(REASON);
+    const razon = readReceipts(PATHS(), A).find((x) => x.gate === "analysis" && x.humanDecision !== null)
+      ?.humanDecision?.reason;
+    expect(razon).toContain(REASON);
+  });
+
+  it("autorización distinta de la política por defecto: la entrada nombra la que lo cubre", async () => {
+    revocarAutorizacionDeAprobacion({
+      root: lab,
+      id: POLITICA_POR_DEFECTO_ID,
+      actor: "Juan",
+      reason: "prueba",
+      source: "cli",
+      env: {},
+    });
+    const propia = crearAutorizacionDeAprobacion({
+      root: lab,
+      actor: "Juan",
+      quote: "autorizo los FEATURE de inventario",
+      types: ["FEATURE"],
+      modules: ["inventario"],
+      maxRisk: "normal",
+      impacts: [],
+      stages: ["analysis", "plan"],
+      dailyQuota: 5,
+      validDays: 30,
+      source: "cli",
+      env: {},
+    });
+    const r = await avanzar({ analysis: 0.72 });
+    expect(r.exitCode).toBe(0);
+    const t = texto();
+    expect(t).toContain(`autorización: ${propia.id}`);
+    expect(t).not.toContain(`autorización: ${POLITICA_POR_DEFECTO_ID}`);
+    const razon = readReceipts(PATHS(), A).find((x) => x.gate === "analysis" && x.humanDecision !== null)
+      ?.humanDecision?.reason;
+    expect(razon).toContain(propia.id);
+    expect(razon).not.toContain(POLITICA_POR_DEFECTO_ID);
   });
 });
 

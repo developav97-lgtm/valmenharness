@@ -44,6 +44,7 @@ import {
   qaClose,
   qaStart,
   readReceipts,
+  ticketEnDelegacionViva,
   registrarAprobacionDePlan,
   ticketPathFor,
   transition,
@@ -157,40 +158,56 @@ export async function resolverCompuerta(
       `valmen gate-decide --id ${ticketId} --receipt ${recibo.id} --decision approve|reject ...`
     );
   }
-  // Lo que dice la regla cuando aprueba el agente: el motivo y lo que hay que dejar registrado.
-  let porRegla: { readonly motivo: string; readonly decision: DecisionDeAprobacionDeReview } | null =
-    null;
-  if (recibo.outcome === "review" && motivo === undefined) {
-    const sinMotivo =
-      `la compuerta ${gateId} cayó en REVIEW (${recibo.reason}). Si el criterio dice que no debe ` +
-      `bloquear, repetí con --reason «por qué» y se aprueba por ${origen.via}; si no, es del PO.`;
-    if (origen.reglaDeReview !== true || (gateId !== "analysis" && gateId !== "plan")) {
-      return sinMotivo;
+  // La regla de aprobación de REVIEW (E-002): en una delegación viva, el REVIEW de `analysis` o
+  // `plan` lo decide la regla, con o sin `--reason`. Si frena o es de una persona, se detiene sin
+  // decidir el recibo; `--reason` solo suma su motivo a un REVIEW que la regla aprueba.
+  let porRegla: {
+    readonly motivo: string;
+    readonly autorizacion: ReturnType<typeof autorizacionDeAprobacionQueCubre>;
+  } | null = null;
+  const lleva = recibo.outcome === "review" && (gateId === "analysis" || gateId === "plan");
+  if (lleva && origen.reglaDeReview === true) {
+    const frase = `la compuerta ${gateId} cayó en REVIEW (${recibo.reason})`;
+    if (!ticketEnDelegacionViva(paths, ticketId)) {
+      return (
+        `${frase} y ninguna delegación viva cubre a ${ticketId} (terminó o no lo incluye): ` +
+        `la regla de aprobación no aprueba, y \`--reason\` no la salta. Es del PO.`
+      );
     }
     let decision: DecisionDeAprobacionDeReview;
     try {
       decision = leerDecisionDeAprobacionDeReview(paths, ticketId, gateId);
     } catch (caught) {
-      return `${sinMotivo} No se pudo leer la regla de aprobación: ${toFailure(caught).message}`;
+      return `${frase}. No se pudo leer la regla de aprobación: ${toFailure(caught).message}`;
     }
     if (decision.veredicto !== "aprueba-el-agente") {
       const citas = decision.citas.length === 0 ? "" : ` (${decision.citas.join("; ")})`;
       return (
-        `la compuerta ${gateId} cayó en REVIEW (${recibo.reason}) y la regla de aprobación no ` +
-        `deja que la apruebe el agente: ${decision.motivos.join("; ")}${citas}. ` +
-        `Si el criterio dice que no debe bloquear, repetí con --reason «por qué» y se aprueba por ` +
-        `${origen.via}; si no, es del PO.`
+        `${frase} y la regla de aprobación no deja que la apruebe el agente: ` +
+        `${decision.motivos.join("; ")}${citas}. \`--reason\` no salta el freno: ` +
+        "lo decide el PO, en lote, con AskUserQuestion."
       );
     }
-    porRegla = {
-      motivo: motivoDeAprobacionDeReview(recibo, decision, POLITICA_POR_DEFECTO_ID),
-      decision,
-    };
+    const ticket = parseTicket(leer(paths, ticketId));
+    const cubre = autorizacionDeAprobacionQueCubre(paths.root, {
+      type: ticket.fields.type,
+      module: ticket.fields.module,
+      riskLevel: ticket.fields.risk_level,
+      impacts: declaredImpactIds(ticket),
+      stage: gateId,
+    });
+    const regla = motivoDeAprobacionDeReview(recibo, decision, cubre?.id ?? POLITICA_POR_DEFECTO_ID);
+    porRegla = { motivo: motivo === undefined ? regla : `${motivo} (${regla})`, autorizacion: cubre };
+  } else if (recibo.outcome === "review" && motivo === undefined) {
+    return (
+      `la compuerta ${gateId} cayó en REVIEW (${recibo.reason}). Si el criterio dice que no debe ` +
+      `bloquear, repetí con --reason «por qué» y se aprueba por ${origen.via}; si no, es del PO.`
+    );
   }
   const razon =
     `${origen.descripcion}: ` +
-    (motivo ??
-      porRegla?.motivo ??
+    (porRegla?.motivo ??
+      motivo ??
       `el evaluador aprobó (${recibo.reason}) y la política lo escala a una persona`) +
     ` — palabras del PO: «${origen.frase}»`;
   const resultado = deps.decide(paths, ticketId, recibo.id, {
@@ -201,9 +218,10 @@ export async function resolverCompuerta(
   });
   if (!resultado.ok)
     return `no se pudo registrar la decisión de ${gateId}: ${resultado.error}`;
-  if (porRegla !== null) registrarAprobacionDeReview(paths, ticketId, gateId, recibo, porRegla.motivo);
+  if (porRegla !== null)
+    registrarAprobacionDeReview(paths, ticketId, gateId, recibo, porRegla.motivo, porRegla.autorizacion);
   origen.anotar(
-    `${gateId} ${recibo.outcome} → approve (${recibo.id}): ${motivo ?? porRegla?.motivo ?? "escalado por política"}`,
+    `${gateId} ${recibo.outcome} → approve (${recibo.id}): ${porRegla?.motivo ?? motivo ?? "escalado por política"}`,
   );
   return null;
 }
@@ -218,16 +236,8 @@ function registrarAprobacionDeReview(
   etapa: string,
   recibo: GateReceipt,
   motivo: string,
+  cubre: ReturnType<typeof autorizacionDeAprobacionQueCubre>,
 ): void {
-  const ticket = parseTicket(leer(paths, ticketId));
-  const { type, module, risk_level: riesgo } = ticket.fields;
-  const cubre = autorizacionDeAprobacionQueCubre(paths.root, {
-    type,
-    module,
-    riskLevel: riesgo,
-    impacts: declaredImpactIds(ticket),
-    stage: etapa,
-  });
   const autorizacion = cubre?.id ?? POLITICA_POR_DEFECTO_ID;
   registrarAprobacionDelAgente({
     paths,
