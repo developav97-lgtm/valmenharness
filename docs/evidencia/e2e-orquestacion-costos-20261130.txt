@@ -1,0 +1,42 @@
+## 1. sync --check y AGENTS.subagente.md
+salida=0
+    5892 AGENTS.subagente.md
+   24696 AGENTS.md
+   30588 total
+.claude/agents/valmen-subagente.md
+## 2. contexto vista previa
+Contexto fijo:
+  /Users/juanandrade/Desktop/ValmenHarness/CLAUDE.md: ~103 tokens
+  /Users/juanandrade/Desktop/ValmenHarness/AGENTS.md: ~6174 tokens
+  <temporal>/mem/MEMORY.md: ~72 tokens
+Total fijo: ~6349 tokens
+Memoria: 2 entradas en el índice.
+Entradas de más de 150 caracteres: 1
+  feature-corrida-autonoma.md: «Feature corrida-autonoma», 217 caracteres
+Archivables: 1
+  feature-corrida-autonoma.md: «Feature corrida-autonoma» (feature corrida-autonoma completa)
+Vista previa: no se cambió nada.
+## 3. contexto --aplicar (carpeta temporal)
+  <temporal>/mem/MEMORY.md: ~72 tokens
+Total fijo: ~6349 tokens
+Memoria: 2 entradas en el índice.
+Entradas de más de 150 caracteres: 1
+  feature-corrida-autonoma.md: «Feature corrida-autonoma», 217 caracteres
+Archivables: 1
+  feature-corrida-autonoma.md: «Feature corrida-autonoma» (feature corrida-autonoma completa)
+Aplicado: 1 archivadas en archivo/ (nada se borró), 0 entradas acortadas.
+mem/MEMORY.md
+mem/archivo/MEMORY.antes-2026-11-30.md
+mem/archivo/feature-corrida-autonoma.md
+mem/nota-suelta.md
+## 4. repetir --aplicar
+Entradas de más de 150 caracteres: 0
+Archivables: 0
+Aplicado: nada que aplicar.
+## 5. brief: prefijo estable y tipo
+prefijo común: 2807 caracteres de 7377 / 7424
+## 6. relevo del tramo: modelo del orquestador y dependencias
+## 7. ola: reservas de worktree
+Ola de la jornada JOR-20261130 (proyecto valmen-harness): tope de 3 simultáneos (autonomous.limits.max-concurrent de la política), 0 en curso, 0 para despachar ahora.
+Listos para despachar:
+- Ninguno.
