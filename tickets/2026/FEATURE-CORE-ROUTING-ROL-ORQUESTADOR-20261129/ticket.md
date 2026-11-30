@@ -4,7 +4,7 @@ id: FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129
 title: Routing con orquestador en Sonnet 5.5 y Opus 5.5 solo para SYNC, SECURITY y cierre
 type: FEATURE
 module: CORE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -58,27 +58,18 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: política por defecto del PO (APPROVE → `valmen approve-by-authorization --stage plan`; REVIEW dentro de la delegación → `valmen delegation advance`). Sin SECURITY, migración ni despliegue.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Escribir `tests/routing-rol-orquestador.test.ts` con una prueba en rojo por C1–C9 y una de regresión por C10–C11, y ver el rojo; C12 ya existe en `tests/routing-por-tipo.test.ts`. (C1–C12)
+  2. En `packages/adapter/src/routing.ts`: añadir `porTipo?: Readonly<Partial<Record<TicketType, Readonly<Record<string, RoleRoute>>>>>` a `PerfilDeModelos` (línea 466) y, en `resolveRouting` (línea 1050), consultar `perfil.perfil.porTipo?.[tipo]` entre `dePlaywright` y `delPerfil`, con `source: "perfil"` y `excepcionDeTipo` puesto. (C3, C4, C8, C9)
+  3. En `PERFILES_INCORPORADOS` (línea 513), perfil `claude-code-completo`: `agent-analysis` y `agent-plan` a `claude-sonnet-5-5` high, `reviewer` a `claude-opus-5-5` high, y `porTipo` de SYNC y SECURITY con `agent-analysis` en `claude-opus-5-5` high; `orchestrator` queda en `claude-sonnet-5-5`. (C2, C3, C4, C5, C6, C7, C10, C11)
+  4. En `packages/engine/src/journey-relevo.ts`: `leerRelevo` resuelve el rol `orchestrator` con `rutasDelProyecto(root, { ejecutor: "claude" })` y `renderBriefDelTramo` recibe un parámetro opcional `orquestador` y añade a `## Para arrancar` la línea «El orquestador del tramo corre en <modelo>». (C1)
+  5. Actualizar a propósito las pruebas existentes que fijan Opus en análisis y plan del perfil (`tests/routing.test.ts:988`, `tests/vista-cambiar-perfil.test.ts:202` y las que fallen en los archivos listados en Pruebas), citando cada una en el ticket con el motivo. (C2, C6)
+  6. Correr `npx tsc --build tsconfig.build.json` y los archivos de prueba del ticket; `valmen secrets` antes de commitear. (C13)
+- Impactos declarados: sincronización: no aplica, no hay datos sincronizados ni clientes por actualizar; migración: no aplica, sin esquema ni datos; contenedores: no aplica, sin imagen ni publicación.
+- Tamaño previsto: unas 220 líneas (60 de producción, 160 de pruebas), 13 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket; el perfil vuelve a Opus en análisis y plan y el brief del tramo deja de citar el modelo. Un `routing.yaml` de proyecto no se toca, así que no hay estado que deshacer.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -87,8 +78,32 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-ROL-001: El routing DEBE declarar el rol del orquestador de tramo en Sonnet 5.5 por defecto
-- [ ] R-ROL-002: Opus 5.5 DEBE quedar solo para el análisis de tickets SYNC o SECURITY y la revisión final
+- [ ] C1: El brief del tramo (`journey relevo --leer`) dice que el orquestador corre en `claude-sonnet-5-5`
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C1" -->
+- [ ] C2: El rol `orchestrator` del perfil `claude-code-completo` resuelve `claude-sonnet-5-5`
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C2" -->
+- [ ] C3: El brief de análisis de un ticket SYNC cita `claude-opus-5-5`
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C3" -->
+- [ ] C4: El análisis de un ticket SECURITY resuelve `claude-opus-5-5` en el perfil `claude-code-completo`
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C4" -->
+- [ ] C5: El brief de análisis de un ticket FEATURE cita `claude-sonnet-5-5`
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C5" -->
+- [ ] C6: El rol `agent-plan` del perfil `claude-code-completo` resuelve `claude-sonnet-5-5`
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C6" -->
+- [ ] C7: El rol `reviewer` del perfil `claude-code-completo` resuelve `claude-opus-5-5`
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C7" -->
+- [ ] C8: Una excepción `por-tipo:` de `routing.yaml` gana a la del perfil para ese tipo
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C8" -->
+- [ ] C9: Un `roles: agent-analysis` de `routing.yaml` gana al `porTipo` del perfil
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C9" -->
+- [ ] C10: El perfil `codex-completo` resuelve los mismos modelos de fase que antes (regresión de `routingCommand` y `rutasDelProyecto`)
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C10" -->
+- [ ] C11: Un perfil de proyecto sin `porTipo` se lee y se escribe igual que antes (regresión de `parsePerfiles` y `renderPerfiles`)
+      <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C11" -->
+- [ ] C12: `journey next --wave --modelo-sesion` sigue avisando cuando el modelo de la sesión no es el del orquestador (regresión)
+      <!-- test: npx vitest run tests/routing-por-tipo.test.ts -->
+- [ ] C13: `npx tsc --build tsconfig.build.json` compila sin errores
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -194,6 +209,15 @@ Sin publicar todavía.
     "action": "analysis-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:427a8846fa19ac9cd212aced044ceb82b91286f266997afe1ada4a979c414aa8\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"analysis\",\"receiptId\":\"GR-20261130-FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129-analysis-1\",\"receiptStateHash\":\"sha256:3cbfc0653b9f4146be4d9007f3f34667bb2d8bb3e15915e6d4a70176ed891f41\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:31:31.040Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
