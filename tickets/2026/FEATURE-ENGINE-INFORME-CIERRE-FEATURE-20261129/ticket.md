@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129
 title: Informe de cierre de feature con REVIEW aprobados y QA por comando o en pantalla
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -78,41 +78,41 @@ Decisiones del agente a registrar con `valmen agent-decision`: D-001, «QA cerra
 
 ## Criterios de aceptación
 
-- [ ] C1: `valmen feature report <slug>` imprime el informe de una feature con código de salida 0
+- [x] C1: `valmen feature report <slug>` imprime el informe de una feature con código de salida 0
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C2: la sección de tickets los lista en el orden del grafo, cada uno con su estado
+- [x] C2: la sección de tickets los lista en el orden del grafo, cada uno con su estado
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C3: la sección de REVIEW lista cada entrada de `### Aprobaciones del agente` con veredicto review, con su ticket, recibo, etapa y aprobador
+- [x] C3: la sección de REVIEW lista cada entrada de `### Aprobaciones del agente` con veredicto review, con su ticket, recibo, etapa y aprobador
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C4: cada entrada de REVIEW muestra el motivo de la aprobación
+- [x] C4: cada entrada de REVIEW muestra el motivo de la aprobación
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C16: cada entrada de REVIEW muestra sus proposiciones en duda con su puntaje
+- [x] C16: cada entrada de REVIEW muestra sus proposiciones en duda con su puntaje
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C5: una aprobación con veredicto approve no aparece en la sección de REVIEW
+- [x] C5: una aprobación con veredicto approve no aparece en la sección de REVIEW
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C6: la sección de QA por comando lista los ciclos aprobados por política con sus criterios `test:` marcados
+- [x] C6: la sección de QA por comando lista los ciclos aprobados por política con sus criterios `test:` marcados
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C7: la sección de validación del PO lista los ciclos aprobados con confirmación de una persona, sin los de política
+- [x] C7: la sección de validación del PO lista los ciclos aprobados con confirmación de una persona, sin los de política
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C8: la sección de validación del PO lista cada criterio `verify: manual` con su estado de marca
+- [x] C8: la sección de validación del PO lista cada criterio `verify: manual` con su estado de marca
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C9: un ticket sin la sección de aprobaciones se informa «sin dato» en la sección de REVIEW
+- [x] C9: un ticket sin la sección de aprobaciones se informa «sin dato» en la sección de REVIEW
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C17: una entrada de aprobaciones que no se puede leer se cuenta como ilegible sin tumbar el informe
+- [x] C17: una entrada de aprobaciones que no se puede leer se cuenta como ilegible sin tumbar el informe
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C10: un secreto en el texto del registro no aparece en el informe
+- [x] C10: un secreto en el texto del registro no aparece en el informe
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C11: un slug sin feature registrada falla con mensaje y código de salida distinto de 0
+- [x] C11: un slug sin feature registrada falla con mensaje y código de salida distinto de 0
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C12: `delegation finish` de una delegación con feature escribe `.valmen/features/<slug>/informe-cierre.md` citando su ruta
+- [x] C12: `delegation finish` de una delegación con feature escribe `.valmen/features/<slug>/informe-cierre.md` citando su ruta
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C13: `delegation finish` de una delegación con lista de tickets termina igual que hoy
+- [x] C13: `delegation finish` de una delegación con lista de tickets termina igual que hoy
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C18: `delegation finish` con el informe fallando termina como hoy, con el fallo dicho en su salida
+- [x] C18: `delegation finish` con el informe fallando termina como hoy, con el fallo dicho en su salida
       <!-- test: npx vitest run tests/informe-cierre-feature.test.ts -->
-- [ ] C14: `delegation finish` conserva las líneas de salida que ya fijaba su prueba
+- [x] C14: `delegation finish` conserva las líneas de salida que ya fijaba su prueba
       <!-- test: npx vitest run tests/delegacion-cierre-corrida.test.ts -->
-- [ ] C15: `journey report` conserva su comportamiento anterior
+- [x] C15: `journey report` conserva su comportamiento anterior
       <!-- test: npx vitest run tests/jornada-reporte.test.ts -->
 
 ## Puntos
@@ -123,11 +123,20 @@ Decisiones del agente a registrar con `valmen agent-decision`: D-001, «QA cerra
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/feature-report.ts` (nuevo): `leerAprobacionesDelAgente`, `armarInformeDeFeature`, `renderInformeDeFeature`, `escribirInformeDeCierre`; todo texto libre pasa por `limpio` (ahora exportado de `journey-report.ts`, sin cambiar su comportamiento).
+- `packages/cli/src/features.ts`: subcomando `feature report` (alias `informe`), de solo lectura; ayuda en `main.ts` y `feature.subcomandos` en `command-table.ts`.
+- `packages/cli/src/delegation.ts`: `finishDelegated` escribe el informe cuando la delegación es de feature, envuelto en try/catch; la salida añade una línea al final con la ruta o con el fallo.
+- Pruebas: `tests/informe-cierre-feature.test.ts` (22 casos, vistos en rojo antes por módulo ausente).
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: la raíz del repositorio (worktree del ticket). Requisitos: Node 24 y `npm install` hecho; sin red.
+- `npx vitest run tests/informe-cierre-feature.test.ts` — esperado: 22 pruebas en verde.
+- `npx vitest run tests/delegacion-cierre-corrida.test.ts` — esperado: 16 en verde (regresión de `delegation finish`).
+- `npx vitest run tests/jornada-reporte.test.ts` — esperado: 16 en verde (regresión de `journey report`).
+- `npx vitest run tests/registro-aprobacion-agente.test.ts` — esperado: 16 en verde.
+- Tipos: `npx tsc --build tsconfig.build.json` sin errores.
+- Validación manual: `valmen feature report <slug>` sobre una feature con tickets; debe imprimir las cuatro secciones.
 
 ## QA
 
@@ -256,6 +265,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:19:41.900Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:20:38.069Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

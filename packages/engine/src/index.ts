@@ -107,6 +107,7 @@ export * from "./create.js";
 export * from "./features.js";
 export * from "./feature-assets.js";
 export * from "./feature-verify.js";
+export * from "./feature-report.js";
 export * from "./delegation.js";
 export {
   dependenciasDelTicket,

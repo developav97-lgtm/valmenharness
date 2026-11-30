@@ -518,6 +518,8 @@ Comandos:
                             una fila vacía. No toca el ticket.
   feature detach <slug> --ticket <ID>
                             Lo saca del grafo. El ticket sigue en el registro.
+  feature report <slug>     Imprime el informe de cierre: tickets, REVIEW aprobados por
+                            el agente, QA por comando y validación del PO. Solo lectura.
   feature asset add <slug> --file <ruta> --description <t> [--name <n>] [--origin-url <u>]
                             Anexa un archivo (diseño, captura, documento del cliente) a la
                             feature: lo copia a assets/ con su sha256 y lo anota en el
