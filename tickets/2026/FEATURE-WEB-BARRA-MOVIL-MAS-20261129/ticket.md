@@ -4,8 +4,8 @@ id: FEATURE-WEB-BARRA-MOVIL-MAS-20261129
 title: Barra inferior móvil con cuatro entradas y un Más que abre una hoja de opciones
 type: FEATURE
 module: WEB
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -110,13 +110,13 @@ Ninguno.
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C12" -->
 - [x] Las entradas táctiles de la barra miden al menos 44 px de alto
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C13" -->
-- [ ] A 375x812 en tema claro la barra con su hoja se ven como en las referencias de SaiCloud
+- [x] A 375x812 en tema claro la barra con su hoja se ven como en las referencias de SaiCloud
       <!-- verify: manual -->
-- [ ] A 375x812 en tema oscuro la barra con su hoja mantienen su contraste legible
+- [x] A 375x812 en tema oscuro la barra con su hoja mantienen su contraste legible
       <!-- verify: manual -->
-- [ ] En escritorio el menú lateral se ve igual que antes del cambio
+- [x] En escritorio el menú lateral se ve igual que antes del cambio
       <!-- verify: manual -->
-- [ ] `revisar_presentacion` no avisa de ningún color a mano nuevo en `index.html`
+- [x] `revisar_presentacion` no avisa de ningún color a mano nuevo en `index.html`
       <!-- verify: manual -->
 - [x] Con `prefers-reduced-motion: reduce` la hoja se abre sin animación
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C18" -->
@@ -159,10 +159,34 @@ Validación manual (navegador, servidor de la interfaz levantado desde el worktr
 4. A 768 px o más: menú lateral idéntico y sin Más; con la hoja abierta, ensanchar la ventana la cierra.
 5. Con movimiento reducido activado la hoja aparece sin animación.
 
+- Resultado del PO: pasaron — «ya se ve la barra nueva, funciona bien» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:179379f22822e5b0406a689ad8802da3ec682666505f0373a122c22fec9feb7e",
+    "environment": "iPhone del PO por Tailscale y navegador a 375x812 y escritorio, claro y oscuro",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Apruebo y cierra (Recomendado)",
+    "not_covered": []
+  }
+]
 ```
 
 ## Evidencia
@@ -197,6 +221,27 @@ Validación manual (navegador, servidor de la interfaz levantado desde el worktr
       "tests/barra-movil-mas.test.ts",
       "tests/vista-resumen-corrida.test.ts"
     ]
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-29",
+    "kind": "x-po-observa",
+    "description": "El PO, en su iPhone por Tailscale, contra el servicio reiniciado con la interfaz nueva: «ya se ve la barra nueva, funciona bien».",
+    "reference": "commit:a5402f14af7711741b82b647666cbbbbc34debc0",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-11-29",
+    "kind": "automated-test",
+    "description": "15 pruebas del ticket y la regresión en verde; suite 6461 en verde; navegador y prueba del PO en el iPhone",
+    "reference": "worktree:sha256:179379f22822e5b0406a689ad8802da3ec682666505f0373a122c22fec9feb7e",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/web/index.html",
+      "tests/barra-movil-mas.test.ts",
+      "tests/vista-resumen-corrida.test.ts"
+    ]
   }
 ]
 ```
@@ -210,13 +255,71 @@ Validación manual (navegador, servidor de la interfaz levantado desde el worktr
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-29",
+    "technical_summary": "En el celular el nav muestra 5 entradas (Inicio, Tickets, Features, Corrida y Más); Más abre un dialog inferior con el resto de las vistas; viewport-fit=cover y env(safe-area-inset-bottom)",
+    "functional_summary": "En el iPhone la barra queda con las 4 vistas principales y Más, sin desplazamiento horizontal y sin chocar con el gesto de inicio",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: cambio de interfaz"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual: sesión orquestadora de vista-corrida (Opus 5.5) con subagentes Sonnet 5.5; sirvió varios tickets, así que no se reparten números",
+    "confidence": "low",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a1198b966d54f9c59",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 17 intervención(es) sobre el registro, 1 con fallo. 17 de 38 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 12 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 4505624 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 146080,
+    "output_tokens": 28395,
+    "total_tokens": 4680099,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a1198b966d54f9c59",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-29",
+    "session_reference": "4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a4d77ffec54a4eebb",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 5 intervención(es) sobre el registro, 0 con fallo. 5 de 24 mensajes tocaron el registro. Subagente de la sesión 4fe2d339-24e4-4664-a163-3ff4bbadad17; su gasto no está en la madre. Duró 3 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 2715015 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 104220,
+    "output_tokens": 28767,
+    "total_tokens": 2848002,
+    "estimated_cost_usd": null,
+    "source": "claude:4fe2d339-24e4-4664-a163-3ff4bbadad17/agent-a4d77ffec54a4eebb",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  }
+]
 ```
 
 ## Release
@@ -361,6 +464,123 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:27:54.256Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:27:57.737Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: pasaron."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:27:58.059Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:27:59.175Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:27:59.986Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:28:00.750Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:28:01.482Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Apruebo y cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-005\",\"EVENT-007\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:28:02.205Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:28:04.676Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:28:05.067Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:28:05.438Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:28:05.693Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-29",
+    "at": "2026-11-30T01:28:05.976Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
