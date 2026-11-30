@@ -35,6 +35,7 @@ import {
   qaRunAuthorizationDeclarada,
   crearAutorizacionDeCorrida,
   delegatedTickets,
+  decisionesPorRatificar,
   delegationProgress,
   dependenciasDelTicket,
   evaluarDependenciaDelRegistro,
@@ -628,6 +629,8 @@ export async function closeDelegated(
           (motivosOmitidos.length === 0 ? "." : ` (${motivosOmitidos.join("; ")}).`),
     });
     if (!cierre.cerrado) {
+      const ratificacion = esperaPorRatificacion(paths, delegation, ticketId, cierre.paso);
+      if (ratificacion !== null) return ratificacion;
       const espera = esperaPorDependencia(paths, delegation, ticketId, cierre.paso);
       if (espera !== null) return espera;
       return cierre.resultado ?? parada(paths, delegation, ticketId, cierre.mensaje);
@@ -646,6 +649,40 @@ export async function closeDelegated(
     `${ticketId} cerrado por delegación ${delegation.id}. Falta, de tu lado: valmen secrets y el ` +
       "commit local del cierre (el push solo cuando el PO lo ordene).\n",
   );
+}
+
+/**
+ * El ticket quedó en `qa_approved` y solo lo frena una ratificación pendiente: lo aprobó el agente
+ * (la política o esta delegación) y `closed` espera a una persona. No es una parada de la corrida:
+ * un `stop` vencería la autorización de QA de la corrida y apagaría la aprobación sin `--reason`
+ * de los demás tickets. Se anota como `note` y la delegación sigue viva.
+ */
+function esperaPorRatificacion(
+  paths: RegistryPaths,
+  delegation: Delegation,
+  ticketId: string,
+  paso: string,
+): CommandResult | null {
+  if (paso !== "paso a closed") return null;
+  const documento = parseTicket(leer(paths, ticketId));
+  if (documento.fields.workflow_status !== "qa_approved") return null;
+  const pendientes = decisionesPorRatificar(documento);
+  if (pendientes.length === 0) return null;
+  const feature = delegation.scope.feature;
+  const comando =
+    `valmen ratify --id ${ticketId} --actor <tú> --quote "<tus palabras>"` +
+    (feature === null
+      ? ""
+      : ` (o en lote: valmen ratify --feature ${feature} --actor <tú> --quote "<tus palabras>")`);
+  const detalle =
+    `${ticketId} queda en qa_approved, pendiente de ratificar (${pendientes.length}): ` +
+    "una persona ratifica lo que aprobó o decidió el agente antes de `closed`.";
+  appendDelegationEvent(paths.root, delegation.id, {
+    kind: "note",
+    ticketId,
+    detail: detalle,
+  });
+  return ok(`${detalle}\nSe ratifica con ${comando}.\nSigue con el siguiente ticket de la delegación.\n`);
 }
 
 /**
