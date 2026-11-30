@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129
 title: Brief con prefijo estable cacheable y skill que espera notificaciones
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -137,10 +137,33 @@ Directorio: raíz del worktree. Sin requisitos de ambiente ni validaciones manua
 - `npx vitest run tests/skill-corrida-orquestada.test.ts tests/solapa-suite-sprint.test.ts tests/skills-catalogo-tope.test.ts` → en verde (C9).
 - `npx tsc --build tsconfig.build.json` → sin errores.
 
+- Resultado del PO: Ratifico todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run: 395 archivos, 6718 pruebas en verde; criterios por comando en qa-mechanical
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-30",
+    "build_reference": "commit:b1401b8ab71cb679db010223961eae3d86e3b53a",
+    "environment": "checkout principal, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratifico todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -170,6 +193,19 @@ Directorio: raíz del worktree. Sin requisitos de ambiente ni validaciones manua
     "description": "E2E de la feature en el checkout principal, CLI sin pantalla (docs/evidencia/e2e-orquestacion-costos-20261130.txt): sync --check en 0 con AGENTS.subagente.md de 5892 B y .claude/agents/valmen-subagente.md; contexto en vista previa sobre memoria de prueba temporal; --aplicar archivó 1 memoria en archivo/ sin borrar y guardó el índice previo; repetirlo no aplicó nada; dos briefs comparten 2807 caracteres de prefijo; la ola corre sin reservas muertas. El relevo del tramo no se pudo leer en el E2E (sin tramo escrito): lo cubren tests/tramo-dependencia-integrada.test.ts y tests/routing-rol-orquestador.test.ts.",
     "reference": "commit:4263baf272dadd6ee2f22b75be1f75b13994ac9b",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-30",
+    "kind": "automated-test",
+    "description": "npx vitest run: 395 archivos, 6718 pruebas en verde; criterios por comando en qa-mechanical",
+    "reference": "worktree:sha256:d655b8200659d4351da4c9d31e14602587072c9ce955ae8798744c11e9830621",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/journey-brief.ts",
+      "skills/corrida-orquestada/SKILL.md",
+      "tests/brief-prefijo-estable.test.ts"
+    ]
   }
 ]
 ```
@@ -183,13 +219,56 @@ Directorio: raíz del worktree. Sin requisitos de ambiente ni validaciones manua
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-30",
+    "technical_summary": "El brief arranca con un prefijo común estable (contrato y prohibiciones) y deja lo propio del ticket tras un separador; la skill manda esperar la notificación de fin.",
+    "functional_summary": "Los subagentes de un tramo comparten el prefijo del brief y la caché lo reutiliza.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: cambia el texto del brief y de la skill."
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-30",
+    "session_reference": "ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-a4d1e12100e36c76c",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-a4d1e12100e36c76c, leído de su transcripción. claude-sonnet-5-5: entrada 56, escritura de caché 100853, lectura de caché 2905237, salida 19017. El total incluye la caché leída.",
+    "input_tokens": 100909,
+    "output_tokens": 19017,
+    "total_tokens": 3025163,
+    "estimated_cost_usd": null,
+    "source": "claude:ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-a4d1e12100e36c76c",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-30",
+    "session_reference": "ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-afdd9b565929ff38e",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-afdd9b565929ff38e, leído de su transcripción. claude-sonnet-5-5: entrada 40, escritura de caché 77986, lectura de caché 1961487, salida 12447. El total incluye la caché leída.",
+    "input_tokens": 78026,
+    "output_tokens": 12447,
+    "total_tokens": 2051960,
+    "estimated_cost_usd": null,
+    "source": "claude:ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-afdd9b565929ff38e",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -307,6 +386,96 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:10:38.353Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:08.073Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:08.486Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:08.764Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:09.168Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:09.664Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:09.973Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:10.305Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:10.604Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:10.915Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

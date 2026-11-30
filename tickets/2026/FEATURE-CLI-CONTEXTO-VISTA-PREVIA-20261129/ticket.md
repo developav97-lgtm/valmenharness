@@ -4,8 +4,8 @@ id: FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129
 title: valmen contexto mide el contexto fijo y revisa el índice de memoria
 type: FEATURE
 module: CLI
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -125,10 +125,33 @@ Directorio: raíz del repositorio (el worktree). Ambiente: Node 24, sin servicio
 - `npx tsc --build tsconfig.build.json` → sin errores.
 - Validación manual (responsable): `npx valmen contexto --project <id>` en un proyecto real; confirmar que lista los archivos fijos con `~tokens`, el total y los archivables, y que no cambia nada (`git status` y `~/.claude` iguales).
 
+- Resultado del PO: Ratifico todo (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run: 395 archivos, 6718 pruebas en verde; criterios por comando en qa-mechanical; E2E en docs/evidencia/e2e-orquestacion-costos-20261130.txt
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-30",
+    "build_reference": "commit:b1401b8ab71cb679db010223961eae3d86e3b53a",
+    "environment": "checkout principal, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratifico todo (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -158,6 +181,19 @@ Directorio: raíz del repositorio (el worktree). Ambiente: Node 24, sin servicio
     "description": "E2E de la feature en el checkout principal, CLI sin pantalla (docs/evidencia/e2e-orquestacion-costos-20261130.txt): sync --check en 0 con AGENTS.subagente.md de 5892 B y .claude/agents/valmen-subagente.md; contexto en vista previa sobre memoria de prueba temporal; --aplicar archivó 1 memoria en archivo/ sin borrar y guardó el índice previo; repetirlo no aplicó nada; dos briefs comparten 2807 caracteres de prefijo; la ola corre sin reservas muertas. El relevo del tramo no se pudo leer en el E2E (sin tramo escrito): lo cubren tests/tramo-dependencia-integrada.test.ts y tests/routing-rol-orquestador.test.ts.",
     "reference": "commit:4263baf272dadd6ee2f22b75be1f75b13994ac9b",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-30",
+    "kind": "automated-test",
+    "description": "npx vitest run: 395 archivos, 6718 pruebas en verde; criterios por comando en qa-mechanical; E2E en docs/evidencia/e2e-orquestacion-costos-20261130.txt",
+    "reference": "worktree:sha256:b29a1bbbf6a8ccd87ec5d285fd67de23714b9c92e4eef6da99006561325f7838",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/contexto.ts",
+      "packages/cli/src/contexto.ts",
+      "tests/contexto-vista-previa.test.ts"
+    ]
   }
 ]
 ```
@@ -171,13 +207,56 @@ Directorio: raíz del repositorio (el worktree). Ambiente: Node 24, sin servicio
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-30",
+    "technical_summary": "Comando valmen contexto: mide el contexto fijo por archivo y revisa el índice de memoria, sin escribir.",
+    "functional_summary": "La persona ve cuánto contexto fijo carga cada sesión y qué memorias se podrían archivar.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: comando nuevo de solo lectura."
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-30",
+    "session_reference": "ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-ab6a472f13eb69215",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-ab6a472f13eb69215, leído de su transcripción. claude-sonnet-5-5: entrada 36, escritura de caché 87973, lectura de caché 1752381, salida 19847. El total incluye la caché leída.",
+    "input_tokens": 88009,
+    "output_tokens": 19847,
+    "total_tokens": 1860237,
+    "estimated_cost_usd": null,
+    "source": "claude:ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-ab6a472f13eb69215",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-30",
+    "session_reference": "ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-ac049760440878a4b",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-ac049760440878a4b, leído de su transcripción. claude-sonnet-5-5: entrada 60, escritura de caché 99329, lectura de caché 3092206, salida 18189. El total incluye la caché leída.",
+    "input_tokens": 99389,
+    "output_tokens": 18189,
+    "total_tokens": 3209784,
+    "estimated_cost_usd": null,
+    "source": "claude:ff3d66af-a5b6-46eb-af2a-6d0001ebe34d/agent-ac049760440878a4b",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -322,6 +401,96 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:10:38.090Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-007\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:25.844Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:26.190Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:26.465Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:26.794Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:27.294Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:27.622Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:27.912Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:28.199Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:11:28.472Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

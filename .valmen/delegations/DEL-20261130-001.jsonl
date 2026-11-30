@@ -4,3 +4,14 @@
 {"kind":"note","ticketId":"FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129","detail":"avanzó a in_progress (approved → in_progress)","at":"2026-11-30T06:30:14.510Z"}
 {"kind":"note","ticketId":"FEATURE-ENGINE-TRAMO-DEPENDENCIA-INTEGRADA-20261129","detail":"avanzó a in_progress (approved → in_progress)","at":"2026-11-30T06:35:11.376Z"}
 {"kind":"stop","ticketId":"BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129","detail":"la compuerta plan cayó en REVIEW (criterio_06=0.88 en banda de revisión (0.1–0.9); criterio_07=0.69 en banda de revisión (0.1–0.9); criterio_08=0.66 en banda de revisión (0.1–0.9)) y la regla de aprobación no deja que la apruebe el agente: REVIEW repetido: el recibo anterior dio review sobre el mismo stateHash, y repetir no aporta datos (stateHash:sha256:9145906990a98d6aa0294e03ab192acc59f5b90bf31f0534afb6e6de9d7e95a9). `--reason` no salta el freno: lo decide el PO, en lote, con AskUserQuestion.","at":"2026-11-30T06:37:37.957Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129","detail":"QA aprobado y ticket cerrado","at":"2026-11-30T16:11:11.213Z"}
+{"kind":"stop","ticketId":"FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129","detail":"add-retest requiere un ciclo QA abierto.","at":"2026-11-30T16:11:25.479Z"}
+{"kind":"close","ticketId":"FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129","detail":"QA aprobado y ticket cerrado","at":"2026-11-30T16:11:28.735Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-TRAMO-DEPENDENCIA-INTEGRADA-20261129","detail":"QA aprobado y ticket cerrado","at":"2026-11-30T16:11:31.971Z"}
+{"kind":"close","ticketId":"BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129","detail":"QA aprobado y ticket cerrado","at":"2026-11-30T16:11:35.344Z"}
+{"kind":"close","ticketId":"FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129","detail":"QA aprobado y ticket cerrado","at":"2026-11-30T16:11:38.475Z"}
+{"kind":"stop","ticketId":"FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129","detail":"add-retest requiere un ciclo QA abierto.","at":"2026-11-30T16:11:40.060Z"}
+{"kind":"stop","ticketId":"FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129","detail":"closed requiere que ningún punto siga en verified: POINT-001, POINT-002, POINT-003. Ciérralo antes con `valmen transition --entity point --point-id <ID> --to closed`.","at":"2026-11-30T16:13:14.504Z"}
+{"kind":"stop","ticketId":"FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129","detail":"closed requiere que ningún punto siga en verified: POINT-001, POINT-002, POINT-003. Ciérralo antes con `valmen transition --entity point --point-id <ID> --to closed`.","at":"2026-11-30T16:13:15.106Z"}
+{"kind":"close","ticketId":"FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129","detail":"QA aprobado y ticket cerrado","at":"2026-11-30T16:13:25.885Z"}
+{"kind":"close","ticketId":"FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129","detail":"QA aprobado y ticket cerrado","at":"2026-11-30T16:13:26.452Z"}
