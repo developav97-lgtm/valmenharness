@@ -4,7 +4,7 @@ id: FEATURE-SERVER-ULTIMA-CORRIDA-20261129
 title: La vista Corrida muestra la última corrida terminada cuando no hay nada en curso
 type: FEATURE
 module: SERVER
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -71,25 +71,25 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 R-ULT-001: sin features en curso, el resumen añade `ultima` con la jornada de `journey-closed` más reciente
+- [x] C1 R-ULT-001: sin features en curso, el resumen añade `ultima` con la jornada de `journey-closed` más reciente
       <!-- test: npx vitest run tests/ultima-corrida.test.ts -->
-- [ ] C2 R-ULT-001: con algo en curso, el resumen no trae `ultima`
+- [x] C2 R-ULT-001: con algo en curso, el resumen no trae `ultima`
       <!-- test: npx vitest run tests/ultima-corrida.test.ts -->
-- [ ] C3 R-ULT-002: `ultima` trae su feature (o `null` en tickets sueltos) con la fecha de cierre `terminada.cerradaEn`
+- [x] C3 R-ULT-002: `ultima` trae su feature (o `null` en tickets sueltos) con la fecha de cierre `terminada.cerradaEn`
       <!-- test: npx vitest run tests/ultima-corrida.test.ts -->
-- [ ] C4 R-ULT-002: si la jornada es la vigente, `ultima` trae el orquestador en reposo dentro de la ventana de 24 h
+- [x] C4 R-ULT-002: si la jornada es la vigente, `ultima` trae el orquestador en reposo dentro de la ventana de 24 h
       <!-- test: npx vitest run tests/ultima-corrida.test.ts -->
-- [ ] C5 R-ULT-005: sin sesión en la ventana de 24 h, `ultima.sesiones` queda vacío
+- [x] C5 R-ULT-005: sin sesión en la ventana de 24 h, `ultima.sesiones` queda vacío
       <!-- test: npx vitest run tests/ultima-corrida.test.ts -->
-- [ ] C6 R-ULT-005: sin jornada cerrada, la respuesta es `{ features: [] }` sin `ultima`
+- [x] C6 R-ULT-005: sin jornada cerrada, la respuesta es `{ features: [] }` sin `ultima`
       <!-- test: npx vitest run tests/ultima-corrida.test.ts -->
-- [ ] C7 R-ULT-003: con `ultima`, la vista pinta el rótulo «Última corrida · terminada hace X» en lugar de «No hay features en curso»
+- [x] C7 R-ULT-003: con `ultima`, la vista pinta el rótulo «Última corrida · terminada hace X» en lugar de «No hay features en curso»
       <!-- test: npx vitest run tests/vista-ultima-corrida.test.ts -->
-- [ ] C8 R-ULT-004: en ese modo la vista no encola viajes del mensajero
+- [x] C8 R-ULT-004: en ese modo la vista no encola viajes del mensajero
       <!-- test: npx vitest run tests/vista-ultima-corrida.test.ts -->
-- [ ] C9 R-ULT-003: la última corrida usa el mismo mapa de la corrida en tres columnas en escritorio
+- [x] C9 R-ULT-003: la última corrida usa el mismo mapa de la corrida en tres columnas en escritorio
       <!-- test: npx vitest run tests/vista-ultima-corrida.test.ts -->
-- [ ] C10 Compatibilidad: `/api/corrida/agentes` mantiene su comportamiento anterior
+- [x] C10 Compatibilidad: `/api/corrida/agentes` mantiene su comportamiento anterior
       <!-- test: npx vitest run tests/resumen-corrida.test.ts tests/vista-resumen-corrida.test.ts tests/mapa-flujo-corrida.test.ts tests/mapa-corrida-v2.test.ts tests/agentes-obsoletos.test.ts tests/vista-corrida-jornada-vigente.test.ts -->
 - [ ] C11 En el navegador, la última corrida se ve a 375 px de ancho sin desbordar
       <!-- verify: manual -->
@@ -104,11 +104,22 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/server/src/resumen-corrida.ts`: `UltimaCorrida` y `ultima?` en `ResumenDeCorrida`; el cuerpo del `slugs.map` pasó a `construirGrupo` sin cambiar resultados; `ultimaCorrida` corre solo si no queda nada en curso, elige la jornada con `closedAt` más reciente, resuelve su feature (si `featureDeLaJornada` lanza, grupo suelto con `feature: null`) y atribuye el orquestador solo si esa jornada es la vigente (la ventana de 24 h ya la aplica la lectura de sesiones).
+- `packages/server/web/index.html`: con `features` vacío y `resumen.ultima`, la vista pinta el rótulo «Última corrida · terminada hace X» y la tarjeta con `mapaDeFlujo(f, { ultima: true })`: sin `registrarViajesDelMapa` (sin cola ni mensajeros) y sin el botón «Pausar animación». Estilo `.res-ultima` con variables del tema.
+- Pruebas: `tests/ultima-corrida.test.ts` (C1 a C6) y `tests/vista-ultima-corrida.test.ts` (C7 a C9), vistas en rojo antes de implementar.
+- Hallazgo: una jornada cerrada que es la vigente y de una feature sigue «en curso» (regla existente «la vigente se queda siempre»), así que `ultima` aparece cuando la vigente es de tickets sueltos o de varias features; no se tocó esa regla (fuera del plan).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repo (el worktree o `/Users/juanandrade/Desktop/ValmenHarness`). Requisitos: Node 24 y `npm install` hecho.
+
+1. `npx vitest run tests/ultima-corrida.test.ts` — esperado: 6 pruebas en verde (C1 a C6).
+2. `npx vitest run tests/vista-ultima-corrida.test.ts` — esperado: 5 pruebas en verde (C7 a C9).
+3. `npx vitest run tests/resumen-corrida.test.ts tests/vista-resumen-corrida.test.ts tests/mapa-flujo-corrida.test.ts tests/mapa-corrida-v2.test.ts tests/agentes-obsoletos.test.ts tests/vista-corrida-jornada-vigente.test.ts` — esperado: 101 pruebas en verde (C10).
+
+Verificación manual en el navegador (C11 y C12): `valmen serve` sobre este registro y abrir `#/resumen` cuando no haya nada en curso (última jornada cerrada JOR-20261129-5, de tickets sueltos o de varias features, para que no sea la «vigente en curso»).
+- Escritorio (>= 1100 px): rótulo «Última corrida · terminada hace X», mapa en tres columnas, sin mensajero ni botón «Pausar animación», sin animación de viaje.
+- 375 px (`resize_window` mobile): una columna, sin desbordar en horizontal, rótulo legible.
 
 ## QA
 
@@ -119,7 +130,16 @@ Pendiente de ejecución.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -201,6 +221,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:51:53.409Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:51:54.683Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:52:21.576Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
