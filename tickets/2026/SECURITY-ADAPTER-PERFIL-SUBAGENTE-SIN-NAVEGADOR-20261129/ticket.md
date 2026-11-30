@@ -4,7 +4,7 @@ id: SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129
 title: Perfil de subagente sin navegador, computer-use ni herramientas ccd
 type: SECURITY
 module: ADAPTER
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -502,6 +502,33 @@ Sin publicar todavía.
     "action": "plan-amended",
     "actor": "cli",
     "details": "{\"id\":\"E-001\",\"motivo\":\"Suite completa en rojo por pruebas existentes que el pedido cambia a propósito; el PO lo decidió por AskUserQuestion: «Devolver y corregir (Recomendado)»\",\"fecha\":\"2026-11-30\",\"planHashAnterior\":\"sha256:262de11ade270b5e6ffe207bcbbd61cd81882dfb9648cdaff91a23c7739d4878\",\"planHash\":\"sha256:1c8c86dada1e96ca29b4ef10504a2cf33a7b417564383c5de2c703a8e98bfbab\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:05:18.696Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-plan-3, canal cli, decidida 2026-11-30T16:05:18.690Z): PO por AskUserQuestion el 2026-11-30: «Devolver y corregir (Recomendado)», con la enmienda del plan del SECURITY aprobada por esa misma frase. criterio_07=0.895 y criterio_10=0.895 en banda (nada bajo 0,5): son criterios ya verificados en la entrega; la enmienda solo declara las pruebas adapters y config-view que cuentan el archivo proyectado."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:05:19.274Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Devolver y corregir (Recomendado)\",\"planHash\":\"sha256:1c8c86dada1e96ca29b4ef10504a2cf33a7b417564383c5de2c703a8e98bfbab\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:06:00.306Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

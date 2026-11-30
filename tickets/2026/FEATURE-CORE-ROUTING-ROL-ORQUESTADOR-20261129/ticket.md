@@ -4,7 +4,7 @@ id: FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129
 title: Routing con orquestador en Sonnet 5.5 y Opus 5.5 solo para SYNC, SECURITY y cierre
 type: FEATURE
 module: CORE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -58,7 +58,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: política por defecto del PO (APPROVE → `valmen approve-by-authorization --stage plan`; REVIEW dentro de la delegación → `valmen delegation advance`). Sin SECURITY, migración ni despliegue.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan). Plan original aprobado por la política (plan-1, plan-2); la enmienda por la suite en rojo dio REVIEW (plan-3) y el PO la aprobó el 2026-11-30 con AskUserQuestion: «Apruebo el plan (Recomendado)».
 - Pasos ordenados:
   1. Escribir `tests/routing-rol-orquestador.test.ts` con una prueba en rojo por C1–C9 y una de regresión por C10–C11, y ver el rojo; C12 ya existe en `tests/routing-por-tipo.test.ts`. (C1–C12)
   2. En `packages/adapter/src/routing.ts`: añadir `porTipo?: Readonly<Partial<Record<TicketType, Readonly<Record<string, RoleRoute>>>>>` a `PerfilDeModelos` (línea 466) y, en `resolveRouting` (línea 1050), consultar `perfil.perfil.porTipo?.[tipo]` entre `dePlaywright` y `delPerfil`, con `source: "perfil"` y `excepcionDeTipo` puesto. (C3, C4, C8, C9)
@@ -525,6 +525,33 @@ Sin publicar todavía.
     "action": "plan-amended",
     "actor": "cli",
     "details": "{\"id\":\"E-002\",\"motivo\":\"Suite completa en rojo por pruebas existentes que el pedido cambia a propósito (decisión del agente)\",\"fecha\":\"2026-11-30\",\"planHashAnterior\":\"sha256:d37ae41709bf217fdc36a8dc817a73c0b805a2649cf692a0ed3efa5de93e53ca\",\"planHash\":\"sha256:dd87b4ff26e6590dda11510e2ad269b6e6977a5df85610d41d9cfea5b4a2d572\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:06:59.241Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261130-FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129-plan-3, canal cli, decidida 2026-11-30T16:06:59.235Z): PO por AskUserQuestion el 2026-11-30: «Apruebo el plan (Recomendado)». La pregunta le mostró criterio_09=0.73, criterio_10=0.57, criterio_11=0.48 y criterio_12=0.64 con otro evaluador; la corrida anterior del mismo plan dio APPROVE y la suite completa está en verde (6718 pruebas); la enmienda solo declara pruebas existentes que cambian por R-ROL-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:07:39.346Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:dd87b4ff26e6590dda11510e2ad269b6e6977a5df85610d41d9cfea5b4a2d572\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:07:41.118Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

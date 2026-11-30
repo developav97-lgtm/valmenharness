@@ -4,7 +4,7 @@ id: FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129
 title: valmen sync genera un AGENTS corto para subagentes
 type: FEATURE
 module: ADAPTER
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -483,6 +483,24 @@ Sin publicar todavía.
     "action": "plan-amended",
     "actor": "cli",
     "details": "{\"id\":\"E-001\",\"motivo\":\"Suite completa en rojo por una prueba existente que el pedido cambia a propósito (decisión del agente)\",\"fecha\":\"2026-11-30\",\"planHashAnterior\":\"sha256:92ffd4d4eff3db1e9c6079d2166a511f1ab91b801cebbb0ddc84ec573da3700c\",\"planHash\":\"sha256:237832bc684e11093f61fb4c3b707a7aeb1b412aacb728a4b8d284dea0a1697d\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:06:58.218Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo la enmienda (Recomendado)\",\"planHash\":\"sha256:237832bc684e11093f61fb4c3b707a7aeb1b412aacb728a4b8d284dea0a1697d\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:07:01.684Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
