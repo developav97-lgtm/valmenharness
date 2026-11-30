@@ -2942,6 +2942,41 @@
       .mapa-registro .mapa-quien {
         color: var(--modelo);
       }
+      .mapa-personaje,
+      .mapa-mini {
+        flex: none;
+        image-rendering: pixelated;
+      }
+      .mapa-personaje {
+        width: 48px;
+        height: 60px;
+      }
+      .mapa-mini {
+        width: 27px;
+        height: 39px;
+      }
+      .mapa-orq-fila {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        min-width: 0;
+      }
+      .mapa-orq-texto {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      .mapa-sub-fila {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        min-width: 0;
+      }
+      .mapa-sub-fila .mapa-titulo {
+        flex: 1 1 auto;
+      }
       .mapa-mensajero {
         position: absolute;
         left: 0;
@@ -12067,6 +12102,9 @@
         lienzo: null,
         paso: 0,
         enganchado: false,
+        cuadroP: 0,
+        pasoP: 0,
+        cargandoSprites: false,
       };
 
       const sinDato = (valor) => (valor === null || valor === undefined || valor === "" ? "sin dato" : String(valor));
@@ -12082,6 +12120,11 @@
       }
 
       /** Lo que hay que comparar entre dos resúmenes: el estado de cada subagente y las entregas. */
+      /** La clave del mapa de un grupo: la feature o, en los tickets sueltos, su jornada. */
+      function claveDeMapa(f) {
+        return f.feature ?? `jornada:${f.jornada ?? "sueltos"}`;
+      }
+
       function fotoDeMapa(f) {
         const agentes = new Map();
         for (const s of Array.isArray(f.sesiones) ? f.sesiones : [])
@@ -12113,6 +12156,81 @@
         } catch {
           return undefined;
         }
+      }
+
+      /** Un lienzo de personaje para el mapa; el estado y el modo quedan en su dataset. */
+      function lienzoDePersonaje(clase, ancho, alto, estado, carril, principal) {
+        const lienzo = el("canvas", undefined, clase);
+        lienzo.setAttribute("aria-hidden", "true");
+        if (typeof document.createElement === "function") {
+          lienzo.width = ancho;
+          lienzo.height = alto;
+        }
+        lienzo.dataset.estado = estado || "esperando";
+        lienzo.dataset.animacion = modoDeAnimacion();
+        return { lienzo, carril, principal, pies: alto - 4, cx: ancho / 2 };
+      }
+
+      function conCanvas(p) {
+        return typeof p.lienzo.getContext === "function";
+      }
+
+      function dibujarUnPersonaje(p, animar) {
+        const a = animacionDeMapa;
+        if (a.sprites === null || !conCanvas(p)) return;
+        const ctx = p.lienzo.getContext("2d");
+        if (!ctx) return;
+        ctx.clearRect(0, 0, p.lienzo.width, p.lienzo.height);
+        const rebota = animar && p.lienzo.dataset.estado === "trabajando";
+        a.sprites.dibujarPersonaje(ctx, { carril: p.carril, moviendo: false, paso: rebota ? a.pasoP + p.carril : 0, principal: p.principal }, p.cx, p.pies);
+      }
+
+      function hayPersonajesConCanvas() {
+        for (const vivo of animacionDeMapa.mapas.values()) if ((vivo.personajes ?? []).some(conCanvas)) return true;
+        return false;
+      }
+
+      function pintarPersonajes(marca) {
+        const a = animacionDeMapa;
+        a.cuadroP = 0;
+        const animar = modoDeAnimacion() === "activa";
+        if (animar) a.pasoP = (Number(marca) || 0) / 500;
+        let trabajando = false;
+        for (const vivo of a.mapas.values())
+          for (const p of vivo.personajes ?? []) {
+            dibujarUnPersonaje(p, animar);
+            if (p.lienzo.dataset.estado === "trabajando") trabajando = true;
+          }
+        if (animar && trabajando && document.visibilityState === "visible" && typeof requestAnimationFrame === "function")
+          a.cuadroP = requestAnimationFrame(pintarPersonajes);
+      }
+
+      /** Dibuja los personajes una vez y, si se puede animar, deja el rebote en marcha. Sin canvas no hace nada. */
+      function arrancarPersonajes() {
+        const a = animacionDeMapa;
+        if (!hayPersonajesConCanvas()) return;
+        if (a.sprites === null) {
+          if (!a.cargandoSprites) {
+            a.cargandoSprites = true;
+            void import("/agentes/mundos/sprites.js")
+              .then((modulo) => {
+                a.sprites = modulo;
+                arrancarPersonajes();
+              })
+              .catch(() => {});
+          }
+          return;
+        }
+        if (a.cuadroP && typeof cancelAnimationFrame === "function") cancelAnimationFrame(a.cuadroP);
+        a.cuadroP = 0;
+        pintarPersonajes(0);
+      }
+
+      function sincronizarPersonajes() {
+        const modo = modoDeAnimacion();
+        for (const vivo of animacionDeMapa.mapas.values())
+          for (const p of vivo.personajes ?? []) p.lienzo.dataset.animacion = modo;
+        arrancarPersonajes();
       }
 
       function dibujarMensajero(viaje) {
@@ -12241,18 +12359,25 @@
         if (a.enganchado || typeof document.addEventListener !== "function") return;
         a.enganchado = true;
         document.addEventListener("visibilitychange", () => {
-          if (document.visibilityState === "visible") arrancarMensajero();
-          else pararMensajero();
+          if (document.visibilityState === "visible") {
+            arrancarMensajero();
+            arrancarPersonajes();
+          } else {
+            pararMensajero();
+            if (a.cuadroP && typeof cancelAnimationFrame === "function") cancelAnimationFrame(a.cuadroP);
+            a.cuadroP = 0;
+          }
         });
       }
 
       /** Registra los viajes que explica el resumen y deja al mensajero listo para salir. */
-      function registrarViajesDelMapa(f, mapa) {
+      function registrarViajesDelMapa(f, mapa, personajes = []) {
         const a = animacionDeMapa;
         const foto = fotoDeMapa(f);
-        const viajes = viajesDeMapa(a.fotos.get(f.feature), foto).map((v) => ({ ...v, feature: f.feature }));
-        a.fotos.set(f.feature, foto);
-        a.mapas.set(f.feature, { mapa, nodo: null, carta: null });
+        const clave = claveDeMapa(f);
+        const viajes = viajesDeMapa(a.fotos.get(clave), foto).map((v) => ({ ...v, feature: clave }));
+        a.fotos.set(clave, foto);
+        a.mapas.set(clave, { mapa, nodo: null, carta: null, personajes });
         if (modoDeAnimacion() === "activa") {
           a.cola.push(...viajes);
           a.cola.splice(0, Math.max(0, a.cola.length - MAXIMO_DE_COLA_DEL_MENSAJERO));
@@ -12261,11 +12386,13 @@
         sincronizarMensajeros();
         engancharVisibilidadDelMapa();
         arrancarMensajero();
+        arrancarPersonajes();
       }
 
       function alternarPausaDelMapa(boton) {
         const a = animacionDeMapa;
         a.pausada = !a.pausada;
+        sincronizarPersonajes();
         if (a.pausada) {
           a.cola = [];
           a.actual = null;
@@ -12313,7 +12440,7 @@
         return seccion;
       }
 
-      function tarjetaDeSubagente(s) {
+      function tarjetaDeSubagente(s, personajes = [], carril = 1) {
         const modelo = `${s.modelo ?? "modelo sin declarar"}${s.esfuerzo ? ` · ${s.esfuerzo}` : ""}`;
         const nodo = el("div", undefined, "mapa-nodo mapa-sub res-sesion");
         nodo.dataset.agente = s.agente;
@@ -12321,7 +12448,11 @@
         const titulo = el("div", undefined, "mapa-titulo");
         titulo.append(el("span", sinDato(s.tipo), "mapa-tipo"), el("span", s.agente, "mapa-agente"));
         titulo.append(el("span", modelo, "res-modelo"), el("span", s.estado, "res-estado"));
-        nodo.append(titulo);
+        const fila = el("div", undefined, "mapa-sub-fila");
+        const pMini = lienzoDePersonaje("mapa-mini", 36, 52, s.estado, carril, false);
+        personajes.push(pMini);
+        fila.append(pMini.lienzo, titulo);
+        nodo.append(fila);
         if (s.ticket) nodo.append(el("div", s.ticket, "mapa-dato"));
         nodo.append(el("div", sinDato(s.descripcion), "mapa-tarea"));
         const avance = s.avance === null || s.avance === undefined ? null : Math.max(0, Math.min(100, Math.round(Number(s.avance))));
@@ -12361,13 +12492,14 @@
       /** El mapa del flujo de una feature: orquestador, herramientas, catálogo, subagentes, retorno y registro. */
       function mapaDeFlujo(f) {
         const mapa = el("div", undefined, "mapa");
-        mapa.dataset.feature = f.feature;
+        mapa.dataset.feature = claveDeMapa(f);
+        const personajes = [];
         const sesiones = Array.isArray(f.sesiones) ? f.sesiones : [];
         const subagentes = sesiones.filter((x) => !x.principal);
         mapa.append(encabezadoDelMapa(f, subagentes.length));
         if (sesiones.length === 0) {
           mapa.append(el("div", "Sin sesiones vivas", "res-consumo"), registroDelMapa(f));
-          registrarViajesDelMapa(f, mapa);
+          registrarViajesDelMapa(f, mapa, personajes);
           return mapa;
         }
         const orq = sesiones.find((s) => s.principal);
@@ -12379,7 +12511,13 @@
         if (orq && orq.estado) tituloOrq.append(el("span", orq.estado, "res-estado"));
         const ahora = el("p", "ahora: ", "mapa-dato mapa-ahora");
         ahora.append(el("b", sinDato(orq?.ultimaHerramienta ? nombreCortoDeHerramienta(orq.ultimaHerramienta) : null)));
-        nodoOrq.append(tituloOrq, el("p", ROL_DEL_ORQUESTADOR, "mapa-dato"), ahora);
+        const textoOrq = el("div", undefined, "mapa-orq-texto");
+        textoOrq.append(tituloOrq, el("p", ROL_DEL_ORQUESTADOR, "mapa-dato"), ahora);
+        const filaOrq = el("div", undefined, "mapa-orq-fila");
+        const pOrq = lienzoDePersonaje("mapa-personaje", 48, 60, orq?.estado, 0, true);
+        personajes.push(pOrq);
+        filaOrq.append(pOrq.lienzo, textoOrq);
+        nodoOrq.append(filaOrq);
         mapa.append(nodoOrq, el("div", undefined, "mapa-conector"));
 
         const herr = el("section", undefined, "mapa-seccion mapa-herr");
@@ -12388,21 +12526,25 @@
         mapa.append(herr, catalogoDelMapa(f), el("div", undefined, "mapa-conector"));
 
         const subs = el("div", undefined, "mapa-subs");
-        for (const s of subagentes) subs.append(tarjetaDeSubagente(s));
+        subagentes.forEach((s, i) => subs.append(tarjetaDeSubagente(s, personajes, i + 1)));
         mapa.append(subs);
         const entregas = Number(f.entregas) || 0;
         const retorno = el("div", `${entregas} ${entregas === 1 ? "entrega" : "entregas"} de vuelta al orquestador`, "mapa-retorno");
         retorno.setAttribute("aria-label", `${entregas} entregas de vuelta al orquestador`);
         mapa.append(retorno, registroDelMapa(f));
-        registrarViajesDelMapa(f, mapa);
+        registrarViajesDelMapa(f, mapa, personajes);
         return mapa;
       }
 
       function tarjetaDeResumen(f) {
         const tarjeta = el("div", undefined, "res-tarjeta");
-        const nombre = el("a", f.feature, "res-nombre");
-        nombre.href = `#/feature/${f.feature}`;
-        tarjeta.append(nombre);
+        if (f.feature === null) {
+          tarjeta.append(el("span", `Jornada ${f.jornada ?? "sin nombre"}`, "res-nombre"));
+        } else {
+          const nombre = el("a", f.feature, "res-nombre");
+          nombre.href = `#/feature/${f.feature}`;
+          tarjeta.append(nombre);
+        }
 
         const contadores = el("div", undefined, "res-contadores");
         for (const [valor, rotulo] of [
@@ -12429,7 +12571,7 @@
 
         tarjeta.append(mapaDeFlujo(f));
 
-        const fmt = (n) => Number(n).toLocaleString("es-CO");
+        const fmt = (n) => Math.round(Number(n)).toLocaleString("es-CO");
         const restante = f.consumo.restante.tokensSubagentes;
         tarjeta.append(
           el(
@@ -12481,6 +12623,7 @@
           programarRefrescoDeResumen();
           return;
         }
+        animacionDeMapa.mapas.clear();
         const tarjetas = el("div", undefined, "res-tarjetas");
         for (const f of features) tarjetas.append(tarjetaDeResumen(f));
         cont.append(tarjetas);

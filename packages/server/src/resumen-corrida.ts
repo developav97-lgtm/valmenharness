@@ -27,10 +27,12 @@ import {
   delegationFinish,
   delegationsDir,
   featureDeLaJornada,
+  featurePorTicket,
   findTicket,
   planDeTramosDeFeature,
   readDecomposition,
   readDelegation,
+  readJourneys,
   topeDeLaOla,
 } from "@valmen/engine";
 
@@ -46,7 +48,8 @@ export interface OpcionesDelResumen {
 }
 
 export interface FeatureEnCurso {
-  readonly feature: string;
+  /** El slug de la feature; null en el grupo de los tickets sueltos de la jornada vigente. */
+  readonly feature: string | null;
   readonly jornada: string | null;
   readonly delegacion: string | null;
   readonly tramo: { readonly actual: number; readonly total: number };
@@ -140,6 +143,9 @@ export function avanceDeTicket(estado: string | null): number | null {
 
 const MAXIMO_DEL_REGISTRO = 12;
 
+/** El grupo de tickets sueltos no tiene plan de tramos: no es un aviso. */
+class SinPlanDeTramos extends Error {}
+
 /** Los nombres de los agentes `*.md` de una carpeta, ordenados; vacío si no existe. */
 function agentesDeCarpeta(carpeta: string): string[] {
   try {
@@ -204,8 +210,20 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
     featureDeVigente = null;
   }
 
-  const slugs = featuresDeDelegaciones(root);
+  const slugs: (string | null)[] = featuresDeDelegaciones(root);
   if (featureDeVigente !== null && !slugs.includes(featureDeVigente)) slugs.push(featureDeVigente);
+  // Los tickets de la jornada vigente que ninguna feature tiene en su grafo: un grupo propio.
+  let sueltos: string[] = [];
+  if (vigente !== null) {
+    try {
+      const deFeature = featurePorTicket(root);
+      const jornada = readJourneys(project).find((j) => j.journeyId === vigente);
+      sueltos = (jornada?.tickets ?? []).map((t) => t.ticketId).filter((id) => !deFeature.has(id));
+    } catch {
+      sueltos = [];
+    }
+  }
+  if (sueltos.length > 0) slugs.push(null);
   if (slugs.length === 0) return { features: [] };
 
   const todos = leerAgentesConHerramientas(root, {
@@ -221,12 +239,12 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
   const features = slugs.map((slug): FeatureEnCurso => {
     const base = {
       feature: slug,
-      jornada: slug === featureDeVigente ? vigente : null,
-      delegacion: delegacionAbierta(root, slug)?.id ?? null,
+      jornada: slug === null || slug === featureDeVigente ? vigente : null,
+      delegacion: slug === null ? null : (delegacionAbierta(root, slug)?.id ?? null),
     };
     let ids: string[];
     try {
-      ids = readDecomposition(paths, slug).tickets.map((t) => t.id);
+      ids = slug === null ? sueltos : readDecomposition(paths, slug).tickets.map((t) => t.id);
     } catch (error) {
       return {
         ...base,
@@ -284,6 +302,7 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
     let restante = { tokensSubagentes: 0, costeUsd: 0 as number | null };
     let aviso: string | null = null;
     try {
+      if (slug === null) throw new SinPlanDeTramos();
       const plan = planDeTramosDeFeature(project, slug, {
         concurrencia,
         incluirCerrados: true,
@@ -301,7 +320,7 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
         };
       }
     } catch (error) {
-      aviso = `El plan de tramos no se puede calcular: ${mensaje(error)}`;
+      if (!(error instanceof SinPlanDeTramos)) aviso = `El plan de tramos no se puede calcular: ${mensaje(error)}`;
     }
 
     // El consumo medido del orquestador en el tramo actual de la jornada de la feature.
@@ -398,7 +417,7 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
   // jornada vigente se queda siempre.
   const enCurso = features.filter(
     (f) =>
-      f.feature === featureDeVigente ||
+      (f.feature !== null && f.feature === featureDeVigente) ||
       f.aviso !== null ||
       f.tickets.pendientes + f.tickets.enCurso + f.tickets.awaitingUserTests > 0 ||
       f.sesiones.length > 0 ||

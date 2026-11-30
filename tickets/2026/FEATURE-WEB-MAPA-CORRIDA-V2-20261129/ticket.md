@@ -4,7 +4,7 @@ id: FEATURE-WEB-MAPA-CORRIDA-V2-20261129
 title: Mapa animado de la corrida v2 con orquestador, catálogo de agentes, agentes en ejecución y registro
 type: FEATURE
 module: WEB
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -122,7 +122,7 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "El personaje pixel solo se ve mientras viaja una tarea",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "normal",
     "actual": "Con datos reales y sin cambios de estado, data-mensajero=quieto y no hay canvas: el mapa no muestra ningún personaje",
     "expected": "El orquestador y cada subagente en ejecución muestran siempre su personaje (en reposo o trabajando, con rebote leve) y el mensajero sale en cada cambio real de estado; con prefers-reduced-motion, personajes quietos",
@@ -140,7 +140,7 @@ Ninguno.
   {
     "id": "POINT-002",
     "title": "Los tickets sueltos de la jornada vigente no salen en el mapa",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "normal",
     "actual": "Con una jornada vigente de tickets sin feature (JOR-20261129-5), GET /api/corrida/resumen da features vacías y la vista dice «No hay features en curso»",
     "expected": "La jornada vigente con tickets sueltos sale como un grupo propio en el resumen y en el mapa, con su orquestador, sus subagentes y sus contadores",
@@ -159,7 +159,7 @@ Ninguno.
   {
     "id": "POINT-003",
     "title": "El consumo restante muestra decimales de tokens",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "low",
     "actual": "El pie dice «restan ~12.464.259,036 de subagentes»",
     "expected": "Los tokens se muestran redondeados a entero («restan ~12.464.259»)",
@@ -237,6 +237,14 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
 [
   {
     "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
     "date": "2026-11-29",
     "kind": "ux-review",
     "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
@@ -559,6 +567,105 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:29.722Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:47.118Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:47.852Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:48.505Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:49.202Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-038",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:49.886Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-039",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:50.560Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-040",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:51.227Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-041",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:51.910Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-042",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:52.582Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-043",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:11:59.412Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

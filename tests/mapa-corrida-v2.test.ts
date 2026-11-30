@@ -549,3 +549,139 @@ describe("vista: el mapa v2", () => {
     expect(reglas.join("\n")).toMatch(/var\(--/);
   });
 });
+
+describe("corrección: personajes siempre visibles (POINT-001)", () => {
+  const lienzos = (n: Nodo | undefined, clase: string) =>
+    buscar(n, (x) => x.tagName === "CANVAS" && conClase(x, clase));
+
+  it("P1: el orquestador tiene siempre su personaje en su caja, sin viaje en curso", async () => {
+    const { contenido } = await abrir(FEATURE);
+    const orq = buscar(contenido, (n) => conClase(n, "mapa-orquestador"))[0];
+    const p = lienzos(orq, "mapa-personaje");
+    expect(p).toHaveLength(1);
+    expect(p[0]?.dataset?.["estado"]).toBe("trabajando");
+    expect(p[0]?.dataset?.["animacion"]).toBe("activa");
+  });
+
+  it("P2: cada subagente en ejecución tiene su mini personaje en su tarjeta", async () => {
+    const { contenido } = await abrir({ ...FEATURE, sesiones: [ORQ, SUB("a1"), SUB("b2", { estado: "esperando" })] });
+    const subs = buscar(contenido, (n) => conClase(n, "mapa-sub"));
+    expect(subs).toHaveLength(2);
+    const minis = subs.map((s) => lienzos(s, "mapa-mini"));
+    expect(minis.map((m) => m.length)).toEqual([1, 1]);
+    expect(minis.map((m) => m[0]?.dataset?.["estado"])).toEqual(["trabajando", "esperando"]);
+  });
+
+  it("P3: con prefers-reduced-motion los personajes se ven, quietos", async () => {
+    const g = globalThis as unknown as { matchMedia?: unknown };
+    g.matchMedia = (q: string) => ({ matches: q.includes("reduce"), addEventListener() {}, removeEventListener() {} });
+    try {
+      const { contenido } = await abrir(FEATURE);
+      expect(lienzos(contenido, "mapa-personaje")).toHaveLength(1);
+      expect(lienzos(contenido, "mapa-mini")).toHaveLength(1);
+      expect(lienzos(contenido, "mapa-personaje")[0]?.dataset?.["animacion"]).toBe("reducida");
+      expect(lienzos(contenido, "mapa-mini")[0]?.dataset?.["animacion"]).toBe("reducida");
+    } finally {
+      delete g.matchMedia;
+    }
+  });
+
+  it("P4: «Pausar animación» congela los personajes sin quitarlos", async () => {
+    const { contenido, repintar } = await abrir(FEATURE);
+    const boton = buscar(contenido, (n) => conClase(n, "mapa-pausa"))[0] as Nodo;
+    await disparar(boton, "click");
+    await repintar();
+    expect(lienzos(contenido, "mapa-personaje")).toHaveLength(1);
+    expect(lienzos(contenido, "mapa-personaje")[0]?.dataset?.["animacion"]).toBe("pausada");
+    expect(lienzos(contenido, "mapa-mini")[0]?.dataset?.["animacion"]).toBe("pausada");
+  });
+
+  it("P5: los personajes usan el módulo de sprites y no fallan sin soporte de canvas", () => {
+    const js = fuente.slice(fuente.indexOf("// ── Mapa de la corrida v2"), fuente.indexOf("function tarjetaDeResumen("));
+    expect(js).toContain("dibujarPersonaje");
+    expect(js).toMatch(/typeof [\w.]+\.getContext !== "function"/);
+  });
+});
+
+describe("corrección: tickets sueltos de la jornada vigente (POINT-002)", () => {
+  const JOR_SUELTA = "JOR-20261129-5";
+  const SUELTO = "BUGFIX-WEB-SUELTO-20261129";
+
+  function montarSuelto(estado: string): void {
+    ticketEn(entorno.root, SUELTO, estado, { type: "BUGFIX" });
+    createJourney(entorno.project(), {
+      revisionId: "rev-1",
+      journeyId: JOR_SUELTA,
+      occurredAt: iso(0),
+      tickets: [enJornada(SUELTO, 1)],
+    });
+  }
+
+  it("S1: un ticket sin feature de la jornada vigente sale como grupo propio con sus contadores, sesiones y registro", async () => {
+    montarSuelto("in_progress");
+    sesion([subagente(SUELTO, ["Edit"])], [{ description: "Arreglar el suelto" }]);
+    const r = (await pedir("/api/corrida/resumen")).body as {
+      features: (Omit<Resumen["features"][number], "sesiones"> & {
+        feature: string | null;
+        jornada: string | null;
+        delegacion: string | null;
+        sesiones: Sesion[];
+      })[];
+    };
+    expect(r.features).toHaveLength(1);
+    const g = r.features[0];
+    expect(g?.feature).toBeNull();
+    expect(g?.jornada).toBe(JOR_SUELTA);
+    expect(g?.delegacion).toBeNull();
+    expect(g?.tickets).toEqual({ pendientes: 0, enCurso: 1, awaitingUserTests: 0, cerrados: 0 });
+    expect(g?.sesiones.filter((s) => s.principal)).toHaveLength(1);
+    expect(g?.sesiones.filter((s) => !s.principal).map((s) => s.ticket)).toEqual([SUELTO]);
+    expect(Array.isArray(g?.catalogo)).toBe(true);
+    expect(Array.isArray(g?.registro)).toBe(true);
+  });
+
+  it("S2: con la jornada de una feature y un ticket suelto salen los dos grupos", async () => {
+    const ids = montar(1);
+    ticketEn(entorno.root, SUELTO, "approved", { type: "BUGFIX" });
+    createJourney(entorno.project(), {
+      revisionId: "rev-2",
+      journeyId: "JOR-20261129-6",
+      occurredAt: iso(10),
+      tickets: [enJornada(ids[0] as string, 1), enJornada(SUELTO, 2)],
+    });
+    const r = (await pedir("/api/corrida/resumen")).body as { features: { feature: string | null; tickets: Record<string, number> }[] };
+    expect(r.features.map((f) => f.feature)).toEqual([SLUG, null]);
+    expect(r.features[1]?.tickets["pendientes"]).toBe(1);
+  });
+
+  it("S3: el filtro que quita lo terminado también quita el grupo suelto cerrado y sin sesiones", async () => {
+    montarSuelto("closed");
+    const r = (await pedir("/api/corrida/resumen")).body as { features: unknown[] };
+    expect(r.features).toEqual([]);
+  });
+
+  it("S4: la vista rotula el grupo «Jornada <JOR>» sin enlazar a una feature", async () => {
+    const { contenido, mapa } = await abrir({ ...FEATURE, feature: null, jornada: "JOR-20261129-5", delegacion: null });
+    expect(textoDe(contenido)).toContain("Jornada JOR-20261129-5");
+    const enlaces = buscar(contenido, (n) => String(n.href ?? "").includes("/feature/"));
+    expect(enlaces).toHaveLength(0);
+    expect(mapa()).toBeDefined();
+    expect(buscar(contenido, (n) => conClase(n, "mapa-orquestador"))).toHaveLength(1);
+  });
+});
+
+describe("corrección: tokens redondeados (POINT-003)", () => {
+  it("T1: el consumo restante sale como entero, sin decimales", async () => {
+    const { contenido } = await abrir({
+      ...FEATURE,
+      consumo: {
+        medido: { input: 1234.6, output: 2.2, cacheRead: 0, cacheWrite: 0, sesiones: 1 },
+        restante: { tokensSubagentes: 12464259.036, costeUsd: 0 },
+      },
+    });
+    const texto = textoDe(buscar(contenido, (n) => conClase(n, "res-consumo"))[0]);
+    expect(texto).toContain("restan ~12.464.259 ");
+    expect(texto).not.toMatch(/\d,\d/);
+    expect(texto).toContain("entrada 1.235");
+  });
+});
