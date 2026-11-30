@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129
 title: Brief con prefijo estable cacheable y skill que espera notificaciones
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -71,7 +71,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (toca código del motor y una skill, y su veredicto cierra `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisiones del agente: D-001 el separador es una constante exportada de texto fijo; D-002 el prefijo no depende de la fase (contrato y prohibiciones son iguales en las cuatro), con lo que cumple «misma fase y mismo proyecto» y algo más.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261130-001 del 2026-11-30 («Sí, delego (Recomendado)»); compuerta `plan` decidida y registrada en su recibo.
 - Alcance y exclusiones:
   - R-CACHE-001: reordenar `renderBriefDeSubagente` y quitar dos datos del ticket de lo común; sin cambiar el contenido de las reglas ni el modelo `BriefDeSubagente`.
   - R-CACHE-002: una frase en `skills/corrida-orquestada/SKILL.md`.
@@ -194,6 +194,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:26:15.850Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"delegacion\",\"quote\":\"Sí, delego (Recomendado)\",\"planHash\":\"sha256:5ead462a880b82bf03ff70e95b645448e2c38d5695fdf69863605c5a344c8769\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:26:16.200Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente delegacion), plan sha256:5ead462a880b82bf03ff70e95b645448e2c38d5695fdf69863605c5a344c8769."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:26:16.200Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:26:16.478Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
