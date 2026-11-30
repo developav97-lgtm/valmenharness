@@ -4,7 +4,7 @@ id: FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129
 title: Ratificación en lote por feature con motivo en valmen ratify
 type: FEATURE
 module: CLI
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -138,6 +138,14 @@ Pendiente de ejecución.
 []
 ```
 
+### Aprobaciones del agente
+
+- 2026-11-29 · compuerta plan · etapa plan · recibo GR-20261129-FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129-plan-1 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_02 (0,86), criterio_04 (0,83), criterio_07 (0,86), criterio_08 (0,9), criterio_10 (0,86), criterio_11 (0,86), corresponde_a_la_investigacion (0,75), compatibilidad_hacia_atras (0,86)
+  - autorización: POLITICA-POR-DEFECTO
+
 ## Retests
 
 ```json
@@ -217,6 +225,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:09:08.745Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:195aeaedb3df772b5b5f5e338e243d70ac8c3a63d091ec6b3442a5ec6be782e9\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129-plan-1\",\"receiptStateHash\":\"sha256:f5dbcd8e655456bc39ecc77c640a3f4e477ba61290d36dc12bdb80a87675c026\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:09:14.708Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:195aeaedb3df772b5b5f5e338e243d70ac8c3a63d091ec6b3442a5ec6be782e9."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:09:14.708Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
