@@ -250,6 +250,14 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
     "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
     "reference": null,
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-29",
+    "kind": "x-e2e",
+    "description": "Sobre main ce048f48, servido por Tailscale en 100.87.144.45:4175 (reiniciado con el mismo token): a 375x812 en oscuro, la jornada JOR-20261129-5 sale como grupo propio («Jornada JOR-20261129-5», POINT-002), el orquestador muestra su personaje pixel en canvas y «ahora: browser_batch» con datos reales (POINT-001), las herramientas suman 337 llamadas y el consumo sale sin decimales (POINT-003); scrollWidth 375. Un subagente de prueba sin ticket no aparece en ejecución porque el mapa atribuye los subagentes por ticket; el viaje del mensajero lo cubren las pruebas de tests/mapa-corrida-v2.test.ts. Verificación anterior: contraste mínimo de 4.73 en claro y 6.40 en oscuro, y pausa que funciona.",
+    "reference": "commit:ce048f4818e874eb5ec75dda54b84c8080dc8c75",
+    "point_id": null
   }
 ]
 ```
@@ -675,6 +683,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":322,\"borradas\":24,\"total\":346,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/src/resumen-corrida.ts\",\"packages/server/web/index.html\",\"tests/mapa-corrida-v2.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-045",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:14:12.250Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```
