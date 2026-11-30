@@ -4,7 +4,7 @@ id: SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129
 title: Perfil de subagente sin navegador, computer-use ni herramientas ccd
 type: SECURITY
 module: ADAPTER
-workflow_status: intake
+workflow_status: analyzed
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -13,7 +13,7 @@ migration_impact: false
 docker_impact: false
 risk_level: normal
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 related_ticket: null
 target_release: null
 released_in: null
@@ -41,52 +41,87 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: `valmen sync` proyecta, para el runtime `claude`, una definición de agente el archivo nuevo valmen-subagente.md de .claude/agents con una lista de herramientas **permitidas** (allowlist) que deja fuera el navegador, computer-use, las herramientas `ccd_*` y el resto de conectores; `valmen journey brief` nombra ese tipo para las fases de análisis, plan e implementación; una clave de `.valmen/config.yaml` lo desactiva. La verificación en el navegador (E2E y `agent-verification`) queda fuera del perfil: necesita el navegador.
+- Usuario o rol afectado: el orquestador de la corrida (lanza el subagente) y cada subagente de ticket; la persona que mantiene `config.yaml` de un proyecto adoptado (SaiOpenCloud y la plantilla).
+- Comportamiento actual: el brief solo da el alias de modelo (`Alias de subagente: opus`) y no un tipo; el orquestador lanza un subagente de tipo genérico (`general-purpose`, herramientas `*`) que hereda todas las herramientas de la sesión: navegador, control del escritorio, gestión de sesiones `ccd_*` (incluido cambiar el modo de permisos o borrar sesiones), correo y tareas programadas. Además, sus definiciones entran en el contexto fijo de cada subagente.
+- Comportamiento esperado: con el perfil activo, el brief nombra el tipo `valmen-subagente` y su definición en `.claude/agents/` solo permite las herramientas de archivo, shell, skills, búsqueda de herramientas diferidas y un subconjunto del MCP `valmen`; con el perfil desactivado, `sync` no lo proyecta y el brief no nombra tipo (vuelve el comportamiento actual).
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
+- Memoria consultada (`buscar_memoria` «perfil de subagente herramientas permitidas .claude/agents navegador computer-use ccd»): sin causa raíz previa; salen AP-005 (requisito nuevo sin síntoma: el gate de análisis no aplica igual) y FEATURE-ENGINE-ORQUESTACION-INTERACTIVA-20261007 (delegar cada fase con el modelo del perfil), que fija el alias por fase pero no el tipo de agente.
+- Causa comprobada (con `ruta:línea`): es un requisito nuevo (R-KCTX-002, `.valmen/features/orquestacion-costos/spec/k1-contexto/spec.md:17`), no un defecto. Lo comprobado en el código:
+  - El brief solo declara el modelo y el alias de la fase (`packages/engine/src/journey-brief.ts:246-253`, `Alias de subagente:` en `:251`) y el contexto base (`:178-182`, `:294-297`); ningún campo de `BriefDeSubagente` (`:75-112`) nombra un tipo de subagente.
+  - `sync` ya proyecta agentes a `.claude/agents/<id>.md` con `tools:` (`packages/adapter/src/agents.ts:242-259`), pero solo desde `.valmen/agents/<id>.md` (`agents.ts:134-150`), carpeta que este repositorio no tiene; la lista de archivos de la proyección (`packages/adapter/src/projection.ts:274-282`) no lleva ningún perfil del harness.
+  - `.claude/settings.json` solo declara `permissions.deny` de lectura de secretos y git destructivo; no limita herramientas MCP ni del cliente.
+  - La skill manda lanzar con el brief y su alias (`.valmen/skills/corrida-orquestada/SKILL.md:20-28`) sin tipo, así que el subagente es genérico y hereda todo.
+  - La verificación en el navegador la hace un subagente aparte con brief propio (`.valmen/skills/corrida-orquestada/referencias/subagentes-por-fase.md:20-34`): el perfil no puede aplicarse a esa fase ni al rol `agent-verification`.
 - Hipótesis pendientes:
+  - H1: en Claude Code, `tools:` de un agente es una allowlist y su ausencia hereda todo; los nombres MCP se escriben `mcp__<servidor>__<herramienta>` (servidor `valmen`, `packages/adapter/src/mcp.ts:56`). Se confirma en la implementación lanzando un subagente del tipo y pidiéndole que liste sus herramientas (criterio manual).
+  - H2: con la allowlist, `ToolSearch` solo carga herramientas diferidas permitidas, y hace falta en la lista para que el subagente cargue las del MCP `valmen`. Se confirma en la misma prueba manual.
+  - H3: el parámetro `model` del lanzamiento gana sobre la definición, así que un solo perfil sirve para las tres fases con su alias; por eso la definición no declara `model`. Se confirma en la misma prueba.
+  - H4 (fuera de alcance, para un ticket aparte si se confirma): `renderClaudeAgent` escribe `tools:` vacío cuando un agente de `.valmen/agents/` no declara herramientas (`agents.ts:251`); si el cliente lo lee como «sin lista», ese agente heredaría todas las herramientas.
 - Consumidores afectados:
-- Archivos y flujo investigados:
+  - `projectFiles` (`projection.ts:164-317`) y con él `valmen sync`, `sync --check` (`packages/cli/src/commands.ts:1085-1108`) y la regeneración desde Mission Control: un archivo generado más.
+  - `armarBriefDeSubagente` y `renderBrief` (`journey-brief.ts:121-194`, `:200-332`): una línea nueva en la parte propia del ticket; la parte común (prefijo estable de caché) no cambia.
+  - La skill `corrida-orquestada` (fuente en `.valmen/skills/`), que dirá lanzar con el tipo del brief.
+  - El catálogo de agentes de la vista de corrida (`packages/server/src/resumen-corrida.ts:357-366`) lee `.claude/agents/`: el perfil aparecerá allí con sus invocaciones, sin cambiar código.
+  - Proyectos adoptados (SaiOpenCloud): al correr `valmen sync` reciben el archivo; sin la clave, el perfil queda activo (`.valmen/features/orquestacion-costos/feature.md:69-70`).
+- Archivos y flujo investigados: `packages/adapter/src/agents.ts`, `projection.ts`, `subagent-agents.ts` (dependencia integrada, patrón de archivo proyectado puro), `verbosity.ts:22-36` y `config.ts:1391-1393` (patrón de clave de config con valor validado), `mcp.ts:56`, `packages/mcp/src/tools.ts` (catálogo de 58 herramientas MCP), `packages/engine/src/journey-brief.ts`, `.claude/settings.json`, `.valmen/config.yaml`, la skill `corrida-orquestada` y sus referencias. Flujo: `valmen sync` → `projectFiles` → escribe el archivo nuevo valmen-subagente.md de .claude/agents; `valmen journey brief --id` → `armarBriefDeSubagente` → `renderBrief` → «Tipo de subagente» → el orquestador lanza el Agent con ese tipo y el alias.
 - Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+  - Cubre: un subagente que lee contenido no confiable (texto de tickets, archivos del repositorio, salidas de comandos) ya no tiene a mano el control del navegador ni del escritorio, la gestión de sesiones `ccd_*` (cambiar modo de permisos, borrar o lanzar sesiones), el correo ni las tareas programadas, ni puede delegar en otro agente: baja la superficie de una inyección de instrucciones y el contexto fijo.
+  - No cubre (se dice en el plan): no es un sandbox. `Bash` sigue con red y disco bajo el modo de permisos que herede la sesión (la jornada autónoma usa `bypassPermissions`, `.valmen/config.yaml` bloque `execution`); `Write`/`Edit` no quedan acotados al worktree.
+  - Abre: el archivo vive en el repositorio y una persona o un agente podría ampliarlo; `sync --check` lo marca como editado a mano porque es generado. Con la clave en `off`, `sync` deja de escribirlo pero no borra uno ya proyectado (sync no borra archivos); el brief deja de nombrar el tipo, así que no se usa.
+  - Compatibilidad: si falta una herramienta necesaria en la allowlist, el subagente falla de forma visible (no silenciosa); el orquestador puede lanzar sin tipo. Un proyecto con `runtimes` sin `claude` no recibe el archivo ni la línea del brief.
+- Impactos de sync, migración, Docker o despliegue: ninguno. «sync» aquí es `valmen sync` (proyección de archivos), no sincronización de datos; sin migraciones, contenedores ni despliegue.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: borrador escrito el 2026-11-30 mientras el análisis espera la decisión de una persona (recibo `GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-analysis-1`, REVIEW). La compuerta de plan se corre después de esa decisión; en un SECURITY el plan lo aprueba solo el PO.
+- Qué quita el perfil (todo lo que no está en la allowlist, D-001): `mcp__Claude_Browser__*`, `mcp__Control_Chrome__*`, `mcp__claude-in-chrome__*` y `mcp__computer-use__*` (navegador y escritorio); todo `mcp__ccd_*` (sesiones, permisos, ventanas, host, PR, ajustes); los conectores (correo, calendario, Figma, tareas programadas y cualquier MCP que no sea `valmen`); `Agent`, `SendMessage`, `WebFetch`, `WebSearch`, `NotebookEdit` y `mcp__terminal__*`; y del MCP `valmen` las de aprobar, cerrar, delegar y decidir (`avanzar_ticket_delegado`, `cerrar_qa`, `delegar_corrida`, `decidir_estandar`, etc.).
+- Qué conserva (D-002): `Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`, `Skill`, `ToolSearch` y `mcp__valmen__reanudar_ticket`, `ver_ticket`, `validar_ticket`, `mover_ticket`, `buscar_memoria`, `guardar_aprendizaje`, `revisar_secretos`, `revisar_presentacion`, `ver_estandares`.
+- Cómo se desactiva (D-003): `subagent-profile: off` en `.valmen/config.yaml`; sin la clave vale `on`; otro valor falla con el mensaje de los admitidos. Con `off`, `sync` no proyecta el archivo y el brief no nombra tipo; un archivo ya proyectado no se borra (sync no borra) y queda sin uso: se quita a mano.
+- Riesgo que cubre: un subagente expuesto a una inyección de instrucciones (texto de tickets, archivos, salidas) no tiene a mano el navegador, el control del escritorio, la gestión de sesiones y permisos `ccd_*`, el correo ni la delegación en otro agente.
+- Riesgo que no cubre o abre: no es un sandbox; `Bash` conserva red y disco bajo el modo de permisos heredado (`bypassPermissions` en la jornada autónoma) y `Write`/`Edit` no quedan acotados al worktree. El archivo vive en el repositorio: ampliarlo a mano lo marca `sync --check` como editado. Una herramienta necesaria que falte hace fallar al subagente de forma visible.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: `tests/perfil-subagente.test.ts` con `projectFiles` sobre un proyecto temporal (C1, C2, C3, C4, C5, C6, C7) y `armarBriefDeSubagente`/`renderBrief` (C8, C9, C10); regresión de `tests/agents-subagente.test.ts` y `tests/journey-brief-comandos.test.ts` sin editarlas (C11).
+  2. `packages/adapter/src/subagent-profile.ts` (nuevo): `SUBAGENT_PROFILE_ID = "valmen-subagente"`, `SUBAGENT_PROFILE_TOOLS` (la allowlist), `readSubagentProfile(config)` con el patrón de `readCodexVerbosity` (`verbosity.ts:27`) y `renderSubagentProfile(sources)` con cabecera generada, `name`, `description`, `tools:` y un cuerpo corto que remite al brief y a `AGENTS.subagente.md`, sin `model` (H3). Exportarlo en `packages/adapter/src/index.ts` (C1, C2, C3, C4, C5).
+  3. `packages/adapter/src/projection.ts:274-282`: añadir el archivo a `files` solo si `runtimes` incluye `claude` y la clave vale `on` (C1, C6, C7).
+  4. `packages/engine/src/journey-brief.ts`: campo `tipoDeSubagente: string | null` en `BriefDeSubagente` (`:75-112`), que vale el id cuando el cliente es `claude`, la fase es análisis, plan o implementación y el archivo existe en el worktree o la raíz (mismo criterio que `contextoBase`, `:178-182`); `renderBrief` añade `Tipo de subagente: valmen-subagente (lánzalo con ese subagent_type y el alias de la fase).` tras el alias (`:250-251`) (C8, C9, C10).
+  5. `.valmen/skills/corrida-orquestada/SKILL.md` §Lanzar y `referencias/subagentes-por-fase.md`: lanzar con el tipo que nombra el brief; la verificación en el navegador sin tipo. `valmen sync` y `valmen sync --check` (C12).
+  6. Prueba manual en Claude Code (H1, H2, H3): lanzar un subagente `valmen-subagente` con `model: haiku` y pedirle que liste sus herramientas y cargue `mcp__valmen__buscar_memoria` con `ToolSearch`; anotar el resultado en `## Pruebas` (C13).
+- Impactos declarados: ninguno de sincronización de datos, migración ni contenedores; `valmen sync` proyecta un archivo nuevo en los proyectos que lo corran.
+- Tamaño previsto: unas 330 líneas (110 de producción, 40 de skill, 180 de pruebas), 13 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): `subagent-profile: off` en el proyecto afectado (inmediato, sin código) y quitar el archivo proyectado; en el harness, revertir el commit del ticket y correr `valmen sync`. No hay datos que restaurar.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-KCTX-002: El harness DEBE ofrecer un perfil de subagente sin herramientas de navegador, computer-use ni `ccd_*`
+- [ ] C1 — R-KCTX-002: con el perfil activo y el runtime `claude`, `valmen sync` proyecta `.claude/agents/valmen-subagente.md`.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
+- [ ] C2 — La definición proyectada no incluye ninguna herramienta `mcp__Claude_Browser__`, `mcp__Control_Chrome__` ni `mcp__claude-in-chrome__`.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
+- [ ] C3 — La definición proyectada no incluye ninguna herramienta `mcp__computer-use__`.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
+- [ ] C4 — La definición proyectada no incluye ninguna herramienta `mcp__ccd_`.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
+- [ ] C5 — La línea `tools:` de la definición es exactamente la allowlist declarada, sin comodines ni línea vacía.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
+- [ ] C6 — Con `subagent-profile: off`, `valmen sync` no proyecta el archivo del perfil.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
+- [ ] C7 — Un valor de `subagent-profile` distinto de `on` u `off` hace fallar la proyección con un mensaje que nombra los admitidos.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
+- [ ] C8 — Con el perfil proyectado, el brief de análisis, plan e implementación para el cliente `claude` nombra el tipo `valmen-subagente`.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
+- [ ] C9 — Con `subagent-profile: off`, el brief no nombra tipo de subagente.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
+- [ ] C10 — La parte común del brief (hasta el separador) es la misma con el perfil activo y desactivado.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
+- [ ] C11 — Las pruebas existentes de `AGENTS.subagente.md` y de los comandos del brief siguen en verde sin editarse.
+      <!-- test: npx vitest run tests/agents-subagente.test.ts tests/journey-brief-comandos.test.ts -->
+- [ ] C12 — `valmen sync --check` queda limpio tras proyectar el perfil en este repositorio.
+      <!-- test: node packages/cli/dist/main.js sync --check -->
+- [ ] C13 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` no ve herramientas de navegador, computer-use ni `ccd_*` y puede cargar `mcp__valmen__buscar_memoria`.
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -148,6 +183,51 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:42:55.342Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:44:58.284Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Allowlist (tools:) o denylist (disallowedTools:) en la definición del perfil?\",\"eleccion\":\"Allowlist en tools:\",\"alternativas\":[\"denylist con disallowedTools\",\"allowlist en tools:\"],\"criterio\":\"La spec pide la lista de herramientas permitidas; una allowlist no deja pasar herramientas nuevas que aparezcan en la sesión (conectores, MCP) y es la opción conservadora\",\"fuente\":\".valmen/features/orquestacion-costos/spec/k1-contexto/spec.md:19\",\"reversion\":\"Cambiar la plantilla del perfil en packages/adapter y correr valmen sync\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:44:58.822Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Qué herramientas conserva el perfil?\",\"eleccion\":\"Read, Write, Edit, Bash, Grep, Glob, Skill, ToolSearch y nueve del MCP valmen: reanudar_ticket, ver_ticket, validar_ticket, mover_ticket, buscar_memoria, guardar_aprendizaje, revisar_secretos, revisar_presentacion, ver_estandares\",\"alternativas\":[\"todo el MCP valmen\",\"solo herramientas de archivo y shell\",\"subconjunto que nombran el brief y las skills de fase\"],\"criterio\":\"Son las que el brief, AGENTS.subagente.md y las skills de análisis, plan e implementación mandan usar; lo demás (aprobar, cerrar QA, delegar, decidir estándar, Agent, WebFetch, WebSearch) no es de un subagente de ticket\",\"fuente\":\"packages/engine/src/journey-brief.ts:200-332; .valmen/skills/corrida-orquestada/referencias/subagentes-por-fase.md:9-15\",\"reversion\":\"Editar la lista en la plantilla del perfil y correr valmen sync\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:44:59.283Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Cómo lo desactiva un proyecto?\",\"eleccion\":\"Clave subagent-profile en .valmen/config.yaml con valores on|off; sin la clave vale on; un valor desconocido falla\",\"alternativas\":[\"subagent-profile: true\",\"false\",\"subagent-profile: on\",\"off\"],\"criterio\":\"Mismo patrón que codex-verbosity (valor validado, falla ante un nombre mal escrito) y la feature decide que el perfil va por defecto\",\"fuente\":\"packages/adapter/src/verbosity.ts:22-36; .valmen/features/orquestacion-costos/feature.md:69-70\",\"reversion\":\"Quitar la lectura de la clave; los proyectos sin la clave no notan el cambio\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:44:59.738Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿A qué fases aplica el tipo del perfil?\",\"eleccion\":\"Análisis, plan e implementación; la verificación y el rol agent-verification siguen sin tipo, con el navegador\",\"alternativas\":[\"todas las fases\",\"análisis, plan e implementación\"],\"criterio\":\"La verificación en el navegador la hace un subagente con brief propio y necesita esas herramientas\",\"fuente\":\".valmen/skills/corrida-orquestada/referencias/subagentes-por-fase.md:20-34\",\"reversion\":\"Ampliar o reducir el conjunto de fases en journey-brief.ts\"}"
   }
 ]
 ```
