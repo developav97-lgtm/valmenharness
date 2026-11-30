@@ -3081,6 +3081,31 @@
           margin-bottom: 4px;
         }
       }
+      /* Con dos tarjetas lado a lado, el ancho que manda es el de la tarjeta, no el de la
+         ventana: un mapa angosto vuelve a la columna única del celular. */
+      .res-tarjeta {
+        container: tarjeta-corrida / inline-size;
+      }
+      @container tarjeta-corrida (max-width: 699px) {
+        .mapa {
+          display: flex;
+          flex-direction: column;
+        }
+        .mapa-col {
+          display: contents;
+        }
+        .mapa-conector {
+          display: block;
+        }
+      }
+      @container tarjeta-corrida (min-width: 700px) and (max-width: 999px) {
+        .mapa {
+          grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+        }
+        .mapa-col-vuelta {
+          grid-column: 1 / -1;
+        }
+      }
       .res-consumo {
         color: var(--tenue);
         font-size: 12.5px;
