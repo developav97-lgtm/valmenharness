@@ -243,8 +243,9 @@ export function renderClaudeAgent(
   agent: AgentDefinition,
   sources: readonly string[],
 ): RenderedFile {
+  // El frontmatter va primero: Claude Code no carga un agente con un comentario delante
+  // (el mismo defecto del perfil valmen-subagente). La marca de generado va al final.
   const lines = [
-    generatedHeader(ADAPTER_VERSION, sources),
     "---",
     `name: ${agent.id}`,
     `description: ${agent.description}`,
@@ -252,6 +253,8 @@ export function renderClaudeAgent(
     "---",
     "",
     withReportLimit(agent.instructions),
+    "",
+    generatedHeader(ADAPTER_VERSION, sources).trimEnd(),
     "",
   ];
 

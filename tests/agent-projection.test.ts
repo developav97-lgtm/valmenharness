@@ -132,6 +132,21 @@ describe("proyección a opencode y Claude (Markdown)", () => {
     }
   });
 
+  // Claude Code no carga un agente con un comentario delante del frontmatter: la marca
+  // de generado va al final (mismo defecto que el perfil valmen-subagente, abad717f).
+  it("el agente de Claude empieza por su frontmatter y deja la marca de generado al final", () => {
+    for (const agent of agents) {
+      const claude = renderClaudeAgent(agent, ["fuente.md"]).content;
+      const lineas = claude.split("\n");
+      expect(lineas[0], agent.id).toBe("---");
+      expect(lineas[1], agent.id).toBe(`name: ${agent.id}`);
+      const cierre = lineas.indexOf("---", 1);
+      expect(claude.indexOf("GENERADO POR valmen"), agent.id).toBeGreaterThan(
+        lineas.slice(0, cierre + 1).join("\n").length,
+      );
+    }
+  });
+
   it("cada runtime escribe en su propio directorio", () => {
     const paths = renderAllAgents(agents, []).map((file) => file.path);
     expect(paths.filter((path) => path.startsWith(".codex/"))).toHaveLength(12);
