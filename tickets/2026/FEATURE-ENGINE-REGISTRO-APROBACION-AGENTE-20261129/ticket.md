@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129
 title: Registro append-only de aprobaciones y sección Aprobaciones del agente
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -85,29 +85,29 @@ Decisión sobre lo no resuelto: la delegación (`registrarAprobacionDePlan` con 
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: aprobar un análisis con compuerta APPROVE por `aprobarPorAutorizacion` crea `### Aprobaciones del agente` con la entrada «compuerta APPROVE, sin proposiciones en duda»
+- [x] C1: aprobar un análisis con compuerta APPROVE por `aprobarPorAutorizacion` crea `### Aprobaciones del agente` con la entrada «compuerta APPROVE, sin proposiciones en duda»
       <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
-- [ ] C2: la entrada lleva fecha, compuerta, etapa, id del recibo, veredicto, quién aprobó, motivo, autorización
+- [x] C2: la entrada lleva fecha, compuerta, etapa, id del recibo, veredicto, quién aprobó, motivo, autorización
       <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
-- [ ] C3: una aprobación del revisor tras un REVIEW escribe la proposición en duda con su puntaje, el motivo del revisor y su modelo
+- [x] C3: una aprobación del revisor tras un REVIEW escribe la proposición en duda con su puntaje, el motivo del revisor y su modelo
       <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
-- [ ] C4: la sección queda dentro de `## Evidencia`, con el ticket todavía válido para `parseTicket`
+- [x] C4: la sección queda dentro de `## Evidencia`, con el ticket todavía válido para `parseTicket`
       <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
-- [ ] C5: una segunda aprobación añade una entrada al final, con las líneas anteriores de la sección idénticas
+- [x] C5: una segunda aprobación añade una entrada al final, con las líneas anteriores de la sección idénticas
       <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
-- [ ] C6: la entrada y el evento de aprobación se escriben en una sola mutación: el ticket nunca tiene uno sin el otro
+- [x] C6: la entrada y el evento de aprobación se escriben en una sola mutación: el ticket nunca tiene uno sin el otro
       <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
-- [ ] C7: añadir la sección no cambia `hashDelPlan`, el hash de estado de la compuerta ni el resultado de `aprobacionDePlanVigente`
+- [x] C7: añadir la sección no cambia `hashDelPlan`, el hash de estado de la compuerta ni el resultado de `aprobacionDePlanVigente`
       <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
-- [ ] C8: repetir `aprobarPorAutorizacion` con la aprobación vigente no duplica la entrada
+- [x] C8: repetir `aprobarPorAutorizacion` con la aprobación vigente no duplica la entrada
       <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
-- [ ] C9: un `reject` del revisor o una barrera que falla no escriben entrada ni evento de aprobación
+- [x] C9: un `reject` del revisor o una barrera que falla no escriben entrada ni evento de aprobación
       <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
-- [ ] C10: una aprobación de una persona por `registrarAprobacionDePlan` no escribe la sección
+- [x] C10: una aprobación de una persona por `registrarAprobacionDePlan` no escribe la sección
       <!-- test: npx vitest run tests/registro-aprobacion-agente.test.ts -->
-- [ ] C11: el ticket aprobado por autorización avanza a `approved` como antes
+- [x] C11: el ticket aprobado por autorización avanza a `approved` como antes
       <!-- test: npx vitest run tests/elegibilidad-aprobacion.test.ts tests/autorizacion-aprobacion.test.ts -->
-- [ ] C12: `review-agent --record` conserva su comportamiento anterior
+- [x] C12: `review-agent --record` conserva su comportamiento anterior
       <!-- test: npx vitest run tests/agente-revisor.test.ts -->
 
 ## Puntos
@@ -118,11 +118,22 @@ Decisión sobre lo no resuelto: la delegación (`registrarAprobacionDePlan` con 
 
 ## Implementación
 
-Pendiente.
+Hecho (prueba primero: 11 de 16 casos en rojo sin el código, 16 en verde con él).
+
+- `packages/engine/src/approval-register.ts` (nuevo): `SECCION_DE_APROBACIONES`, `EntradaDeAprobacionDelAgente`, `renderEntradaDeAprobacion`, `anexarEntradaDeAprobacion` (pura), `proposicionesEnDuda`, `appendEventoConAprobacion` (evento y entrada en una sola `finalizeMutation`) y `registrarAprobacionDelAgente`, que consumirá FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129.
+- `packages/engine/src/approval-eligibility.ts`: `aprobarPorAutorizacion` escribe el evento con su entrada; la salida «ya vigente» no escribe nada.
+- `packages/engine/src/reviewer.ts`: `registrarDecisionDelRevisor` escribe la entrada solo en `approve`; `reject` y las barreras siguen sin sección.
+- `packages/engine/src/index.ts`: exporta el módulo.
+- Pruebas: `tests/registro-aprobacion-agente.test.ts`. Sin cambios en pruebas existentes.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (o de este worktree). Sin requisitos de ambiente ni validaciones manuales.
+
+- `npx vitest run tests/registro-aprobacion-agente.test.ts` — esperado: 16 pruebas en verde (C1 a C10).
+- `npx vitest run tests/elegibilidad-aprobacion.test.ts tests/autorizacion-aprobacion.test.ts` — esperado: en verde (C11).
+- `npx vitest run tests/agente-revisor.test.ts` — esperado: en verde (C12).
+- `npx tsc -p packages/engine --noEmit` — esperado: sin errores.
 
 ## QA
 
@@ -224,6 +235,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:01:05.731Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:01:26.104Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

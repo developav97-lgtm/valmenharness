@@ -20,6 +20,7 @@ export * from "./qa-authorization.js";
 export * from "./qa-eligibility.js";
 export * from "./review-risk.js";
 export * from "./plan-approval.js";
+export * from "./approval-register.js";
 export * from "./plan-amendment.js";
 export * from "./project-resolution.js";
 export * from "./execution-events.js";
