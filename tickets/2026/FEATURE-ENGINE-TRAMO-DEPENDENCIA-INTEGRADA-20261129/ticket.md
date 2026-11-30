@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-TRAMO-DEPENDENCIA-INTEGRADA-20261129
 title: Plan y brief del tramo cuentan solo la dependencia entregada e integrada
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -57,7 +57,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: política por defecto (APPROVE → `valmen approve-by-authorization`; REVIEW dentro de la delegación → `valmen delegation advance`); ni SECURITY, ni migración, ni despliegue.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261130-001 del 2026-11-30 («Sí, delego (Recomendado)»); compuerta `plan` decidida y registrada en su recibo.
 - Pasos ordenados:
   1. Crear `packages/engine/src/tramo-dependencias.ts` con `disponibilidadDeTramo(project, ticketIds)`: por ticket, `dependenciasDelTicket` + `evaluarDependenciaDelRegistro` (rama base de `ramaBaseDelProyecto`, estado en worktree con `esWorktreeDelTicket`/`estadoDelTicketEnWorktree` sobre `listarWorktreesDeGit`), y devuelve `listos` (con sus dependencias cumplidas y estado) y `enEspera` (con `falta`: «integrar» o «entregar»); exportarlo en `packages/engine/src/index.ts`. (C1, C2, C3, C4)
   2. En `journey-relevo.ts`: `leerRelevo` calcula la disponibilidad de los tickets vivos del tramo siguiente y `renderBriefDelTramo` agrega, sin quitar las líneas actuales, las secciones «Listos para empezar» (dependencias «cumplidas, esperan prueba del PO») y «En espera» («falta integrar en <base>» / «falta entregar»). (C1, C2, C3, C4)
@@ -179,6 +179,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:35:10.435Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"delegacion\",\"quote\":\"Sí, delego (Recomendado)\",\"planHash\":\"sha256:77c626b3757df637e8aab762669f15045a2b04b08704e9350b1790587803e604\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:35:10.833Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente delegacion), plan sha256:77c626b3757df637e8aab762669f15045a2b04b08704e9350b1790587803e604."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:35:10.833Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:35:11.119Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
