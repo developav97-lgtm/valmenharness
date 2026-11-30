@@ -344,9 +344,10 @@ Comandos:
   agent-decision --id <ID> --question "<pregunta>" --choice "<elección>" --alternatives "a|b" --criterion "<por qué>" --source "<ruta:línea o recomendación>" --rollback "<cómo se revierte>"
                             Deja escrita una decisión que el agente tomó sin detener el ticket; la
                             persona la ratifica antes de cerrar.
-  ratify --id <ID> [--actor <nombre> --quote "<frase>"]
+  ratify (--id <ID> | --feature <slug>) [--actor <nombre> --quote "<frase>"]
                             Sin --actor lista lo que el agente decidió o aprobó y falta ratificar; con
-                            --actor y --quote lo ratifica. closed lo exige. Sesión atendida.
+                            --actor y --quote lo ratifica. closed lo exige. Sesión atendida. Con
+                            --feature agrupa y ratifica por ticket de la feature, con una sola frase.
   plan-amend --id <ID> --reason "<motivo>" (--text "<texto>" | --file <ruta>)
                             Enmienda el plan de un ticket en in_progress: anexa un bloque
                             «### Enmienda E-00N» al final de ## Plan, deja el evento plan-amended y
