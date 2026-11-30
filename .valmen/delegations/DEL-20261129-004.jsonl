@@ -1,1 +1,7 @@
 {"kind":"grant","id":"DEL-20261129-004","at":"2026-11-30T03:45:21.667Z","actor":"PO","quote":"Sí, delego (Recomendado)","scope":{"feature":"aprobacion-autonoma-informada","tickets":[]}}
+{"kind":"close","ticketId":"FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129","detail":"QA aprobado y ticket cerrado","at":"2026-11-30T05:45:08.668Z"}
+{"kind":"stop","ticketId":"FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129","detail":"add-retest requiere un ciclo QA abierto.","at":"2026-11-30T05:45:14.795Z"}
+{"kind":"stop","ticketId":"FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129","detail":"closed requiere que ningún punto siga en verified: POINT-001, POINT-002. Ciérralo antes con `valmen transition --entity point --point-id <ID> --to closed`.","at":"2026-11-30T05:47:17.337Z"}
+{"kind":"close","ticketId":"FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129","detail":"QA aprobado y ticket cerrado","at":"2026-11-30T05:47:29.665Z"}
+{"kind":"close","ticketId":"FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129","detail":"QA aprobado y ticket cerrado","at":"2026-11-30T05:48:15.149Z"}
+{"kind":"note","ticketId":"FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129","detail":"FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129 queda en qa_approved hasta que cierre FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129.","at":"2026-11-30T05:48:16.367Z"}

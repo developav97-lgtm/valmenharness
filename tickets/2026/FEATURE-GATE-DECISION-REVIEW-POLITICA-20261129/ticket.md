@@ -529,6 +529,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:44:59.875Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Puedes probar ratificar y cerrar tu\",\"source\":\"cli\",\"ratifica\":[\"D-001\"]}"
   }
 ]
 ```

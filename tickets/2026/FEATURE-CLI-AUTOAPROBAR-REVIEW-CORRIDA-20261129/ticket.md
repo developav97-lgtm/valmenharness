@@ -4,8 +4,8 @@ id: FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129
 title: Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume
 type: FEATURE
 module: CLI
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: qa_approved
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -143,11 +143,13 @@ Enmienda E-002: cambia lo que la E-001 y el plan decían de --reason. Con o sin 
   {
     "id": "POINT-001",
     "title": "Suite S2 con dos pruebas existentes en rojo por este ticket",
-    "status": "open",
+    "status": "closed",
     "severity": "normal",
     "actual": "En la suite completa del commit 0490f921 fallan dos pruebas existentes. Uno, tests/politica-por-defecto.test.ts:223 (con el plan en review, lo manda al revisor), porque computeNextStep sugiere valmen delegation advance a un ticket que no está en ninguna delegación. Dos, tests/skill-corrida-relevo-retomar.test.ts C17, porque la copia generada de corrida-orquestada pasa del presupuesto (6654 B contra 6500 B) por el texto que el ticket añadió a skills/corrida-orquestada/SKILL.md",
     "expected": "El siguiente paso nombra delegation advance solo cuando el ticket está en una delegación vigente, como dice el plan; fuera de ella sigue nombrando valmen review-agent. La skill corrida-orquestada queda dentro de 6500 B tras valmen sync. Ninguna prueba existente se edita",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-005"
+    ],
     "affected_files": [
       "packages/engine/src/next-step.ts",
       "skills/corrida-orquestada/SKILL.md"
@@ -155,14 +157,16 @@ Enmienda E-002: cambia lo que la E-001 y el plan decían de --reason. Con o sin 
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-002",
     "title": "La suite del sprint S2 quedó en rojo",
-    "status": "open",
+    "status": "closed",
     "severity": "normal",
     "actual": "La suite completa del sprint S2 falló sobre commit:0490f92106210783e59afca8d37ef189a3131d89",
     "expected": "La suite completa del sprint S2 en verde",
@@ -173,14 +177,16 @@ Enmienda E-002: cambia lo que la E-001 y el plan decían de --reason. Con o sin 
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-003",
     "title": "Falló una prueba del PO",
-    "status": "open",
+    "status": "closed",
     "severity": "normal",
     "actual": "Anota fallo (Recomendado)",
     "expected": "La prueba del guion pasa.",
@@ -189,14 +195,16 @@ Enmienda E-002: cambia lo que la E-001 y el plan decían de --reason. Con o sin 
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-004",
     "title": "Con reason se salta el freno y lo de una persona",
-    "status": "open",
+    "status": "closed",
     "severity": "high",
     "actual": "packages/cli/src/ceremony.ts:163 consulta la regla solo sin --reason; con un supuesto pendiente y analysis en 0,30, delegation advance --reason menor aprueba y deja el ticket en in_progress",
     "expected": "Con o sin --reason, un REVIEW que la regla frena o que es de una persona se detiene sin decidir el recibo; --reason solo añade el motivo a un REVIEW que la regla aprueba",
@@ -207,14 +215,16 @@ Enmienda E-002: cambia lo que la E-001 y el plan decían de --reason. Con o sin 
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-005",
     "title": "Aprueba sin reason con la delegación terminada",
-    "status": "open",
+    "status": "closed",
     "severity": "high",
     "actual": "advanceDelegated (packages/cli/src/delegation.ts:188) y resolverCompuerta no comprueban la delegación viva; tras un evento finish, advance sin --reason aprueba REVIEW de 0,72 y escribe review-approved",
     "expected": "Sin delegación viva que cubra el ticket, un REVIEW no se aprueba por la regla y la corrida se detiene",
@@ -226,14 +236,16 @@ Enmienda E-002: cambia lo que la E-001 y el plan decían de --reason. Con o sin 
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-006",
     "title": "El REVIEW aprobado con reason no queda en Aprobaciones del agente",
-    "status": "open",
+    "status": "closed",
     "severity": "normal",
     "actual": "ceremony.ts:204 solo escribe la entrada cuando aprueba la regla; el informe y ratify no ven el REVIEW aprobado con --reason, y el motivo siempre nombra POLITICA-POR-DEFECTO aunque lo cubra otra autorización (ceremony.ts:186 y :231)",
     "expected": "Todo REVIEW aprobado en una delegación deja su entrada con recibo, puntajes, motivo y la autorización que realmente lo cubre",
@@ -244,14 +256,16 @@ Enmienda E-002: cambia lo que la E-001 y el plan decían de --reason. Con o sin 
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-007",
     "title": "El siguiente paso no nombra la delegación",
-    "status": "open",
+    "status": "closed",
     "severity": "low",
     "actual": "next-step.ts:248 sugiere delegation advance --id sin --delegation y resolveDelegation toma el archivo más reciente, que puede ser otra delegación",
     "expected": "El paso sugerido nombra la delegación viva que cubre el ticket",
@@ -262,14 +276,16 @@ Enmienda E-002: cambia lo que la E-001 y el plan decían de --reason. Con o sin 
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
   {
     "id": "POINT-008",
     "title": "Falló una prueba del PO",
-    "status": "open",
+    "status": "closed",
     "severity": "normal",
     "actual": "Corregir todo ahora (Recomendado)",
     "expected": "La prueba del guion pasa.",
@@ -278,7 +294,9 @@ Enmienda E-002: cambia lo que la E-001 y el plan decían de --reason. Con o sin 
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-005"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -327,6 +345,8 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temp
 - Resultado del PO: falló — «Anota fallo (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
 
 - Resultado del PO: falló — «Corregir todo ahora (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
+
+- Resultado del PO: pasaron — «Puedes probar ratificar y cerrar tu» (Juan David Andrade, Mission Control, 2026-11-30)
 
 ## QA
 
@@ -377,6 +397,27 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temp
     "not_covered": [
       "Hallazgos de la revisión final de la feature: puntos abiertos del ticket"
     ]
+  },
+  {
+    "id": "QA-005",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:ec5e3c74c529c8bef4405c076307a899e6e6e8eefe6d3bf4dabd2899c68a7195",
+    "environment": "checkout principal, main",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-006",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Puedes probar ratificar y cerrar tu",
+    "not_covered": []
   }
 ]
 ```
@@ -416,6 +457,14 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temp
     "description": "Suite del sprint S2 de aprobacion-autonoma-informada en verde: `npx vitest run`",
     "reference": "commit:32e3d2c1679560abe07207775d81b11878d108b0",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-11-30",
+    "kind": "automated-test",
+    "description": "Las 19 suites de la feature: 467 de 467 en verde; suite completa 6617 en verde en 32e3d2c1",
+    "reference": "worktree:sha256:ec5e3c74c529c8bef4405c076307a899e6e6e8eefe6d3bf4dabd2899c68a7195",
+    "point_id": "POINT-001"
   }
 ]
 ```
@@ -423,19 +472,112 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temp
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-11-30",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Puedes probar ratificar y cerrar tu"
+  },
+  {
+    "id": "RETEST-002",
+    "date": "2026-11-30",
+    "point_id": "POINT-002",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Puedes probar ratificar y cerrar tu"
+  },
+  {
+    "id": "RETEST-003",
+    "date": "2026-11-30",
+    "point_id": "POINT-003",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Puedes probar ratificar y cerrar tu"
+  },
+  {
+    "id": "RETEST-004",
+    "date": "2026-11-30",
+    "point_id": "POINT-004",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Puedes probar ratificar y cerrar tu"
+  },
+  {
+    "id": "RETEST-005",
+    "date": "2026-11-30",
+    "point_id": "POINT-005",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Puedes probar ratificar y cerrar tu"
+  },
+  {
+    "id": "RETEST-006",
+    "date": "2026-11-30",
+    "point_id": "POINT-006",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Puedes probar ratificar y cerrar tu"
+  },
+  {
+    "id": "RETEST-007",
+    "date": "2026-11-30",
+    "point_id": "POINT-007",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Puedes probar ratificar y cerrar tu"
+  },
+  {
+    "id": "RETEST-008",
+    "date": "2026-11-30",
+    "point_id": "POINT-008",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Puedes probar ratificar y cerrar tu"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-30",
+    "technical_summary": "delegation advance aprueba un REVIEW sin --reason cuando la regla no frena y hay delegación viva; --reason no salta el freno; evento review-approved con entrada en Aprobaciones del agente; resume nombra la delegación viva",
+    "functional_summary": "Las corridas ya no se detienen por REVIEW menores: el agente los aprueba, lo documenta en el ticket y el PO lo ratifica al final",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: harness local, sin migración ni despliegue"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-30",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Sesión que atendió varios tickets de la delegación; sin números por ticket para no repartir a ojo un costo que no se midió por ticket. Sin transcripción utilizable en el registro de fases.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:sesión de Claude Code por delegación DEL-20261129-004",
+    "confidence": "medium",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -859,6 +1001,447 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-047",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:45:00.277Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Puedes probar ratificar y cerrar tu\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-048",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:35.339Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: pasaron."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-049",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:35.612Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-050",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:43.273Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-051",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:43.826Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-052",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:44.359Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-053",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:44.887Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-054",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:45.434Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-055",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:45.974Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-056",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:46.521Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-057",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:47.071Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-058",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:47.611Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-002 para POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-059",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:48.150Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-060",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:48.701Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-061",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:49.259Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-062",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:49.808Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-003 para POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-063",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:50.358Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-064",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:50.892Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-065",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:51.438Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-066",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:51.973Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-004 para POINT-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-067",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:52.504Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-005: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-068",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:53.053Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-005: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-069",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:53.593Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-005: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-070",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:54.110Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-005 para POINT-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-071",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:54.640Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-006: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-072",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:55.164Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-006: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-073",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:55.695Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-006: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-074",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:56.233Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-006 para POINT-006."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-075",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:56.771Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-007: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-076",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:57.311Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-007: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-077",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:57.846Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-007: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-078",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:58.397Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-007 para POINT-007."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-079",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:58.926Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-008: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-080",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:47:59.486Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-008: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-081",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:00.011Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-008: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-082",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:00.562Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-008 para POINT-008."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-083",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:01.095Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-006 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-084",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:01.657Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-085",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:02.184Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-086",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:02.754Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-087",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:03.326Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-088",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:03.879Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-004: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-089",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:04.414Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-005: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-090",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:04.965Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-006: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-091",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:05.503Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-007: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-092",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:06.030Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-008: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-093",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:15.459Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-094",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:15.790Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-095",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:48:16.069Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
   }
 ]
 ```

@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129
 title: Registro append-only de aprobaciones y sección Aprobaciones del agente
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -135,10 +135,33 @@ Directorio de ejecución: la raíz del repositorio (o de este worktree). Sin req
 - `npx vitest run tests/agente-revisor.test.ts` — esperado: en verde (C12).
 - `npx tsc -p packages/engine --noEmit` — esperado: sin errores.
 
+- Resultado del PO: Puedes probar ratificar y cerrar tu. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: Las 19 suites de la feature: 467 de 467 en verde; suite completa 6617 en verde en 32e3d2c1
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-30",
+    "build_reference": "commit:8cc9f37c31322384acb553230ea7174e6880c348",
+    "environment": "checkout principal, main en 8cc9f37c",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Puedes probar ratificar y cerrar tu"
+  }
+]
 ```
 
 ## Evidencia
@@ -168,6 +191,21 @@ Directorio de ejecución: la raíz del repositorio (o de este worktree). Sin req
     "description": "Suite del sprint S1 de aprobacion-autonoma-informada en verde: `npx vitest run`",
     "reference": "commit:32e3d2c1679560abe07207775d81b11878d108b0",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-30",
+    "kind": "automated-test",
+    "description": "Las 19 suites de la feature: 467 de 467 en verde; suite completa 6617 en verde en 32e3d2c1",
+    "reference": "worktree:sha256:fbe65a47a4ca36bf54d55586b5b28b3ce3c68f093f57ea9fcf56e3dd98f85924",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/approval-register.ts",
+      "packages/engine/src/approval-eligibility.ts",
+      "packages/engine/src/reviewer.ts",
+      "packages/engine/src/index.ts",
+      "tests/registro-aprobacion-agente.test.ts"
+    ]
   }
 ]
 ```
@@ -181,13 +219,41 @@ Directorio de ejecución: la raíz del repositorio (o de este worktree). Sin req
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-11-30",
+    "technical_summary": "Primitiva registrarAprobacionDelAgente: entrada append-only en ### Aprobaciones del agente bajo ## Evidencia, sin cambiar el hash del plan",
+    "functional_summary": "Cada aprobación del agente queda documentada en el ticket con recibo, veredicto, motivo, proposiciones en duda y autorización",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: motor local, sin migración ni despliegue"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-11-30",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Sesión que atendió varios tickets de la delegación; sin números por ticket para no repartir a ojo un costo que no se midió por ticket. Sin transcripción utilizable en el registro de fases.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:sesión de Claude Code por delegación DEL-20261129-004",
+    "confidence": "medium",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -314,6 +380,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:45:06.180Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:45:06.585Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:45:07.052Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:45:07.334Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:45:07.639Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:45:07.921Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:45:08.173Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:45:08.424Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
