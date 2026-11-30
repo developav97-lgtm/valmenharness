@@ -1,10 +1,18 @@
 /**
  * El contexto fijo de una sesión (los `CLAUDE.md`, el `AGENTS.md` y el índice de memoria) medido en
- * tokens, y la revisión del índice de memoria. Solo lee: `valmen contexto` es una vista previa y
- * la escritura de `--aplicar` llega aparte.
+ * tokens, y la revisión del índice de memoria. `revisarIndice` solo lee; `aplicarRevision`
+ * (`--aplicar`) archiva y acorta, y nunca borra una memoria: la deja en `archivo/`.
  */
-import { readFileSync, statSync } from "node:fs";
-import { dirname, join, resolve, sep } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, isAbsolute, join, parse, resolve, sep } from "node:path";
 
 import { estimarTokens } from "@valmen/adapter";
 
@@ -24,7 +32,13 @@ export interface ContextoFijo {
 
 /** `<home>/.claude/projects/<ruta con todo no alfanumérico como «-»>/memory`. */
 export function carpetaDeMemoria(root: string, home: string): string {
-  return join(home, ".claude", "projects", resolve(root).replace(/[^A-Za-z0-9]/g, "-"), "memory");
+  return join(
+    home,
+    ".claude",
+    "projects",
+    resolve(root).replace(/[^A-Za-z0-9]/g, "-"),
+    "memory",
+  );
 }
 
 /** Los `CLAUDE.md` de los directorios que contienen a `root`, del más alto al más cercano. */
@@ -129,7 +143,8 @@ export function revisarIndice(peticion: {
     entradas += 1;
     const titulo = m[1] ?? "";
     const archivo = m[2] ?? "";
-    if (linea.length > LINEA_CORTA_MAX) largas.push({ titulo, archivo, largo: linea.length });
+    if (linea.length > LINEA_CORTA_MAX)
+      largas.push({ titulo, archivo, largo: linea.length });
     let cuerpo: string;
     try {
       cuerpo = readFileSync(join(peticion.memoryDir, archivo), "utf8");
@@ -147,4 +162,108 @@ export function revisarIndice(peticion: {
     }
   }
   return { entradas, largas, archivables };
+}
+
+export interface MemoriaArchivada {
+  readonly archivo: string;
+  readonly destino: string;
+}
+
+export interface MemoriaNoArchivada {
+  readonly archivo: string;
+  readonly motivo: string;
+}
+
+export interface ResultadoAplicar {
+  readonly archivadas: readonly MemoriaArchivada[];
+  readonly noArchivadas: readonly MemoriaNoArchivada[];
+  readonly acortadas: number;
+}
+
+/** Recorta el gancho con «…» hasta `LINEA_CORTA_MAX`; si solo el prefijo `- [t](a.md)` ya pasa, la deja igual. */
+function acortarEntrada(linea: string): string {
+  if (linea.length <= LINEA_CORTA_MAX) return linea;
+  const m = ENTRADA.exec(linea);
+  if (m === null || m[0].length >= LINEA_CORTA_MAX) return linea;
+  return `${linea.slice(0, LINEA_CORTA_MAX - 1).trimEnd()}…`;
+}
+
+/** `archivo/<subruta>`, con `-2`, `-3`… antes de la extensión si el destino ya existe. */
+function destinoLibre(carpeta: string, subruta: string): string {
+  const { dir, name, ext } = parse(subruta);
+  for (let n = 1; ; n++) {
+    const candidato = join(carpeta, dir, n === 1 ? `${name}${ext}` : `${name}-${n}${ext}`);
+    if (!existsSync(candidato)) return candidato;
+  }
+}
+
+function fueraDeLaMemoria(archivo: string): boolean {
+  return isAbsolute(archivo) || archivo.split(/[\\/]/).includes("..");
+}
+
+/**
+ * Aplica la revisión: mueve cada memoria archivable a `archivo/` (con su ruta de origen en la
+ * primera línea), guarda el índice previo y reescribe el índice sin las archivadas y con las
+ * entradas largas acortadas. Una memoria que falla se conserva en su lugar y sale en
+ * `noArchivadas`; sin nada que cambiar no escribe ningún archivo.
+ */
+export function aplicarRevision(peticion: {
+  readonly memoryDir: string;
+  readonly indice: string;
+  readonly revision: RevisionDelIndice;
+  readonly fecha: string;
+}): ResultadoAplicar {
+  const { memoryDir, indice, revision, fecha } = peticion;
+  const carpeta = join(memoryDir, "archivo");
+  const archivadas: MemoriaArchivada[] = [];
+  const noArchivadas: MemoriaNoArchivada[] = [];
+  const hechas = new Set<string>();
+  for (const { archivo } of revision.archivables) {
+    if (hechas.has(archivo)) continue;
+    if (fueraDeLaMemoria(archivo)) {
+      noArchivadas.push({ archivo, motivo: "ruta fuera de la memoria" });
+      continue;
+    }
+    try {
+      const origen = join(memoryDir, archivo);
+      const cuerpo = readFileSync(origen, "utf8");
+      const destino = destinoLibre(carpeta, archivo);
+      const completo = `<!-- archivado desde: ${archivo} el ${fecha} -->\n${cuerpo}`;
+      mkdirSync(dirname(destino), { recursive: true });
+      writeFileSync(destino, completo, { encoding: "utf8", flag: "wx" });
+      if (readFileSync(destino, "utf8") !== completo)
+        throw new Error("el destino no coincide");
+      unlinkSync(origen);
+      hechas.add(archivo);
+      archivadas.push({ archivo, destino });
+    } catch (caught) {
+      noArchivadas.push({
+        archivo,
+        motivo: caught instanceof Error ? caught.message : String(caught),
+      });
+    }
+  }
+  let acortadas = 0;
+  const nuevo = indice
+    .split("\n")
+    .filter((linea) => {
+      const m = ENTRADA.exec(linea);
+      return m === null || !hechas.has(m[2] ?? "");
+    })
+    .map((linea) => {
+      const corta = ENTRADA.test(linea) ? acortarEntrada(linea) : linea;
+      if (corta !== linea) acortadas += 1;
+      return corta;
+    })
+    .join("\n");
+  if (nuevo !== indice) {
+    const previo = destinoLibre(carpeta, `MEMORY.antes-${fecha}.md`);
+    mkdirSync(carpeta, { recursive: true });
+    writeFileSync(previo, indice, { encoding: "utf8", flag: "wx" });
+    const rutaIndice = join(memoryDir, "MEMORY.md");
+    const temporal = `${rutaIndice}.tmp`;
+    writeFileSync(temporal, nuevo, "utf8");
+    renameSync(temporal, rutaIndice);
+  }
+  return { archivadas, noArchivadas, acortadas };
 }

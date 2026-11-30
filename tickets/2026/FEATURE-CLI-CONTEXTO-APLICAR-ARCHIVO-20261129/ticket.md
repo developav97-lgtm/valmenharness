@@ -4,7 +4,7 @@ id: FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129
 title: valmen contexto --aplicar acorta el índice y archiva memorias sin borrar
 type: FEATURE
 module: CLI
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -72,43 +72,43 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1. Con `--aplicar`, cada memoria archivable de la fixture queda en `archivo/`
+- [x] C1. Con `--aplicar`, cada memoria archivable de la fixture queda en `archivo/`
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C2. Con `--aplicar`, la memoria archivada empieza con `<!-- archivado desde: <ruta> el <fecha> -->` seguida de su cuerpo intacto
+- [x] C2. Con `--aplicar`, la memoria archivada empieza con `<!-- archivado desde: <ruta> el <fecha> -->` seguida de su cuerpo intacto
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C3. Con `--aplicar`, el índice reescrito omite las entradas archivadas
+- [x] C3. Con `--aplicar`, el índice reescrito omite las entradas archivadas
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C4. Con `--aplicar`, ninguna entrada del índice pasa de 150 caracteres
+- [x] C4. Con `--aplicar`, ninguna entrada del índice pasa de 150 caracteres
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C5. Con `--aplicar`, una entrada acortada conserva su enlace `(archivo.md)`
+- [x] C5. Con `--aplicar`, una entrada acortada conserva su enlace `(archivo.md)`
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C6. Con `--aplicar`, ningún archivo de la memoria desaparece del árbol
+- [x] C6. Con `--aplicar`, ningún archivo de la memoria desaparece del árbol
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C7. Con `--aplicar`, el índice previo queda guardado en `archivo/MEMORY.antes-<fecha>.md`
+- [x] C7. Con `--aplicar`, el índice previo queda guardado en `archivo/MEMORY.antes-<fecha>.md`
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C8. Con `--aplicar`, la salida muestra la vista previa antes de lo aplicado
+- [x] C8. Con `--aplicar`, la salida muestra la vista previa antes de lo aplicado
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C9. Un segundo `--aplicar` sobre la memoria ya aplicada no escribe ningún archivo
+- [x] C9. Un segundo `--aplicar` sobre la memoria ya aplicada no escribe ningún archivo
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C10. Con `--aplicar`, una memoria sin vínculo comprobable se conserva en su lugar
+- [x] C10. Con `--aplicar`, una memoria sin vínculo comprobable se conserva en su lugar
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C11. Con `--aplicar`, si `archivo/<nombre>` existe, la memoria nueva se guarda con sufijo `-2`
+- [x] C11. Con `--aplicar`, si `archivo/<nombre>` existe, la memoria nueva se guarda con sufijo `-2`
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C12. Con `--aplicar`, una entrada con ruta fuera de la memoria no se mueve
+- [x] C12. Con `--aplicar`, una entrada con ruta fuera de la memoria no se mueve
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C13. Con `--aplicar`, si mover una memoria falla, su original sigue en su lugar
+- [x] C13. Con `--aplicar`, si mover una memoria falla, su original sigue en su lugar
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C14. Con `--aplicar`, una memoria cuyo traslado falla sale en `noArchivadas`
+- [x] C14. Con `--aplicar`, una memoria cuyo traslado falla sale en `noArchivadas`
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C15. Con `--aplicar --json`, el informe trae `aplicado` con lo archivado
+- [x] C15. Con `--aplicar --json`, el informe trae `aplicado` con lo archivado
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
-- [ ] C16. Sin `--aplicar`, el comando no escribe nada
+- [x] C16. Sin `--aplicar`, el comando no escribe nada
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C17. La tabla de comandos, el `USAGE` y el despacho siguen coherentes con `--aplicar` declarada
+- [x] C17. La tabla de comandos, el `USAGE` y el despacho siguen coherentes con `--aplicar` declarada
       <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts -->
-- [ ] C18. Los tipos del motor compilan sin errores
+- [x] C18. Los tipos del motor compilan sin errores
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C19. Con `--aplicar`, un traslado fallido no cambia el código de salida 0 del comando
+- [x] C19. Con `--aplicar`, un traslado fallido no cambia el código de salida 0 del comando
       <!-- test: npx vitest run tests/contexto-aplicar.test.ts -->
 
 ## Puntos
@@ -119,11 +119,23 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado, con prueba primero (12 de 16 casos en rojo antes de implementar):
+- `packages/engine/src/contexto.ts`: `aplicarRevision` (archiva a `archivo/<subruta>` con cabecera de origen, sufijo `-2`, `-3`; ignora rutas con `..` o absolutas; un fallo deja el original y sale en `noArchivadas`; guarda `archivo/MEMORY.antes-<fecha>.md`; reescribe el índice por temporal + rename; sin cambios no escribe nada) y `acortarEntrada`. El retiro del original ocurre solo tras releer y comparar el destino.
+- `packages/cli/src/contexto.ts`: `--aplicar` tras la vista previa («Aplicado: …» o «nada que aplicar»), `aplicado` en `--json`, salida 0 aun con traslados fallidos.
+- `packages/cli/src/command-table.ts` y `main.ts`: `--aplicar` en la tabla y en `USAGE`.
+- `tests/contexto-aplicar.test.ts`: 16 casos (C1–C15 y C19) sobre `home` temporal.
+- Verificado con `npm run build` y el dist del worktree; no se corrió sobre `~/.claude` ni SaiOpenCloud.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree/repositorio. Requisitos: Node 24, dependencias instaladas.
+- `npx vitest run tests/contexto-aplicar.test.ts` → 16 pasan (C1–C15, C19).
+- `npx vitest run tests/contexto-vista-previa.test.ts` → 10 pasan (C16).
+- `npx vitest run tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts` → 45 pasan (C17).
+- `npx tsc --build tsconfig.build.json` → sin errores (C18).
+- `valmen secrets` → sin hallazgos.
+
+Validación manual de la persona (el ticket no la hace): con el dist ya integrado, `valmen contexto --project <id>` y revisar la vista previa; luego `valmen contexto --project <id> --aplicar` sobre su memoria real. Esperado: las memorias archivables quedan en `<memoria>/archivo/` con su primera línea `<!-- archivado desde: … -->`, el índice previo en `archivo/MEMORY.antes-<fecha>.md`, ninguna entrada del índice pasa de 150 caracteres, y un segundo `--aplicar` dice «nada que aplicar». Deshacer: mover de vuelta cada archivo de `archivo/` y restaurar `MEMORY.antes-<fecha>.md` como `MEMORY.md`.
 
 ## QA
 
@@ -252,6 +264,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:39:10.702Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:40:45.541Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
