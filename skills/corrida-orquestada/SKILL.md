@@ -23,7 +23,7 @@ Un subagente por ticket, **en segundo plano** y en su **propio worktree**:
 
 1. `valmen journey worktree create --id <ID>` o `isolation: worktree`.
 2. `valmen journey brief --id <ID>` con `--out <ruta>` escribe el brief en un archivo. Es el **único contexto** del subagente: dale solo la ruta y la orden de leerlo entero.
-3. Con el plan aprobado, la implementación va en un subagente nuevo, con el `journey brief` de implementación y su alias. Nunca retomes con `SendMessage` al subagente del análisis para implementar (`referencias/subagentes-por-fase.md`).
+3. Con el plan aprobado, la implementación va en un subagente nuevo, con el `journey brief` de implementación y su alias. Si el brief nombra un «Tipo de subagente», lánzalo con ese `subagent_type` (`valmen-subagente`: sin navegador, escritorio ni `ccd_*`); la verificación en el navegador va sin tipo. Nunca retomes con `SendMessage` al subagente del análisis para implementar (`referencias/subagentes-por-fase.md`).
 
 El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>` en él; se detiene en el primer alto: plan por aprobar o `awaiting_user_tests`. Mientras corren, el orquestador espera la notificación de fin de cada uno: no repite `valmen journey next --wave` ni lee su estado. Al terminar, lee su informe, registra su transcripción (`referencias/subagentes-por-fase.md`) y pide la ola.
 

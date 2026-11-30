@@ -7,6 +7,7 @@ Detalle de «Lanzar los subagentes» y «Cerrar» en `SKILL.md`. Cada fase corre
 Con el plan aprobado, el orquestador escribe el brief de la fase de implementación con `valmen journey brief --id <ID> --cliente <c> --out <ruta>`, para que el brief declare el alias de subagente de esa fase. El brief dice que es un subagente **nuevo**, sin la conversación del análisis ni del plan, y su texto es el único traspaso: dale la ruta y la orden de leerlo entero.
 
 - Nunca retomes con `SendMessage` al subagente del análisis o del plan para implementar: arrastra su contexto y el modelo de su fase, y el costo se paga dos veces.
+- Si el brief nombra «Tipo de subagente: valmen-subagente», lanza el subagente con ese `subagent_type` y el alias de la fase: el tipo lo deja sin navegador, control del escritorio, herramientas `ccd_*`, `Agent` ni conectores. No es un sandbox: `Bash` y `Write`/`Edit` conservan su alcance. `subagent-profile: off` en `config.yaml` lo desactiva.
 - Si el brief no declara alias, la fase usa el modelo de la sesión; se dice en el parte.
 
 ## El cierre de análisis y plan
@@ -19,7 +20,7 @@ Para revisar un plan o armar el brief de la implementación, el orquestador lee 
 
 ## La verificación en el navegador
 
-El E2E de la feature (`referencias/cierre.md` §1) y el E2E visual (§2) los navega un subagente Sonnet, con un brief de verificación escrito por el orquestador en un archivo. El brief lleva:
+El E2E de la feature (`referencias/cierre.md` §1) y el E2E visual (§2) los navega un subagente Sonnet **sin tipo** (necesita el navegador, que `valmen-subagente` no tiene), con un brief de verificación escrito por el orquestador en un archivo. El brief lleva:
 
 - el ambiente de pruebas y su dirección;
 - los tickets y las pantallas, con la ruta de captura de cada una;

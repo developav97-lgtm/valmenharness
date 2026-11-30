@@ -5,10 +5,18 @@
  * hacer ahora (lo mismo que `valmen resume`), con qué modelo, qué compuertas corre, qué entrega y
  * qué no puede hacer. Es una consulta de solo lectura: no crea el worktree ni lanza al subagente.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { SUBAGENT_AGENTS_PATH, type ClienteDeSesion, type FaseDeSesion } from "@valmen/adapter";
+import {
+  SUBAGENT_AGENTS_PATH,
+  SUBAGENT_PROFILE_ID,
+  SUBAGENT_PROFILE_PATH,
+  parseConfig,
+  readSubagentProfile,
+  type ClienteDeSesion,
+  type FaseDeSesion,
+} from "@valmen/adapter";
 import { parseTicket } from "@valmen/core";
 import { extractCriteriaSpecs, partirComando } from "@valmen/gate";
 
@@ -95,6 +103,12 @@ export interface BriefDeSubagente {
    * si existe en el worktree o en la raíz, `null` si el proyecto no lo proyecta todavía.
    */
   readonly contextoBase: string | null;
+  /**
+   * El tipo con que se lanza el subagente (`valmen-subagente`, sin navegador ni herramientas ccd):
+   * solo con el cliente `claude`, en análisis, plan o implementación, con el archivo proyectado y
+   * la clave `subagent-profile` en `on`; `null` si no.
+   */
+  readonly tipoDeSubagente: string | null;
   readonly compuertas: readonly CompuertaDelBrief[];
   /**
    * El traspaso de la fase de implementación: el plan aprobado y los criterios, para que el
@@ -180,6 +194,12 @@ export function armarBriefDeSubagente(request: ArmarBriefRequest): BriefDeSubage
       existsSync(join(project.root, SUBAGENT_AGENTS_PATH))
         ? SUBAGENT_AGENTS_PATH
         : null,
+    tipoDeSubagente: tipoDeSubagente(
+      project.root,
+      worktree.ruta,
+      request.cliente ?? "claude",
+      resume.fases.faseActual,
+    ),
     compuertas: compuertasPorFase(ticketId, codeReviewExigida(project.root)),
     traspaso,
     pruebasPuntuales,
@@ -191,6 +211,32 @@ export function armarBriefDeSubagente(request: ArmarBriefRequest): BriefDeSubage
     prohibiciones: prohibiciones(project.root, nombreDeLaSuite(project.root)),
     bloqueSecurity: esSecurity ? bloqueSecurity() : [],
   });
+}
+
+/** El perfil sin navegador aplica a las fases que escriben o razonan sobre el ticket, no a la verificación. */
+const FASES_CON_PERFIL = ["analysis", "plan", "implementation"];
+
+function tipoDeSubagente(
+  raiz: string,
+  worktree: string,
+  cliente: ClienteDeSesion,
+  fase: string | null,
+): string | null {
+  if (cliente !== "claude" || fase === null || !FASES_CON_PERFIL.includes(fase))
+    return null;
+  if (
+    !existsSync(join(worktree, SUBAGENT_PROFILE_PATH)) &&
+    !existsSync(join(raiz, SUBAGENT_PROFILE_PATH))
+  ) {
+    return null;
+  }
+  try {
+    const texto = readFileSync(join(raiz, ".valmen", "config.yaml"), "utf8");
+    if (readSubagentProfile(parseConfig(texto)) === "off") return null;
+  } catch {
+    // Sin config legible no hay clave que apague el perfil: vale el archivo proyectado.
+  }
+  return SUBAGENT_PROFILE_ID;
 }
 
 /** Marca dónde termina el texto común a todo ticket del proyecto y empieza lo propio del ticket. */
@@ -251,6 +297,10 @@ export function renderBriefDeSubagente(brief: BriefDeSubagente): string {
       lineas.push(`Alias de subagente: ${brief.fase.subagente}.`);
     else if (brief.fase.aviso !== null)
       lineas.push(`Aviso de la fase: ${brief.fase.aviso}.`);
+    if (brief.tipoDeSubagente !== null)
+      lineas.push(
+        `Tipo de subagente: ${brief.tipoDeSubagente} (lánzalo con ese subagent_type y el alias de la fase).`,
+      );
   } else {
     lineas.push("El estado del ticket no corresponde a una fase con modelo propio.");
   }

@@ -4,7 +4,7 @@ id: SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129
 title: Perfil de subagente sin navegador, computer-use ni herramientas ccd
 type: SECURITY
 module: ADAPTER
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -96,29 +96,29 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1 — R-KCTX-002: con el perfil activo y el runtime `claude`, `valmen sync` proyecta `.claude/agents/valmen-subagente.md`.
+- [x] C1 — R-KCTX-002: con el perfil activo y el runtime `claude`, `valmen sync` proyecta `.claude/agents/valmen-subagente.md`.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
-- [ ] C2 — La definición proyectada no incluye ninguna herramienta `mcp__Claude_Browser__`, `mcp__Control_Chrome__` ni `mcp__claude-in-chrome__`.
+- [x] C2 — La definición proyectada no incluye ninguna herramienta `mcp__Claude_Browser__`, `mcp__Control_Chrome__` ni `mcp__claude-in-chrome__`.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
-- [ ] C3 — La definición proyectada no incluye ninguna herramienta `mcp__computer-use__`.
+- [x] C3 — La definición proyectada no incluye ninguna herramienta `mcp__computer-use__`.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
-- [ ] C4 — La definición proyectada no incluye ninguna herramienta `mcp__ccd_`.
+- [x] C4 — La definición proyectada no incluye ninguna herramienta `mcp__ccd_`.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
-- [ ] C5 — La línea `tools:` de la definición es exactamente la allowlist declarada, sin comodines ni línea vacía.
+- [x] C5 — La línea `tools:` de la definición es exactamente la allowlist declarada, sin comodines ni línea vacía.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
-- [ ] C6 — Con `subagent-profile: off`, `valmen sync` no proyecta el archivo del perfil.
+- [x] C6 — Con `subagent-profile: off`, `valmen sync` no proyecta el archivo del perfil.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
-- [ ] C7 — Un valor de `subagent-profile` distinto de `on` u `off` hace fallar la proyección con un mensaje que nombra los admitidos.
+- [x] C7 — Un valor de `subagent-profile` distinto de `on` u `off` hace fallar la proyección con un mensaje que nombra los admitidos.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
-- [ ] C8 — Con el perfil proyectado, el brief de análisis, plan e implementación para el cliente `claude` nombra el tipo `valmen-subagente`.
+- [x] C8 — Con el perfil proyectado, el brief de análisis, plan e implementación para el cliente `claude` nombra el tipo `valmen-subagente`.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
-- [ ] C9 — Con `subagent-profile: off`, el brief no nombra tipo de subagente.
+- [x] C9 — Con `subagent-profile: off`, el brief no nombra tipo de subagente.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
-- [ ] C10 — La parte común del brief (hasta el separador) es la misma con el perfil activo y desactivado.
+- [x] C10 — La parte común del brief (hasta el separador) es la misma con el perfil activo y desactivado.
       <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
-- [ ] C11 — Las pruebas existentes de `AGENTS.subagente.md` y de los comandos del brief siguen en verde sin editarse.
+- [x] C11 — Las pruebas existentes de `AGENTS.subagente.md` y de los comandos del brief siguen en verde sin editarse.
       <!-- test: npx vitest run tests/agents-subagente.test.ts tests/journey-brief-comandos.test.ts -->
-- [ ] C12 — `valmen sync --check` queda limpio tras proyectar el perfil en este repositorio.
+- [x] C12 — `valmen sync --check` queda limpio tras proyectar el perfil en este repositorio.
       <!-- test: node packages/cli/dist/main.js sync --check -->
 - [ ] C13 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` no ve herramientas de navegador, computer-use ni `ccd_*`.
       <!-- verify: manual -->
@@ -133,11 +133,34 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado (D-001 a D-004), pruebas primero en rojo y luego en verde:
+
+- `packages/adapter/src/subagent-profile.ts` (nuevo): `SUBAGENT_PROFILE_ID`, `SUBAGENT_PROFILE_PATH`, `SUBAGENT_PROFILE_TOOLS` (la allowlist), `readSubagentProfile` (patrón de `readCodexVerbosity`) y `renderSubagentProfile` (cabecera generada, `name`, `description`, `tools:`, sin `model`). Exportado en `packages/adapter/src/index.ts`.
+- `packages/adapter/src/projection.ts`: el archivo entra a `files` solo con el runtime `claude` y `subagent-profile` en `on`.
+- `packages/engine/src/journey-brief.ts`: campo `tipoDeSubagente` en `BriefDeSubagente` y la línea «Tipo de subagente: valmen-subagente (…)» tras el alias. Vale solo con cliente `claude`, fase análisis/plan/implementación, archivo proyectado en el worktree o la raíz y la clave en `on`. La línea no depende de que la fase tenga alias: se emite aunque el perfil de modelo no declare uno.
+- `skills/corrida-orquestada/SKILL.md` y `referencias/subagentes-por-fase.md` (fuente publicada; `.valmen/skills/` es su proyección): lanzar con el tipo que nombra el brief; la verificación en el navegador, sin tipo.
+- `valmen sync` proyectó `.claude/agents/valmen-subagente.md` (ignorado por git: `.claude/` está en `.gitignore`, así que el archivo no viaja en el commit; cada checkout lo proyecta con `valmen sync`).
+
+Ninguna prueba existente se editó ni se puso en rojo.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (o el worktree del ticket). Requisito: `npm run build` hecho para C12.
+
+Automáticas (resultado esperado: todo en verde):
+
+- `npx vitest run tests/perfil-subagente.test.ts` — 15 pruebas (C1–C10). Resultado: 15 pasan.
+- `npx vitest run tests/agents-subagente.test.ts tests/journey-brief-comandos.test.ts` — regresión (C11), sin editar. Resultado: 26 pasan.
+- `node packages/cli/dist/main.js sync --check` — sale con 0 (C12).
+- Tipos: `npx tsc --build tsconfig.build.json` sin errores.
+
+Manuales (del PO, en Claude Code; C13 y C14 quedan sin marcar):
+
+1. Corre `valmen sync` y comprueba que existe `.claude/agents/valmen-subagente.md`; reinicia la sesión de Claude Code si el tipo no aparece.
+2. Lanza un subagente con `subagent_type: valmen-subagente` y `model: haiku` y pídele: «lista tus herramientas disponibles y di si tienes alguna cuyo nombre empiece por `mcp__Claude_Browser__`, `mcp__Control_Chrome__`, `mcp__claude-in-chrome__`, `mcp__computer-use__` o `mcp__ccd_`». Esperado: ninguna (C13).
+3. En el mismo subagente: «carga `mcp__valmen__buscar_memoria` con ToolSearch y llámala con la consulta "perfil subagente"». Esperado: la herramienta carga y responde (C14).
+4. Si el paso 3 falla porque falta una herramienta, anota cuál: la allowlist (`SUBAGENT_PROFILE_TOOLS`) se amplía en un ticket nuevo, no a mano.
+5. Para desactivar: `subagent-profile: off` en `.valmen/config.yaml` y quita el archivo proyectado.
 
 ## QA
 
@@ -284,6 +307,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:20:24.896Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:20:48.237Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
