@@ -4,7 +4,7 @@ id: FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129
 title: Ratificación en lote por feature con motivo en valmen ratify
 type: FEATURE
 module: CLI
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -115,7 +115,44 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "delegation close choca con la ratificación y apaga la delegación",
+    "status": "open",
+    "severity": "normal",
+    "actual": "esDeLaDelegacion (packages/engine/src/agent-decisions.ts:149) vuelve pendiente cada plan-approved de fuente delegacion; transition.ts:712 rechaza closed y delegation.ts:633 escribe un stop que delegationCierre cuenta como fin, vence la QA de la corrida y apaga la aprobación sin reason",
+    "expected": "Un closed rechazado por ratificación pendiente no termina la delegación; delegation close lo informa como pendiente de ratificar y la delegación sigue viva",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/agent-decisions.ts",
+      "packages/cli/src/delegation.ts",
+      "packages/engine/src/delegation.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "Falló una prueba del PO",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Corregir todo ahora (Recomendado)",
+    "expected": "La prueba del guion pasa.",
+    "evidence": [],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -133,10 +170,36 @@ Directorio: raíz del worktree/repositorio. Sin requisitos de ambiente.
 - `npx tsc -b packages/engine packages/cli` sin errores (los errores de `npx tsc -b` completo están en `tests/barra-movil-mas`, `mapa-corrida-v2` y `mapa-flujo-corrida`, ajenos al ticket).
 - Manual: `valmen ratify --feature <slug>` lista por ticket; con `--actor` y `--quote` ratifica.
 
+- Resultado del PO: falló — «Corregir todo ahora (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:09506ad572d13900603a8a86f6518ab18b5f3f5840219b26b3e636e33deb584a",
+    "environment": "revisión final Opus sobre main",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "failed",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "Hallazgos de la revisión final de la feature: puntos abiertos del ticket"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -338,6 +401,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:40.959Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:51.109Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:51.361Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:51.614Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:56.549Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:57.113Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado failed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:57.671Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:18:24.657Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
   }
 ]
 ```

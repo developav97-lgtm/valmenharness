@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129
 title: Informe de cierre de feature con REVIEW aprobados y QA por comando o en pantalla
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -118,7 +118,42 @@ Decisiones del agente a registrar con `valmen agent-decision`: D-001, «QA cerra
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "El informe clasifica mal la QA de delegación y omite REVIEW",
+    "status": "open",
+    "severity": "normal",
+    "actual": "feature-report.ts:181 clasifica por la forma de po_confirmation: una QA cerrada por delegation close con todos los criterios test sale como validación en pantalla; solo lee Aprobaciones del agente, así que omite los REVIEW decididos por una persona con gate-decide",
+    "expected": "Un ticket con todos sus criterios test y QA cerrada por delegación o política va a QA por comando; los REVIEW resueltos por una persona aparecen con su motivo y quién decidió",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/feature-report.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "Falló una prueba del PO",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Corregir todo ahora (Recomendado)",
+    "expected": "La prueba del guion pasa.",
+    "evidence": [],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -138,10 +173,36 @@ Decisiones del agente a registrar con `valmen agent-decision`: D-001, «QA cerra
 - Tipos: `npx tsc --build tsconfig.build.json` sin errores.
 - Validación manual: `valmen feature report <slug>` sobre una feature con tickets; debe imprimir las cuatro secciones.
 
+- Resultado del PO: falló — «Corregir todo ahora (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:a527a00569f3d69e9d32ef0d01041f65604943a13d57ae8032b33969aadc47cd",
+    "environment": "revisión final Opus sobre main",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "failed",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "Hallazgos de la revisión final de la feature: puntos abiertos del ticket"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -344,6 +405,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:41.629Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:51.862Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:52.119Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:52.385Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:58.266Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:58.827Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado failed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:59.392Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:18:25.312Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
   }
 ]
 ```

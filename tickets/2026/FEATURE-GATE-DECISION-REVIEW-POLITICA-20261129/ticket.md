@@ -4,7 +4,7 @@ id: FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129
 title: Regla de aprobación de REVIEW por política por defecto con freno por falta de datos
 type: FEATURE
 module: GATE
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -13,7 +13,7 @@ migration_impact: false
 docker_impact: false
 risk_level: normal
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 related_ticket: null
 target_release: null
 released_in: null
@@ -130,7 +130,42 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "Un supuesto pendiente se lee como resuelto",
+    "status": "open",
+    "severity": "high",
+    "actual": "packages/engine/src/review-approval.ts:41 RESUELTO_RE busca decidido, resuelto o respuesta del PO en cualquier parte; Pendiente de respuesta del PO y Aún no decidido por el PO devuelven sin pendientes",
+    "expected": "Solo cuenta como resuelto un elemento que empieza su resolución con la marca (Resuelto, Decidido, Respuesta del PO seguido de dos puntos o guion); una negación o un pendiente sigue pendiente",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/review-approval.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "Falló una prueba del PO",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Corregir todo ahora (Recomendado)",
+    "expected": "La prueba del guion pasa.",
+    "evidence": [],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -177,10 +212,36 @@ Validación manual de la persona, versión nueva de POLITICA-POR-DEFECTO (paso 6
 4. Commitear: `git add packages/engine/src/approval-authorization.ts tests/politica-por-defecto-versiones.test.ts && git commit -m "registro(FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129): versión nueva de POLITICA-POR-DEFECTO por frase del PO del 2026-11-29"`.
 5. Rollback: `valmen approval-authorize revoke --id POLITICA-POR-DEFECTO --actor <persona> --reason "<motivo>"` o revertir ese commit.
 
+- Resultado del PO: falló — «Corregir todo ahora (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:4197c74aadebf829ab5bd55db6366392bb6c7d5bf7bc936adcc2d23a15a9ceee",
+    "environment": "revisión final Opus sobre main",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "failed",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "Hallazgos de la revisión final de la feature: puntos abiertos del ticket"
+    ]
+  }
+]
 ```
 
 ## Evidencia
@@ -357,6 +418,78 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:40.184Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:50.211Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:50.561Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:50.825Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:54.785Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:55.362Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado failed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:55.943Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:18:24.105Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
   }
 ]
 ```
