@@ -12,7 +12,8 @@
  * nunca texto de prompts ni de preguntas.
  */
 import { readdirSync } from "node:fs";
-import { totalmem } from "node:os";
+import { homedir, totalmem } from "node:os";
+import { join } from "node:path";
 
 import { parseTicket } from "@valmen/core";
 import {
@@ -62,6 +63,12 @@ export interface FeatureEnCurso {
     readonly modelo: string | null;
     readonly esfuerzo: string | null;
     readonly estado: string;
+    /** El `agentType` del subagente; null si falta y en el orquestador. */
+    readonly tipo: string | null;
+    /** Avance del ticket del subagente (0 a 100) según su estado real; null sin ticket. */
+    readonly avance: number | null;
+    /** El nombre de la última herramienta llamada, nunca su entrada. */
+    readonly ultimaHerramienta: string | null;
     readonly herramientas: number | null;
     /** La tarea del subagente, recortada; null en el orquestador o sin descripción. */
     readonly descripcion: string | null;
@@ -70,6 +77,13 @@ export interface FeatureEnCurso {
   }[];
   /** Subagentes terminados de los tickets de la feature. */
   readonly entregas: number;
+  /** Los agentes disponibles por origen (proyecto, usuario, vistos en la sesión) con sus invocaciones. */
+  readonly catalogo: readonly {
+    readonly origen: "proyecto" | "usuario" | "vistos";
+    readonly agentes: readonly { readonly nombre: string; readonly invocaciones: number }[];
+  }[];
+  /** Hasta 12 hechos de la corrida, el más reciente primero; solo nombres y ids, sin texto de prompts. */
+  readonly registro: readonly { readonly hora: string; readonly agente: string; readonly evento: string }[];
   readonly esperaAlPo: readonly {
     readonly tipo: "plan-sin-aprobar" | "pruebas" | "sin-ratificar" | "bloqueado" | "parada";
     readonly ticket: string;
@@ -104,6 +118,38 @@ function llamadasOrdenadas(
   const mayores = lista.slice(0, MAXIMO_DE_LLAMADAS);
   const resto = lista.slice(MAXIMO_DE_LLAMADAS).reduce((t, l) => t + l.cuenta, 0);
   return resto > 0 ? [...mayores, { nombre: "otras", cuenta: resto }] : mayores;
+}
+
+const AVANCE_POR_ESTADO: Readonly<Record<string, number>> = {
+  intake: 0,
+  analyzed: 20,
+  planned: 40,
+  approved: 50,
+  in_progress: 60,
+  awaiting_user_tests: 80,
+  in_qa: 90,
+  qa_approved: 100,
+  closed: 100,
+};
+
+/** El avance (0 a 100) de un subagente según el estado de su ticket; null sin ticket o con un estado desconocido. */
+export function avanceDeTicket(estado: string | null): number | null {
+  if (estado === null) return null;
+  return AVANCE_POR_ESTADO[estado] ?? null;
+}
+
+const MAXIMO_DEL_REGISTRO = 12;
+
+/** Los nombres de los agentes `*.md` de una carpeta, ordenados; vacío si no existe. */
+function agentesDeCarpeta(carpeta: string): string[] {
+  try {
+    return readdirSync(carpeta)
+      .filter((n) => n.endsWith(".md"))
+      .map((n) => n.replace(/\.md$/, ""))
+      .sort();
+  } catch {
+    return [];
+  }
 }
 
 const SIN_CONTADORES = { pendientes: 0, enCurso: 0, awaitingUserTests: 0, cerrados: 0 };
@@ -188,6 +234,8 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
         tickets: SIN_CONTADORES,
         sesiones: [],
         entregas: 0,
+        catalogo: [],
+        registro: [],
         esperaAlPo: [],
         consumo: SIN_CONSUMO,
         aviso: `El registro de la feature no se puede leer: ${mensaje(error)}`,
@@ -286,13 +334,51 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
         modelo: a.modelo,
         esfuerzo: a.esfuerzo,
         estado: a.estado,
+        tipo: a.tipo,
+        avance: a.principal ? null : avanceDeTicket(a.ticketEstado),
+        ultimaHerramienta: a.ultimaHerramienta,
         herramientas: a.herramientas,
         descripcion: a.descripcion === null ? null : recortar(a.descripcion),
         llamadas: llamadasOrdenadas(a.llamadas),
       }));
-    const entregas = todos.filter(
+    const entregados = todos.filter(
       (a) => !a.principal && a.estado === "termino" && a.ticket !== null && estados.has(a.ticket),
-    ).length;
+    );
+    const entregas = entregados.length;
+
+    // El catálogo: los agentes de `.claude/agents` del proyecto y del usuario, y los tipos vistos
+    // en la sesión que no están en ninguno, cada uno con sus invocaciones en esta feature.
+    const invocaciones = new Map<string, number>();
+    for (const a of todos)
+      if (!a.principal && a.tipo !== null && a.ticket !== null && estados.has(a.ticket))
+        invocaciones.set(a.tipo, (invocaciones.get(a.tipo) ?? 0) + 1);
+    const conocidos = new Set<string>();
+    const catalogo: FeatureEnCurso["catalogo"][number][] = [];
+    for (const [origen, carpeta] of [
+      ["proyecto", join(root, ".claude", "agents")],
+      ["usuario", join(opciones.home ?? homedir(), ".claude", "agents")],
+    ] as const) {
+      const nombres = agentesDeCarpeta(carpeta);
+      nombres.forEach((n) => conocidos.add(n));
+      if (nombres.length > 0)
+        catalogo.push({ origen, agentes: nombres.map((n) => ({ nombre: n, invocaciones: invocaciones.get(n) ?? 0 })) });
+    }
+    const vistos = [...invocaciones].filter(([n]) => !conocidos.has(n)).sort(([a], [b]) => a.localeCompare(b));
+    if (vistos.length > 0)
+      catalogo.push({ origen: "vistos", agentes: vistos.map(([nombre, n]) => ({ nombre, invocaciones: n })) });
+
+    // El registro: los eventos de la delegación y las entregas de los subagentes, sin sus textos.
+    const hechos: { hora: string; agente: string; evento: string }[] = [];
+    if (base.delegacion !== null)
+      for (const e of delegationEvents(root, base.delegacion))
+        if (Number.isFinite(Date.parse(e.at)))
+          hechos.push({ hora: e.at, agente: "orquestador", evento: `${e.kind} · ${e.ticketId}` });
+    for (const a of entregados)
+      if (a.ultimaHerramientaEn !== null)
+        hechos.push({ hora: a.ultimaHerramientaEn, agente: a.tipo ?? a.agente, evento: `entregó · ${a.ticket}` });
+    const registro = hechos
+      .sort((x, y) => Date.parse(y.hora) - Date.parse(x.hora))
+      .slice(0, MAXIMO_DEL_REGISTRO);
 
     return {
       ...base,
@@ -300,6 +386,8 @@ export function leerResumenDeCorrida(root: string, opciones: OpcionesDelResumen)
       tickets,
       sesiones,
       entregas,
+      catalogo,
+      registro,
       esperaAlPo,
       consumo: { medido, restante },
       aviso,

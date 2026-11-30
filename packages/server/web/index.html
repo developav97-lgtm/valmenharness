@@ -2727,10 +2727,61 @@
         color: var(--tenue);
       }
       .mapa {
+        position: relative;
         display: flex;
         flex-direction: column;
         gap: 8px;
         min-width: 0;
+      }
+      .mapa-cab {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        align-items: center;
+        justify-content: space-between;
+        min-width: 0;
+      }
+      .mapa-leyenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        margin: 0;
+        padding: 0;
+        color: var(--tenue);
+        font-size: 12px;
+        list-style: none;
+      }
+      .mapa-leyenda li::before {
+        content: "";
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 6px;
+        background: var(--tenue-deco);
+        border-radius: 2px;
+      }
+      .mapa-leyenda .mapa-ley-orq::before {
+        background: var(--alerta);
+      }
+      .mapa-leyenda .mapa-ley-sub::before {
+        background: var(--modelo);
+      }
+      .mapa-leyenda .mapa-ley-herr::before {
+        background: var(--ok);
+      }
+      .mapa-pausa {
+        min-height: 36px;
+        padding: 6px 12px;
+        color: var(--texto);
+        background: var(--panel-alto);
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        font: inherit;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+      .mapa-pausa:hover {
+        border-color: var(--acento);
       }
       .mapa-nodo {
         display: flex;
@@ -2745,7 +2796,7 @@
         font-size: 13px;
       }
       .mapa-orquestador {
-        border-color: var(--acento);
+        border: 2px solid var(--alerta);
       }
       .mapa-titulo {
         display: flex;
@@ -2754,8 +2805,28 @@
         min-width: 0;
         overflow-wrap: anywhere;
       }
+      .mapa-orquestador .mapa-titulo strong {
+        color: var(--alerta);
+      }
+      .mapa-dato {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .mapa-ahora b {
+        color: var(--acento);
+        font-weight: 600;
+      }
       .mapa-nodo .res-modelo {
         color: var(--modelo);
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .mapa-tipo {
+        color: var(--texto);
+        font-weight: 600;
+      }
+      .mapa-agente {
+        color: var(--tenue);
         font-family: var(--mono);
         font-size: 12px;
       }
@@ -2763,6 +2834,26 @@
         color: var(--tenue);
         font-size: 12.5px;
         overflow-wrap: anywhere;
+      }
+      .mapa-seccion {
+        min-width: 0;
+        padding: 10px 12px;
+        background: var(--panel);
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+      }
+      .mapa-seccion h4 {
+        margin: 0 0 8px;
+        color: var(--tenue);
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .mapa-herr {
+        border-color: var(--ok);
+      }
+      .mapa-sub {
+        border-color: var(--modelo);
       }
       .mapa-barras {
         display: flex;
@@ -2778,11 +2869,42 @@
         overflow: visible;
         color: var(--texto);
         background: var(--panel-hover);
-        border-left: 3px solid var(--acento);
+        border-left: 3px solid var(--ok);
         border-radius: 4px;
         font-family: var(--mono);
         font-size: 11.5px;
         white-space: nowrap;
+      }
+      .mapa-pista {
+        height: 10px;
+        overflow: hidden;
+        background: var(--fondo-2);
+        border: 1px solid var(--borde);
+        border-radius: 3px;
+      }
+      .mapa-avance {
+        height: 100%;
+        background: var(--modelo);
+      }
+      .mapa-cat-grupos {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .mapa-cat-grupo h5 {
+        margin: 0 0 4px;
+        color: var(--modelo);
+        font-size: 12px;
+      }
+      .mapa-cat-fila {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12.5px;
+        overflow-wrap: anywhere;
+      }
+      .mapa-cat-fila span:last-child {
+        color: var(--tenue);
       }
       .mapa-subs {
         display: grid;
@@ -2793,18 +2915,75 @@
       .mapa-conector {
         align-self: center;
         height: 14px;
-        border-left: 2px solid var(--borde);
+        border-left: 2px solid var(--tenue-deco);
       }
       .mapa-retorno {
-        padding: 6px 10px;
-        color: var(--ok);
-        border: 1px dashed var(--ok);
+        padding: 8px 10px;
+        color: var(--alerta);
+        text-align: center;
+        border: 2px solid var(--alerta);
         border-radius: 8px;
         font-size: 12.5px;
+        font-weight: 600;
+      }
+      .mapa-registro {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        gap: 3px 10px;
+        font-size: 12px;
+      }
+      .mapa-registro span {
+        overflow-wrap: anywhere;
+      }
+      .mapa-registro .mapa-hora {
+        color: var(--tenue);
+        white-space: nowrap;
+      }
+      .mapa-registro .mapa-quien {
+        color: var(--modelo);
+      }
+      .mapa-mensajero {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 5;
+        width: 0;
+        height: 0;
+        pointer-events: none;
+      }
+      .mapa-mensajero canvas {
+        position: absolute;
+        left: -24px;
+        top: -56px;
+        width: 48px;
+        height: 60px;
+        image-rendering: pixelated;
+      }
+      .mapa-mensajero[data-tipo="vuelta"] .mapa-carta {
+        border-color: var(--ok);
+      }
+      .mapa-carta {
+        position: absolute;
+        bottom: 6px;
+        left: 0;
+        max-width: 160px;
+        padding: 1px 6px;
+        overflow: hidden;
+        color: var(--texto);
+        background: var(--panel);
+        border: 2px solid var(--alerta);
+        font-size: 11px;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transform: translateX(-50%);
       }
       @media (min-width: 720px) {
         .mapa-subs {
           grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .mapa-cat-grupos {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
         }
       }
       .res-consumo {
@@ -11869,12 +12048,326 @@
         return barras;
       }
 
-      /** El mapa del flujo de una feature: orquestador, herramientas, subagentes y retorno. */
+      // ── Mapa de la corrida v2 ─────────────────────────────────────────
+      // El mensajero (prototipo docs/disenos/mission-control/corrida-mapa-v2.html) se mueve solo
+      // cuando el resumen cambia: un subagente aparece o pasa a trabajando (ida) o entrega (vuelta).
+      // Sin diferencias no hay movimiento. El estado vive fuera del DOM: el repintado cada 5 s lo conserva.
+      const ROL_DEL_ORQUESTADOR = "dirige · reparte · revisa";
+      const ROTULOS_DE_ORIGEN = { proyecto: "Proyecto", usuario: "Usuario", vistos: "Vistos en la sesión" };
+      const MAXIMO_DE_COLA_DEL_MENSAJERO = 6;
+      const animacionDeMapa = {
+        fotos: new Map(),
+        mapas: new Map(),
+        cola: [],
+        actual: null,
+        pausada: false,
+        cuadro: 0,
+        ultimo: 0,
+        sprites: null,
+        lienzo: null,
+        paso: 0,
+        enganchado: false,
+      };
+
+      const sinDato = (valor) => (valor === null || valor === undefined || valor === "" ? "sin dato" : String(valor));
+
+      function modoDeAnimacion() {
+        let reducir = false;
+        try {
+          reducir = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+        } catch {
+          reducir = false;
+        }
+        return reducir ? "reducida" : animacionDeMapa.pausada ? "pausada" : "activa";
+      }
+
+      /** Lo que hay que comparar entre dos resúmenes: el estado de cada subagente y las entregas. */
+      function fotoDeMapa(f) {
+        const agentes = new Map();
+        for (const s of Array.isArray(f.sesiones) ? f.sesiones : [])
+          if (!s.principal) agentes.set(s.agente, { estado: s.estado, ticket: s.ticket ?? null });
+        return { agentes, entregas: Number(f.entregas) || 0 };
+      }
+
+      /** Los viajes que explica la diferencia entre la foto anterior y la actual; sin foto anterior, ninguno. */
+      function viajesDeMapa(anterior, actual) {
+        if (!anterior) return [];
+        const viajes = [];
+        for (const [agente, dato] of actual.agentes) {
+          const previo = anterior.agentes.get(agente);
+          if (!previo || (previo.estado !== "trabajando" && dato.estado === "trabajando"))
+            viajes.push({ tipo: "ida", agente, etiqueta: dato.ticket ?? agente });
+        }
+        const idos = [...anterior.agentes].filter(([agente]) => !actual.agentes.has(agente));
+        const vueltas = Math.max(0, actual.entregas - anterior.entregas);
+        for (let i = 0; i < vueltas; i += 1) {
+          const [agente, dato] = idos[i] ?? [null, null];
+          viajes.push({ tipo: "vuelta", agente, etiqueta: dato?.ticket ?? "entrega" });
+        }
+        return viajes;
+      }
+
+      function colorDelTema(nombre) {
+        try {
+          return getComputedStyle(document.documentElement).getPropertyValue(nombre).trim() || undefined;
+        } catch {
+          return undefined;
+        }
+      }
+
+      function dibujarMensajero(viaje) {
+        const a = animacionDeMapa;
+        if (a.sprites === null || a.lienzo === null || typeof a.lienzo.getContext !== "function") return;
+        const ctx = a.lienzo.getContext("2d");
+        ctx.clearRect(0, 0, a.lienzo.width, a.lienzo.height);
+        a.sprites.dibujarPersonaje(ctx, { moviendo: true, paso: a.paso, principal: viaje.tipo === "ida" }, 24, 56, {
+          camisa: colorDelTema(viaje.tipo === "ida" ? "--alerta" : "--ok"),
+        });
+      }
+
+      /** Pone en el mapa vivo de cada feature el modo, el mensajero y su carta; nada se mueve aquí. */
+      function sincronizarMensajeros() {
+        const a = animacionDeMapa;
+        const modo = modoDeAnimacion();
+        for (const [feature, vivo] of a.mapas) {
+          const viaje = modo === "activa" && a.actual?.feature === feature ? a.actual : null;
+          vivo.mapa.dataset.animacion = modo;
+          vivo.mapa.dataset.mensajero = viaje ? viaje.tipo : "quieto";
+          if (viaje === null) {
+            if (vivo.nodo) vivo.nodo.style.display = "none";
+            continue;
+          }
+          if (!vivo.nodo) {
+            vivo.nodo = el("div", undefined, "mapa-mensajero");
+            vivo.carta = el("span", undefined, "mapa-carta");
+            if (a.lienzo === null && typeof document.createElement === "function") {
+              a.lienzo = document.createElement("canvas");
+              a.lienzo.width = 48;
+              a.lienzo.height = 60;
+            }
+            vivo.nodo.append(a.lienzo, vivo.carta);
+            vivo.mapa.append(vivo.nodo);
+          }
+          vivo.nodo.dataset.tipo = viaje.tipo;
+          vivo.nodo.style.display = "block";
+          vivo.carta.textContent = `${viaje.tipo === "vuelta" ? "✓ " : ""}${viaje.etiqueta}`;
+        }
+      }
+
+      /** Los puntos del recorrido, relativos al mapa; null si falta algún bloque en pantalla. */
+      function rutaDelViaje(mapa, viaje) {
+        const caja = (nodo) => {
+          if (!nodo) return null;
+          const m = mapa.getBoundingClientRect();
+          const b = nodo.getBoundingClientRect();
+          return { x: b.left - m.left, y: b.top - m.top, w: b.width, h: b.height };
+        };
+        const orq = caja(mapa.querySelector(".mapa-orquestador"));
+        const retorno = caja(mapa.querySelector(".mapa-retorno"));
+        const subs = caja(mapa.querySelector(".mapa-subs"));
+        const tarjeta = caja(mapa.querySelector(`[data-agente="${viaje.agente}"]`)) ?? subs;
+        if (!orq || !retorno || !tarjeta) return null;
+        const medio = orq.x + orq.w / 2;
+        const salida = { x: medio, y: orq.y + orq.h };
+        const cuerpo = { x: tarjeta.x + tarjeta.w / 2, y: tarjeta.y + tarjeta.h / 2 };
+        if (viaje.tipo === "ida") return [salida, { x: medio, y: tarjeta.y - 4 }, { x: cuerpo.x, y: tarjeta.y - 4 }, cuerpo];
+        const centroRetorno = { x: retorno.x + retorno.w / 2, y: retorno.y + retorno.h / 2 };
+        return [cuerpo, { x: cuerpo.x, y: centroRetorno.y }, centroRetorno, { x: medio, y: centroRetorno.y }, salida];
+      }
+
+      function posicionEnRuta(puntos, u) {
+        const largos = puntos.slice(1).map((p, i) => Math.hypot(p.x - puntos[i].x, p.y - puntos[i].y));
+        let resto = u * largos.reduce((t, l) => t + l, 0);
+        for (let i = 0; i < largos.length; i += 1) {
+          if (resto <= largos[i] || i === largos.length - 1) {
+            const t = largos[i] === 0 ? 1 : Math.min(1, resto / largos[i]);
+            return { x: puntos[i].x + (puntos[i + 1].x - puntos[i].x) * t, y: puntos[i].y + (puntos[i + 1].y - puntos[i].y) * t };
+          }
+          resto -= largos[i];
+        }
+        return puntos[puntos.length - 1];
+      }
+
+      function siguienteViaje() {
+        const a = animacionDeMapa;
+        a.actual = a.cola.shift() ?? null;
+        if (a.actual) a.actual.u = 0;
+        sincronizarMensajeros();
+      }
+
+      function pararMensajero() {
+        const a = animacionDeMapa;
+        if (a.cuadro && typeof cancelAnimationFrame === "function") cancelAnimationFrame(a.cuadro);
+        a.cuadro = 0;
+      }
+
+      function cuadroDelMensajero(marca) {
+        const a = animacionDeMapa;
+        a.cuadro = 0;
+        if (!a.actual || modoDeAnimacion() !== "activa" || document.visibilityState !== "visible") return;
+        const dt = a.ultimo === 0 ? 0 : Math.min(0.1, (marca - a.ultimo) / 1000);
+        a.ultimo = marca;
+        const vivo = a.mapas.get(a.actual.feature);
+        const ruta = vivo ? rutaDelViaje(vivo.mapa, a.actual) : null;
+        if (ruta === null) {
+          siguienteViaje();
+        } else {
+          const largo = ruta.slice(1).reduce((t, p, i) => t + Math.hypot(p.x - ruta[i].x, p.y - ruta[i].y), 0);
+          const velocidad = Math.min(400, Math.max(110, largo / 4.5));
+          a.actual.u += (dt * velocidad) / Math.max(1, largo);
+          a.paso += (dt * velocidad) / 7;
+          const pos = posicionEnRuta(ruta, Math.min(1, a.actual.u));
+          if (vivo.nodo) vivo.nodo.style.transform = `translate(${Math.round(pos.x)}px, ${Math.round(pos.y)}px)`;
+          dibujarMensajero(a.actual);
+          if (a.actual.u >= 1) siguienteViaje();
+        }
+        if (a.actual) a.cuadro = requestAnimationFrame(cuadroDelMensajero);
+      }
+
+      function arrancarMensajero() {
+        const a = animacionDeMapa;
+        if (a.cuadro || !a.actual || typeof requestAnimationFrame !== "function") return;
+        if (document.visibilityState !== "visible" || modoDeAnimacion() !== "activa") return;
+        if (a.sprites === null && typeof document.createElement === "function") {
+          void import("/agentes/mundos/sprites.js").then((modulo) => (a.sprites = modulo)).catch(() => {});
+        }
+        a.ultimo = 0;
+        a.cuadro = requestAnimationFrame(cuadroDelMensajero);
+      }
+
+      /** Una pestaña oculta detiene el lienzo; al volver a verse sigue donde iba. */
+      function engancharVisibilidadDelMapa() {
+        const a = animacionDeMapa;
+        if (a.enganchado || typeof document.addEventListener !== "function") return;
+        a.enganchado = true;
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") arrancarMensajero();
+          else pararMensajero();
+        });
+      }
+
+      /** Registra los viajes que explica el resumen y deja al mensajero listo para salir. */
+      function registrarViajesDelMapa(f, mapa) {
+        const a = animacionDeMapa;
+        const foto = fotoDeMapa(f);
+        const viajes = viajesDeMapa(a.fotos.get(f.feature), foto).map((v) => ({ ...v, feature: f.feature }));
+        a.fotos.set(f.feature, foto);
+        a.mapas.set(f.feature, { mapa, nodo: null, carta: null });
+        if (modoDeAnimacion() === "activa") {
+          a.cola.push(...viajes);
+          a.cola.splice(0, Math.max(0, a.cola.length - MAXIMO_DE_COLA_DEL_MENSAJERO));
+          if (!a.actual) siguienteViaje();
+        }
+        sincronizarMensajeros();
+        engancharVisibilidadDelMapa();
+        arrancarMensajero();
+      }
+
+      function alternarPausaDelMapa(boton) {
+        const a = animacionDeMapa;
+        a.pausada = !a.pausada;
+        if (a.pausada) {
+          a.cola = [];
+          a.actual = null;
+          pararMensajero();
+        }
+        boton.textContent = a.pausada ? "Reanudar animación" : "Pausar animación";
+        boton.setAttribute("aria-pressed", String(a.pausada));
+        sincronizarMensajeros();
+      }
+
+      function encabezadoDelMapa(f, subagentes) {
+        const cab = el("div", undefined, "mapa-cab");
+        cab.append(el("strong", `Mapa de la corrida · ${subagentes} ${subagentes === 1 ? "subagente" : "subagentes"}`));
+        const leyenda = el("ul", undefined, "mapa-leyenda");
+        leyenda.append(el("li", "orquestador", "mapa-ley-orq"), el("li", "subagentes", "mapa-ley-sub"), el("li", "herramientas", "mapa-ley-herr"));
+        const boton = el("button", animacionDeMapa.pausada ? "Reanudar animación" : "Pausar animación", "mapa-pausa");
+        boton.setAttribute("type", "button");
+        boton.setAttribute("aria-pressed", String(animacionDeMapa.pausada));
+        boton.addEventListener("click", () => alternarPausaDelMapa(boton));
+        cab.append(leyenda, boton);
+        return cab;
+      }
+
+      function catalogoDelMapa(f) {
+        const seccion = el("section", undefined, "mapa-seccion mapa-cat");
+        const grupos = Array.isArray(f.catalogo) ? f.catalogo.filter((g) => g && Array.isArray(g.agentes)) : [];
+        const total = grupos.reduce((t, g) => t + g.agentes.length, 0);
+        seccion.append(el("h4", `Agentes disponibles · ${total}`));
+        if (grupos.length === 0) {
+          seccion.append(el("div", sinDato(null), "mapa-tarea"));
+          return seccion;
+        }
+        const cols = el("div", undefined, "mapa-cat-grupos");
+        for (const g of grupos) {
+          const grupo = el("div", undefined, "mapa-cat-grupo");
+          grupo.append(el("h5", ROTULOS_DE_ORIGEN[g.origen] ?? g.origen));
+          for (const ag of g.agentes) {
+            const fila = el("div", undefined, "mapa-cat-fila");
+            fila.append(el("span", ag.nombre), el("span", `×${Number(ag.invocaciones) || 0}`));
+            grupo.append(fila);
+          }
+          cols.append(grupo);
+        }
+        seccion.append(cols);
+        return seccion;
+      }
+
+      function tarjetaDeSubagente(s) {
+        const modelo = `${s.modelo ?? "modelo sin declarar"}${s.esfuerzo ? ` · ${s.esfuerzo}` : ""}`;
+        const nodo = el("div", undefined, "mapa-nodo mapa-sub res-sesion");
+        nodo.dataset.agente = s.agente;
+        nodo.setAttribute("aria-label", `Subagente ${s.agente}${s.ticket ? `, ${s.ticket}` : ""}, ${modelo}`);
+        const titulo = el("div", undefined, "mapa-titulo");
+        titulo.append(el("span", sinDato(s.tipo), "mapa-tipo"), el("span", s.agente, "mapa-agente"));
+        titulo.append(el("span", modelo, "res-modelo"), el("span", s.estado, "res-estado"));
+        nodo.append(titulo);
+        if (s.ticket) nodo.append(el("div", s.ticket, "mapa-dato"));
+        nodo.append(el("div", sinDato(s.descripcion), "mapa-tarea"));
+        const avance = s.avance === null || s.avance === undefined ? null : Math.max(0, Math.min(100, Math.round(Number(s.avance))));
+        if (avance === null || Number.isNaN(avance)) {
+          nodo.append(el("div", `avance: ${sinDato(null)}`, "mapa-tarea"));
+        } else {
+          const pista = el("div", undefined, "mapa-pista");
+          const relleno = el("div", undefined, "mapa-avance");
+          relleno.style.width = `${avance}%`;
+          relleno.setAttribute("role", "progressbar");
+          relleno.setAttribute("aria-label", "Avance del ticket");
+          relleno.setAttribute("aria-valuenow", String(avance));
+          relleno.setAttribute("aria-valuemin", "0");
+          relleno.setAttribute("aria-valuemax", "100");
+          pista.append(relleno);
+          nodo.append(pista, el("div", `avance ${avance}%`, "mapa-tarea"));
+        }
+        nodo.append(barrasDeHerramientas(s.llamadas));
+        return nodo;
+      }
+
+      function registroDelMapa(f) {
+        const seccion = el("section", undefined, "mapa-seccion mapa-reg");
+        seccion.append(el("h4", "Registro de la sesión"));
+        const hechos = Array.isArray(f.registro) ? f.registro : [];
+        if (hechos.length === 0) {
+          seccion.append(el("div", sinDato(null), "mapa-tarea"));
+          return seccion;
+        }
+        const filas = el("div", undefined, "mapa-registro");
+        for (const h of hechos)
+          filas.append(el("span", sinDato(horaDe(h.hora)), "mapa-hora"), el("span", sinDato(h.agente), "mapa-quien"), el("span", sinDato(h.evento)));
+        seccion.append(filas);
+        return seccion;
+      }
+
+      /** El mapa del flujo de una feature: orquestador, herramientas, catálogo, subagentes, retorno y registro. */
       function mapaDeFlujo(f) {
         const mapa = el("div", undefined, "mapa");
+        mapa.dataset.feature = f.feature;
         const sesiones = Array.isArray(f.sesiones) ? f.sesiones : [];
+        const subagentes = sesiones.filter((x) => !x.principal);
+        mapa.append(encabezadoDelMapa(f, subagentes.length));
         if (sesiones.length === 0) {
-          mapa.append(el("div", "Sin sesiones vivas", "res-consumo"));
+          mapa.append(el("div", "Sin sesiones vivas", "res-consumo"), registroDelMapa(f));
+          registrarViajesDelMapa(f, mapa);
           return mapa;
         }
         const orq = sesiones.find((s) => s.principal);
@@ -11884,29 +12377,24 @@
         const tituloOrq = el("div", undefined, "mapa-titulo");
         tituloOrq.append(el("strong", "Orquestador"), el("span", modeloOrq, "res-modelo"));
         if (orq && orq.estado) tituloOrq.append(el("span", orq.estado, "res-estado"));
-        nodoOrq.append(tituloOrq);
-        if (orq) nodoOrq.append(barrasDeHerramientas(orq.llamadas));
+        const ahora = el("p", "ahora: ", "mapa-dato mapa-ahora");
+        ahora.append(el("b", sinDato(orq?.ultimaHerramienta ? nombreCortoDeHerramienta(orq.ultimaHerramienta) : null)));
+        nodoOrq.append(tituloOrq, el("p", ROL_DEL_ORQUESTADOR, "mapa-dato"), ahora);
         mapa.append(nodoOrq, el("div", undefined, "mapa-conector"));
 
+        const herr = el("section", undefined, "mapa-seccion mapa-herr");
+        herr.append(el("h4", `Herramientas · orquestador · ${orq && orq.herramientas !== null ? `${orq.herramientas} llamadas` : sinDato(null)}`));
+        herr.append(barrasDeHerramientas(orq?.llamadas));
+        mapa.append(herr, catalogoDelMapa(f), el("div", undefined, "mapa-conector"));
+
         const subs = el("div", undefined, "mapa-subs");
-        for (const s of sesiones.filter((x) => !x.principal)) {
-          const modelo = `${s.modelo ?? "modelo sin declarar"}${s.esfuerzo ? ` · ${s.esfuerzo}` : ""}`;
-          const nodo = el("div", undefined, "mapa-nodo mapa-sub res-sesion");
-          nodo.setAttribute("aria-label", `Subagente ${s.agente}${s.ticket ? `, ${s.ticket}` : ""}, ${modelo}`);
-          const titulo = el("div", undefined, "mapa-titulo");
-          titulo.append(el("strong", s.agente));
-          if (s.ticket) titulo.append(el("span", s.ticket));
-          titulo.append(el("span", modelo, "res-modelo"), el("span", s.estado, "res-estado"));
-          nodo.append(titulo);
-          if (s.descripcion) nodo.append(el("div", s.descripcion, "mapa-tarea"));
-          nodo.append(barrasDeHerramientas(s.llamadas));
-          subs.append(nodo);
-        }
+        for (const s of subagentes) subs.append(tarjetaDeSubagente(s));
         mapa.append(subs);
         const entregas = Number(f.entregas) || 0;
         const retorno = el("div", `${entregas} ${entregas === 1 ? "entrega" : "entregas"} de vuelta al orquestador`, "mapa-retorno");
         retorno.setAttribute("aria-label", `${entregas} entregas de vuelta al orquestador`);
-        mapa.append(retorno);
+        mapa.append(retorno, registroDelMapa(f));
+        registrarViajesDelMapa(f, mapa);
         return mapa;
       }
 

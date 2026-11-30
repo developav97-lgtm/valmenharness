@@ -99,6 +99,8 @@ export interface AgenteDeCorrida {
 
 /** La fila pública más el conteo de herramientas, que solo usa el resumen de la corrida. */
 export type AgenteConHerramientas = AgenteDeCorrida & {
+  /** El `agentType` del meta.json del subagente; null si falta o en la sesión principal. Solo lo usa el resumen. */
+  readonly tipo: string | null;
   readonly herramientas: number;
   /** Llamadas por nombre de herramienta; solo lo usa el resumen de la corrida. */
   readonly llamadas: Readonly<Record<string, number>>;
@@ -452,15 +454,18 @@ export function estadoDelTicket(paths: RegistryPaths, ticket: string): string | 
   }
 }
 
-/** La descripción del `meta.json` del subagente, o null. */
-function descripcionDe(rutaJsonl: string): string | null {
+/** La descripción y el tipo (`agentType`) del `meta.json` del subagente; null donde falten. */
+function metaDe(rutaJsonl: string): { description: string | null; agentType: string | null } {
   try {
     const meta = objeto(
       JSON.parse(readFileSync(rutaJsonl.replace(/\.jsonl$/, ".meta.json"), "utf8")),
     );
-    return meta === null ? null : texto(meta["description"]);
+    return {
+      description: meta === null ? null : texto(meta["description"]),
+      agentType: meta === null ? null : texto(meta["agentType"]),
+    };
   } catch {
-    return null;
+    return { description: null, agentType: null };
   }
 }
 
@@ -651,7 +656,7 @@ export function leerAgentesDeCorrida(
   opciones: OpcionesDeLectura = {},
 ): AgenteDeCorrida[] {
   return leerAgentesConHerramientas(root, opciones).map(
-    ({ herramientas: _herramientas, llamadas: _llamadas, ...fila }) => fila,
+    ({ herramientas: _herramientas, llamadas: _llamadas, tipo: _tipo, ...fila }) => fila,
   );
 }
 
@@ -691,6 +696,7 @@ export function leerAgentesConHerramientas(
       faseConfirmada: null,
       faseInferida: null,
       pregunta: preguntaDe(principal, ahora, conTexto),
+      tipo: null,
       herramientas: principal.herramientas,
       llamadas: principal.llamadas,
     });
@@ -717,11 +723,12 @@ export function leerAgentesConHerramientas(
     const faseConfirmada =
       lectura.ticket === null ? null : (actividad.get(lectura.ticket) ?? null);
 
+    const meta = metaDe(archivo);
     filas.push({
       agente: basename(archivo, ".jsonl").replace(/^agent-/, ""),
       principal: false,
       ticket: lectura.ticket,
-      descripcion: descripcionDe(archivo),
+      descripcion: meta.description,
       modelo: lectura.modelo,
       esfuerzo: lectura.esfuerzo,
       rama: lectura.rama,
@@ -736,6 +743,7 @@ export function leerAgentesConHerramientas(
       faseConfirmada,
       faseInferida: faseConfirmada === null ? inferirFase(lectura.ultimaHerramienta) : null,
       pregunta: preguntaDe(lectura, ahora, conTexto),
+      tipo: meta.agentType,
       herramientas: lectura.herramientas,
       llamadas: lectura.llamadas,
     });
