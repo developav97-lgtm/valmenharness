@@ -60,8 +60,9 @@ export function readSubagentProfile(config: ConfigMap): SubagentProfile {
 
 /** El archivo del perfil. Sin `model`: el modelo lo fija quien lanza el subagente. */
 export function renderSubagentProfile(sources: readonly string[]): string {
+  // El frontmatter va primero: Claude Code no carga un agente con un comentario delante
+  // (visto al probar C13 y C14). La marca de generado va al final, como en las skills.
   return [
-    generatedHeader(ADAPTER_VERSION, sources).trimEnd(),
     "---",
     `name: ${SUBAGENT_PROFILE_ID}`,
     "description: Subagente de la corrida orquestada de valmen, con las herramientas del trabajo del ticket y sin navegador, control del escritorio, herramientas ccd ni delegación en otro agente.",
@@ -71,6 +72,8 @@ export function renderSubagentProfile(sources: readonly string[]): string {
     "Eres un subagente de la corrida orquestada. Haz solo lo que tu brief pide: el brief es tu traspaso y `AGENTS.subagente.md` es tu contexto base.",
     "",
     "No tienes navegador, control del escritorio, herramientas `ccd_*` ni forma de lanzar otros agentes, a propósito. Si el trabajo las necesita, detente y dilo en tu informe: no es un fallo tuyo y no lo rodees.",
+    "",
+    generatedHeader(ADAPTER_VERSION, sources).trimEnd(),
     "",
   ].join("\n");
 }

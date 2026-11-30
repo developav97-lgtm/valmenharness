@@ -193,3 +193,23 @@ describe("el brief", () => {
     expect(activo).not.toBe(apagado);
   });
 });
+
+describe("el archivo del perfil lo reconoce Claude Code", () => {
+  it("C15: el frontmatter es lo primero del archivo, como exige Claude Code para cargar un agente", () => {
+    scaffold();
+    const texto = perfil();
+    expect(texto, "perfil proyectado").toBeDefined();
+    expect((texto as string).split("\n").slice(0, 2)).toEqual([
+      "---",
+      `name: ${SUBAGENT_PROFILE_ID}`,
+    ]);
+  });
+
+  it("C15: la marca de archivo generado sigue en el archivo, después del frontmatter", () => {
+    scaffold();
+    const texto = perfil() as string;
+    const cierre = texto.indexOf("\n---\n", 4);
+    expect(cierre).toBeGreaterThan(0);
+    expect(texto.indexOf("GENERADO POR valmen")).toBeGreaterThan(cierre);
+  });
+});

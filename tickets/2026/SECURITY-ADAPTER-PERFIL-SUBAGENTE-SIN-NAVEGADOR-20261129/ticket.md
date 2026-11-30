@@ -4,7 +4,7 @@ id: SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129
 title: Perfil de subagente sin navegador, computer-use ni herramientas ccd
 type: SECURITY
 module: ADAPTER
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -100,6 +100,12 @@ Ninguno.
 
 Se cambian a propósito `tests/adapters.test.ts` («proyecta a los tres runtimes…»: .claude/ pasa de 4 a 5 archivos) y `tests/config-view.test.ts` (lista y conteo de generados): incluyen `.claude/agents/valmen-subagente.md`, que `valmen sync` proyecta por R-KCTX-002.
 
+### Enmienda E-002 (2026-11-30)
+
+- Motivo: C13 y C14 fallaron en la prueba del PO; el PO: «Devolver y corregir (Recomendado)»
+
+`renderSubagentProfile` (`packages/adapter/src/subagent-profile.ts`) pone el frontmatter en la línea 1 y la marca de generado al final, como `renderSkill` (`packages/adapter/src/skills.ts:300`): Claude Code no carga un agente con un comentario delante. Prueba nueva C15 en `tests/perfil-subagente.test.ts`.
+
 ## Criterios de aceptación
 
 - [x] C1 — R-KCTX-002: con el perfil activo y el runtime `claude`, `valmen sync` proyecta `.claude/agents/valmen-subagente.md`.
@@ -130,6 +136,8 @@ Se cambian a propósito `tests/adapters.test.ts` («proyecta a los tres runtimes
       <!-- verify: manual -->
 - [ ] C14 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` carga `mcp__valmen__buscar_memoria` con `ToolSearch`.
       <!-- verify: manual -->
+- [x] C15 — El archivo proyectado del perfil empieza por su frontmatter, con la marca de generado después.
+      <!-- test: npx vitest run tests/perfil-subagente.test.ts -->
 
 ## Puntos
 
@@ -162,6 +170,40 @@ Se cambian a propósito `tests/adapters.test.ts` («proyecta a los tres runtimes
     "affected_files": [
       "packages/adapter/src/subagent-profile.ts",
       "packages/adapter/src/projection.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-003",
+    "title": "Falló una prueba del PO",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Devolver y corregir (Recomendado)",
+    "expected": "La prueba del guion pasa.",
+    "evidence": [],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-004",
+    "title": "Claude Code no reconoce valmen-subagente porque la cabecera va antes del frontmatter",
+    "status": "open",
+    "severity": "high",
+    "actual": "Una sesión nueva dice que valmen-subagente no existe; el frontmatter empieza en la línea 35",
+    "expected": "El frontmatter en la línea 1 y el agente disponible como subagent_type",
+    "evidence": [],
+    "affected_files": [
+      "packages/adapter/src/subagent-profile.ts"
     ],
     "diagnosis": null,
     "solution": null,
@@ -207,6 +249,8 @@ Manuales (del PO, en Claude Code; C13 y C14 quedan sin marcar):
 
 - Resultado del PO: falló — «Devolver y corregir (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
 
+- Resultado del PO: falló — «Devolver y corregir (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
+
 ## QA
 
 ```json
@@ -232,6 +276,29 @@ Manuales (del PO, en Claude Code; C13 y C14 quedan sin marcar):
     "po_confirmation": null,
     "not_covered": [
       "La suite completa da 8 rojos en pruebas existentes que el plan no declaró (ver EVIDENCE x-suite); decisión del PO por AskUserQuestion: «Devolver y corregir (Recomendado)»"
+    ]
+  },
+  {
+    "id": "QA-003",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:3095b15bffab267cd546855b7f46503033a851f995319a0a301b0fbdbf07a3b6",
+    "environment": "Claude Code headless (claude -p) en el checkout y en una copia temporal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-004",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "C13 y C14 fallan con el archivo proyectado: Claude Code no carga el agente (cabecera antes del frontmatter). Con el frontmatter primero, en copia temporal, pasan. PO: «Devolver y corregir (Recomendado)»"
     ]
   }
 ]
@@ -263,6 +330,14 @@ Manuales (del PO, en Claude Code; C13 y C14 quedan sin marcar):
     "kind": "x-e2e",
     "description": "E2E de la feature en el checkout principal, CLI sin pantalla (docs/evidencia/e2e-orquestacion-costos-20261130.txt): sync --check en 0 con AGENTS.subagente.md de 5892 B y .claude/agents/valmen-subagente.md; contexto en vista previa sobre memoria de prueba temporal; --aplicar archivó 1 memoria en archivo/ sin borrar y guardó el índice previo; repetirlo no aplicó nada; dos briefs comparten 2807 caracteres de prefijo; la ola corre sin reservas muertas. El relevo del tramo no se pudo leer en el E2E (sin tramo escrito): lo cubren tests/tramo-dependencia-integrada.test.ts y tests/routing-rol-orquestador.test.ts.",
     "reference": "commit:4263baf272dadd6ee2f22b75be1f75b13994ac9b",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-30",
+    "kind": "x-e2e",
+    "description": "C13 y C14 en Claude Code sin interfaz sobre el archivo proyectado: el subagente valmen-subagente existe; no tiene herramientas de navegador, computer-use, ccd_*, Control_Chrome, WebFetch, WebSearch ni Agent; ToolSearch cargó mcp__valmen__buscar_memoria y respondió. Grep y Glob no aparecen porque esta versión del cliente no los expone como herramientas aparte. Detalle en docs/evidencia/c13-c14-perfil-subagente-20261130.md",
+    "reference": "commit:fd3b8de0c791c1e3efd763064c8b0c65359d76ba",
     "point_id": null
   }
 ]
@@ -572,6 +647,114 @@ Sin publicar todavía.
     "action": "agent-decisions-ratified",
     "actor": "cli",
     "details": "{\"actor\":\"Juan David Andrade\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:30:16.640Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:30:17.051Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:30:17.442Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:32:37.604Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:32:38.197Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-004 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:32:38.814Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-038",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:32:39.381Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-039",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:32:39.935Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-002\",\"motivo\":\"C13 y C14 fallaron en la prueba del PO; el PO: «Devolver y corregir (Recomendado)»\",\"fecha\":\"2026-11-30\",\"planHashAnterior\":\"sha256:1c8c86dada1e96ca29b4ef10504a2cf33a7b417564383c5de2c703a8e98bfbab\",\"planHash\":\"sha256:0f62da1eb80b22f49f3a658bff6e70d33db41d3ab2ae535bd5ae57c404823d46\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-040",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:32:47.387Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-041",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:35:44.961Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-plan-4, canal cli, decidida 2026-11-30T16:35:44.954Z): PO por AskUserQuestion el 2026-11-30: «Devolver y corregir (Recomendado)», cuya opción describía esta enmienda (cabecera debajo del frontmatter, prueba en rojo, sync y repetir C13/C14). criterio_05=0.895, criterio_09=0.895 y criterio_10=0.87 en banda, nada bajo 0,5: son criterios ya verificados que la enmienda no toca."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-042",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:35:45.486Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Devolver y corregir (Recomendado)\",\"planHash\":\"sha256:0f62da1eb80b22f49f3a658bff6e70d33db41d3ab2ae535bd5ae57c404823d46\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-043",
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:36:37.377Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
   }
 ]
 ```
