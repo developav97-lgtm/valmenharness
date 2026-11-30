@@ -210,6 +210,56 @@ export const AGENT_REPORT_RULE =
   "(`ruta:línea`) y la decisión pendiente. El recorrido y la evidencia van al ticket, " +
   "no al informe.";
 
+/** Título del documento corto que se proyecta para los subagentes. */
+export const SUBAGENT_AGENTS_TITLE = "Contexto base del subagente";
+
+/** Un comando del harness que un subagente usa, con lo que hace. */
+export interface SubagentCommand {
+  /** El comando exacto, sin los backticks y con `<…>` donde va un valor. */
+  readonly comando: string;
+  readonly paraQue: string;
+}
+
+/**
+ * Los comandos de la corrida que un subagente necesita, uno por fila de la tabla de
+ * `AGENTS.subagente.md`. Cada uno tiene que existir en la tabla de comandos de la CLI: una prueba
+ * lo cruza, porque un comando inventado en el contexto base se paga en cada subagente.
+ */
+export const SUBAGENT_COMMANDS: readonly SubagentCommand[] = [
+  { comando: "valmen resume --id <ID>", paraQue: "Estado del ticket y siguiente paso." },
+  {
+    comando: "valmen show <ID> --section <Sección>",
+    paraQue: "Lee una sección del ticket sin abrirlo entero.",
+  },
+  { comando: "valmen validate --id <ID>", paraQue: "Valida la estructura del ticket." },
+  {
+    comando: "valmen transition --id <ID> --entity ticket --to <estado>",
+    paraQue: "Mueve el ticket a un estado legal.",
+  },
+  {
+    comando: "valmen delegation start --id <ID> --phase <fase>",
+    paraQue: "Abre la fase del ticket en la delegación.",
+  },
+  {
+    comando: "valmen delegation advance --id <ID> --phase <fase> --evaluator cascade",
+    paraQue: "Cierra análisis o plan en un paso.",
+  },
+  {
+    comando: "valmen precheck <fase> --id <ID>",
+    paraQue: "Revisa en código lo que la compuerta exigirá.",
+  },
+  {
+    comando: "valmen gate <compuerta> --id <ID> --evaluator <evaluador>",
+    paraQue: "Corre una compuerta y deja su recibo.",
+  },
+  { comando: "valmen secrets", paraQue: "Busca secretos antes de commitear." },
+  {
+    comando:
+      "valmen agent-decision --id <ID> --question <pregunta> --choice <elección> --criterion <criterio> --source <ruta:línea> --rollback <cómo>",
+    paraQue: "Registra lo que el agente decidió por su cuenta.",
+  },
+];
+
 /** Encabezado de un archivo generado, con la fuente y el comando de regeneración. */
 export function generatedHeader(version: string, sources: readonly string[]): string {
   const lines = [

@@ -114,6 +114,44 @@ export function agentsMdWarning(size: AgentsMdSize): string | null {
   );
 }
 
+/** El tope por defecto de `AGENTS.subagente.md`, en bytes. */
+export const SUBAGENT_AGENTS_BUDGET_DEFAULT = 8000;
+
+/** El menor tope de `AGENTS.subagente.md` que se acepta, en bytes. */
+export const SUBAGENT_AGENTS_BUDGET_MIN = 1000;
+
+/**
+ * Lee `subagent-agents-budget`, en bytes: 8 000 sin la clave. Un valor que no sea un entero de
+ * al menos 1 000 **falla** nombrando la clave, como los demás presupuestos.
+ */
+export function readSubagentBudget(config: ConfigMap): number {
+  return (
+    leerPresupuesto(
+      config,
+      "subagent-agents-budget",
+      SUBAGENT_AGENTS_BUDGET_MIN,
+      SUBAGENT_AGENTS_BUDGET_DEFAULT,
+    ) ?? SUBAGENT_AGENTS_BUDGET_DEFAULT
+  );
+}
+
+/** La línea de tamaño de `AGENTS.subagente.md`: dice «tope», no «presupuesto», que es el de `AGENTS.md`. */
+export function describeSubagentAgentsSize(size: AgentsMdSize): string {
+  const base = `${conMiles(size.bytes)} B (~${conMiles(size.estimatedTokens)} tokens)`;
+  return size.budget === null ? base : `${base}, tope ${conMiles(size.budget)} B`;
+}
+
+/** El aviso de que `AGENTS.subagente.md` pasa de su tope, o `null`; dice cuánto y cómo bajarlo. */
+export function subagentAgentsWarning(size: AgentsMdSize): string | null {
+  if (!size.exceeded || size.budget === null) return null;
+  return (
+    `AGENTS.subagente.md pasa del tope: ${conMiles(size.bytes)} B (~${conMiles(size.estimatedTokens)} ` +
+    `tokens) contra ${conMiles(size.budget)} B, ${conMiles(size.bytes - size.budget)} B de más. ` +
+    "Para bajarlo: acorta los títulos de las secciones de .valmen/rules/ o sube " +
+    "`subagent-agents-budget` en .valmen/config.yaml."
+  );
+}
+
 /** Lee `skill-budget` de la configuración, en bytes: `null` sin la clave. */
 export function readSkillBudget(config: ConfigMap): number | null {
   return leerPresupuesto(config, "skill-budget", SKILL_BUDGET_MIN, 6500);

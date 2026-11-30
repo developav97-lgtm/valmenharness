@@ -359,12 +359,12 @@ describe("proyección por runtime", () => {
     );
   }
 
-  /** Las rutas generadas, sin `AGENTS.md`. */
+  /** Las rutas generadas de runtime, sin `AGENTS.md` ni `AGENTS.subagente.md`. */
   function rutas(lab: string): string[] {
     const model = loadProjectModel(lab, "Demo");
     return projectFiles(lab, model.name)
       .files.map((file) => file.path)
-      .filter((path) => path !== "AGENTS.md")
+      .filter((path) => path !== "AGENTS.md" && path !== "AGENTS.subagente.md")
       .sort();
   }
 
