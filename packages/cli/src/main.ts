@@ -61,6 +61,7 @@ import { journeyHandoffCommand } from "./journey-handoff.js";
 import { journeyTestsGuideCommand, journeyTestsResultCommand } from "./journey-guion.js";
 import { journeyReportCommand } from "./journey-report.js";
 import { lineasDeArranqueServe } from "./serve-salida.js";
+import { contextoCommand } from "./contexto.js";
 import { cleanupCommand } from "./limpieza.js";
 import { worktreePruneCommand } from "./worktree-prune.js";
 import { journeyWorktreeCommand } from "./worktree.js";
@@ -257,6 +258,9 @@ Comandos:
   migrate [--dry-run]       Lleva el registro al esquema vigente y limpia del
                             routing los roles que el harness ya no ejecuta.
   sync [--check|--dry-run]  Proyecta .valmen/ a AGENTS.md.
+  contexto [--project <id>] [--memory-dir <ruta>] [--json]
+                            Vista previa, sin escribir: mide en tokens el contexto fijo (CLAUDE.md,
+                            AGENTS.md y MEMORY.md) y revisa el índice de memoria.
   cleanup [--confirm] [--json]
                             Lista los worktrees de .claude/worktrees/ ya integrados en la rama base
                             (execution.base-branch, main si falta)
@@ -1660,6 +1664,9 @@ export function dispatch(options: Options): CommandResult {
       }
       return syncProject(options.root, basename(options.root), check, { dryRun });
     }
+
+    case "contexto":
+      return contextoCommand(paths, options.flags);
 
     case "cleanup":
       return cleanupCommand(paths, options.flags);
