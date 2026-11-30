@@ -142,7 +142,16 @@ Directorio: raíz del worktree/repositorio. Sin requisitos de ambiente.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de aprobacion-autonoma-informada en rojo: `npx vitest run`",
+    "reference": "commit:0490f92106210783e59afca8d37ef189a3131d89",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -286,6 +295,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":293,\"borradas\":9,\"total\":302,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/agent-decisions.ts\",\"tests/ratify-feature-lote.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:43:05.652Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

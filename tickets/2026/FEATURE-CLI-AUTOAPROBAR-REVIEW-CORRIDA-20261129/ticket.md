@@ -133,7 +133,45 @@ Enmienda: este plan cambia a propósito el comportamiento que describe tests/del
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "Suite S2 con dos pruebas existentes en rojo por este ticket",
+    "status": "open",
+    "severity": "normal",
+    "actual": "En la suite completa del commit 0490f921 fallan dos pruebas existentes. Uno, tests/politica-por-defecto.test.ts:223 (con el plan en review, lo manda al revisor), porque computeNextStep sugiere valmen delegation advance a un ticket que no está en ninguna delegación. Dos, tests/skill-corrida-relevo-retomar.test.ts C17, porque la copia generada de corrida-orquestada pasa del presupuesto (6654 B contra 6500 B) por el texto que el ticket añadió a skills/corrida-orquestada/SKILL.md",
+    "expected": "El siguiente paso nombra delegation advance solo cuando el ticket está en una delegación vigente, como dice el plan; fuera de ella sigue nombrando valmen review-agent. La skill corrida-orquestada queda dentro de 6500 B tras valmen sync. Ninguna prueba existente se edita",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/next-step.ts",
+      "skills/corrida-orquestada/SKILL.md"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "La suite del sprint S2 quedó en rojo",
+    "status": "open",
+    "severity": "normal",
+    "actual": "La suite completa del sprint S2 falló sobre commit:0490f92106210783e59afca8d37ef189a3131d89",
+    "expected": "La suite completa del sprint S2 en verde",
+    "evidence": [
+      "EVIDENCE-001"
+    ],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -174,7 +212,16 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temp
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de aprobacion-autonoma-informada en rojo: `npx vitest run`",
+    "reference": "commit:0490f92106210783e59afca8d37ef189a3131d89",
+    "point_id": "POINT-002"
+  }
+]
 ```
 
 ## Retests
@@ -337,6 +384,33 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":577,\"borradas\":17,\"total\":594,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/ceremony.ts\",\"packages/cli/src/delegation.ts\",\"packages/engine/src/agent-decisions.ts\",\"packages/engine/src/next-step.ts\",\"packages/engine/src/review-approval.ts\",\"packages/mcp/src/tools.ts\",\"skills/corrida-delegada/SKILL.md\",\"skills/corrida-orquestada/SKILL.md\",\"tests/autoaprobar-review-corrida.test.ts\",\"tests/autoaprobar-review-siguiente-paso.test.ts\",\"tests/delegation.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:42:58.859Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:43:05.003Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:43:05.337Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

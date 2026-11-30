@@ -147,7 +147,16 @@ Decisiones del agente a registrar con `valmen agent-decision`: D-001, «QA cerra
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de aprobacion-autonoma-informada en rojo: `npx vitest run`",
+    "reference": "commit:0490f92106210783e59afca8d37ef189a3131d89",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -292,6 +301,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":757,\"borradas\":3,\"total\":760,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/delegation.ts\",\"packages/cli/src/features.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/feature-report.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/journey-report.ts\",\"tests/informe-cierre-feature.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:43:06.079Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
