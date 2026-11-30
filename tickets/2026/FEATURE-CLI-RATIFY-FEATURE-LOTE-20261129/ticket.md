@@ -4,7 +4,7 @@ id: FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129
 title: Ratificación en lote por feature con motivo en valmen ratify
 type: FEATURE
 module: CLI
-workflow_status: intake
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -33,51 +33,41 @@ Comportamiento actual: la spec no lo declara; se establece en el análisis, leye
 
 ### Supuestos y decisiones pendientes
 
-<!-- Si el pedido nombra algo que el código no tiene —parámetro, permiso,
-campo, bandera, columna, migración— y no lo especifica, listá cada elemento
-con su pregunta antes de avanzar a análisis; el análisis no planifica sobre
-la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: `valmen ratify` (CLI) y el motor de ratificación (`packages/engine/src/agent-decisions.ts`). Se añade `--feature <slug>` y el motivo de cada aprobación en la lista. Fuera de alcance: el informe de cierre (a3) y quién escribe la sección `### Aprobaciones del agente` (FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129, ya integrado).
+- Usuario o rol afectado: el PO, que ratifica antes de `closed` y hoy tiene que correr `ratify --id` ticket por ticket sin ver por qué se aprobó cada REVIEW.
+- Comportamiento actual: `ratify` exige `--id`; sin `--actor` lista `resumen` de cada pendiente (solo «el revisor aprobó el plan (recibo X)», sin proposiciones, puntaje ni motivo); con `--actor` y `--quote` anexa un evento `agent-decisions-ratified` al ticket. Solo cuentan como pendientes las decisiones `agent-decision`, las aprobaciones con `authorizationId` de la política por defecto y el cierre de QA por corrida; una aprobación de REVIEW por delegación (`gate-approved` con canal `delegation`, o `plan-approved` con fuente `delegacion`) no aparece.
+- Comportamiento esperado: (1) `ratify --feature <slug>` lista, agrupado por ticket de la feature, todo lo pendiente del agente; cada aprobación con sus proposiciones en duda, puntaje y motivo. (2) `ratify --feature <slug> --actor A --quote Q` ratifica en un paso lo pendiente de todos los tickets de la feature. (3) La aprobación de REVIEW por delegación entra como pendiente. (4) `ratify --id` se comporta como antes.
+
+- Decisiones del agente en el análisis (supuestos pendientes: ninguno) (a registrar con `valmen agent-decision` al planificar): D-A, un ticket de la feature sin nada pendiente se omite en la ratificación en lote y no la falla (el lote ratifica «todo lo pendiente», y `ratificarDecisiones` falla hoy con «nada por ratificar» solo para `--id`); D-B, la ratificación en lote escribe un evento `agent-decisions-ratified` por ticket con la misma frase (el cierre y `decisionesPorRatificar` leen ese evento por ticket); D-C, `--feature` y `--id` juntos se rechazan por ambiguos.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): es una capacidad que falta, no un defecto. (1) `ratifyCommand` (`packages/cli/src/commands.ts:4164-4204`) exige `--id` (`:4172`) y no conoce `--feature`; la tabla de banderas `ratify` (`packages/cli/src/command-table.ts:414`) solo admite `--id`, `--actor`, `--quote`. (2) La lista muestra `PorRatificar.resumen` (`packages/engine/src/agent-decisions.ts:47-51`, armado en `:119-170`); para una aprobación del revisor o de la política solo dice quién y el recibo, aunque el motivo y las proposiciones ya están escritos en `### Aprobaciones del agente` al final de `## Evidencia` (`packages/engine/src/approval-register.ts:28-31,75-85,164-175`, entrada por recibo con `motivo`, `en duda` y `autorización`). (3) `esDeLaPolitica` (`agent-decisions.ts:113-116`) exige `authorizationId === POLITICA_POR_DEFECTO_ID`, así que la aprobación de REVIEW por delegación queda fuera: `ceremony.ts:146-151,179-190` la registra con `deps.decide` (`recordHumanDecision`, `packages/server/src/gates.ts:648-760`) que escribe un evento `gate-approved` cuyo texto lleva «canal delegation» y la frase (`describirDecisionHumana`, `packages/engine/src/receipts.ts`), y `aprobarPlanConFrase` registra `plan-approved` con fuente `delegacion` (`packages/engine/src/plan-approval.ts:158-185`) sin `authorizationId`. (4) La feature no tiene lectura de «sus tickets» fuera de `readDecomposition(paths, slug).tickets` (`packages/engine/src/materialize.ts:223`), que ya usan `delegation.ts:121,330` y `journey-tramos.ts:343`.
+- Hipótesis pendientes: (a) si la delegación puede además dejar entrada en `### Aprobaciones del agente` (la hacen otros tickets de S2: FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129); este ticket no depende de ello: el motivo sale de la entrada si existe y, si no, del texto del evento (`quote` o frase del `gate-approved`). (b) Un ticket del grafo aún no materializado no existe en el registro: se informa como «sin ticket» y se omite.
+- Consumidores afectados: `ratifyCommand` y `ratify` en `main.ts:2265` y el texto de ayuda `main.ts:347-349`; `decisionesPorRatificar` lo usan también `transition.ts:712` (rechazo de `closed`), `journey-report.ts`, `journey-relevo.ts`, `server/src/{inicio,turno,resumen-corrida,server}.ts` y `mensajeDeRatificacionPendiente`; agregar el campo opcional `motivo` a `PorRatificar` y los pendientes por delegación les llega a todos. Pruebas existentes: `tests/decisiones-del-agente.test.ts`, `tests/jornada-reporte.test.ts`, `tests/qa-corrida-cierre.test.ts`, `tests/plan-amend.test.ts`.
+- Archivos y flujo investigados: `packages/cli/src/commands.ts`, `command-table.ts`, `main.ts`, `ceremony.ts`; `packages/engine/src/agent-decisions.ts`, `approval-register.ts`, `approval-eligibility.ts:440-500`, `reviewer.ts:640-720`, `plan-approval.ts`, `features.ts`, `materialize.ts`; `packages/server/src/gates.ts`; spec `.valmen/features/aprobacion-autonoma-informada/spec/a2-registro/spec.md` (R-AREG-002). Memoria: `buscar_memoria` no trae un caso previo de ratificación por feature.
+- Riesgos y compatibilidad: (1) incluir la delegación como pendiente cambia lo que bloquea `closed` en tickets abiertos con `gate-approved` por delegación posterior a su última ratificación: es lo que pide la spec, y los tickets ya cerrados no se reevalúan. (2) `ratify --id` no debe cambiar: la prueba de regresión fija salida y evento. (3) Ratificar en lote es una escritura en varios tickets: se precalcula todo y se valida la sesión atendida y el actor/frase antes de escribir el primero; un fallo a medias deja tickets ya ratificados y los demás pendientes, y repetir el comando es idempotente (los ratificados no tienen pendientes). (4) El motivo se lee como texto del ticket, no como dato: un formato de entrada distinto cae en el texto del evento, sin romper.
+- Impactos de sync, migración, Docker o despliegue: ninguno (CLI y motor locales; sin migración, sin contenedores, sin sincronización).
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador `cascade` (toca código del motor y del CLI y su veredicto cierra `planned → approved`); la aprobación sale de la política por defecto (APPROVE: `valmen approve-by-authorization`; REVIEW: `valmen review-agent --record`) y la persona la ratifica con `valmen ratify` antes de cerrar. Decisiones del agente: D-001 un ticket sin pendientes se omite en el lote; D-002 un evento `agent-decisions-ratified` por ticket con la misma frase; D-003 `--feature` junto a `--id` se rechaza.
+- Modo: harness completo (funcionalidad nueva sobre motor y CLI, parte de la feature aprobacion-autonoma-informada).
+- Alcance: R-AREG-002. Fuera de alcance: escribir `### Aprobaciones del agente` desde la delegación y `resume` (FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129) y el informe de cierre (FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/ratify-feature-lote.test.ts` con un caso por criterio C1–C12 (proyecto de prueba con `tickets.yaml` de una feature de tres tickets, un plan aprobado tras REVIEW con su entrada en `### Aprobaciones del agente`, una `agent-decision`, un `gate-approved` por delegación y uno de una persona; el estilo de `tests/decisiones-del-agente.test.ts`) y observarlas fallar con `npx vitest run tests/ratify-feature-lote.test.ts`. (C1–C12)
+  2. En `packages/engine/src/agent-decisions.ts`: ampliar `PorRatificar` con `motivo?: string` y `proposiciones?: string` opcionales; en `decisionesPorRatificar` leer, para cada aprobación de política o revisor, la entrada de `### Aprobaciones del agente` cuyo `recibo` coincide (helper `entradaDeAprobacion(documento, recibo)` que lee `motivo` y `en duda` del texto del ticket, con respaldo en el `quote` del evento) y añadirlos al `resumen`; incluir como pendientes los `gate-approved` cuyo texto dice «canal delegation» y los `plan-approved` con fuente `delegacion`; los de canal `cli` o `mission-control` (una persona) siguen sin entrar. (C2, C3, C5, C12)
+  3. En el mismo archivo, nueva `pendientesDeFeature(paths, slug)` (lee los ids con `readDecomposition(paths, slug).tickets`, ubica cada ticket con `findTicket`, omite los que no existen y devuelve `{ticketId, pendientes}[]`) y `ratificarFeature(request)`: valida sesión atendida, actor y frase **antes** de escribir, y por cada ticket con pendientes llama a `ratificarDecisiones`; los que no tienen nada se omiten. Exportarlas desde `packages/engine/src/index.ts`. (C1, C4, C6, C7, C8)
+  4. En `ratifyCommand` (`packages/cli/src/commands.ts:4164`): aceptar `--feature <slug>`; sin `--actor`/`--quote` imprimir la lista agrupada por ticket (`<ID>: N por ratificar` y una línea por pendiente, con proposición, puntaje, motivo o criterio); con ambos, `ratificarFeature` e imprimir los tickets ratificados; `--feature` con `--id` sale con código de esquema; feature inexistente sale con código de esquema; sin `--feature` el camino actual no cambia. Añadir `--feature` a `ratify` en `packages/cli/src/command-table.ts:414` y a la ayuda de `packages/cli/src/main.ts:347`. (C1, C4, C6, C9, C10, C11)
+  5. Verde: `npx vitest run tests/ratify-feature-lote.test.ts tests/decisiones-del-agente.test.ts tests/qa-corrida-cierre.test.ts tests/plan-amend.test.ts tests/jornada-reporte.test.ts` y `npx tsc -b` sin errores; refactorizar con las pruebas en verde. Una prueba existente en rojo no se edita: se detiene y se reporta. (C1–C12)
+- Impactos declarados: ninguno; sin sincronización, migración ni contenedores (`sync_impact`, `migration_impact` y `docker_impact` en `false`).
+- Tamaño previsto: unas 340 líneas (110 de producción, 230 de pruebas), 12 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket; la ratificación escribe eventos append-only en los tickets de la feature y no se borran: una ratificación hecha por error se corrige reabriendo con `changes_requested`, y el código no deja datos que limpiar.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -86,7 +76,41 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-AREG-002: `valmen ratify` DEBE poder ratificar en lote por feature y mostrar el motivo
+- [ ] C1 R-AREG-002: `valmen ratify --feature <slug>` agrupa lo pendiente por ticket de la feature
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C2 R-AREG-002: la lista muestra, de un plan aprobado tras REVIEW, la proposición en duda con su puntaje
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C3 R-AREG-002: la lista muestra el motivo de esa aprobación
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C4 R-AREG-002: la lista muestra el criterio de una `agent-decision`
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C5 R-AREG-002: un REVIEW aprobado por delegación aparece como pendiente de ratificar
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C6 R-AREG-002: `valmen ratify --feature <slug> --actor PO --quote "<frase>"` deja un evento de ratificación en cada ticket con pendientes
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C7 R-AREG-002: tras la ratificación en lote, `valmen ratify --id <ID>` de cada ticket no lista nada pendiente
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C8 R-AREG-002: sin `--actor` ni `--quote`, `ratify --feature` no escribe en ningún ticket
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C9 R-AREG-002: `ratify --feature` con un slug que no existe sale con el código de esquema
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C10 R-AREG-002: `ratify --id <ID>` lista lo pendiente con el mismo texto de antes
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C11 R-AREG-002: `ratify --id <ID> --actor --quote` ratifica con el mismo evento de antes
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
+
+- [ ] C12 R-AREG-002: un `gate-approved` de una persona (canal `cli`) no entra como pendiente del agente
+  <!-- test: npx vitest run tests/ratify-feature-lote.test.ts -->
 
 ## Puntos
 
@@ -148,6 +172,51 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:06:30.619Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:07:34.188Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Un ticket de la feature sin nada pendiente falla el lote?\",\"eleccion\":\"Se omite y el lote sigue\",\"alternativas\":[\"Se omite y el lote sigue\",\"Falla todo el lote\"],\"criterio\":\"el lote ratifica todo lo pendiente; fallar por un ticket limpio impediría ratificar los demás\",\"fuente\":\".valmen/features/aprobacion-autonoma-informada/spec/a2-registro/spec.md (R-AREG-002) y packages/engine/src/agent-decisions.ts:204-207\",\"reversion\":\"cambiar la rama de omisión por fail en ratificarFeature\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:07:34.748Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Un evento de ratificación por ticket o uno solo para la feature?\",\"eleccion\":\"Uno por ticket con la misma frase\",\"alternativas\":[\"Uno por ticket con la misma frase\",\"Un evento en un archivo de la feature\"],\"criterio\":\"decisionesPorRatificar y el rechazo de closed leen el evento en el propio ticket\",\"fuente\":\"packages/engine/src/agent-decisions.ts:119-125 y packages/engine/src/transition.ts:712\",\"reversion\":\"los eventos son append-only: se reabre con changes_requested\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:07:35.230Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Qué pasa con --feature junto a --id?\",\"eleccion\":\"Se rechaza con código de esquema por ambiguo\",\"alternativas\":[\"Se rechaza con código de esquema por ambiguo\",\"Gana --id\"],\"criterio\":\"opción conservadora: no adivinar el alcance de una escritura\",\"fuente\":\"packages/cli/src/commands.ts:4172\",\"reversion\":\"quitar la validación\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:07:37.816Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
