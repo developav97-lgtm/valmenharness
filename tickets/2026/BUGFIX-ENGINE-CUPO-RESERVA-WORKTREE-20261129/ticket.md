@@ -4,7 +4,7 @@ id: BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129
 title: Reservas de worktree muertas se liberan solas al pedir la ola o crear worktree
 type: BUGFIX
 module: ENGINE
-workflow_status: planned
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -59,7 +59,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente. Compuerta `plan` con el evaluador `cascade` (artefacto con sustancia que cierra una transición). Con APPROVE la aprueba la política por defecto; con REVIEW decide el revisor. Decisiones del agente D-001 (señal de reserva muerta) y D-002 (la ola reconcilia y avisa, no recorta), por ratificar.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan). La compuerta `plan` (cascade) dio REVIEW dos veces (recibos plan-1 y plan-2, ninguna proposición bajo 0,5); el PO aprobó el 2026-11-30 con AskUserQuestion: «Apruebo el plan (Recomendado)». Decisiones del agente D-001 (señal de reserva muerta) y D-002 (la ola reconcilia y avisa, no recorta), por ratificar.
 - Alcance: regla de reservas de intento `worktree` en `reconcileMachineCapacity`, y su disparo en `crearWorktree` y `journey next --wave`. Exclusiones: el cálculo del cupo de la ola (D-002), `limpieza.ts:623` (su regla propia sigue), registrar el pid de la sesión que trabaja en el worktree.
 - Pasos ordenados:
   1. Pruebas primero en rojo, `tests/cupo-reserva-worktree.test.ts` (fixture de `tests/machine-capacity.test.ts` y `tests/helpers/worktree-lab.ts`): una por regla y una de regresión por comando tocado (C1 a C8).
@@ -188,6 +188,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-30",
+    "at": "2026-11-30T12:58:29.381Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:7c7b98dd4c1dc531d0d4d9842f595121573ba8c178d8c509ec183de51e05fad6\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-30",
+    "at": "2026-11-30T12:59:00.184Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261130-BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129-plan-2, canal cli, decidida 2026-11-30T12:59:00.180Z): PO por AskUserQuestion el 2026-11-30: «Apruebo el plan (Recomendado)». La pregunta le mostró criterio_06=0.88, criterio_07=0.69 y criterio_08=0.66 en banda (ninguna bajo 0,5): son criterios de regresión (salida de la ola sin reservas muertas, fallo «no tiene cupo» con reservas vivas, reconciliación por actividad) que el plan cubre con pruebas en tests/cupo-reserva-worktree.test.ts; el cambio es reversible con revert."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-30",
+    "at": "2026-11-30T12:59:00.743Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:7c7b98dd4c1dc531d0d4d9842f595121573ba8c178d8c509ec183de51e05fad6."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-30",
+    "at": "2026-11-30T12:59:00.743Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-30",
+    "at": "2026-11-30T12:59:01.204Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
