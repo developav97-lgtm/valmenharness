@@ -4,7 +4,7 @@ id: FEATURE-WEB-MAPA-CORRIDA-V2-20261129
 title: Mapa animado de la corrida v2 con orquestador, catálogo de agentes, agentes en ejecución y registro
 type: FEATURE
 module: WEB
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -173,6 +173,25 @@ Ninguno.
     "qa_cycles": [],
     "terminal_reason": null,
     "related_ticket": null
+  },
+  {
+    "id": "POINT-004",
+    "title": "Sin sesiones vivas el mapa queda vacío",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Al terminar el turno del orquestador (end_turn) su sesión pasa a termino, el resumen la filtra (resumen-corrida.ts, filtro estado !== termino) y la vista pinta solo «Sin sesiones vivas» y el registro (index.html mapaDeFlujo): sin personaje, herramientas ni catálogo. El PO lo vio en Safari y en el celular tras reiniciar el servicio",
+    "expected": "El mapa muestra siempre la última sesión principal de la jornada o feature en estado «en reposo», con su personaje quieto, sus herramientas, el catálogo y el registro; los subagentes terminados cuentan en entregas; «Sin sesiones vivas» solo si nunca hubo sesión",
+    "evidence": [],
+    "affected_files": [
+      "packages/server/src/resumen-corrida.ts",
+      "packages/server/web/index.html"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
   }
 ]
 ```
@@ -201,6 +220,8 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
 
 - Resultado del PO: falló — «Sí, corrige los 3 (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
 
+- Resultado del PO: falló — «ya recargue y sigo viendo igual, en el celuar se ve igual tambien. yo ya reinicie el servicio desde la app pero sigue igual en ambos» (Juan David Andrade, Mission Control, 2026-11-29)
+
 ## QA
 
 ```json
@@ -226,6 +247,29 @@ Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
     "po_confirmation": null,
     "not_covered": [
       "POINT-001 personaje solo en viaje; POINT-002 tickets sueltos fuera del mapa; POINT-003 decimales del consumo"
+    ]
+  },
+  {
+    "id": "QA-003",
+    "date": "2026-11-29",
+    "build_reference": "worktree:sha256:6a513fb412ecbe1bf73c1516c3424a1066fc7d64ef730d61d79cf4f6c5801b12",
+    "environment": "Safari del PO y su celular por Tailscale, servicio reiniciado desde ValmenServices",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-004",
+    "date": "2026-11-29",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "POINT-004: sin sesiones vivas el mapa queda vacío"
     ]
   }
 ]
@@ -692,6 +736,69 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-046",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:20:29.399Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-047",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:20:32.905Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-048",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:20:33.225Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-049",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:20:34.301Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-050",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:20:35.183Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-004 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-051",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:20:36.036Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-052",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:20:36.945Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
   }
 ]
 ```
