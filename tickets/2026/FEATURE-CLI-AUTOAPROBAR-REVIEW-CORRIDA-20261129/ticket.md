@@ -4,7 +4,7 @@ id: FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129
 title: Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume
 type: FEATURE
 module: CLI
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -319,6 +319,15 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo la enmienda (Recomendado)\",\"planHash\":\"sha256:4501418168690ddba90e5b944a93779177dc5b7912533f555413923f6a10a061\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:35:39.846Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
