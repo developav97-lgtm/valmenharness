@@ -1,0 +1,92 @@
+diff --git a/packages/engine/src/approval-authorization.ts b/packages/engine/src/approval-authorization.ts
+index f0152984..72b25f75 100644
+--- a/packages/engine/src/approval-authorization.ts
++++ b/packages/engine/src/approval-authorization.ts
+@@ -439,10 +439,44 @@ export const POLITICA_POR_DEFECTO: ApprovalAuthorization = (() => {
+   return { ...base, hash: hashDeAutorizacionDeAprobacion(base) };
+ })();
+ 
++/**
++ * La versión del 2026-11-29 (decisión del PO, FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129): la
++ * misma cobertura que la del 2026-11-01, pero respaldada por su frase sobre quién decide un
++ * REVIEW. Es otra versión, con otro hash: las dos anteriores no se tocan.
++ *
++ * `validFrom` y `createdAt` son un marcador que fija la persona al activarla: cambiar cualquiera
++ * de los dos cambia el hash. Crearla y activarla es de una persona, no del agente.
++ */
++export const POLITICA_POR_DEFECTO_20261129: ApprovalAuthorization = (() => {
++  const base: Omit<ApprovalAuthorization, "hash"> = {
++    kind: "approval-authorization-created",
++    version: 1,
++    id: POLITICA_POR_DEFECTO_ID,
++    types: [...TIPOS_APROBABLES],
++    modules: ["*"],
++    maxRisk: "normal",
++    impacts: ["sync_impact", "docker_impact"],
++    stages: [...ETAPAS_APROBABLES],
++    mode: "reviewer",
++    dailyQuota: 1000,
++    validFrom: "2026-11-30T00:00:00.000Z",
++    validUntil: "9999-12-31T00:00:00.000Z",
++    actor: "Juan Andrade",
++    quote:
++      "muchas veces un review en el plan o en el analisis no es porque este mal si no porque " +
++      "alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso " +
++      "en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion",
++    source: "politica-por-defecto",
++    createdAt: "2026-11-30T00:00:00.000Z",
++  };
++  return { ...base, hash: hashDeAutorizacionDeAprobacion(base) };
++})();
++
+ /** Todas las versiones de la política, de la más antigua a la más nueva. */
+ export const VERSIONES_DE_POLITICA_POR_DEFECTO: readonly ApprovalAuthorization[] = [
+   POLITICA_POR_DEFECTO_20261013,
+   POLITICA_POR_DEFECTO,
++  POLITICA_POR_DEFECTO_20261129,
+ ];
+ 
+ /** La versión de la política que rige a `ahora` (la última con `validFrom <= ahora`), o `undefined`. */
+diff --git a/tests/politica-por-defecto-versiones.test.ts b/tests/politica-por-defecto-versiones.test.ts
+index b4482c65..c608a463 100644
+--- a/tests/politica-por-defecto-versiones.test.ts
++++ b/tests/politica-por-defecto-versiones.test.ts
+@@ -43,6 +43,7 @@ const AHORA = new Date("2026-11-02T15:00:00.000Z");
+ /** Un instante en el que todavía rige la versión del 2026-10-13. */
+ const ANTES = new Date("2026-10-20T15:00:00.000Z");
+ const HASH_20261013 = "sha256:c1bb46dd45f48a215d91a242f445eab06b4ac6f78aa546bf15d8b85902a01a0a";
++const HASH_20261101 = "sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9";
+ const SUFIJO = "POS-POLITICA-VERSIONES-20261101";
+ 
+ let root: string;
+@@ -177,6 +178,7 @@ describe("la política por defecto versionada", () => {
+     expect(versiones.map((v) => v.validFrom)).toEqual([
+       "2026-10-13T00:00:00.000Z",
+       "2026-11-01T00:00:00.000Z",
++      "2026-11-30T00:00:00.000Z",
+     ]);
+     expect(versiones[0]?.hash).toBe(HASH_20261013);
+   });
+@@ -245,4 +247,22 @@ describe("la política por defecto versionada", () => {
+     );
+     expect(motivo).toContain("ya no está vigente");
+   });
++
++  it("C14: las dos versiones anteriores conservan su hash y la versión nueva tiene otro", async () => {
++    const motor = (await import("../packages/engine/src/index.js")) as Record<string, unknown>;
++    const versiones = motor["VERSIONES_DE_POLITICA_POR_DEFECTO"] as {
++      hash: string;
++      validFrom: string;
++      id: string;
++      quote: string;
++    }[];
++    expect(versiones).toHaveLength(3);
++    expect(versiones[0]?.hash).toBe(HASH_20261013);
++    expect(versiones[1]?.hash).toBe(HASH_20261101);
++    const nueva = versiones[2];
++    expect(nueva?.id).toBe(POLITICA_POR_DEFECTO_ID);
++    expect(nueva?.hash).toMatch(/^sha256:[0-9a-f]{64}$/);
++    expect([HASH_20261013, HASH_20261101]).not.toContain(nueva?.hash);
++    expect(nueva?.quote).toContain("yo doy la aprobacion");
++  });
+ });
