@@ -4,7 +4,7 @@ id: FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129
 title: Regla de aprobación de REVIEW por política por defecto con freno por falta de datos
 type: FEATURE
 module: GATE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -304,6 +304,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:11:15.662Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
