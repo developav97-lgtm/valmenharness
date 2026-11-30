@@ -852,6 +852,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-058",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:22:46.196Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":105,\"borradas\":3,\"total\":108,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/src/resumen-corrida.ts\",\"packages/server/web/index.html\",\"tests/mapa-corrida-v2.test.ts\"]}"
   }
 ]
 ```
