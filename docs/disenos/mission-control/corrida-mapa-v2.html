@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de la corrida v2 · Mission Control</title>
+<style>
+  /* Tokens copiados de packages/server/web/index.html (tema oscuro por defecto, claro por preferencia o por botón). */
+  :root {
+    --fondo:#0a1114; --fondo-2:#0e181c; --panel:#122027; --panel-alto:#172a32; --borde:#24383f; --borde-suave:#1b2d33;
+    --texto:#e8f0f2; --tenue:#9aaeb4; --tenue-deco:#5f767d; --acento:#4cc8e6; --acento-suave:rgba(76,200,230,.12);
+    --modelo:#ad9ff4; --modelo-suave:rgba(173,159,244,.12); --ok:#62d69e; --ok-suave:rgba(98,214,158,.12);
+    --alerta:#f2b43f; --alerta-suave:rgba(242,180,63,.12); --error:#f36a5d; --cuadricula:rgba(120,170,185,.07);
+    --sobre-acento:#0a1114;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace; --radio:8px;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --fondo:#f2f6f7; --fondo-2:#e8eef0; --panel:#ffffff; --panel-alto:#f4f8f9; --borde:#c9d6da; --borde-suave:#dde6e9;
+      --texto:#0d1a1f; --tenue:#4a5f66; --tenue-deco:#7d9198; --acento:#0a7898; --acento-suave:rgba(10,120,152,.12);
+      --modelo:#5a45c4; --modelo-suave:rgba(90,69,196,.12); --ok:#1b7f4d; --ok-suave:rgba(27,127,77,.12);
+      --alerta:#9a6100; --alerta-suave:rgba(154,97,0,.12); --error:#bf3326; --cuadricula:rgba(20,70,90,.06);
+      --sobre-acento:#ffffff;
+    }
+  }
+  :root[data-theme="light"] {
+    --fondo:#f2f6f7; --fondo-2:#e8eef0; --panel:#ffffff; --panel-alto:#f4f8f9; --borde:#c9d6da; --borde-suave:#dde6e9;
+    --texto:#0d1a1f; --tenue:#4a5f66; --tenue-deco:#7d9198; --acento:#0a7898; --acento-suave:rgba(10,120,152,.12);
+    --modelo:#5a45c4; --modelo-suave:rgba(90,69,196,.12); --ok:#1b7f4d; --ok-suave:rgba(27,127,77,.12);
+    --alerta:#9a6100; --alerta-suave:rgba(154,97,0,.12); --error:#bf3326; --cuadricula:rgba(20,70,90,.06);
+    --sobre-acento:#ffffff;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; color: var(--texto); font: 14px/1.45 var(--mono);
+    background:
+      linear-gradient(var(--cuadricula) 1px, transparent 1px) 0 0 / 40px 40px fixed,
+      linear-gradient(90deg, var(--cuadricula) 1px, transparent 1px) 0 0 / 40px 40px fixed,
+      var(--fondo);
+  }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .nota-proto { color: var(--tenue); font-size: 12px; margin: 0 0 12px; }
+
+  /* Encabezado */
+  header.cab { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+    border: 1px solid var(--borde); background: var(--panel); border-radius: var(--radio); padding: 12px; }
+  header.cab h1 { margin: 0; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; flex: 1 1 100%; overflow-wrap: anywhere; }
+  header.cab h1 b { color: var(--alerta); }
+  header.cab h1 i { color: var(--modelo); font-style: normal; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--tenue); }
+  .leyenda li::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; background: var(--c); border-radius: 2px; }
+  .tema { border: 1px solid var(--borde); background: var(--panel-alto); border-radius: var(--radio); padding: 6px 12px; min-height: 36px; }
+  .tema:hover { border-color: var(--acento); }
+
+  /* Conector vertical entre bloques */
+  .cable { height: 22px; width: 2px; margin: 0 auto; background: var(--tenue-deco); position: relative; }
+  .cable::after { content: ""; position: absolute; left: -4px; bottom: -1px; border: 5px solid transparent; border-top: 7px solid var(--tenue-deco); border-bottom: 0; }
+  .cable.sube::after { bottom: auto; top: -1px; border-top: 0; border-bottom: 7px solid var(--tenue-deco); }
+
+  .bloque { border: 1px solid var(--borde); background: var(--panel); border-radius: var(--radio); padding: 12px; }
+  .bloque > h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .bloque > h2 span { color: var(--texto); }
+
+  /* Orquestador */
+  .orq-fila { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  .orq { border: 2px solid var(--alerta); background: var(--panel); border-radius: var(--radio); padding: 12px; }
+  .orq h2 { margin: 0 0 6px; font-size: 15px; color: var(--alerta); text-transform: uppercase; letter-spacing: .05em; overflow-wrap: anywhere; }
+  .orq p { margin: 2px 0; overflow-wrap: anywhere; }
+  .orq .rol { color: var(--texto); }
+  .orq .ahora b { color: var(--acento); font-weight: 600; }
+  .orq .esf b { color: var(--alerta); }
+  .notas { border: 1px solid var(--acento); border-radius: var(--radio); padding: 10px 12px; background: var(--panel); font-size: 12px; }
+  .notas h3 { margin: 0 0 4px; font-size: 12px; color: var(--acento); text-transform: uppercase; letter-spacing: .06em; }
+  .notas h3 ~ h3 { margin-top: 10px; }
+  .notas ul { margin: 0; padding-left: 16px; }
+  .notas li { margin: 2px 0; overflow-wrap: anywhere; }
+  .notas li.act { color: var(--acento); font-weight: 600; }
+
+  /* Herramientas */
+  .herr { border-color: var(--ok); }
+  .herr > h2 { color: var(--ok); }
+  .barra-fila { display: grid; grid-template-columns: minmax(80px, 38%) 1fr auto; gap: 8px; align-items: center; padding: 3px 0; }
+  .barra-fila .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pista { height: 12px; background: var(--fondo-2); border: 1px solid var(--borde-suave); border-radius: 3px; overflow: hidden; }
+  .pista > i { display: block; height: 100%; background: var(--ok); }
+  .barra-fila .c { color: var(--tenue); font-size: 12px; text-align: right; white-space: nowrap; }
+  .barra-fila .c b { color: var(--ok); font-weight: 600; }
+
+  /* Catálogo */
+  .cat-cols { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .grupo h3 { margin: 0 0 4px; font-size: 12px; color: var(--modelo); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--borde-suave); padding-bottom: 3px; }
+  .agente-cat { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: 13px; }
+  .agente-cat .ic { display: inline-block; width: 18px; color: var(--modelo); }
+  .agente-cat .num { color: var(--tenue); }
+  .agente-cat .num.cero { color: var(--tenue); }
+
+  /* Cuadrícula de agentes en ejecución */
+  .ejec { border-color: var(--modelo); }
+  .ejec > h2 { color: var(--modelo); }
+  .tarjetas { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .tarjeta { border: 1px solid var(--borde); background: var(--panel-alto); border-radius: var(--radio); padding: 10px; min-width: 0; }
+  .tarjeta.trabajando { border-color: var(--modelo); }
+  .tarjeta.entrego { border-color: var(--ok); }
+  .tarjeta .t1 { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--tenue); }
+  .tarjeta .tipo { color: var(--texto); font-weight: 600; overflow-wrap: anywhere; }
+  .tarjeta .modelo { color: var(--modelo); }
+  .tarjeta .tarea { margin: 6px 0; font-size: 13px; overflow-wrap: anywhere; }
+  .tarjeta .pista > i { background: var(--modelo); }
+  .tarjeta.entrego .pista > i { background: var(--ok); }
+  .tarjeta .t3 { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12px; }
+  .estado-trab { color: var(--modelo); }
+  .estado-ok { color: var(--ok); }
+  .estado-trab::before { content: "● "; animation: parpadeo 1.2s steps(2) infinite; }
+  @keyframes parpadeo { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .estado-trab::before { animation: none; } }
+
+  /* Vuelta al orquestador */
+  .vuelta { border: 2px solid var(--alerta); background: var(--panel); border-radius: var(--radio); padding: 10px 12px; text-align: center; color: var(--alerta); font-weight: 600; }
+  .vuelta small { display: block; color: var(--texto); font-weight: 400; }
+
+  /* Registro */
+  .reg { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .reg td { padding: 3px 6px 3px 0; vertical-align: top; border-bottom: 1px dashed var(--borde-suave); overflow-wrap: anywhere; }
+  .reg td:first-child { color: var(--tenue); white-space: nowrap; }
+  .reg td:nth-child(2) { color: var(--modelo); white-space: nowrap; }
+  .pie { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--panel); color: var(--tenue); font-size: 12px; overflow-wrap: anywhere; }
+  .pie b { color: var(--acento); font-weight: 600; }
+
+
+  /* --- Animación (v2.1) --- */
+  main { position: relative; }
+  .orq { position: relative; padding-right: 48px; }
+  .orq .avatar { position: absolute; right: 10px; top: 10px; }
+  canvas { image-rendering: pixelated; display: block; }
+  .globo { display: inline-block; margin: 6px 0 2px; padding: 2px 10px; border: 1px solid var(--borde); background: var(--panel-alto); border-radius: 10px 10px 10px 2px; font-size: 12px; color: var(--texto); }
+  .cuerpo { display: flex; gap: 8px; align-items: flex-end; justify-content: space-between; }
+  .cuerpo .tarea { flex: 1; min-width: 0; }
+  .cuerpo canvas { flex: none; }
+  .tarjeta.cola canvas { opacity: .5; }
+  .tarjeta.cola { border-style: dashed; }
+  .estado-cola { color: var(--tenue); }
+  .pista > i { transition: width .45s linear; }
+  .mens { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; pointer-events: none; display: none; }
+  .mens canvas { position: absolute; left: -12px; top: -42px; }
+  .mens .carta { position: absolute; left: 0; bottom: 36px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 600; padding: 1px 6px; background: var(--panel); color: var(--texto); border: 2px solid var(--alerta); box-shadow: 2px 2px 0 var(--borde); }
+  .mens.vuelta .carta { border-color: var(--ok); }
+  .ctl { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (prefers-reduced-motion: reduce) { .pista > i { transition: none; } }
+
+  @media (min-width: 640px) {
+    header.cab h1 { flex: 1 1 auto; }
+    .orq-fila { grid-template-columns: 3fr 2fr; }
+    .cat-cols { grid-template-columns: 1fr 1fr; }
+    .tarjetas { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 860px) { .tarjetas { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <p class="nota-proto">Prototipo desechable · datos de ejemplo con la forma de <code>GET /api/corrida/resumen</code> · los campos que no existen hoy están marcados en el código.</p>
+  <header class="cab">
+    <h1 id="titulo"></h1>
+    <ul class="leyenda">
+      <li style="--c:var(--alerta)">orquestador</li>
+      <li style="--c:var(--modelo)">subagentes</li>
+      <li style="--c:var(--ok)">herramientas</li>
+    </ul>
+    <div class="ctl">
+      <button class="tema" id="tema" type="button" aria-label="Cambiar tema">Tema: auto</button>
+      <button class="tema" id="pausa" type="button" aria-pressed="false">Pausar animación</button>
+    </div>
+  </header>
+  <div class="cable"></div>
+  <section id="orq" class="orq-fila" aria-label="Orquestador"></section>
+  <div class="cable"></div>
+  <section id="herr" class="bloque herr" aria-label="Herramientas del orquestador"></section>
+  <div class="cable"></div>
+  <section id="cat" class="bloque" aria-label="Agentes disponibles"></section>
+  <div class="cable"></div>
+  <section id="ejec" class="bloque ejec" aria-label="Agentes en ejecución"></section>
+  <div class="cable sube"></div>
+  <div class="vuelta" id="vuelta"></div>
+  <div class="cable" style="margin-top:0"></div>
+  <section id="reg" class="bloque" aria-label="Registro de la sesión"></section>
+  <div class="pie" id="pie"></div>
+  <div class="mens" id="mens" aria-hidden="true"><div class="carta" id="carta"></div></div>
+</main>
+
+<script>
+/*
+ * DATOS: forma real de GET /api/corrida/resumen (packages/server/src/resumen-corrida.ts, FeatureEnCurso),
+ * tomada de un resumen real y extendida con 4 subagentes ficticios para que el mapa se vea lleno.
+ *
+ * CAMPOS QUE NO EXISTEN HOY EN EL ENDPOINT (marcados «NUEVO»): este es el alcance del ticket.
+ *   NUEVO 1. sesiones[].avance          — % de avance de un subagente (0-100) y su estado "trabajando"/"entregó"
+ *                                          (hoy `estado` es texto libre y no hay progreso).
+ *   NUEVO 2. sesiones[].tipo            — tipo del subagente (Explore, general-purpose, Plan…); hoy solo hay `descripcion`.
+ *   NUEVO 3. sesiones[].ahora           — «ahora: …» del orquestador (la acción en curso); hoy no se expone.
+ *   NUEVO 4. sesiones[].rol             — «dirige · reparte · revisa»; hoy no se expone (aquí es texto fijo del cliente).
+ *   NUEVO 5. catalogo[]                 — agentes disponibles agrupados por categoría con sus invocaciones en la sesión.
+ *   NUEVO 6. registro[]                 — registro de eventos de la sesión {hora, agente, evento}.
+ *   NUEVO 7. notas{antesDePlan,antesDeTerminar} — notas de proceso del orquestador (políticas que aplica).
+ *   NUEVO 8. sesiones[].llamadas completas — hoy solo las 5 mayores + «otras» (MAXIMO_DE_LLAMADAS) y sin total propio;
+ *                                          el total es `herramientas`.
+ *   NUEVO 9. nSubagentes                — derivable del cliente (sesiones sin `principal`), no requiere campo.
+ */
+const DATOS = {
+  features: [{
+    feature: "vista-corrida", jornada: "JOR-20261129-4", delegacion: null, tramo: { actual: 1, total: 1 },
+    tickets: { pendientes: 0, enCurso: 0, awaitingUserTests: 0, cerrados: 6 },
+    sesiones: [
+      { agente: "4fe2d339-24e4-4664-a163-3ff4bbadad17", principal: true, ticket: null, modelo: "claude-opus-5-5", esfuerzo: "medium",
+        estado: "esperando", herramientas: 293, descripcion: null,
+        llamadas: [
+          { nombre: "Bash", cuenta: 211 }, { nombre: "Agent", cuenta: 21 }, { nombre: "AskUserQuestion", cuenta: 16 },
+          { nombre: "mcp__ccd_turn__update_plan", cuenta: 13 }, { nombre: "mcp__ccd_turn__wrap_up", cuenta: 8 }, { nombre: "otras", cuenta: 24 }
+        ],
+        // NUEVO 3 y 4
+        ahora: "repartir el mapa v2 y revisar entregas", rol: "dirige · reparte · revisa" },
+      // Subagentes ficticios (en el endpoint real traerían los mismos campos de sesión + NUEVO 1 y 2).
+      { agente: "a1b2c3d4", principal: false, ticket: "MAPA-V2", modelo: "claude-sonnet-5-5", esfuerzo: "low", estado: "trabajando", herramientas: 41,
+        descripcion: "Escribir las pruebas del lector del resumen", llamadas: [{ nombre: "Read", cuenta: 17 }, { nombre: "Edit", cuenta: 14 }, { nombre: "Bash", cuenta: 10 }],
+        tipo: "general-purpose", avance: 62 },
+      { agente: "e5f6a7b8", principal: false, ticket: "LECTOR-1", modelo: "claude-haiku-4-5", esfuerzo: "low", estado: "trabajando", herramientas: 12,
+        descripcion: "Contar archivos de pruebas por paquete", llamadas: [{ nombre: "Bash", cuenta: 8 }, { nombre: "Read", cuenta: 4 }],
+        tipo: "Explore", avance: 35 },
+      { agente: "c9d0e1f2", principal: false, ticket: "MENU-3", modelo: "claude-sonnet-5-5", esfuerzo: "medium", estado: "entregó", herramientas: 58,
+        descripcion: "Mover la vista Agentes al nuevo menú", llamadas: [{ nombre: "Edit", cuenta: 25 }, { nombre: "Read", cuenta: 20 }, { nombre: "Bash", cuenta: 13 }],
+        tipo: "Frontend Developer", avance: 100 },
+      { agente: "03a4b5c6", principal: false, ticket: "REG-4", modelo: "claude-haiku-4-5", esfuerzo: "low", estado: "entregó", herramientas: 9,
+        descripcion: "Listar carpetas del registro de tickets", llamadas: [{ nombre: "Bash", cuenta: 6 }, { nombre: "Read", cuenta: 3 }],
+        tipo: "Explore", avance: 100 }
+    ],
+    entregas: 3, esperaAlPo: [],
+    consumo: { medido: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, sesiones: 0 }, restante: { tokensSubagentes: 0, costeUsd: 0 } },
+    aviso: null,
+    // NUEVO 7
+    notas: {
+      antesDePlan: ["leer la sesión completa: cada herramienta y cada resultado", "consultar al revisor: pedida por el orquestador", "callado en los turnos de rutina"],
+      antesDeTerminar: ["nunca escribe código: el orquestador aplica el consejo", "consultar al revisor una última vez"]
+    },
+    // NUEVO 5
+    catalogo: [
+      { grupo: "Exploración", agentes: [{ n: "Explore", i: "⌕", c: 4 }, { n: "Plan", i: "▤", c: 1 }, { n: "web-fetch", i: "⇣", c: 0 }] },
+      { grupo: "Construcción", agentes: [{ n: "Frontend Developer", i: "◧", c: 1 }, { n: "Backend Architect", i: "▦", c: 0 }, { n: "general-purpose", i: "◇", c: 11 }] },
+      { grupo: "Calidad", agentes: [{ n: "Evidence Collector", i: "◉", c: 2 }, { n: "Reality Checker", i: "✓", c: 1 }, { n: "UI Designer", i: "◐", c: 0 }] },
+      { grupo: "Seguridad y datos", agentes: [{ n: "Security Engineer", i: "⚿", c: 0 }, { n: "Database Optimizer", i: "▥", c: 1 }, { n: "DevOps Automator", i: "⚙", c: 0 }] },
+      { grupo: "Gestión", agentes: [{ n: "Project Shepherd", i: "☰", c: 0 }, { n: "Technical Writer", i: "✎", c: 0 }] }
+    ],
+    // NUEVO 6
+    registro: [
+      { hora: "10:02:14", agente: "orquestador", evento: "reparte 4 subagentes (MAPA-V2…REG-4)" },
+      { hora: "10:02:20", agente: "Explore", evento: "Bash · contar archivos de pruebas" },
+      { hora: "10:03:41", agente: "Explore", evento: "entregó · 2 s de lectura" },
+      { hora: "10:04:09", agente: "general-purpose", evento: "Edit · packages/server/src/resumen.ts" },
+      { hora: "10:05:30", agente: "Frontend Dev.", evento: "entregó · menú movido" },
+      { hora: "10:05:52", agente: "orquestador", evento: "revisa la entrega de MENU-3" }
+    ]
+  }]
+};
+
+/* ---- Sprites: bitmap 12×16 del personaje de Mission Control, copiado de
+   packages/server/web/agentes/mundos/sprites.js (BASE, PIERNAS, SOMBREROS) con un dibujo mínimo.
+   Los colores salen de las variables del tema (leerPaleta). ---- */
+const ESC = 2, AN = 12 * ESC, AL = 16 * ESC, ARR = 10;
+const BASE = ["....HHHH....", "...HHHHHH...", "...SSSSSS...", "...SESSES...", "...SSSSSS...", "....SSSS....",
+  "..CCCCCCCC..", ".CCCCCCCCCC.", ".SCCCCCCCCS.", ".CCAAAAAACC.", "..CAAAAAAC..", "..AAAAAAAA.."];
+const PIERNAS = [
+  ["..PPP..PPP..", "..PPP..PPP..", "..BBB..BBB..", "..BBB..BBB.."],
+  [".PPP....PPP.", ".PPP....PPP.", ".BBB....BBB.", "BBB......BBB"],
+  ["....PPPP....", "....PPPP....", "....BBBB....", "....BBBB...."]];
+const SOMBREROS = {
+  auricular: { dy: 0, filas: ["...KKKKKK...", "..K......K..", "..K......K..", "..K.....KK..", "........KKK."] },
+  gorra: { dy: -2, filas: ["...KKKKKK...", "..KKKKKKKK..", "..KKYYYYKK..", ".KKKKKKKKKK."] },
+  paja: { dy: -3, filas: ["....YYYY....", "...YYYYYY...", "...YYYYYY...", "YYYYYYYYYYYY"] },
+  gafas: { dy: 3, filas: ["...KK.KK....", "...K.K.K...."] }
+};
+/* Un rasgo por tipo: color de camisa (variable del tema) + sombrero. El orquestador lleva auricular y marca dorada. */
+const ROSTROS = {
+  orquestador: { camisa: "alerta", sombrero: "auricular", principal: true, etq: "orquestador" },
+  "Explore": { camisa: "acento", sombrero: "gafas", etq: "Explore" },
+  "general-purpose": { camisa: "modelo", sombrero: "paja", etq: "general" },
+  "Frontend Developer": { camisa: "ok", sombrero: "gorra", etq: "Frontend" }
+};
+let PAL = {};
+function leerPaleta() {
+  const st = getComputedStyle(document.documentElement), g = (n) => st.getPropertyValue(n).trim();
+  PAL = { texto: g("--texto"), tenue: g("--tenue"), deco: g("--tenue-deco"), fondo: g("--fondo"),
+    alerta: g("--alerta"), acento: g("--acento"), modelo: g("--modelo"), ok: g("--ok") };
+}
+function bitmap(ctx, filas, x, y, pal) {
+  filas.forEach((f, r) => { for (let c = 0; c < f.length; c++) { const k = f[c]; if (k === "." || !pal[k]) continue; ctx.fillStyle = pal[k]; ctx.fillRect(x + c * ESC, y + r * ESC, ESC, ESC); } });
+}
+function crearLienzo() { const c = document.createElement("canvas"); c.width = AN; c.height = AL + ARR; c.style.width = AN + "px"; c.style.height = (AL + ARR) + "px"; return c; }
+function dibujar(cv, rostro, o) {
+  const ctx = cv.getContext("2d"); ctx.clearRect(0, 0, cv.width, cv.height);
+  const y = cv.height - AL + (o.bal || 0);
+  const marcha = o.moviendo ? [0, 1, 0, 2][Math.floor(o.paso) % 4] : 0;
+  const c = PAL[rostro.camisa];
+  const pal = { H: PAL.texto, S: PAL.tenue, E: PAL.fondo, C: c, A: c, P: PAL.deco, B: PAL.texto };
+  if (o.brazos) { ctx.fillStyle = PAL.tenue; ctx.fillRect(0, 2, ESC, y + 9 * ESC - 2); ctx.fillRect(AN - ESC, 2, ESC, y + 9 * ESC - 2); }
+  bitmap(ctx, BASE.concat(PIERNAS[marcha]), 0, y, pal);
+  const h = SOMBREROS[rostro.sombrero];
+  if (h) bitmap(ctx, h.filas, 0, y + h.dy * ESC, { K: PAL.texto, Y: PAL.alerta });
+  if (rostro.principal) { ctx.fillStyle = PAL.texto; ctx.fillRect(AN / 2 - 2, y + 15, 4, 4); }
+}
+
+/* ---- Render estático ---- */
+const F = DATOS.features[0];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const corto = (m) => !m ? "—" : m.replace(/^claude-/, "").replace(/-(\d)-(\d)$/, " $1.$2").replace(/^(\w)/, (c) => c.toUpperCase()).replace(/-/g, " ");
+const nombreHerr = (n) => n.replace(/^mcp__/, "").replace(/__/g, "·");
+const orq = F.sesiones.find((s) => s.principal);
+const subs = F.sesiones.filter((s) => !s.principal);
+
+$("titulo").innerHTML = `${esc(corto(orq.modelo))} <b>orquesta</b> · <i>${subs.length} subagentes</i> · ${esc(F.feature)}`;
+$("orq").innerHTML = `
+  <div class="orq">
+    <h2>${esc(corto(orq.modelo))} · orquestador</h2>
+    <p class="rol">${esc(orq.rol)}</p>
+    <p class="ahora">ahora: <b id="ahora"></b></p>
+    <p class="esf">esfuerzo: <b>${esc(orq.esfuerzo)}</b></p>
+    <span class="globo" id="globo">pensando…</span>
+    <p style="color:var(--tenue);font-size:12px">${esc(F.jornada)} · tramo ${F.tramo.actual}/${F.tramo.total} · estado: ${esc(orq.estado)}</p>
+    <span class="avatar" id="avatarOrq"></span>
+  </div>
+  <div class="notas">
+    <h3>antes de un plan</h3>
+    <ul>${F.notas.antesDePlan.map((t, i) => `<li${i === 1 ? ' class="act"' : ""}>${esc(t)}</li>`).join("")}</ul>
+    <h3>antes de terminar</h3>
+    <ul>${F.notas.antesDeTerminar.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+  </div>`;
+
+const llam = orq.llamadas.map((l) => ({ ...l }));
+let total = orq.herramientas;
+$("herr").innerHTML = `<h2>Herramientas · orquestador <span id="totalHerr"></span></h2>` + llam.map((l, k) => `
+  <div class="barra-fila"><span class="n" title="${esc(l.nombre)}">${esc(nombreHerr(l.nombre))}</span>
+    <span class="pista"><i id="hb${k}"></i></span><span class="c" id="hc${k}"></span></div>`).join("");
+function pintarHerr() {
+  const mx = Math.max(...llam.map((l) => l.cuenta));
+  $("totalHerr").textContent = total + " llamadas";
+  llam.forEach((l, k) => {
+    $("hb" + k).style.width = Math.max(3, Math.round(l.cuenta / mx * 100)) + "%";
+    $("hc" + k).innerHTML = `${l.cuenta} · <b>${Math.round(l.cuenta / total * 100)}%</b>`;
+  });
+}
+
+const totalCat = F.catalogo.reduce((t, g) => t + g.agentes.length, 0);
+const invoc = F.catalogo.reduce((t, g) => t + g.agentes.reduce((a, x) => a + x.c, 0), 0);
+$("cat").innerHTML = `<h2>Agentes disponibles · ${totalCat} <span>${invoc} invocaciones en la sesión</span></h2>
+  <div class="cat-cols">${F.catalogo.map((g) => `
+    <div class="grupo"><h3>${esc(g.grupo)}</h3>${g.agentes.map((a) => `
+      <div class="agente-cat"><span><span class="ic" aria-hidden="true">${a.i}</span>${esc(a.n)}</span><span class="num${a.c ? "" : " cero"}">×${a.c}</span></div>`).join("")}</div>`).join("")}</div>`;
+
+/* ---- Estado de la simulación (sobre los datos de ejemplo) ---- */
+const SUBS = subs.map((s, i) => ({ ...s, estado: "en cola", avance: 0, dur: [16, 11, 14, 9][i], salida: [1, 4, 7, 10][i], fase: "espera" }));
+let entregas = 0, lanzados = 0, simT = 0, finAt = null, pausado = false, animT = 0;
+const REG = F.registro.slice();
+let globo = { texto: "pensando…", hasta: 0 }, ahoraTxt = "esperar entregas";
+const RM = matchMedia("(prefers-reduced-motion: reduce)");
+
+$("ejec").innerHTML = `<h2 id="hEjec"></h2><div class="tarjetas">${SUBS.map((s, i) => `
+  <article class="tarjeta cola" id="t${i}">
+    <div class="t1"><span class="tipo">${esc(s.tipo)}</span><span class="modelo">${esc(corto(s.modelo))}</span></div>
+    <div class="cuerpo"><p class="tarea">${esc(s.ticket)} · ${esc(s.descripcion)}</p><span class="slot" id="slot${i}"></span></div>
+    <div class="pista" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Avance"><i id="b${i}"></i></div>
+    <div class="t3"><span id="e${i}"></span><span style="color:var(--tenue)" id="p${i}"></span></div>
+  </article>`).join("")}</div>`;
+$("reg").innerHTML = `<h2>Registro de la sesión</h2><table class="reg"><tbody id="regCuerpo"></tbody></table>`;
+
+const lienzoOrq = crearLienzo(); $("avatarOrq").appendChild(lienzoOrq);
+const lienzos = SUBS.map((s, i) => { const c = crearLienzo(); $("slot" + i).appendChild(c); return c; });
+const mens = $("mens"), lienzoM = crearLienzo(); mens.appendChild(lienzoM);
+
+function hora() { const t = 36000 + 360 + Math.floor(simT); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":"); }
+function log(agente, evento) { REG.push({ hora: hora(), agente, evento }); while (REG.length > 8) REG.shift(); pintarReg(); }
+function pintarReg() { $("regCuerpo").innerHTML = REG.map((r) => `<tr><td>${esc(r.hora)}</td><td>${esc(r.agente)}</td><td>${esc(r.evento)}</td></tr>`).join(""); }
+function pintarSub(i) {
+  const s = SUBS[i], el = $("t" + i);
+  el.className = "tarjeta " + (s.estado === "entregó" ? "entrego" : s.estado === "trabajando" ? "trabajando" : "cola");
+  const av = Math.round(s.avance);
+  $("b" + i).style.width = av + "%";
+  el.querySelector(".pista").setAttribute("aria-valuenow", av);
+  $("e" + i).className = s.estado === "entregó" ? "estado-ok" : s.estado === "trabajando" ? "estado-trab" : "estado-cola";
+  $("e" + i).textContent = s.estado === "entregó" ? "✓ entregó" : s.estado === "trabajando" ? "trabajando" : "en cola";
+  $("p" + i).textContent = `${av}% · ${s.herramientas + Math.round(s.avance / 4)} llamadas`;
+  const n = SUBS.filter((x) => x.estado === "trabajando").length;
+  $("hEjec").innerHTML = `Agentes en ejecución · ${n} <span>${lanzados} lanzados</span>`;
+}
+function pintarOrq() {
+  $("globo").textContent = globo.texto; $("ahora").textContent = ahoraTxt;
+  $("vuelta").innerHTML = `de vuelta al orquestador <small>${esc(corto(orq.modelo))} revisa · ${entregas} entregas aceptadas</small>`;
+  $("pie").innerHTML = `<b>${esc(F.feature)}</b> · tickets: ${F.tickets.cerrados} cerrados, ${F.tickets.enCurso} en curso, ${F.tickets.pendientes} pendientes · subagentes [${entregas}/${SUBS.length}] · esperas al PO: ${F.esperaAlPo.length}`;
+}
+
+/* ---- Mensajero: sale del orquestador con la tarjeta, baja por la columna y vuelve con ella ---- */
+const cola = []; let M = null;
+function rel(el) { const m = document.querySelector("main").getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - m.left, y: b.top - m.top, w: b.width, h: b.height }; }
+function ruta(ev) {
+  const W = document.querySelector("main").getBoundingClientRect().width, cx = W / 2;
+  const o = rel($("orq").querySelector(".orq")), c = rel($("t" + ev.i)), lz = rel(lienzos[ev.i]), v = rel($("vuelta"));
+  const pie = { x: lz.x + lz.w / 2, y: lz.y + lz.h };
+  const salida = { x: o.x + o.w / 2, y: o.y + o.h };
+  if (ev.tipo === "ida") return [salida, { x: cx, y: o.y + o.h + 11 }, { x: cx, y: c.y - 4 }, pie];
+  return [pie, { x: pie.x, y: v.y + v.h / 2 }, { x: cx, y: v.y + v.h / 2 }, { x: cx, y: o.y + o.h + 8 }, salida];
+}
+function largo(p) { let L = 0; for (let k = 1; k < p.length; k++) L += Math.hypot(p[k].x - p[k - 1].x, p[k].y - p[k - 1].y); return L; }
+function en(p, u) {
+  let d = u * largo(p);
+  for (let k = 1; k < p.length; k++) { const l = Math.hypot(p[k].x - p[k - 1].x, p[k].y - p[k - 1].y); if (d <= l || k === p.length - 1) { const t = l ? Math.min(1, d / l) : 1; return { x: p[k - 1].x + (p[k].x - p[k - 1].x) * t, y: p[k - 1].y + (p[k].y - p[k - 1].y) * t }; } d -= l; }
+  return p[p.length - 1];
+}
+function salir(ev) {
+  const s = SUBS[ev.i];
+  if (ev.tipo === "ida") { globo = { texto: "repartiendo…", hasta: Infinity }; ahoraTxt = `repartir ${s.ticket} a ${corto(s.modelo)}`; log("orquestador", `reparte ${s.ticket} → ${ROSTROS[s.tipo].etq}`); llam[1].cuenta++; total++; pintarHerr(); }
+  else { ahoraTxt = `revisar la entrega de ${s.ticket}`; }
+  pintarOrq();
+  if (RM.matches) { llegar(ev); return; }
+  const L = largo(ruta(ev)), vel = Math.min(400, Math.max(110, L / 4.5));
+  M = { ev, u: 0, dur: L / vel, vel, paso: 0 };
+  mens.className = "mens" + (ev.tipo === "vuelta" ? " vuelta" : ""); mens.style.display = "block";
+  $("carta").textContent = (ev.tipo === "vuelta" ? "✓ " : "") + s.ticket;
+}
+function llegar(ev) {
+  const s = SUBS[ev.i]; M = null; mens.style.display = "none";
+  if (ev.tipo === "ida") { s.estado = "trabajando"; lanzados++; s.fase = "trabaja"; globo = { texto: "pensando…", hasta: 0 }; ahoraTxt = "esperar entregas"; }
+  else { entregas++; s.fase = "fin"; globo = { texto: "revisando…", hasta: simT + 3 }; log("orquestador", `recibe ${s.ticket} de ${ROSTROS[s.tipo].etq}`); if (entregas === SUBS.length) finAt = simT; ahoraTxt = "esperar entregas"; }
+  pintarSub(ev.i); pintarOrq(); siguiente();
+}
+function siguiente() { if (M || !cola.length) return; salir(cola.shift()); }
+function avanzarMensajero(dt) {
+  if (!M) return;
+  M.u += dt / M.dur; M.paso += dt * M.vel / 7;
+  const p = ruta(M.ev), W = document.querySelector("main").getBoundingClientRect().width;
+  const pos = en(p, Math.min(1, M.u)), x = Math.min(W - 40, Math.max(40, pos.x));
+  mens.style.transform = `translate(${x}px, ${pos.y}px)`;
+  if (M.u >= 1) llegar(M.ev);
+}
+
+/* ---- Reloj de la simulación: 4 ticks por segundo con setInterval ---- */
+const CICLO = ["Bash", "Bash", "Bash", "mcp__ccd_turn__update_plan", "Bash", "otras", "Bash", "AskUserQuestion", "Bash", "mcp__ccd_turn__wrap_up"];
+let tk = 0;
+function reiniciar() {
+  simT = 0; entregas = 0; lanzados = 0; finAt = null;
+  SUBS.forEach((s, i) => { s.estado = "en cola"; s.avance = 0; s.fase = "espera"; pintarSub(i); });
+  pintarOrq();
+}
+function tick() {
+  if (pausado) return;
+  simT += 0.25; tk++;
+  SUBS.forEach((s, i) => {
+    if (s.fase === "espera" && simT >= s.salida) { s.fase = "enruta"; cola.push({ tipo: "ida", i }); }
+    if (s.fase === "trabaja") {
+      s.avance = Math.min(100, s.avance + 25 / s.dur);
+      if (s.avance >= 100) { s.estado = "entregó"; s.fase = "vuelve"; cola.push({ tipo: "vuelta", i }); }
+      pintarSub(i);
+    }
+  });
+  if (tk % 2 === 0) { const n = CICLO[(tk / 2) % CICLO.length]; const l = llam.find((x) => x.nombre === n); if (l) { l.cuenta++; total++; pintarHerr(); } }
+  if (globo.hasta !== Infinity && globo.hasta && simT >= globo.hasta) { globo = { texto: "pensando…", hasta: 0 }; pintarOrq(); }
+  else if (globo.hasta === 0 && tk % 14 === 0) { globo.texto = globo.texto === "pensando…" ? "revisando…" : "pensando…"; pintarOrq(); }
+  siguiente();
+  if (finAt !== null && simT - finAt >= 4 && !M && !cola.length) reiniciar();
+}
+setInterval(tick, 250);
+
+/* ---- Dibujo: requestAnimationFrame ---- */
+let ult = 0;
+function dibujarTodo() {
+  const anim = !RM.matches && !pausado;
+  const b = (fase) => anim && fase ? Math.round(Math.sin(animT * 9) * 1.2) : 0;
+  dibujar(lienzoOrq, ROSTROS.orquestador, { bal: anim ? Math.round(Math.sin(animT * 2)) : 0 });
+  SUBS.forEach((s, i) => dibujar(lienzos[i], ROSTROS[s.tipo], { bal: b(s.estado === "trabajando"), brazos: s.estado === "entregó" }));
+  if (M) dibujar(lienzoM, M.ev.tipo === "ida" ? ROSTROS.orquestador : ROSTROS[SUBS[M.ev.i].tipo], { moviendo: true, paso: M.paso, brazos: true });
+}
+function cuadro(ts) {
+  const dt = Math.min(0.1, (ts - ult) / 1000 || 0); ult = ts;
+  if (!pausado && !RM.matches) { animT += dt; avanzarMensajero(dt); }
+  dibujarTodo(); requestAnimationFrame(cuadro);
+}
+
+/* ---- Controles: tema y pausa ---- */
+const btn = $("tema"), raiz = document.documentElement, orden = ["auto", "light", "dark"];
+let ti = 0;
+btn.addEventListener("click", () => {
+  ti = (ti + 1) % 3; const v = orden[ti];
+  if (v === "auto") raiz.removeAttribute("data-theme"); else raiz.setAttribute("data-theme", v);
+  btn.textContent = "Tema: " + ({ auto: "auto", light: "claro", dark: "oscuro" })[v];
+  leerPaleta(); dibujarTodo();
+});
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { leerPaleta(); dibujarTodo(); });
+$("pausa").addEventListener("click", () => {
+  pausado = !pausado; $("pausa").textContent = pausado ? "Reanudar animación" : "Pausar animación"; $("pausa").setAttribute("aria-pressed", pausado);
+});
+
+leerPaleta(); pintarHerr(); pintarReg(); reiniciar(); requestAnimationFrame(cuadro);
+</script>
+</body>
+</html>
