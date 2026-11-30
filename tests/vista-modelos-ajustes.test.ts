@@ -203,7 +203,7 @@ describe("R-AJU-002: los roles agrupados con el origen de cada modelo", () => {
       "Verificación",
     ]);
     const [analisis, , implementacion] = tarjetas as [NodoFalso, NodoFalso, NodoFalso];
-    expect(textoTodo(analisis)).toContain("claude-opus-5-5");
+    expect(textoTodo(analisis)).toContain("claude-sonnet-5-5");
     expect(textoTodo(analisis)).toContain("esfuerzo alto");
     expect(conClase(analisis, "marca-origen")[0]?._texto).toBe("del perfil");
     expect(clase(analisis, "cambiada")).toBe(false);

@@ -1818,7 +1818,7 @@ describe("R-PERF-007 reanudar_ticket con el cliente de la sesión", () => {
     expect(resultado.data?.["delegacion"]).toMatchObject({
       modo: "subagente",
       fase: "plan",
-      alias: "opus",
+      alias: "sonnet",
     });
   });
 

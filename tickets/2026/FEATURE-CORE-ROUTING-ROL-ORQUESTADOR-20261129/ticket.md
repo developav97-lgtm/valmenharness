@@ -4,7 +4,7 @@ id: FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129
 title: Routing con orquestador en Sonnet 5.5 y Opus 5.5 solo para SYNC, SECURITY y cierre
 type: FEATURE
 module: CORE
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -77,6 +77,12 @@ Ninguno.
 
 Se cambia a propósito `tests/routing-por-tipo.test.ts` C10: sin `por-tipo` del proyecto, el tipo SYNC resuelve igual que sin tipo en todas las fases salvo el análisis, que el perfil fija en `claude-opus-5-5` (R-ROL-002, `.valmen/features/orquestacion-costos/spec/k3-modelo/spec.md:15`). Se suma a los cambios ya declarados de `routing.test.ts:988` y `vista-cambiar-perfil.test.ts:202`.
 
+### Enmienda E-002 (2026-11-30)
+
+- Motivo: Suite completa en rojo por pruebas existentes que el pedido cambia a propósito (decisión del agente)
+
+Se cambian a propósito `tests/mcp-server.test.ts` (R-PERF-007 C12: alias sonnet), `tests/next-step.test.ts` (R-PERF-007: análisis y plan en subagente sonnet) y `tests/vista-modelos-ajustes.test.ts` (C7-C9: la tarjeta de Análisis dice claude-sonnet-5-5): el perfil deja Opus solo para SYNC/SECURITY y la revisión final (R-ROL-002).
+
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
      verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
@@ -114,7 +120,61 @@ Se cambia a propósito `tests/routing-por-tipo.test.ts` C10: sin `por-tipo` del 
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "La suite del sprint S2 quedó en rojo",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Rojos de S2: mcp-server, next-step (x2), vista-modelos-ajustes por ROUTING; adapters y config-view también por SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 (archivo .claude/agents/valmen-subagente.md)",
+    "expected": "La suite completa del sprint S2 en verde",
+    "evidence": [
+      "EVIDENCE-001"
+    ],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "Falló una prueba del PO",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Devolver y corregir (Recomendado)",
+    "expected": "La prueba del guion pasa.",
+    "evidence": [],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-003",
+    "title": "mcp-server, next-step y vista-modelos-ajustes esperan Opus en análisis y plan",
+    "status": "open",
+    "severity": "normal",
+    "actual": "8 pruebas existentes en rojo en la suite completa",
+    "expected": "Las pruebas existentes que describen el comportamiento que cambia a propósito quedan declaradas en el plan y en verde",
+    "evidence": [],
+    "affected_files": [
+      "packages/adapter/src/routing.ts",
+      "packages/engine/src/journey-relevo.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -132,16 +192,51 @@ Directorio: raíz del repositorio. Ambiente: Node 24, `npm install` hecho.
 - `valmen secrets` — esperado: sin secretos (corrido).
 Validación manual: `valmen routing show` en un proyecto con el perfil `claude-code-completo` muestra orchestrator, agent-analysis y agent-plan en `claude-sonnet-5-5` y reviewer en `claude-opus-5-5`; `valmen journey brief --id <SYNC en intake> --cliente claude` cita Opus 5.5 en análisis.
 
+- Resultado del PO: falló — «Devolver y corregir (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:595184eae1c9e57f7a0d0b88f74a90a25a8c1daebd0fc903ce094599c96fc95f",
+    "environment": "checkout principal, npx vitest run",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "La suite completa da 8 rojos en pruebas existentes que el plan no declaró (ver EVIDENCE x-suite); decisión del PO por AskUserQuestion: «Devolver y corregir (Recomendado)»"
+    ]
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-30",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de orquestacion-costos en rojo: `npx vitest run` — Rojos de S2: mcp-server, next-step (x2), vista-modelos-ajustes por ROUTING; adapters y config-view también por SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 (archivo .claude/agents/valmen-subagente.md)",
+    "reference": "commit:e39a031de1cda4fbeadddfa81da5aa80f0d466e7",
+    "point_id": "POINT-001"
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -322,6 +417,114 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":422,\"borradas\":14,\"total\":436,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/adapter/src/routing.ts\",\"packages/engine/src/journey-relevo.ts\",\"tests/routing-por-tipo.test.ts\",\"tests/routing-rol-orquestador.test.ts\",\"tests/routing.test.ts\",\"tests/vista-cambiar-perfil.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:52:43.839Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:52:44.261Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:53:47.203Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:53:47.461Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:53:47.715Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:09.491Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:14.467Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:14.969Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:15.536Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:16.071Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:56:10.694Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿Qué hacer con mcp-server R-PERF-007 C12, next-step R-PERF-007 y vista-modelos-ajustes C7-C9, que esperan Opus en análisis y plan del perfil claude-code-completo?\",\"eleccion\":\"Se cambian a propósito a Sonnet 5.5 (alias sonnet), como pide R-ROL-002 y ya declara D-002\",\"alternativas\":[\"Dejar Opus en el perfil (contradice R-ROL-002)\"],\"criterio\":\"La spec deja Opus solo para el análisis de SYNC/SECURITY y la revisión final\",\"fuente\":\".valmen/features/orquestacion-costos/spec/k3-modelo/spec.md:15\",\"reversion\":\"Revertir el commit de la corrección\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:56:12.308Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-002\",\"motivo\":\"Suite completa en rojo por pruebas existentes que el pedido cambia a propósito (decisión del agente)\",\"fecha\":\"2026-11-30\",\"planHashAnterior\":\"sha256:d37ae41709bf217fdc36a8dc817a73c0b805a2649cf692a0ed3efa5de93e53ca\",\"planHash\":\"sha256:dd87b4ff26e6590dda11510e2ad269b6e6977a5df85610d41d9cfea5b4a2d572\"}"
   }
 ]
 ```

@@ -731,8 +731,8 @@ describe("R-PERF-007 modelos por fase en el contexto de reanudación", () => {
     const resultado = resumeTicket(paths(), ID, "compacto", "claude");
     expect(resultado.exitCode).toBe(0);
     expect(resultado.stdout).toContain("Modelos por fase (cliente: claude):");
-    expect(resultado.stdout).toMatch(/^→ analysis: .*subagente opus/m);
-    expect(resultado.stdout).toMatch(/^- plan: .*subagente opus/m);
+    expect(resultado.stdout).toMatch(/^→ analysis: .*subagente sonnet/m);
+    expect(resultado.stdout).toMatch(/^- plan: .*subagente sonnet/m);
     expect(resultado.stdout.indexOf("Plan vigente")).toBeLessThan(
       resultado.stdout.indexOf("Modelos por fase"),
     );
@@ -800,11 +800,11 @@ describe("R-PERF-007 modelos por fase en el contexto de reanudación", () => {
       ] as ReturnType<typeof delegacionDeFase>;
     };
 
-    it("R-PERF-007 C1: claude en analyzed delega el plan a opus", () => {
+    it("R-PERF-007 C1: claude en analyzed delega el plan a sonnet", () => {
       expect(delegacion("analyzed", "claude")).toMatchObject({
         modo: "subagente",
         fase: "plan",
-        alias: "opus",
+        alias: "sonnet",
       });
     });
     it("R-PERF-007 C2: cita el brief con el cliente", () => {
