@@ -186,7 +186,24 @@ Validación manual de la persona, versión nueva de POLITICA-POR-DEFECTO (paso 6
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de aprobacion-autonoma-informada en verde: `npx vitest run`",
+    "reference": "commit:cdb5a0dbf5e1d95c42a039545da79b853f970aa1",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-11-29",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S1 sobre el registro real, sin pantalla (motor y CLI): (1) approve-by-authorization del plan de FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129 en su worktree escribió «### Aprobaciones del agente» bajo ## Evidencia con recibo, veredicto, motivo, en duda y autorización POLITICA-POR-DEFECTO; (2) leerDecisionDeAprobacionDeReview sobre los recibos reales de REGISTRO y DECISION (plan, ya decididos por el PO) devuelve «frena: el último recibo no es un REVIEW» y sobre AUTOAPROBAR (análisis sin recibo) «frena: la compuerta no tiene recibo»: no aprueba nada que no sea un REVIEW vigente.",
+    "reference": "commit:cdb5a0dbf5e1d95c42a039545da79b853f970aa1",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -322,6 +339,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":688,\"borradas\":0,\"total\":688,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/index.ts\",\"packages/engine/src/review-approval.ts\",\"packages/gate/src/index.ts\",\"packages/gate/src/review-approval.ts\",\"tests/review-aprobacion-lectura.test.ts\",\"tests/review-aprobacion-regla.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:16:50.166Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:17:24.669Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```

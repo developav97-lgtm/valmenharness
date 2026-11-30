@@ -20,6 +20,7 @@ import { relative, sep } from "node:path";
 import { EXIT_INVARIANT, EXIT_SCHEMA, parseTicket, toFailure } from "@valmen/core";
 import { extractCriteriaSpecs } from "@valmen/gate";
 import {
+  escribirInformeDeCierre,
   type Delegation,
   type RegistryPaths,
   FUENTE_DELEGACION,
@@ -749,6 +750,15 @@ export function finishDelegated(
   ];
   if (inventario.motivo !== null) lineas.push(`Sin leer: ${inventario.motivo}`);
   lineas.push("Limpieza: `valmen cleanup` (vista previa) y `valmen cleanup --confirm`.");
+  if (delegation.scope.feature !== null) {
+    // El informe es un DEBERÍA: si falla, el cierre ya se anotó y solo se dice el fallo.
+    try {
+      const ruta = escribirInformeDeCierre(paths, delegation.scope.feature);
+      lineas.push(`Informe de cierre: ${relative(paths.root, ruta).split(sep).join("/")}`);
+    } catch (caught) {
+      lineas.push(`Informe de cierre: no se pudo escribir (${toFailure(caught).message}).`);
+    }
+  }
   return ok(`${lineas.join("\n")}\n`);
 }
 

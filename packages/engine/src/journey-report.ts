@@ -118,7 +118,7 @@ export interface ReporteDeJornada {
 type Registro = Record<string, unknown>;
 
 /** Un texto libre del registro, sin un secreto: si lo trae, se nombra el tipo y no el valor. */
-function limpio(texto: string): string {
+export function limpio(texto: string): string {
   const hallazgos = scanSecrets(texto);
   if (hallazgos.length === 0) return texto;
   return `[omitido: ${[...new Set(hallazgos.map((h) => h.kind))].join(", ")}]`;

@@ -87,6 +87,8 @@ import {
   archivosDelDiff,
   aprobarPorAutorizacion,
   decisionesPorRatificar,
+  pendientesDeFeature,
+  ratificarFeature,
   productoresDelTicket,
   ratificarDecisiones,
   enmendarPlan,
@@ -4169,7 +4171,41 @@ export function ratifyCommand(
   const texto = (clave: string): string =>
     typeof flags[clave] === "string" ? (flags[clave] as string) : "";
   const id = texto("id");
-  if (id === "") return error("ratify requiere --id <TICKET-ID>.", EXIT_SCHEMA);
+  const feature = texto("feature");
+  if (feature !== "" && id !== "")
+    return error("ratify recibe --feature o --id, no los dos.", EXIT_SCHEMA);
+  if (feature !== "") {
+    try {
+      if (texto("actor") === "" && texto("quote") === "") {
+        const grupos = pendientesDeFeature(paths, feature);
+        const lineas =
+          grupos.length === 0
+            ? [`La feature ${feature} no tiene decisiones del agente por ratificar.`]
+            : grupos.flatMap((g) => [
+                `${g.ticketId}: ${g.pendientes.length} por ratificar antes de cerrar.`,
+                ...g.pendientes.map((p) => `  - ${p.resumen}`),
+              ]);
+        return { stdout: `${lineas.join("\n")}\n`, stderr: "", exitCode: EXIT_OK };
+      }
+      const r = ratificarFeature({
+        paths,
+        slug: feature,
+        actor: texto("actor"),
+        quote: texto("quote"),
+        source: "cli",
+        ...(opciones.env === undefined ? {} : { env: opciones.env }),
+      });
+      const lineas =
+        r.tickets.length === 0
+          ? [`La feature ${feature} no tenía nada por ratificar.`]
+          : r.tickets.map((t) => `Ratificado en ${t.ticketId}: ${t.ratificadas.join(", ")}.`);
+      return { stdout: `${lineas.join("\n")}\n`, stderr: "", exitCode: EXIT_OK };
+    } catch (caught) {
+      const failure = toFailure(caught);
+      return error(failure.message, failure.exitCode);
+    }
+  }
+  if (id === "") return error("ratify requiere --id <TICKET-ID> o --feature <slug>.", EXIT_SCHEMA);
   try {
     if (texto("actor") === "" && texto("quote") === "") {
       const ubicado = findTicket(paths, id);

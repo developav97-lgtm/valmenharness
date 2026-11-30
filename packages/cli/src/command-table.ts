@@ -293,6 +293,8 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
       desanexar: { conValor: ["--ticket"] },
       advance: { conValor: ["--to"], booleanas: ["--pendientes-del-po"] },
       avanzar: { conValor: ["--to"], booleanas: ["--pendientes-del-po"] },
+      report: {},
+      informe: {},
       verify: { booleanas: ["--rewrite"] },
       verificar: { booleanas: ["--rewrite"] },
       asset: {
@@ -411,7 +413,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
     ],
     booleanas: [],
   },
-  ratify: { conValor: ["--id", "--actor", "--quote"], booleanas: [] },
+  ratify: { conValor: ["--id", "--feature", "--actor", "--quote"], booleanas: [] },
   "plan-amend": { conValor: ["--id", "--reason", "--text", "--file"], booleanas: [] },
   "qa-eligibility": { conValor: ["--id", "--base"], booleanas: [] },
   ux: {

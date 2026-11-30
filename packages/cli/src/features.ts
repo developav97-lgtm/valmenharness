@@ -30,7 +30,9 @@ import {
   esquemaDescomposicion,
   sistemaDescomposicion,
   topeDeEntrega,
+  armarInformeDeFeature,
   detachTicketFromFeature,
+  renderInformeDeFeature,
   listFeatures,
   readFeature,
   renderAttachedTicket,
@@ -199,6 +201,22 @@ function featureAdvance(
 }
 
 /** `feature verify <slug> [--rewrite]`: escribe verify.md desde el registro de tickets. */
+/** `feature report <slug>`: el informe de cierre de una feature. Solo lectura. */
+function featureReport(root: string, slug: string | undefined): CommandResult {
+  if (slug === undefined || slug === "") {
+    return error(
+      "feature report requiere la feature: valmen feature report <slug>.",
+      EXIT_SCHEMA,
+    );
+  }
+  try {
+    return ok(renderInformeDeFeature(armarInformeDeFeature(choosePaths(root), slug)));
+  } catch (caught) {
+    const failure = toFailure(caught);
+    return error(failure.message, failure.exitCode);
+  }
+}
+
 function featureVerify(
   root: string,
   slug: string | undefined,
@@ -550,19 +568,22 @@ export async function runFeature(
     case "verify":
     case "verificar":
       return featureVerify(root, resto[0], flags);
+    case "report":
+    case "informe":
+      return featureReport(root, resto[0]);
     case "asset":
     case "adjunto":
       return featureAsset(root, resto[0], resto[1], flags);
     case undefined:
       return error(
         "feature requiere un subcomando: new, show, list, decompose, materialize, " +
-          "attach, detach, asset, advance o verify.",
+          "attach, detach, asset, report, advance o verify.",
         EXIT_SCHEMA,
       );
     default:
       return error(
         `Subcomando de feature desconocido: ${sub}. Use new, show, list, decompose, ` +
-          "materialize, attach, detach, asset, advance o verify.",
+          "materialize, attach, detach, asset, report, advance o verify.",
         EXIT_SCHEMA,
       );
   }
