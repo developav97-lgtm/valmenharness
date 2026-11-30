@@ -4,7 +4,7 @@ id: FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129
 title: Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume
 type: FEATURE
 module: CLI
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -89,6 +89,12 @@ Ninguno.
 - Motivo: La implementación pone en rojo tests/delegation.test.ts «una REVIEW sin motivo detiene la corrida y no decide nada»: con esta feature un REVIEW sin --reason ya no detiene por sí solo, que es el cambio pedido. El PO lo aprobó por AskUserQuestion: «Apruebo la enmienda (Recomendado)».
 
 Enmienda: este plan cambia a propósito el comportamiento que describe tests/delegation.test.ts:312 («una REVIEW sin motivo detiene la corrida y no decide nada»). Un REVIEW sin --reason en una delegación ya no se detiene si la regla aprueba; se detiene cuando la regla frena. La prueba se ajusta para que conserve su intención con un REVIEW que frena: analysis en 0,45 (proposición bajo 0,5, sigue en la banda de REVIEW), y sigue afirmando que no se decide nada ni se avanza de analyzed.
+
+### Enmienda E-002 (2026-11-30)
+
+- Motivo: Revisión final de la feature (POINT-004 a POINT-007): --reason no puede saltar el freno ni lo de una persona (R-AREV-002, R-AREV-003). El PO lo aprobó por AskUserQuestion: «Corregir todo ahora (Recomendado)».
+
+Enmienda E-002: cambia lo que la E-001 y el plan decían de --reason. Con o sin --reason, un REVIEW que la regla frena (supuesto pendiente, proposición bajo 0,5, REVIEW repetido) o que es de una persona (SECURITY, migración, despliegue, riesgo alto o crítico, BLOCK, rechazo humano, política que no cubre) se detiene sin decidir el recibo; --reason solo suma su motivo a un REVIEW que la regla aprueba. La aprobación por la regla exige una delegación viva que cubra el ticket (ticketEnDelegacionViva), en delegation advance, resolverCompuerta y la herramienta MCP. Todo REVIEW aprobado en una delegación, con o sin --reason, deja su entrada en ### Aprobaciones del agente con la autorización que realmente lo cubre. El siguiente paso de resume nombra la delegación viva con --delegation. Pruebas: una por cada caso (supuesto pendiente con --reason, proposición bajo 0,5 con --reason, SECURITY con --reason, delegación terminada sin --reason, entrada escrita con --reason, autorización distinta de la política por defecto, paso con --delegation). Si una prueba existente describe que --reason aprueba un REVIEW que la regla frena, esta enmienda declara ese cambio a propósito y la prueba se ajusta citando E-002.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -186,6 +192,95 @@ Enmienda: este plan cambia a propósito el comportamiento que describe tests/del
     "qa_cycles": [],
     "terminal_reason": null,
     "related_ticket": null
+  },
+  {
+    "id": "POINT-004",
+    "title": "Con reason se salta el freno y lo de una persona",
+    "status": "open",
+    "severity": "high",
+    "actual": "packages/cli/src/ceremony.ts:163 consulta la regla solo sin --reason; con un supuesto pendiente y analysis en 0,30, delegation advance --reason menor aprueba y deja el ticket en in_progress",
+    "expected": "Con o sin --reason, un REVIEW que la regla frena o que es de una persona se detiene sin decidir el recibo; --reason solo añade el motivo a un REVIEW que la regla aprueba",
+    "evidence": [],
+    "affected_files": [
+      "packages/cli/src/ceremony.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-005",
+    "title": "Aprueba sin reason con la delegación terminada",
+    "status": "open",
+    "severity": "high",
+    "actual": "advanceDelegated (packages/cli/src/delegation.ts:188) y resolverCompuerta no comprueban la delegación viva; tras un evento finish, advance sin --reason aprueba REVIEW de 0,72 y escribe review-approved",
+    "expected": "Sin delegación viva que cubra el ticket, un REVIEW no se aprueba por la regla y la corrida se detiene",
+    "evidence": [],
+    "affected_files": [
+      "packages/cli/src/delegation.ts",
+      "packages/cli/src/ceremony.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-006",
+    "title": "El REVIEW aprobado con reason no queda en Aprobaciones del agente",
+    "status": "open",
+    "severity": "normal",
+    "actual": "ceremony.ts:204 solo escribe la entrada cuando aprueba la regla; el informe y ratify no ven el REVIEW aprobado con --reason, y el motivo siempre nombra POLITICA-POR-DEFECTO aunque lo cubra otra autorización (ceremony.ts:186 y :231)",
+    "expected": "Todo REVIEW aprobado en una delegación deja su entrada con recibo, puntajes, motivo y la autorización que realmente lo cubre",
+    "evidence": [],
+    "affected_files": [
+      "packages/cli/src/ceremony.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-007",
+    "title": "El siguiente paso no nombra la delegación",
+    "status": "open",
+    "severity": "low",
+    "actual": "next-step.ts:248 sugiere delegation advance --id sin --delegation y resolveDelegation toma el archivo más reciente, que puede ser otra delegación",
+    "expected": "El paso sugerido nombra la delegación viva que cubre el ticket",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/next-step.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-008",
+    "title": "Falló una prueba del PO",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Corregir todo ahora (Recomendado)",
+    "expected": "La prueba del guion pasa.",
+    "evidence": [],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
   }
 ]
 ```
@@ -221,6 +316,8 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temp
 
 - Resultado del PO: falló — «Anota fallo (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-29)
 
+- Resultado del PO: falló — «Corregir todo ahora (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
+
 ## QA
 
 ```json
@@ -246,6 +343,29 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temp
     "po_confirmation": null,
     "not_covered": [
       "POINT-001: tests/politica-por-defecto.test.ts:223 y C17 de tests/skill-corrida-relevo-retomar.test.ts en rojo en la suite S2 (commit 0490f921)"
+    ]
+  },
+  {
+    "id": "QA-003",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:5f50c41033cda498353c5d38fc2655c36407cda5e4e7a24d53e35a8de620b1cd",
+    "environment": "revisión final Opus sobre main",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-004",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "failed",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "Hallazgos de la revisión final de la feature: puntos abiertos del ticket"
     ]
   }
 ]
@@ -568,6 +688,132 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:36.555Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:37.196Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:38.285Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-006."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:39.399Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-007."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:49.237Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:49.592Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-008."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:49.873Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:52.920Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-038",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:53.534Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-004 con resultado failed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-039",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:17:54.144Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-040",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:18:09.014Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-041",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:18:09.572Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-002\",\"motivo\":\"Revisión final de la feature (POINT-004 a POINT-007): --reason no puede saltar el freno ni lo de una persona (R-AREV-002, R-AREV-003). El PO lo aprobó por AskUserQuestion: «Corregir todo ahora (Recomendado)».\",\"fecha\":\"2026-11-30\",\"planHashAnterior\":\"sha256:4501418168690ddba90e5b944a93779177dc5b7912533f555413923f6a10a061\",\"planHash\":\"sha256:b17870c7c904513cb713bdb0b1231760264b3812e489eace9e9b493ccbe7b34d\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-042",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:20:33.298Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261130-FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129-plan-1, canal cli, decidida 2026-11-30T05:20:33.291Z): Plan enmendado (E-002). Ninguna proposición bajo 0,5: criterio_10 0,685 (idempotencia, con prueba propia); clasificacion 0,8; compatibilidad_hacia_atras 0,804 (E-002 declara el cambio de --reason a propósito); criterio_06 0,874; cubre_todos_los_criterios, corresponde_a_la_investigacion y criterio_14 0,86; criterio_05, criterio_07, criterio_08 y criterio_09 0,895. El PO aprobó corregir los hallazgos de la revisión final por AskUserQuestion: «Corregir todo ahora (Recomendado)»."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-043",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:20:33.996Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Corregir todo ahora (Recomendado)\",\"planHash\":\"sha256:b17870c7c904513cb713bdb0b1231760264b3812e489eace9e9b493ccbe7b34d\"}"
   }
 ]
 ```
