@@ -468,6 +468,11 @@ export interface PerfilDeModelos {
   readonly description: string;
   readonly origen: "incorporado" | "proyecto";
   readonly roles: Readonly<Record<string, RoleRoute>>;
+  /**
+   * Excepción de modelo por tipo de ticket, solo en los perfiles incorporados. Gana al `roles` del
+   * perfil y pierde contra `routing.yaml` del proyecto (`roles:` y `por-tipo:`).
+   */
+  readonly porTipo?: Readonly<Partial<Record<TicketType, Readonly<Record<string, RoleRoute>>>>>;
 }
 
 /**
@@ -494,6 +499,8 @@ function evaluadoresDeBalanced(): Record<string, RoleRoute> {
   }
   return roles;
 }
+
+const OPUS_ALTO: RoleRoute = { provider: "claude-code", model: "claude-opus-5-5", effort: "high" };
 
 function rutasDeEjecucion(
   provider: string,
@@ -522,11 +529,18 @@ export const PERFILES_INCORPORADOS: readonly PerfilDeModelos[] = [
         orchestrator: ["claude-sonnet-5-5", "auto"],
         architect: ["claude-opus-5-5", "high"],
         "ui-specs": ["claude-sonnet-5-5", "medium"],
-        "agent-analysis": ["claude-opus-5-5", "high"],
-        "agent-plan": ["claude-opus-5-5", "high"],
+        "agent-analysis": ["claude-sonnet-5-5", "high"],
+        "agent-plan": ["claude-sonnet-5-5", "high"],
         "agent-implementation": ["claude-sonnet-5-5", "high"],
         "agent-verification": ["claude-haiku-4-5-20251001", "auto"],
       }),
+      // La revisión final es de Opus 5.5: ya la consumen `gate code-review` y `review-agent`.
+      reviewer: OPUS_ALTO,
+    },
+    // El análisis de SYNC y SECURITY sigue en Opus: ahí un error cuesta datos o seguridad.
+    porTipo: {
+      SYNC: { "agent-analysis": OPUS_ALTO },
+      SECURITY: { "agent-analysis": OPUS_ALTO },
     },
   },
   {
@@ -1061,7 +1075,11 @@ export function resolveRouting(
     const excepcion = excepciones?.[spec.id];
     const override = excepcion ?? routing.roles[spec.id];
     const delPreset = preset.roles[spec.id];
-    const delPerfil = perfil?.perfil.roles[spec.id];
+    const excepcionDelPerfil =
+      tipo === undefined
+        ? undefined
+        : perfil?.perfil.porTipo?.[tipo.toUpperCase() as TicketType]?.[spec.id];
+    const delPerfil = excepcionDelPerfil ?? perfil?.perfil.roles[spec.id];
 
     // El valor del sistema existe para los dos roles que el harness ya ejecuta:
     // sin él, un preset sin ese rol dejaría el gate sin modelo.
@@ -1115,7 +1133,9 @@ export function resolveRouting(
       ...(source === "proyecto" && delPerfil !== undefined && perfil !== null
         ? { anulaPerfil: perfil.perfil.id }
         : {}),
-      ...(excepcion === undefined || tipo === undefined
+      ...((excepcion === undefined &&
+        !(source === "perfil" && excepcionDelPerfil !== undefined)) ||
+      tipo === undefined
         ? {}
         : { excepcionDeTipo: tipo.toUpperCase() }),
       // Los dos roles que **verifican** —el evaluador de un gate y el verificador

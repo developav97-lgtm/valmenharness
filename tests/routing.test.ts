@@ -985,7 +985,9 @@ describe("la resolución del perfil elegido", () => {
     fijarRouting("preset: quality\nroles: {}\n");
     elegir({ proyecto: "claude-code-completo" });
     const plan = rol(rutasDelProyecto(lab), "agent-plan");
-    expect(plan.model).toBe("claude-opus-5-5");
+    // El plan del perfil claude-code-completo pasó a Sonnet 5.5 a propósito (D-001/D-002 del ticket
+    // FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129): Opus queda en SYNC, SECURITY y la revisión.
+    expect(plan.model).toBe("claude-sonnet-5-5");
     expect(plan.source).toBe("perfil");
     expect(plan.perfil).toEqual({ id: "claude-code-completo", alcance: "proyecto" });
   });
@@ -1348,7 +1350,7 @@ describe("R-PERF-007 modelos por fase para la sesión", () => {
     elegir({ proyecto: "claude-code-completo" });
     const sesion = fasesDeSesion(lab, { cliente: "claude" });
     const plan = sesion.fases.find((f) => f.fase === "plan");
-    expect(plan?.subagente).toBe("opus");
+    expect(plan?.subagente).toBe("sonnet"); // Plan a Sonnet 5.5 a propósito (ticket ROUTING-ROL-ORQUESTADOR).
     expect(plan?.origen.perfil?.id).toBe("claude-code-completo");
     expect(sesion.fases.find((f) => f.fase === "verification")?.subagente).toBe("haiku");
   });
@@ -1386,7 +1388,7 @@ describe("R-PERF-007 modelos por fase para la sesión", () => {
     );
     const sesion = fasesDeSesion(lab, { cliente: "claude" });
     expect(sesion.fases.find((f) => f.fase === "implementation")?.subagente).toBeNull();
-    expect(sesion.fases.find((f) => f.fase === "plan")?.subagente).toBe("opus");
+    expect(sesion.fases.find((f) => f.fase === "plan")?.subagente).toBe("sonnet"); // Ídem: plan a Sonnet 5.5 a propósito.
   });
 
   it("R-PERF-007 aviso fase de otro proveedor", () => {

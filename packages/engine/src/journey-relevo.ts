@@ -23,6 +23,8 @@ import {
   parseTicket,
 } from "@valmen/core";
 
+import { rutasDelProyecto } from "@valmen/adapter";
+
 import { decisionesPorRatificar } from "./agent-decisions.js";
 import {
   delegationEvents,
@@ -448,6 +450,8 @@ export function renderBriefDelTramo(
   guardado: TramoGuardado,
   vivos: readonly { readonly id: string; readonly estado: string }[],
   disponibilidad?: DisponibilidadDeTramo,
+  /** El modelo del rol `orchestrator`, para decir en qué corre el tramo. */
+  orquestador?: string,
 ): string {
   const siguiente = guardado.plan.tramos[guardado.tramo];
   if (siguiente === undefined) return "";
@@ -483,6 +487,9 @@ export function renderBriefDelTramo(
     ...lista(guardado.lecciones.map((l) => `${l.id}: ${l.title}`)),
     "",
     "## Para arrancar",
+    ...(orquestador === undefined || orquestador === ""
+      ? []
+      : [`- El orquestador del tramo corre en ${orquestador}.`]),
     ...(guardado.delegacion === null
       ? []
       : [`- \`valmen delegation status --delegation ${guardado.delegacion}\``]),
@@ -533,7 +540,13 @@ export function leerRelevo(request: {
     project,
     vivos.map((v) => v.id),
   );
-  return { haySiguiente: true, texto: renderBriefDelTramo(guardado, vivos, disponibilidad) };
+  const orquestador = rutasDelProyecto(project.root, { ejecutor: "claude" }).find(
+    (ruta) => ruta.role === "orchestrator",
+  )?.model;
+  return {
+    haySiguiente: true,
+    texto: renderBriefDelTramo(guardado, vivos, disponibilidad, orquestador),
+  };
 }
 
 /** El último `timestamp` de la transcripción: hace que escribir dos veces el mismo tramo sea el mismo hecho. */

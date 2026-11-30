@@ -4,7 +4,7 @@ id: FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129
 title: Routing con orquestador en Sonnet 5.5 y Opus 5.5 solo para SYNC, SECURITY y cierre
 type: FEATURE
 module: CORE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -71,6 +71,12 @@ Ninguno.
 - Si excede el tope: no excede el tope (`delivery-budget` 900).
 - Rollback (obligatorio): revertir el commit del ticket; el perfil vuelve a Opus en análisis y plan y el brief del tramo deja de citar el modelo. Un `routing.yaml` de proyecto no se toca, así que no hay estado que deshacer.
 
+### Enmienda E-001 (2026-11-30)
+
+- Motivo: Prueba existente que el pedido cambia a propósito (decisión del agente D-003)
+
+Se cambia a propósito `tests/routing-por-tipo.test.ts` C10: sin `por-tipo` del proyecto, el tipo SYNC resuelve igual que sin tipo en todas las fases salvo el análisis, que el perfil fija en `claude-opus-5-5` (R-ROL-002, `.valmen/features/orquestacion-costos/spec/k3-modelo/spec.md:15`). Se suma a los cambios ya declarados de `routing.test.ts:988` y `vista-cambiar-perfil.test.ts:202`.
+
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
      verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
@@ -78,31 +84,31 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: El brief del tramo (`journey relevo --leer`) dice que el orquestador corre en `claude-sonnet-5-5`
+- [x] C1: El brief del tramo (`journey relevo --leer`) dice que el orquestador corre en `claude-sonnet-5-5`
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C1" -->
-- [ ] C2: El rol `orchestrator` del perfil `claude-code-completo` resuelve `claude-sonnet-5-5`
+- [x] C2: El rol `orchestrator` del perfil `claude-code-completo` resuelve `claude-sonnet-5-5`
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C2" -->
-- [ ] C3: El brief de análisis de un ticket SYNC cita `claude-opus-5-5`
+- [x] C3: El brief de análisis de un ticket SYNC cita `claude-opus-5-5`
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C3" -->
-- [ ] C4: El análisis de un ticket SECURITY resuelve `claude-opus-5-5` en el perfil `claude-code-completo`
+- [x] C4: El análisis de un ticket SECURITY resuelve `claude-opus-5-5` en el perfil `claude-code-completo`
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C4" -->
-- [ ] C5: El brief de análisis de un ticket FEATURE cita `claude-sonnet-5-5`
+- [x] C5: El brief de análisis de un ticket FEATURE cita `claude-sonnet-5-5`
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C5" -->
-- [ ] C6: El rol `agent-plan` del perfil `claude-code-completo` resuelve `claude-sonnet-5-5`
+- [x] C6: El rol `agent-plan` del perfil `claude-code-completo` resuelve `claude-sonnet-5-5`
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C6" -->
-- [ ] C7: El rol `reviewer` del perfil `claude-code-completo` resuelve `claude-opus-5-5`
+- [x] C7: El rol `reviewer` del perfil `claude-code-completo` resuelve `claude-opus-5-5`
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C7" -->
-- [ ] C8: Una excepción `por-tipo:` de `routing.yaml` gana a la del perfil para ese tipo
+- [x] C8: Una excepción `por-tipo:` de `routing.yaml` gana a la del perfil para ese tipo
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C8" -->
-- [ ] C9: Un `roles: agent-analysis` de `routing.yaml` gana al `porTipo` del perfil
+- [x] C9: Un `roles: agent-analysis` de `routing.yaml` gana al `porTipo` del perfil
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C9" -->
-- [ ] C10: El perfil `codex-completo` resuelve los mismos modelos de fase que antes (regresión de `routingCommand` y `rutasDelProyecto`)
+- [x] C10: El perfil `codex-completo` resuelve los mismos modelos de fase que antes (regresión de `routingCommand` y `rutasDelProyecto`)
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C10" -->
-- [ ] C11: Un perfil de proyecto sin `porTipo` se lee y se escribe igual que antes (regresión de `parsePerfiles` y `renderPerfiles`)
+- [x] C11: Un perfil de proyecto sin `porTipo` se lee y se escribe igual que antes (regresión de `parsePerfiles` y `renderPerfiles`)
       <!-- test: npx vitest run tests/routing-rol-orquestador.test.ts -t "R-ROL C11" -->
-- [ ] C12: `journey next --wave --modelo-sesion` sigue avisando cuando el modelo de la sesión no es el del orquestador (regresión)
+- [x] C12: `journey next --wave --modelo-sesion` sigue avisando cuando el modelo de la sesión no es el del orquestador (regresión)
       <!-- test: npx vitest run tests/routing-por-tipo.test.ts -->
-- [ ] C13: `npx tsc --build tsconfig.build.json` compila sin errores
+- [x] C13: `npx tsc --build tsconfig.build.json` compila sin errores
       <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
@@ -113,11 +119,18 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/adapter/src/routing.ts`: `PerfilDeModelos.porTipo` opcional; `resolveRouting` lo consulta entre `dePlaywright` y `roles` del perfil (el proyecto sigue ganando). Perfil `claude-code-completo`: `agent-analysis` y `agent-plan` en `claude-sonnet-5-5` high, `reviewer` en `claude-opus-5-5` high, `porTipo` SYNC y SECURITY con `agent-analysis` en Opus 5.5 high (D-001, D-002).
+- `packages/engine/src/journey-relevo.ts`: `leerRelevo` resuelve el rol `orchestrator` y `renderBriefDelTramo` añade a `## Para arrancar` «El orquestador del tramo corre en <modelo>».
+- Pruebas nuevas: `tests/routing-rol-orquestador.test.ts` (R-ROL C1–C11). En rojo antes de implementar: C1, C4, C5, C6, C7 (C3, C8, C9, C10, C11 y C2 ya cumplían: son regresión o control).
+- Pruebas existentes cambiadas a propósito (plan aprobado y D-003): `tests/routing.test.ts` R-PERF-002 «perfil del proyecto gana al preset» (plan ahora Sonnet) y R-PERF-007 «subagente opus» y «fase de otro proveedor sin subagente» (subagente del plan `sonnet`); `tests/vista-cambiar-perfil.test.ts` C6-C10 (análisis «antes» en Sonnet, fila «Revisor» nueva y nota «Las 5 compuertas y revisiones restantes…», porque el revisor ahora difiere entre perfiles); `tests/routing-por-tipo.test.ts` C10 (SYNC resuelve igual que sin tipo salvo el análisis, que el perfil fija en Opus 5.5).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Ambiente: Node 24, `npm install` hecho.
+- `npx vitest run tests/routing-rol-orquestador.test.ts tests/routing-por-tipo.test.ts tests/routing.test.ts tests/vista-cambiar-perfil.test.ts tests/tramo-dependencia-integrada.test.ts` — esperado: 5 archivos, 147 pruebas en verde (corrido).
+- `npx tsc --build tsconfig.build.json` — esperado: sin errores (corrido).
+- `valmen secrets` — esperado: sin secretos (corrido).
+Validación manual: `valmen routing show` en un proyecto con el perfil `claude-code-completo` muestra orchestrator, agent-analysis y agent-plan en `claude-sonnet-5-5` y reviewer en `claude-opus-5-5`; `valmen journey brief --id <SYNC en intake> --cliente claude` cita Opus 5.5 en análisis.
 
 ## QA
 
@@ -142,6 +155,11 @@ Pendiente de ejecución.
   - aprobó: autorización POLITICA-POR-DEFECTO
   - motivo: compuerta APPROVE con proposiciones en banda media toleradas
   - en duda: criterio_03 (0,86), criterio_05 (0,9), criterio_08 (0,86), criterio_09 (0,83), criterio_10 (0,86), criterio_11 (0,86), criterio_12 (0,83), cubre_todos_los_criterios (0,9), corresponde_a_la_investigacion (0,9), compatibilidad_hacia_atras (0,86)
+  - autorización: POLITICA-POR-DEFECTO
+- 2026-11-30 · compuerta plan · etapa plan · recibo GR-20261130-FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129-plan-2 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_02 (0,9), criterio_03 (0,86), criterio_05 (0,9), criterio_08 (0,86), criterio_09 (0,83), criterio_10 (0,9), criterio_11 (0,9), criterio_12 (0,9), corresponde_a_la_investigacion (0,9), compatibilidad_hacia_atras (0,86)
   - autorización: POLITICA-POR-DEFECTO
 
 ## Retests
@@ -250,6 +268,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:42:15.887Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:45:14.115Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Qué pasa con tests/routing-por-tipo.test.ts C10 («sin por-tipo, SYNC resuelve igual que sin tipo»), que el default por tipo del perfil pone en rojo?\",\"eleccion\":\"Se cambia a propósito: sin por-tipo del proyecto, SYNC resuelve igual que sin tipo en todas las fases salvo el análisis, que queda en claude-opus-5-5 por el perfil\",\"alternativas\":[\"Mover el default Opus de SYNC/SECURITY fuera del perfil (contradice D-002); dejar SYNC en Sonnet (contradice R-ROL-002)\"],\"criterio\":\"La spec exige Opus en el análisis de SYNC y SECURITY (R-ROL-002); la prueba describe el comportamiento previo que el pedido cambia\",\"fuente\":\".valmen/features/orquestacion-costos/spec/k3-modelo/spec.md:15\",\"reversion\":\"Revertir el commit del ticket devuelve la prueba y el perfil\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:45:14.672Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"Prueba existente que el pedido cambia a propósito (decisión del agente D-003)\",\"fecha\":\"2026-11-30\",\"planHashAnterior\":\"sha256:40e45d53c6c6f66a714bbe2f4b7026bf54ff4bc346211c05c55e2a44e4fb395b\",\"planHash\":\"sha256:d37ae41709bf217fdc36a8dc817a73c0b805a2649cf692a0ed3efa5de93e53ca\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:47:37.696Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:d37ae41709bf217fdc36a8dc817a73c0b805a2649cf692a0ed3efa5de93e53ca\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261130-FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129-plan-2\",\"receiptStateHash\":\"sha256:15259163072fd40a460a57aed7ba8086568b06a046e74140d8368071060425f7\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:49:02.477Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
