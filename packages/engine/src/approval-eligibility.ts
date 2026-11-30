@@ -45,7 +45,7 @@ import {
   registrarUsoDeCupoDeAprobacion,
 } from "./approval-authorization.js";
 import { type RegistryPaths, findAllTickets, findTicket } from "./discovery.js";
-import { appendEvent } from "./mutate.js";
+import { appendEventoConAprobacion, proposicionesEnDuda } from "./approval-register.js";
 import {
   type AprobacionDePlan,
   FUENTE_AUTORIZACION,
@@ -473,7 +473,25 @@ export function aprobarPorAutorizacion(
     receiptId: recibo.id,
     receiptStateHash: estadoActual,
   };
-  appendEvent(paths, ticketId, accion, JSON.stringify(detalles), () => ahora);
+  appendEventoConAprobacion(
+    paths,
+    ticketId,
+    accion,
+    JSON.stringify(detalles),
+    {
+      etapa,
+      recibo: recibo.id,
+      veredicto: recibo.outcome,
+      proposiciones: proposicionesEnDuda(recibo),
+      quien: `autorización ${authorizationId}`,
+      motivo:
+        proposicionesEnDuda(recibo).length === 0
+          ? "compuerta APPROVE, sin proposiciones en duda"
+          : "compuerta APPROVE con proposiciones en banda media toleradas",
+      autorizacion: authorizationId,
+    },
+    () => ahora,
+  );
   return {
     ticketId,
     etapa,

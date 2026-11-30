@@ -58,6 +58,7 @@ import {
 import { type RegistryPaths, findTicket } from "./discovery.js";
 import { leerFases } from "./journey-phases.js";
 import { appendEvent } from "./mutate.js";
+import { registrarAprobacionDelAgente } from "./approval-register.js";
 import {
   FUENTE_REVISOR,
   PLAN_APPROVED_ACTION,
@@ -684,11 +685,11 @@ export function registrarDecisionDelRevisor(
     reviewerDecision: decidida,
   } as ReciboConRevisor);
   const accion = etapa === "plan" ? PLAN_APPROVED_ACTION : "analysis-approved";
-  appendEvent(
+  registrarAprobacionDelAgente({
     paths,
     ticketId,
-    accion,
-    JSON.stringify({
+    action: accion,
+    details: JSON.stringify({
       actor,
       source: FUENTE_REVISOR,
       quote: resultado.reason,
@@ -700,8 +701,13 @@ export function registrarDecisionDelRevisor(
       receiptId: recibo.id,
       receiptStateHash: recibo.stateHash,
     }),
-    () => ahora,
-  );
+    recibo,
+    etapa,
+    quien: actor,
+    motivo: resultado.reason,
+    autorizacion: cubre.id,
+    now: () => ahora,
+  });
   return {
     ticketId,
     etapa,
