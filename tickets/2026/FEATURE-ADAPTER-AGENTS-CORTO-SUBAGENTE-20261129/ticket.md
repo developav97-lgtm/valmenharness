@@ -4,7 +4,7 @@ id: FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129
 title: valmen sync genera un AGENTS corto para subagentes
 type: FEATURE
 module: ADAPTER
-workflow_status: awaiting_user_tests
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -75,6 +75,12 @@ Ninguno.
 - Si excede el tope: no excede el tope (`delivery-budget` 900).
 - Rollback (obligatorio): `git revert` del commit del código, borrar `AGENTS.subagente.md` y correr `valmen sync` en cada proyecto; `.valmen/rules/` no cambia, la clave `subagent-agents-budget` es opcional y se ignora sin el código, y no hay datos que migrar.
 
+### Enmienda E-001 (2026-11-30)
+
+- Motivo: Suite completa en rojo por una prueba existente que el pedido cambia a propósito (decisión del agente)
+
+Se cambia a propósito `tests/config-view.test.ts` (ARCHIVOS_GENERADOS, la lista de desactualizados y su conteo): incluye `AGENTS.subagente.md`, que `valmen sync` genera por R-KCTX-001.
+
 ## Criterios de aceptación
 
 - [x] C1: `projectFiles` incluye `AGENTS.subagente.md` con la sección «Cómo se responde»
@@ -107,7 +113,61 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "La suite del sprint S1 quedó en rojo",
+    "status": "open",
+    "severity": "normal",
+    "actual": "8 rojos en 5 archivos: adapters, config-view (x3) cuentan archivos proyectados sin AGENTS.subagente.md ni valmen-subagente.md; mcp-server, next-step (x2), vista-modelos-ajustes esperan Opus en análisis/plan",
+    "expected": "La suite completa del sprint S1 en verde",
+    "evidence": [
+      "EVIDENCE-001"
+    ],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "Falló una prueba del PO",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Devolver y corregir (Recomendado)",
+    "expected": "La prueba del guion pasa.",
+    "evidence": [],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-003",
+    "title": "adapters y config-view no cuentan AGENTS.subagente.md",
+    "status": "open",
+    "severity": "normal",
+    "actual": "8 pruebas existentes en rojo en la suite completa",
+    "expected": "Las pruebas existentes que describen el comportamiento que cambia a propósito quedan declaradas en el plan y en verde",
+    "evidence": [],
+    "affected_files": [
+      "packages/adapter/src/subagent-agents.ts",
+      "packages/adapter/src/projection.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -144,16 +204,51 @@ Comandos y resultado esperado (todos en verde):
 
 Validación manual: abrir `AGENTS.subagente.md` y comprobar que lleva «Cómo se responde», una viñeta por regla, la tabla de comandos y el puntero a `.valmen/rules/`.
 
+- Resultado del PO: falló — «Devolver y corregir (Recomendado)» (Juan David Andrade, Mission Control, 2026-11-30)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-11-30",
+    "build_reference": "worktree:sha256:d24070f74e49686494e926b5472a8014322d310d9f53b7b929626f80c92926a2",
+    "environment": "checkout principal, npx vitest run",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-11-30",
+    "build_reference": null,
+    "environment": null,
+    "result": "changes_requested",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null,
+    "not_covered": [
+      "La suite completa da 8 rojos en pruebas existentes que el plan no declaró (ver EVIDENCE x-suite); decisión del PO por AskUserQuestion: «Devolver y corregir (Recomendado)»"
+    ]
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-30",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de orquestacion-costos en rojo: `npx vitest run` — 8 rojos en 5 archivos: adapters, config-view (x3) cuentan archivos proyectados sin AGENTS.subagente.md ni valmen-subagente.md; mcp-server, next-step (x2), vista-modelos-ajustes esperan Opus en análisis/plan",
+    "reference": "commit:e39a031de1cda4fbeadddfa81da5aa80f0d466e7",
+    "point_id": "POINT-001"
+  }
+]
 ```
 
 ## Retests
@@ -280,6 +375,114 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":731,\"borradas\":4,\"total\":735,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"AGENTS.subagente.md\",\"docs/07-ADAPTADORES.md\",\"packages/adapter/src/agents-size.ts\",\"packages/adapter/src/index.ts\",\"packages/adapter/src/projection.ts\",\"packages/adapter/src/subagent-agents.ts\",\"packages/adapter/src/templates.ts\",\"packages/cli/src/commands.ts\",\"packages/engine/src/journey-brief.ts\",\"tests/adapters.test.ts\",\"tests/agents-subagente.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:52:40.423Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:52:40.756Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:53:45.311Z",
+    "action": "user-tests-result",
+    "actor": "cli",
+    "details": "Juan David Andrade anotó el resultado de sus pruebas: fallo."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:53:45.690Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:53:45.998Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:08.317Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:10.074Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:10.621Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:11.131Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> changes_requested."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:55:11.668Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:56:10.113Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Qué hacer con tests/config-view.test.ts, que lista los archivos generados sin AGENTS.subagente.md?\",\"eleccion\":\"Se cambia a propósito: la lista y el conteo incluyen AGENTS.subagente.md\",\"alternativas\":[\"No proyectar el archivo en ese fixture (contradice R-KCTX-001)\"],\"criterio\":\"R-KCTX-001 exige que valmen sync genere el AGENTS corto; la prueba describe la proyección previa\",\"fuente\":\".valmen/features/orquestacion-costos/spec/k1-contexto/spec.md:6\",\"reversion\":\"Revertir el commit de la corrección\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-11-30",
+    "at": "2026-11-30T15:56:11.269Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"Suite completa en rojo por una prueba existente que el pedido cambia a propósito (decisión del agente)\",\"fecha\":\"2026-11-30\",\"planHashAnterior\":\"sha256:92ffd4d4eff3db1e9c6079d2166a511f1ab91b801cebbb0ddc84ec573da3700c\",\"planHash\":\"sha256:237832bc684e11093f61fb4c3b707a7aeb1b412aacb728a4b8d284dea0a1697d\"}"
   }
 ]
 ```

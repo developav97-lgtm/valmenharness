@@ -36,6 +36,7 @@ import { handleApi } from "../packages/server/src/server.js";
 /** Lo que proyecta un proyecto sin agentes ni skills: AGENTS.md, lo de Claude Code y el config.toml de Codex. */
 const ARCHIVOS_GENERADOS = [
   "AGENTS.md",
+  "AGENTS.subagente.md",
   ".claude/output-styles/valmen.md",
   ".claude/settings.json",
   "CLAUDE.md",
@@ -226,6 +227,7 @@ describe("guardar la configuración", () => {
     // (R-RESP-002 y 003, R-PER-001): cuatro archivos más y la verbosidad de Codex (R-RESP-007).
     expect(impacto?.files).toEqual([
       { path: "AGENTS.md", stale: true },
+      { path: "AGENTS.subagente.md", stale: true },
       { path: ".claude/output-styles/valmen.md", stale: true },
       { path: ".claude/settings.json", stale: true },
       { path: "CLAUDE.md", stale: true },
@@ -234,7 +236,7 @@ describe("guardar la configuración", () => {
       { path: ".codex/rules/valmen.rules", stale: true },
       { path: ".opencode/opencode.json", stale: true },
     ]);
-    expect(impacto?.stale).toBe(8);
+    expect(impacto?.stale).toBe(9);
     expect(impacto?.changesAgentsMd).toBe(true);
   });
 });
@@ -243,7 +245,7 @@ describe("guardar la configuración", () => {
 
 describe("regenerar los archivos proyectados", () => {
   it("escribe AGENTS.md y deja de haber nada pendiente", () => {
-    expect(projectionImpact(lab, CONFIG)?.stale).toBe(8);
+    expect(projectionImpact(lab, CONFIG)?.stale).toBe(9);
 
     const resultado = syncProjections(lab);
     expect(resultado.ok).toBe(true);
