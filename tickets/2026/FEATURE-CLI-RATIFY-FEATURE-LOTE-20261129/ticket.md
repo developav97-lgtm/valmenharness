@@ -4,7 +4,7 @@ id: FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129
 title: Ratificación en lote por feature con motivo en valmen ratify
 type: FEATURE
 module: CLI
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -161,6 +161,11 @@ Hecho con prueba primero (cinco casos en rojo, luego verde):
 - `packages/engine/src/agent-decisions.ts`: `PorRatificar` con `motivo` y `proposiciones`; `entradaDeAprobacion` lee la entrada de `### Aprobaciones del agente` por recibo; los `gate-approved` de canal delegation y los `plan-approved` con fuente `delegacion` entran como pendientes (canal `cli` no); `pendientesDeFeature` y `ratificarFeature` (valida sesión, actor y frase antes de escribir; omite tickets sin pendientes, D-001; un evento por ticket, D-002). Un slug sin `tickets.yaml` sale con código de esquema.
 - `packages/cli/src/commands.ts`, `command-table.ts`, `main.ts`: `ratify --feature <slug>` (lista agrupada o ratificación en lote); `--feature` con `--id` se rechaza (D-003); sin `--feature` el camino no cambia.
 - Prueba: `tests/ratify-feature-lote.test.ts` (C1-C12 en cinco casos).
+
+Corrección de la revisión final (un `closed` rechazado por ratificación pendiente terminaba la delegación):
+- Reproducido primero con `tests/delegacion-cierre-ratificacion.test.ts` (en rojo: `delegation close` escribía un `stop` y decía «DETENIDO»; `delegationCierre` pasaba a `terminada`, venciendo la autorización de QA de la corrida).
+- `packages/cli/src/delegation.ts`: `esperaPorRatificacion`, junto a `esperaPorDependencia`, detecta el paso `paso a closed` con el ticket en `qa_approved` y pendientes de ratificar; anota un `note`, informa «pendiente de ratificar» con `valmen ratify --id <ID>` y `valmen ratify --feature <slug>` y la delegación sigue viva. La aprobación por delegación sigue siendo pendiente y `closed` sigue bloqueado (`transition.ts` no cambia). Un fallo que no es de ratificación sigue deteniendo la corrida (caso de control).
+- Verde: ese archivo, `ratify-feature-lote`, `delegation`, `delegacion-cierre-corrida`, `decisiones-del-agente` y `qa-corrida-cierre` (67 de 67).
 
 ## Pruebas
 
@@ -473,6 +478,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: changes_requested -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:22:28.266Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:22:38.977Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":293,\"borradas\":0,\"total\":293,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/delegation.ts\",\"tests/delegacion-cierre-ratificacion.test.ts\"]}"
   }
 ]
 ```
