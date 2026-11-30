@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129
 title: Informe de cierre de feature con REVIEW aprobados y QA por comando o en pantalla
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -60,7 +60,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente; la decide la política por defecto del PO (APPROVE por `valmen approve-by-authorization`, REVIEW por `valmen review-agent --record`).
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan): Juan David Andrade, 2026-11-29, por AskUserQuestion: «Apruebo el plan (Recomendado)»; el revisor no pudo decidir el REVIEW (mismo modelo que el productor).
 - Pasos ordenados:
   1. Pruebas primero (rojo): crear `tests/informe-cierre-feature.test.ts` con un caso por regla (C1 a C13, C16 a C18), fixtures de feature con `tickets.yaml` y tickets con `### Aprobaciones del agente` (formato de `renderEntradaDeAprobacion`, `packages/engine/src/approval-register.ts:78`) y ciclos de `## QA`; verlas fallar sin el código. (C1 a C13, C16 a C18)
   2. Crear `packages/engine/src/feature-report.ts` con `leerAprobacionesDelAgente(textoTicket)` (parsea la sección `SECCION_DE_APROBACIONES`; una entrada que no se lee cuenta como «ilegible» y no tumba) y `armarInformeDeFeature(paths, slug)` que usa `readDecomposition` y `ordenDelGrafo` (`packages/engine/src/delegation.ts:326`) para los tickets y su estado, `extractCriteriaSpecs` (`packages/gate/src/dynamic.ts:146`) y `criterionBoxes` (`packages/engine/src/criteria-marks.ts:35`) para los criterios `test:` y `manual`, y los ciclos de `## QA` (`packages/core/src/blocks.ts:198-262`) clasificados con `POLICY_CONFIRMATION_RE` (`:42`). (C2 a C8)
@@ -202,6 +202,60 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:14:58.160Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo distingue el informe la QA cerrada por comando de la validación del PO en pantalla?\",\"eleccion\":\"Por comando: ciclo de QA aprobado con po_confirmation en forma de política y criterios test: marcados. En pantalla: ciclo aprobado con confirmación humana y criterios verify: manual.\",\"alternativas\":[\"Leer solo las anotaciones de los criterios; leer solo el actor del ciclo\"],\"criterio\":\"Ambas señales ya viven en el registro y juntas no confunden un ticket mixto\",\"fuente\":\"packages/core/src/blocks.ts (POLICY_CONFIRMATION_RE)\",\"reversion\":\"Cambiar la clasificación en el informe; no toca datos del registro\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:15:02.459Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Dónde queda el informe de cierre y se anexa o se regenera?\",\"eleccion\":\"En .valmen/features/<slug>/informe-cierre.md, regenerado en cada corrida de delegation finish\",\"alternativas\":[\"Anexarlo al feature.md; versionarlo con fecha\"],\"criterio\":\"Es una proyección del registro, no un bloque append-only: regenerarlo evita copias divergentes\",\"fuente\":\"AGENTS.md, Invariantes de operación 5\",\"reversion\":\"Borrar el archivo; se vuelve a generar desde el registro\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:15:52.589Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Juan David Andrade (recibo GR-20261129-FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129-plan-1, canal cli, decidida 2026-11-30T04:15:52.567Z): Ninguna proposición bajo 0,5: criterio_04, criterio_05 y criterio_06 en 0,79; criterio_03, criterio_08, criterio_16, cubre_todos_los_criterios y corresponde_a_la_investigacion en 0,86; criterio_01, criterio_02, criterio_07, criterio_09 y compatibilidad_hacia_atras en 0,895; clasificacion 0,80. Son detalle de redacción: cada criterio declara su prueba por comando. El revisor no pudo decidir (mismo modelo que el productor); el PO lo aprueba por AskUserQuestion: «Apruebo el plan (Recomendado)»."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:15:57.007Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"Juan David Andrade\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:61d3ad0dad5cbc247900fda47b07663a31a4adbfde49fb9c3dd03c91e65e459f\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:16:00.807Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: Juan David Andrade (fuente cli), plan sha256:61d3ad0dad5cbc247900fda47b07663a31a4adbfde49fb9c3dd03c91e65e459f."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:16:00.807Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
