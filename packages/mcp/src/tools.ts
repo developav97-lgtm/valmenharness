@@ -2185,8 +2185,10 @@ const DEFINICIONES: readonly ToolDefinition[] = [
     title: "Llevar un ticket delegado del análisis a in_progress",
     description:
       "Con el análisis y el plan **ya escritos en el ticket**, valida, corre las compuertas " +
-      "`analysis` y `plan`, decide una REVIEW por delegación solo con `motivo` —que viaja al " +
-      "recibo junto a las palabras del PO— y avanza hasta `in_progress`, atribuyendo la " +
+      "`analysis` y `plan`, decide una REVIEW por delegación con `motivo` —que viaja al " +
+      "recibo junto a las palabras del PO— o, sin `motivo`, cuando la regla de aprobación de un " +
+      "REVIEW dice que lo aprueba el agente (la deja escrita en `### Aprobaciones del agente` para " +
+      "ratificar); si la regla frena, se detiene citando sus motivos. Avanza hasta `in_progress`, atribuyendo la " +
       "aprobación del plan a la delegación. **Nunca aprueba un BLOCK**, y se detiene ante un " +
       "ticket con impacto de sincronización, migración, contenedores, riesgo crítico o " +
       "seguridad. Declará el evaluador (`cascade` cuando el artefacto tiene sustancia): el " +
@@ -2195,7 +2197,7 @@ const DEFINICIONES: readonly ToolDefinition[] = [
       properties: {
         id: { type: "string", description: "El identificador del ticket." },
         delegacion: { type: "string", description: "El DEL-…; por defecto, la última." },
-        motivo: { type: "string", description: "Por qué una REVIEW no debe bloquear." },
+        motivo: { type: "string", description: "Por qué una REVIEW no debe bloquear; sin él, aplica la regla de aprobación de REVIEW." },
         evaluator: { type: "string", description: `Uno de: ${EVALUATOR_IDS.join(", ")}.` },
       },
       required: ["id"],

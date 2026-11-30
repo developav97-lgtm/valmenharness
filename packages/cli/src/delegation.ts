@@ -169,6 +169,7 @@ function resolverPorDelegacion(
           ticketId,
           detail,
         }),
+      reglaDeReview: true,
     },
     siempre,
   );

@@ -16,6 +16,7 @@ import {
   EXIT_INVARIANT,
   EXIT_SCHEMA,
   MutationLock,
+  declaredImpactIds,
   atomicWrite,
   hasPlanGate,
   hasRecordedUserTestOutcome,
@@ -23,12 +24,22 @@ import {
   toFailure,
 } from "@valmen/core";
 import {
+  type DecisionDeAprobacionDeReview,
+  type GateReceipt,
+} from "@valmen/gate";
+import {
+  POLITICA_POR_DEFECTO_ID,
+  REVIEW_APPROVED_ACTION,
   type RegistryPaths,
   addAiUsage,
   addEvidence,
   addRetest,
   aprobacionDePlanVigente,
+  autorizacionDeAprobacionQueCubre,
   closeAttempt,
+  leerDecisionDeAprobacionDeReview,
+  motivoDeAprobacionDeReview,
+  registrarAprobacionDelAgente,
   markManualCriteria,
   qaClose,
   qaStart,
@@ -98,6 +109,12 @@ export interface OrigenDeDecision {
   readonly frase: string;
   /** Anota una decisión tomada (en la delegación, un evento `decision`). */
   readonly anotar: (detalle: string) => void;
+  /**
+   * `true` si un REVIEW de análisis o de plan sin `--reason` lo decide la regla de aprobación
+   * (`decidirAprobacionDeReview`): la delegación y la corrida orquestada. Sin él, o con un
+   * `--reason`, el comportamiento es el de siempre.
+   */
+  readonly reglaDeReview?: boolean;
 }
 
 /**
@@ -140,15 +157,40 @@ export async function resolverCompuerta(
       `valmen gate-decide --id ${ticketId} --receipt ${recibo.id} --decision approve|reject ...`
     );
   }
+  // Lo que dice la regla cuando aprueba el agente: el motivo y lo que hay que dejar registrado.
+  let porRegla: { readonly motivo: string; readonly decision: DecisionDeAprobacionDeReview } | null =
+    null;
   if (recibo.outcome === "review" && motivo === undefined) {
-    return (
+    const sinMotivo =
       `la compuerta ${gateId} cayó en REVIEW (${recibo.reason}). Si el criterio dice que no debe ` +
-      `bloquear, repetí con --reason «por qué» y se aprueba por ${origen.via}; si no, es del PO.`
-    );
+      `bloquear, repetí con --reason «por qué» y se aprueba por ${origen.via}; si no, es del PO.`;
+    if (origen.reglaDeReview !== true || (gateId !== "analysis" && gateId !== "plan")) {
+      return sinMotivo;
+    }
+    let decision: DecisionDeAprobacionDeReview;
+    try {
+      decision = leerDecisionDeAprobacionDeReview(paths, ticketId, gateId);
+    } catch (caught) {
+      return `${sinMotivo} No se pudo leer la regla de aprobación: ${toFailure(caught).message}`;
+    }
+    if (decision.veredicto !== "aprueba-el-agente") {
+      const citas = decision.citas.length === 0 ? "" : ` (${decision.citas.join("; ")})`;
+      return (
+        `la compuerta ${gateId} cayó en REVIEW (${recibo.reason}) y la regla de aprobación no ` +
+        `deja que la apruebe el agente: ${decision.motivos.join("; ")}${citas}. ` +
+        `Si el criterio dice que no debe bloquear, repetí con --reason «por qué» y se aprueba por ` +
+        `${origen.via}; si no, es del PO.`
+      );
+    }
+    porRegla = {
+      motivo: motivoDeAprobacionDeReview(recibo, decision, POLITICA_POR_DEFECTO_ID),
+      decision,
+    };
   }
   const razon =
     `${origen.descripcion}: ` +
     (motivo ??
+      porRegla?.motivo ??
       `el evaluador aprobó (${recibo.reason}) y la política lo escala a una persona`) +
     ` — palabras del PO: «${origen.frase}»`;
   const resultado = deps.decide(paths, ticketId, recibo.id, {
@@ -159,10 +201,53 @@ export async function resolverCompuerta(
   });
   if (!resultado.ok)
     return `no se pudo registrar la decisión de ${gateId}: ${resultado.error}`;
+  if (porRegla !== null) registrarAprobacionDeReview(paths, ticketId, gateId, recibo, porRegla.motivo);
   origen.anotar(
-    `${gateId} ${recibo.outcome} → approve (${recibo.id}): ${motivo ?? "escalado por política"}`,
+    `${gateId} ${recibo.outcome} → approve (${recibo.id}): ${motivo ?? porRegla?.motivo ?? "escalado por política"}`,
   );
   return null;
+}
+
+/**
+ * Deja el evento `review-approved` y su entrada en `### Aprobaciones del agente`, en una sola
+ * mutación. No consume cupo: la política por defecto no lo tiene (D-001).
+ */
+function registrarAprobacionDeReview(
+  paths: RegistryPaths,
+  ticketId: string,
+  etapa: string,
+  recibo: GateReceipt,
+  motivo: string,
+): void {
+  const ticket = parseTicket(leer(paths, ticketId));
+  const { type, module, risk_level: riesgo } = ticket.fields;
+  const cubre = autorizacionDeAprobacionQueCubre(paths.root, {
+    type,
+    module,
+    riskLevel: riesgo,
+    impacts: declaredImpactIds(ticket),
+    stage: etapa,
+  });
+  const autorizacion = cubre?.id ?? POLITICA_POR_DEFECTO_ID;
+  registrarAprobacionDelAgente({
+    paths,
+    ticketId,
+    action: REVIEW_APPROVED_ACTION,
+    details: JSON.stringify({
+      actor: `autorización ${autorizacion}`,
+      source: "politica",
+      quote: cubre?.quote ?? "",
+      authorizationId: autorizacion,
+      stage: etapa,
+      receiptId: recibo.id,
+      receiptStateHash: recibo.stateHash,
+    }),
+    recibo,
+    etapa,
+    quien: `autorización ${autorizacion}`,
+    motivo,
+    autorizacion,
+  });
 }
 
 /** Cómo se registra la aprobación del plan y cómo se escribe su línea. */

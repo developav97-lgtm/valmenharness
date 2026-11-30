@@ -51,6 +51,7 @@ import { motivoDeArbolNoVigente } from "./arbol-probado.js";
 import { POLITICA_POR_DEFECTO_ID } from "./approval-authorization.js";
 import { elegibilidadDeAprobacion } from "./approval-eligibility.js";
 import { type RegistryPaths, codeReviewExigida } from "./discovery.js";
+import { leerDecisionDeAprobacionDeReview } from "./review-approval.js";
 import { verificacionDePantallaPendiente } from "./e2e-visual.js";
 import { e2ePropioPendiente, textoDelPasoE2EPropio } from "./e2e-ticket.js";
 import { aprobacionDePlanVigente } from "./plan-approval.js";
@@ -208,6 +209,7 @@ export function computeNextStep(
   const porAutorizacion = (
     etapa: "analysis" | "plan",
     destino: string,
+    recibo?: GateReceipt,
   ): NextStep | null => {
     let e;
     try {
@@ -232,6 +234,37 @@ export function computeNextStep(
         ],
         { noHacer: [NO_CODIGO_SIN_APROBAR] },
       );
+    }
+    // Un REVIEW lo decide primero la regla de aprobación (R-AREV-001, R-AREV-002): si aprueba el
+    // agente lo hace `delegation advance` sin `--reason`; si frena, es un alto con sus motivos.
+    if (recibo?.outcome === "review") {
+      let regla;
+      try {
+        regla = leerDecisionDeAprobacionDeReview(paths, id, etapa);
+      } catch {
+        regla = undefined;
+      }
+      if (regla?.veredicto === "aprueba-el-agente") {
+        return paso(
+          fase,
+          [
+            `La compuerta \`${etapa}\` quedó en review y la regla de aprobación dice que lo aprueba el ` +
+              `agente: \`valmen delegation advance --id ${id}\` sin \`--reason\` la decide con el ` +
+              `motivo y los puntajes, y avanza (${mover(destino)} si no avanza solo). La persona lo ` +
+              `ratifica en lote antes de cerrar (\`valmen ratify --id ${id}\`).`,
+          ],
+          { noHacer: [NO_CODIGO_SIN_APROBAR] },
+        );
+      }
+      if (regla?.veredicto === "frena") {
+        return paso(fase, [], {
+          alto:
+            `la regla de aprobación frena el REVIEW de \`${etapa}\` (${citar(recibo)}): ` +
+            `${regla.motivos.join("; ")}. Pide la decisión en lote al PO con AskUserQuestion ` +
+            "—opciones con su efecto y la recomendada primero—; no se aprueba con `--reason` sin su respuesta.",
+          noHacer: [NO_CODIGO_SIN_APROBAR],
+        });
+      }
     }
     if (e.derivableAlRevisor) {
       return paso(
@@ -329,7 +362,7 @@ export function computeNextStep(
       if (veredicto.tipo === "espera-persona") {
         const automatico =
           aprobadoPorRevisor(veredicto.recibo, "planned") ??
-          porAutorizacion("analysis", "planned");
+          porAutorizacion("analysis", "planned", veredicto.recibo);
         if (automatico !== null) return automatico;
         return paso("compuerta de análisis", [], {
           alto:
@@ -398,7 +431,7 @@ export function computeNextStep(
       if (veredicto.tipo === "espera-persona") {
         const automatico =
           aprobadoPorRevisor(veredicto.recibo, "approved") ??
-          (aprobadoEnPlan ? null : porAutorizacion("plan", "approved"));
+          (aprobadoEnPlan ? null : porAutorizacion("plan", "approved", veredicto.recibo));
         if (automatico !== null) return automatico;
       }
       if (veredicto.tipo === "espera-persona") {

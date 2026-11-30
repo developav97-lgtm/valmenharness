@@ -14,7 +14,9 @@ import { EXIT_SCHEMA, declaredImpactIds, fail, parseTicket } from "@valmen/core"
 import {
   type DecisionDeAprobacionDeReview,
   type EntradaDeAprobacionDeReview,
+  type GateReceipt,
   type EstadoDelRevisor,
+  PISO_DE_APROBACION_DE_REVIEW,
   type PoliticaParaReview,
   decidirAprobacionDeReview,
 } from "@valmen/gate";
@@ -23,6 +25,7 @@ import {
   autorizacionDeAprobacionQueCubre,
   politicaPorDefectoVigente,
 } from "./approval-authorization.js";
+import { proposicionesEnDuda } from "./approval-register.js";
 import { elegibilidadDeAprobacion } from "./approval-eligibility.js";
 import { type RegistryPaths, findTicket } from "./discovery.js";
 import { currentReceipts, readReceipts } from "./receipts.js";
@@ -139,4 +142,27 @@ export function leerDecisionDeAprobacionDeReview(
     revisor,
   };
   return decidirAprobacionDeReview(entrada);
+}
+
+/**
+ * El motivo, en español, con que la política aprobó un REVIEW: lo que queda en el recibo y en
+ * `### Aprobaciones del agente` para que la persona que ratifica lo lea sin abrir el recibo.
+ * Pura: nombra las proposiciones en banda con su puntaje (coma decimal) y lo que la regla comprobó.
+ */
+export function motivoDeAprobacionDeReview(
+  recibo: GateReceipt,
+  decision: DecisionDeAprobacionDeReview,
+  politicaId: string,
+): string {
+  const coma = (valor: number): string => String(Math.round(valor * 100) / 100).replace(".", ",");
+  const enBanda = proposicionesEnDuda(recibo);
+  const lista =
+    enBanda.length === 0
+      ? "ninguna proposición quedó en la banda de revisión"
+      : `proposiciones en la banda de revisión: ${enBanda.map((p) => `${p.id} (${coma(p.valor)})`).join(", ")}`;
+  return (
+    `REVIEW aprobado por la política ${politicaId}: ${lista}; ninguna con veredicto bajo ` +
+    `${coma(PISO_DE_APROBACION_DE_REVIEW)}, sin supuestos pendientes ni REVIEW repetido` +
+    (decision.motivos.length > 0 ? ` (${decision.motivos.join("; ")})` : "")
+  );
 }

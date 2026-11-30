@@ -32,7 +32,7 @@ El subagente trabaja solo en su worktree y arranca por `valmen resume --id <ID>`
 Con los planes de la ola listos, antes de pedirle nada al PO:
 
 1. `valmen journey approve-eligible --journey <id>` aprueba por autorización los planes elegibles —atribuidos a la autorización, nunca al modelo— y los deja en `approved`. `valmen approval-authorize list` muestra las vigentes; `valmen approval-eligibility`, la de un plan.
-2. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope va con `valmen agent-decision`, sin preguntar.
+2. `valmen delegation advance` sin `--reason` aprueba un REVIEW cuando la regla de aprobación dice que lo aprueba el agente, y frena citando sus motivos si no. Un plan en REVIEW lo decide el revisor con `valmen review-agent --id <ID> --stage plan --producer <modelo> --record`, sin AskUserQuestion. Partir un ticket por el tope va con `valmen agent-decision`, sin preguntar.
 3. Lo que la política no cubre va en lote al PO, en la pregunta del inicio o del final, con AskUserQuestion: resume cada pendiente. El PO aprueba, por ticket, con `valmen approve-plan --id <ID> --actor <nombre> --quote "<su frase>"` (por código, `referencias/decisiones-e-ids.md`). Sin frase literal no hay aprobación.
 4. **SECURITY, despliegue y un `block` nunca se aprueban solos**: quedan pendientes para una persona.
 

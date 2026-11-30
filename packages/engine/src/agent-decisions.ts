@@ -25,8 +25,10 @@ import { assertSesionAtendida } from "./plan-approval.js";
 
 export const AGENT_DECISION_ACTION = "agent-decision";
 export const AGENT_DECISIONS_RATIFIED_ACTION = "agent-decisions-ratified";
+/** El evento que deja la política por defecto al aprobar un REVIEW sin una persona. */
+export const REVIEW_APPROVED_ACTION = "review-approved";
 
-const ACCIONES_DE_APROBACION = new Set(["plan-approved", "analysis-approved"]);
+const ACCIONES_DE_APROBACION = new Set(["plan-approved", "analysis-approved", REVIEW_APPROVED_ACTION]);
 
 export interface DecisionDelAgente {
   readonly pregunta: string;
@@ -190,13 +192,16 @@ export function decisionesPorRatificar(documento: ParsedTicket): PorRatificar[] 
       const texto = e["action"] === "gate-approved" ? String(e["details"] ?? "") : "plan aprobado por la delegación";
       pendientes.push({ evento: id, tipo: "aprobacion", resumen: `${id}: ${texto}` });
     } else if (esDeLaPolitica(e)) {
-      const etapa = e["action"] === "plan-approved" ? "el plan" : "el análisis";
       const d = detalles(e);
+      const deReview = e["action"] === REVIEW_APPROVED_ACTION;
+      const etapa =
+        e["action"] === "plan-approved" || (deReview && d["stage"] === "plan") ? "el plan" : "el análisis";
       const quien = d["source"] === "revisor" ? "el revisor" : "la política por defecto";
       const recibo = String(d["receiptId"] ?? "sin recibo");
       const entrada = entradaDeAprobacion(documento, recibo);
-      const base =
-        enmiendaQueCubre === undefined
+      const base = deReview
+        ? `${id}: la política por defecto aprobó el REVIEW del ${etapa === "el plan" ? "plan" : "análisis"} (recibo ${recibo})`
+        : enmiendaQueCubre === undefined
           ? `${id}: ${quien} aprobó ${etapa} (recibo ${recibo})`
           : `${id}: ${quien} aprobó la enmienda ${String(enmiendaQueCubre["id"])} del plan ` +
             `(motivo: ${String(enmiendaQueCubre["motivo"])}; recibo ${recibo})`;

@@ -4,7 +4,7 @@ id: FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129
 title: Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume
 type: FEATURE
 module: CLI
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -132,7 +132,16 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho (pasos 1 a 8 del plan, sin commitear aún): pruebas nuevas en `tests/autoaprobar-review-corrida.test.ts` y `tests/autoaprobar-review-siguiente-paso.test.ts` (14 de 15 en rojo antes, 15 en verde ahora); `motivoDeAprobacionDeReview` en `packages/engine/src/review-approval.ts`; `reglaDeReview` y `registrarAprobacionDeReview` en `packages/cli/src/ceremony.ts`; `resolverPorDelegacion` en `packages/cli/src/delegation.ts`; `review-approved` en `packages/engine/src/agent-decisions.ts`; la regla en `porAutorizacion` de `packages/engine/src/next-step.ts`; descripción MCP en `packages/mcp/src/tools.ts`; skills `corrida-delegada` y `corrida-orquestada` (`skills/` y `.valmen/skills/`).
+
+### ALTO: una prueba existente quedó en rojo (no se edita)
+
+- Prueba: `tests/delegation.test.ts` > «compuertas por delegación > una REVIEW sin motivo detiene la corrida y no decide nada».
+- Comando: `npx vitest run tests/delegation.test.ts -t "REVIEW sin motivo"`.
+- Salida: `expected +0 to be 3` (la corrida llega a `in_progress` y exit 0).
+- Hipótesis: la prueba describe el comportamiento previo (REVIEW 0,72 en `analysis` sin `--reason` detiene). El ticket FEATURE/INVENTARIO de riesgo normal, sin supuestos, queda cubierto por la política por defecto y la regla dice «aprueba el agente»: justo el cambio que pide este ticket (C1). El plan aprobado no declara que esa prueba cambia a propósito, así que no se tocó.
+- Decisión que falta (de una persona): autorizar que esa prueba se actualice (por ejemplo, que su ticket tenga un supuesto pendiente o una proposición bajo 0,5 para seguir cubriendo «sin `--reason` detiene») o enmendar el plan para declararlo.
+- Hallazgo aparte: la regla frena si una proposición `choice` llega sin `confidence` (su `value` es 0): `evaluateChoice` usa `answer.confidence ?? 0`. En recibos reales la trae; no se cambió (la lectura queda fuera del alcance).
 
 ## Pruebas
 
@@ -256,6 +265,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:29:19.573Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
