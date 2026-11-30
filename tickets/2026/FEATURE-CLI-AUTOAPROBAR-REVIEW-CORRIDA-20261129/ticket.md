@@ -328,6 +328,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:35:43.070Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":577,\"borradas\":17,\"total\":594,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/ceremony.ts\",\"packages/cli/src/delegation.ts\",\"packages/engine/src/agent-decisions.ts\",\"packages/engine/src/next-step.ts\",\"packages/engine/src/review-approval.ts\",\"packages/mcp/src/tools.ts\",\"skills/corrida-delegada/SKILL.md\",\"skills/corrida-orquestada/SKILL.md\",\"tests/autoaprobar-review-corrida.test.ts\",\"tests/autoaprobar-review-siguiente-paso.test.ts\",\"tests/delegation.test.ts\"]}"
   }
 ]
 ```
