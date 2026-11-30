@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>ValmenHarness · Mission Control</title>
     <style>
       /* Sin framework y sin paso de compilación: esta interfaz tiene que
@@ -475,6 +475,11 @@
         box-shadow: var(--halo-ok);
         flex: none;
       }
+      /* «Más»: solo existe en el celular; en escritorio el botón y la hoja no se pintan. */
+      .lateral nav .mas,
+      .hoja-mas {
+        display: none;
+      }
       /* «Pedir un cambio»: el chat de configuración como panel sobre la pantalla
          en la que se estaba, no como una vista que la reemplaza. */
       dialog.panel-cambio {
@@ -576,11 +581,7 @@
           box-sizing: border-box;
           height: calc(var(--alto-barra) + env(safe-area-inset-bottom));
           padding: 6px 6px env(safe-area-inset-bottom);
-          overflow-x: auto;
-          overflow-y: hidden;
-          scroll-snap-type: x proximity;
-          scrollbar-width: thin;
-          scrollbar-color: var(--borde) transparent;
+          overflow: hidden;
           background: var(--barra);
           backdrop-filter: blur(8px);
           border-top: 1px solid var(--borde);
@@ -590,9 +591,8 @@
         }
         .lateral nav a {
           position: relative;
-          /* Cinco entradas y media: la que asoma avisa que la barra se desplaza. */
-          flex: 0 0 calc((100vw - 12px) / 5.5);
-          scroll-snap-align: start;
+          /* Cinco entradas iguales —cuatro vistas y Más—: la barra no se desplaza. */
+          flex: 1 1 0;
           flex-direction: column;
           justify-content: center;
           gap: 2px;
@@ -607,6 +607,169 @@
           right: 6px;
           margin-left: 0;
         }
+        /* Las otras siete vistas viven en la hoja de «Más». */
+        .lateral nav a:not([data-vista="inicio"]):not([data-vista="tickets"]):not([data-vista="features"]):not([data-vista="resumen"]) {
+          display: none;
+        }
+        .lateral nav .mas {
+          position: relative;
+          display: flex;
+          flex: 1 1 0;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 2px;
+          min-width: 56px;
+          min-height: 48px;
+          padding: 4px 6px;
+          font: inherit;
+          font-size: 10.5px;
+          font-weight: 500;
+          color: var(--tenue);
+          background: transparent;
+          border: 0;
+          border-radius: 9px;
+          cursor: pointer;
+        }
+        .lateral nav .mas svg {
+          width: 17px;
+          height: 17px;
+          flex: none;
+          stroke: currentColor;
+          fill: none;
+          stroke-width: 1.8;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .lateral nav .mas[aria-expanded="true"],
+        .lateral nav .mas.activa {
+          background: var(--acento-suave);
+          color: var(--texto);
+          box-shadow: inset 0 0 0 1px var(--acento);
+        }
+        .lateral nav .mas[aria-expanded="true"] svg,
+        .lateral nav .mas.activa svg {
+          color: var(--acento);
+        }
+        .lateral nav .mas .punto-mas {
+          position: absolute;
+          top: 6px;
+          right: calc(50% - 16px);
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: var(--alerta);
+        }
+        .lateral nav .mas .punto-mas[hidden] {
+          display: none;
+        }
+        .hoja-mas[open] {
+          display: flex;
+          flex-direction: column;
+          margin: auto 0 0;
+          width: 100%;
+          max-width: none;
+          max-height: 80dvh;
+          box-sizing: border-box;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          padding: 0 0 env(safe-area-inset-bottom);
+          background: var(--panel);
+          color: var(--texto);
+          border: 0;
+          border-top: 1px solid var(--borde);
+          border-radius: 16px 16px 0 0;
+          animation: hoja-mas-sube 0.2s ease-out;
+        }
+        .hoja-mas .hoja-mas-cabecera {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 8px 8px 4px 20px;
+        }
+        .hoja-mas .hoja-mas-cabecera h2 {
+          margin: 0;
+          font-size: 16px;
+        }
+        .hoja-mas .hoja-mas-cerrar {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-width: 44px;
+          min-height: 44px;
+          color: var(--tenue);
+          background: transparent;
+          border: 0;
+          border-radius: 9px;
+          cursor: pointer;
+        }
+        .hoja-mas .hoja-mas-cerrar svg,
+        .hoja-mas nav a svg {
+          width: 18px;
+          height: 18px;
+          flex: none;
+          stroke: currentColor;
+          fill: none;
+          stroke-width: 1.8;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .hoja-mas nav {
+          display: flex;
+          flex-direction: column;
+          padding: 0 8px 8px;
+        }
+        .hoja-mas nav a {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-height: 52px;
+          padding: 0 12px;
+          color: var(--texto);
+          font-size: 15px;
+          font-weight: 500;
+          text-decoration: none;
+          border-radius: 9px;
+        }
+        .hoja-mas nav a .rotulo-fila {
+          flex: 1 1 auto;
+        }
+        .hoja-mas nav a .cuenta {
+          order: 1;
+          min-width: 22px;
+          background: var(--acento);
+          color: var(--sobre-acento);
+          border-radius: 11px;
+          font-family: var(--mono);
+          font-size: 12px;
+          font-weight: 600;
+          padding: 1px 6px;
+          line-height: 1.6;
+          text-align: center;
+        }
+        .hoja-mas nav a .chevron {
+          order: 2;
+          color: var(--tenue);
+          width: 16px;
+          height: 16px;
+        }
+        .hoja-mas nav a[aria-current="page"] {
+          background: var(--acento-suave);
+          box-shadow: inset 0 0 0 1px var(--acento);
+        }
+        .hoja-mas nav a[aria-current="page"] svg:first-child {
+          color: var(--acento);
+        }
+        .hoja-mas nav a .cuenta.alerta {
+          background: var(--alerta);
+        }
+        .hoja-mas nav a .cuenta.vivos {
+          background: transparent;
+          color: var(--modelo);
+        }
+        .hoja-mas nav a .cuenta[hidden] {
+          display: none;
+        }
         /* `body main` gana a la regla base `main`, que viene después. */
         body main {
           padding: 16px 16px calc(var(--alto-barra) + 16px + env(safe-area-inset-bottom));
@@ -617,6 +780,21 @@
         /* `body` sube la especificidad: la regla base del halo va más abajo. */
         body .principal::before {
           left: 0;
+        }
+      }
+      @keyframes hoja-mas-sube {
+        from {
+          transform: translateY(24px);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hoja-mas[open] {
+          animation: none;
         }
       }
       /* Portafolio (R-TRA-004), como el boceto `assets/portafolio.html`: una tarjeta por
@@ -5282,6 +5460,7 @@
         <a href="#/modelos" data-vista="modelos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>Modelos</a>
         <a href="#/proveedores" data-vista="proveedores"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>Proveedores</a>
         <a href="#/proyecto" data-vista="proyecto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Proyecto</a>
+        <button type="button" class="mas" id="boton-mas" aria-haspopup="dialog" aria-controls="hoja-mas" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="punto-mas" id="mas-pendiente" hidden></span>Más</button>
       </nav>
 
       <!-- El chat de configuración es una acción, no un lugar (R-MARCO-004): se
@@ -5307,6 +5486,23 @@
 
       <main id="contenido"></main>
     </div>
+
+    <!-- «Más» (celular): la hoja con las vistas que no caben en la barra inferior. -->
+    <dialog id="hoja-mas" class="hoja-mas" aria-labelledby="hoja-mas-titulo">
+      <div class="hoja-mas-cabecera">
+        <h2 id="hoja-mas-titulo">Más</h2>
+        <button type="button" class="hoja-mas-cerrar" id="hoja-mas-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <nav aria-label="Más vistas">
+        <a href="#/portafolio" data-vista="portafolio" id="hoja-mas-primera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span class="rotulo-fila">Portafolio</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        <a href="#/agentes" data-vista="agentes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span class="cuenta vivos" id="hoja-cuenta-agentes" hidden></span><span class="rotulo-fila">Agentes</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        <a href="#/procesos" data-vista="procesos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg><span class="rotulo-fila">Procesos</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        <a href="#/estandares" data-vista="estandares"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg><span class="cuenta alerta" id="hoja-cuenta-estandares" hidden></span><span class="rotulo-fila">Estándares</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        <a href="#/modelos" data-vista="modelos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><span class="rotulo-fila">Modelos</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        <a href="#/proveedores" data-vista="proveedores"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg><span class="rotulo-fila">Proveedores</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        <a href="#/proyecto" data-vista="proyecto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span class="rotulo-fila">Proyecto</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      </nav>
+    </dialog>
 
     <dialog id="pedir-cambio" class="panel-cambio" aria-labelledby="pedir-cambio-titulo">
       <div class="panel-cambio-cabecera">
@@ -12154,6 +12350,36 @@
         });
       }
 
+      /**
+       * «Más» (celular): la hoja con las vistas que no caben en la barra inferior.
+       * Se abre como modal con el foco en su primera entrada; al cerrarse —con
+       * Cerrar, un toque sobre el fondo, Esc o al elegir una vista— el foco vuelve al
+       * botón. Al pasar a escritorio la hoja abierta se cierra: ahí no se pinta.
+       */
+      function montarHojaMas() {
+        const hoja = $("hoja-mas");
+        const boton = $("boton-mas");
+        if (hoja === null || boton === null) return;
+        boton.addEventListener("click", () => {
+          hoja.showModal();
+          boton.setAttribute("aria-expanded", "true");
+          $("hoja-mas-primera")?.focus();
+        });
+        $("hoja-mas-cerrar")?.addEventListener("click", () => hoja.close());
+        hoja.addEventListener("click", (e) => {
+          // El fondo es el propio `<dialog>`; un enlace deja navegar a su `href`.
+          if (e.target === hoja || e.target?.closest?.("a") != null) hoja.close();
+        });
+        hoja.addEventListener("close", () => {
+          boton.setAttribute("aria-expanded", "false");
+          boton.focus();
+        });
+        const escritorio = globalThis.matchMedia?.("(min-width: 768px)");
+        escritorio?.addEventListener?.("change", (e) => {
+          if (e.matches && hoja.open) hoja.close();
+        });
+      }
+
       // ── El catálogo de modelos por proveedor ─────────────────────────────
       //
       // Se pide una vez por sesión y se recuerda: los proveedores configurados no
@@ -15136,10 +15362,20 @@
        */
       function ponerCuenta(vista, cuantos) {
         const cuenta = $(`cuenta-${vista}`);
-        if (cuenta === null) return;
-        cuenta.textContent = cuantos > 0 ? String(cuantos) : "";
-        cuenta.hidden = cuantos === 0;
+        const enHoja = $(`hoja-cuenta-${vista}`);
+        for (const nodo of [cuenta, enHoja]) {
+          if (nodo === null) continue;
+          nodo.textContent = cuantos > 0 ? String(cuantos) : "";
+          nodo.hidden = cuantos === 0;
+        }
+        // El punto de «Más» avisa de lo que espera en la hoja, que la barra no muestra.
+        if (enHoja !== null) {
+          cuentasDeLaHoja.set(vista, cuantos);
+          const punto = $("mas-pendiente");
+          if (punto !== null) punto.hidden = ![...cuentasDeLaHoja.values()].some((n) => n > 0);
+        }
       }
+      const cuentasDeLaHoja = new Map();
 
       async function marcarPendientes() {
         const poner = ponerCuenta;
@@ -15320,6 +15556,17 @@
           if (activa) enlace.setAttribute("aria-current", "page");
           else enlace.removeAttribute("aria-current");
         }
+        // «Más» queda activo cuando la vista actual vive en la hoja.
+        const enLaHoja = [
+          "portafolio",
+          "agentes",
+          "procesos",
+          "estandares",
+          "modelos",
+          "proveedores",
+          "proyecto",
+        ].includes(esRutaDeAgentes(nombre) ? "agentes" : marcada);
+        $("boton-mas")?.classList.toggle("activa", enLaHoja);
 
         try {
           if (nombre === "ticket" && parametro !== undefined) await vistaTicket(parametro);
@@ -15371,6 +15618,7 @@
       void marcarPerfilActivo();
       montarPliegue();
       montarPedirCambio();
+      montarHojaMas();
       conectarEventos();
       void marcarPendientes();
       void navegar();

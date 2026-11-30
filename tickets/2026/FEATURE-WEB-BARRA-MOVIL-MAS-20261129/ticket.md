@@ -4,7 +4,7 @@ id: FEATURE-WEB-BARRA-MOVIL-MAS-20261129
 title: Barra inferior móvil con cuatro entradas y un Más que abre una hoja de opciones
 type: FEATURE
 module: WEB
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -84,31 +84,31 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] A menos de 768 px la barra inferior muestra solo «Inicio, Tickets, Features, Corrida» más el botón Más
+- [x] A menos de 768 px la barra inferior muestra solo «Inicio, Tickets, Features, Corrida» más el botón Más
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C1" -->
-- [ ] La barra del celular no se desplaza en horizontal porque sus entradas reparten el ancho por igual
+- [x] La barra del celular no se desplaza en horizontal porque sus entradas reparten el ancho por igual
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C2" -->
-- [ ] Más es un botón con `aria-haspopup="dialog"`, `aria-controls="hoja-mas"` y `aria-expanded` que parte en `false`
+- [x] Más es un botón con `aria-haspopup="dialog"`, `aria-controls="hoja-mas"` y `aria-expanded` que parte en `false`
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C3" -->
-- [ ] La hoja es un `<dialog>` con `aria-labelledby` que lista en orden «Portafolio, Agentes, Procesos, Estándares, Modelos, Proveedores, Proyecto» con las rutas del menú
+- [x] La hoja es un `<dialog>` con `aria-labelledby` que lista en orden «Portafolio, Agentes, Procesos, Estándares, Modelos, Proveedores, Proyecto» con las rutas del menú
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C4" -->
-- [ ] Al pulsar Más la hoja se abre como modal con el foco en su primera entrada
+- [x] Al pulsar Más la hoja se abre como modal con el foco en su primera entrada
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C5" -->
-- [ ] Al cerrar la hoja el foco vuelve al botón Más con `aria-expanded` en `false`
+- [x] Al cerrar la hoja el foco vuelve al botón Más con `aria-expanded` en `false`
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C6" -->
-- [ ] Elegir una vista de la hoja cierra la hoja al navegar a su ruta
+- [x] Elegir una vista de la hoja cierra la hoja al navegar a su ruta
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C7" -->
-- [ ] Las cuentas de «Agentes, Estándares» aparecen en la hoja con su número
+- [x] Las cuentas de «Agentes, Estándares» aparecen en la hoja con su número
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C8" -->
-- [ ] Con una vista de la hoja abierta la fila de esa vista lleva `aria-current="page"`
+- [x] Con una vista de la hoja abierta la fila de esa vista lleva `aria-current="page"`
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C9" -->
-- [ ] La barra respeta `env(safe-area-inset-bottom)` con el `<meta viewport>` en `viewport-fit=cover`
+- [x] La barra respeta `env(safe-area-inset-bottom)` con el `<meta viewport>` en `viewport-fit=cover`
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C10" -->
-- [ ] En escritorio el botón Más queda oculto con `display: none`
+- [x] En escritorio el botón Más queda oculto con `display: none`
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C11" -->
-- [ ] Los estilos nuevos usan solo variables del tema, sin colores fijos
+- [x] Los estilos nuevos usan solo variables del tema, sin colores fijos
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C12" -->
-- [ ] Las entradas táctiles de la barra miden al menos 44 px de alto
+- [x] Las entradas táctiles de la barra miden al menos 44 px de alto
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C13" -->
 - [ ] A 375x812 en tema claro la barra con su hoja se ven como en las referencias de SaiCloud
       <!-- verify: manual -->
@@ -118,9 +118,9 @@ Ninguno.
       <!-- verify: manual -->
 - [ ] `revisar_presentacion` no avisa de ningún color a mano nuevo en `index.html`
       <!-- verify: manual -->
-- [ ] Con `prefers-reduced-motion: reduce` la hoja se abre sin animación
+- [x] Con `prefers-reduced-motion: reduce` la hoja se abre sin animación
       <!-- test: npx vitest run tests/barra-movil-mas.test.ts -t "C18" -->
-- [ ] Las pruebas del menú por grupos siguen en verde
+- [x] Las pruebas del menú por grupos siguen en verde
       <!-- test: npx vitest run tests/menu-grupos.test.ts -->
 
 ## Puntos
@@ -131,11 +131,33 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado, todo en `packages/server/web/index.html`:
+- `viewport-fit=cover` en el `<meta viewport>`.
+- Marcado: botón `#boton-mas` (con `#mas-pendiente`) al final de la navegación y `<dialog id="hoja-mas">` con cabecera, botón Cerrar y siete enlaces (`#hoja-mas-primera` en el primero, `hoja-cuenta-agentes` y `hoja-cuenta-estandares`).
+- Estilos: base con `display: none` para `.mas` y `.hoja-mas`; en el bloque móvil la barra sin `overflow-x` ni `scroll-snap` y con `flex: 1 1 0`, las siete entradas secundarias ocultas, `.mas` y la hoja inferior (`.hoja-mas[open]`); `@keyframes hoja-mas-sube` y `prefers-reduced-motion` sin animación. Solo variables del tema.
+- Script: `montarHojaMas()` (abrir con `showModal`, foco en la primera entrada, cierre por Cerrar, fondo, enlace, Escape y paso a escritorio); `ponerCuenta` también pinta la hoja y el punto de Más; `navegar` marca `#boton-mas` con `activa`.
+- Desviación menor: un id (`hoja-mas-primera`) en el primer enlace para poder enfocarlo y comprobarlo con el DOM mínimo.
+- Prueba existente cambiada a propósito, como declara el plan: `tests/vista-resumen-corrida.test.ts` POINT-002 (la barra deja de desplazarse). Sin otras pruebas existentes en rojo.
+- `valmen ux review`: 0 colores fijos (EVIDENCE-001).
+- Pendiente: la verificación en el navegador (criterios manuales) la hace otro subagente.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: la raíz del repositorio (o del worktree `ticket-barra-movil-mas`). Entorno: Node 24, `npm install` hecho; no hace falta servidor para las pruebas automáticas.
+
+Comandos y resultado esperado (todos en verde):
+- `npx vitest run tests/barra-movil-mas.test.ts` — 15 pruebas (C1 a C13, C18 y C19).
+- `npx vitest run tests/menu-grupos.test.ts` — el menú por grupos sin cambios.
+- `npx vitest run tests/vista-resumen-corrida.test.ts` — con POINT-002 reescrita.
+
+Archivos de prueba: `tests/barra-movil-mas.test.ts` (nuevo), `tests/vista-resumen-corrida.test.ts` (POINT-002). Limitación: el DOM mínimo no evalúa media queries ni emite `close`; estilos y marcado se leen como texto y el evento `close` se dispara a mano.
+
+Validación manual (navegador, servidor de la interfaz levantado desde el worktree):
+1. A 375x812, tema claro: la barra muestra Inicio, Tickets, Features, Corrida y Más, sin desplazarse en horizontal; Más abre la hoja con las siete vistas, el foco en Portafolio y el punto de Más si hay cuentas.
+2. Escape, el botón Cerrar y un toque sobre el fondo cierran la hoja y devuelven el foco a Más; elegir una vista navega y la cierra; con una vista de la hoja abierta, Más y su fila quedan marcados.
+3. Repetir en tema oscuro: contraste legible.
+4. A 768 px o más: menú lateral idéntico y sin Más; con la hoja abierta, ensanchar la ventana la cierra.
+5. Con movimiento reducido activado la hoja aparece sin animación.
 
 ## QA
 
@@ -146,7 +168,16 @@ Pendiente de ejecución.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -255,6 +286,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-29",
+    "at": "2026-11-30T00:13:53.603Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-29",
+    "at": "2026-11-30T00:16:28.551Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-11-29",
+    "at": "2026-11-30T00:16:58.823Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
