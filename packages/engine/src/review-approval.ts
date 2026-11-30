@@ -37,8 +37,15 @@ export interface SupuestoPendiente {
   readonly pregunta: string;
 }
 
-/** Las marcas con las que un elemento declara que ya se resolvió. */
-const RESUELTO_RE = /\b(decidid[oa]|respuesta del po|resuelt[oa])\b/i;
+/**
+ * La marca de resolución como tal: «Resuelto», «Decidido» o «Respuesta del PO» (con `**`, una
+ * fecha entre paréntesis o «por el PO» de por medio) seguida de `:`, `—`, `–`, `-` o del cierre
+ * del negrita. Nombrar la palabra en una frase («Pendiente de respuesta del PO.», «Aún no
+ * decidido por el PO.») no la resuelve: sin separador no hay marca, y un «no», «sin» o
+ * «pendiente de» justo antes la anula.
+ */
+const RESUELTO_RE =
+  /(?<!\b(?:no|sin|pendiente de|falta)\s+)\b(?:resuelt[oa]|decidid[oa](?:\s+por\s+el\s+po)?|respuesta\s+del\s+po)\b(?:\*\*|\s*\([^)]*\))?\s*(?:[:—–-]|\*\*|$)/i;
 const SIN_ELEMENTOS_RE = /^(ninguno|ninguna|sin decisiones pendientes)\.?$/i;
 const VINETA_RE = /^\s*(?:[-*+]|\d+[.)])\s+/;
 const ID_RE = /^([A-Z]{1,3}-\d+)\s*[:.)-]\s*/;
@@ -46,8 +53,8 @@ const ID_RE = /^([A-Z]{1,3}-\d+)\s*[:.)-]\s*/;
 /**
  * Los supuestos pendientes de un ticket (D-001).
  *
- * Un elemento está resuelto solo si cita «Decidido», «Respuesta del PO», «decidido por el PO» o
- * «Resuelto». Una sección vacía, un comentario, «Ninguno» o «Sin decisiones pendientes» no son
+ * Un elemento está resuelto solo si lleva la marca «Decidido», «Respuesta del PO», «decidido por
+ * el PO» o «Resuelto» como tal (ver `RESUELTO_RE`); una negación o un «pendiente de…» sigue pendiente. Una sección vacía, un comentario, «Ninguno» o «Sin decisiones pendientes» no son
  * elementos. Todo lo demás es pendiente: ante la duda, frena.
  */
 export function supuestosPendientes(ticketText: string): SupuestoPendiente[] {

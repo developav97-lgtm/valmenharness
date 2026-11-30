@@ -155,6 +155,30 @@ describe("la lectura de la decisión de aprobación de un REVIEW", () => {
       }
     });
 
+    it("supuestos: una negación o un «pendiente de…» sigue pendiente aunque nombre la marca", () => {
+      for (const texto of [
+        "¿Qué campo? Pendiente de respuesta del PO.",
+        "¿Qué campo? Aún no decidido por el PO.",
+        "¿Qué campo? Sin respuesta del PO todavía.",
+        "¿Qué campo? No resuelto.",
+        "¿Qué campo? Pendiente de respuesta del PO: falta.",
+      ]) {
+        expect(pendientes(`- S-1: ${texto}`).map((s) => s.id)).toEqual(["S-1"]);
+      }
+    });
+
+    it("supuestos: la marca de resolución como tal cuenta, también la del propio ticket", () => {
+      for (const texto of [
+        "¿Algo? **Resuelto — Respuesta del PO** (2026-11-29, AskUserQuestion): «Versión nueva».",
+        "¿Algo? Resuelto: sí.",
+        "¿Algo? Decidido: `estado`.",
+        "¿Algo? Respuesta del PO (2026-11-29): sí.",
+        "¿Algo? **Resuelto**",
+      ]) {
+        expect(pendientes(`- S-1: ${texto}`)).toEqual([]);
+      }
+    });
+
     it("supuestos: un elemento sin marca es pendiente y conserva su pregunta", () => {
       const p = pendientes("- S-1: ¿uno?\n- S-2: ¿dos? Decidido: sí.\n- S-3: ¿tres?");
       expect(p.map((s) => s.pregunta)).toEqual(["¿uno?", "¿tres?"]);
