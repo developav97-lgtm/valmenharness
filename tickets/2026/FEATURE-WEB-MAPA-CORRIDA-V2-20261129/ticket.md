@@ -4,7 +4,7 @@ id: FEATURE-WEB-MAPA-CORRIDA-V2-20261129
 title: Mapa animado de la corrida v2 con orquestador, catálogo de agentes, agentes en ejecución y registro
 type: FEATURE
 module: WEB
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -66,6 +66,12 @@ Ninguno.
 - Tamaño previsto: unas 780 líneas (480 de producción: 90 del lector y el resumen, 390 de la vista y su CSS; 300 de pruebas), 17 criterios.
 - Si excede el tope: no excede el tope de 900; si al implementar lo supera, se parte en dos tickets dependientes, el endpoint primero (pasos 2 y 3 con sus pruebas) y la vista después (pasos 4 y 5).
 - Rollback (obligatorio): revertir el commit del ticket; el mapa v1 y el resumen anterior vuelven sin pérdida porque no hay datos persistidos ni migraciones.
+
+### Enmienda E-001 (2026-11-29)
+
+- Motivo: La entrega real supera el tope por las pruebas; se decide seguir (D-010)
+
+- Si excede el tope: sigue: la entrega suma unas 1.170 líneas, 551 de pruebas (previstas 300) y unas 617 de producción, bajo el tope; partirla después de implementar duplicaría análisis, plan y revisión del mismo código ya separado por archivo (decisión D-010, a ratificar por el PO).
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -345,6 +351,42 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:00:16.516Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-010\",\"pregunta\":\"La entrega suma unas 1.170 líneas contra el tope de 900: ¿se parte en dos tickets o sigue?\",\"eleccion\":\"Sigue en un solo ticket: el exceso son pruebas (551 líneas contra 300 previstas); el código de producción suma unas 617, bajo el tope, y ya está separado por archivo (endpoint en resumen-corrida.ts y agentes.ts, vista en index.html)\",\"alternativas\":[\"Partir en endpoint y vista, dos tickets dependientes con análisis y plan propios\",\"Recortar pruebas para entrar en el tope\"],\"criterio\":\"El tope protege la revisabilidad del cambio. Partir después de implementar duplica análisis, plan y revisión del mismo código sin reducir lo que se revisa, y recortar pruebas baja la cobertura. revision-previa acepta «sigue: <motivo>»\",\"fuente\":\"packages/engine/src/revision-previa.ts:169-171; .valmen/config.yaml:33\",\"reversion\":\"Abrir el ticket de la vista y mover index.html a su rama; el endpoint queda en este\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:00:17.335Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"La entrega real supera el tope por las pruebas; se decide seguir (D-010)\",\"fecha\":\"2026-11-29\",\"planHashAnterior\":\"sha256:4786e09f75240f28e50d5053bb68801fd0230307dbca186acf9270272b13078a\",\"planHash\":\"sha256:cf42795ed94a3540e764c0db7b97bc054a521b8cc373e88fd5146b8adc9906f7\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:03:27.880Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:cf42795ed94a3540e764c0db7b97bc054a521b8cc373e88fd5146b8adc9906f7\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-WEB-MAPA-CORRIDA-V2-20261129-plan-4\",\"receiptStateHash\":\"sha256:f08429e30626650d18ebe0ece8987fca89f98dd17123ff75164edc37443665df\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:03:33.169Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
