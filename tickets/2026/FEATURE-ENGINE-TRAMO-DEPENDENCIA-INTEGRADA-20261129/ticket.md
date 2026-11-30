@@ -71,23 +71,23 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: el brief del tramo siguiente lista como listo para empezar al ticket cuya dependencia está en `awaiting_user_tests` con su rama integrada en la base (R-DEP-001)
+- [x] C1: el brief del tramo siguiente lista como listo para empezar al ticket cuya dependencia está en `awaiting_user_tests` con su rama integrada en la base (R-DEP-001)
       <!-- test: npx vitest run tests/tramo-dependencia-integrada.test.ts -->
-- [ ] C2: el brief nombra esa dependencia como «cumplida, espera prueba del PO» (R-DEP-001)
+- [x] C2: el brief nombra esa dependencia como «cumplida, espera prueba del PO» (R-DEP-001)
       <!-- test: npx vitest run tests/tramo-dependencia-integrada.test.ts -->
-- [ ] C3: el brief deja en espera con el motivo «falta integrar» al ticket cuya dependencia está en `awaiting_user_tests` con commits fuera de la base (R-DEP-002)
+- [x] C3: el brief deja en espera con el motivo «falta integrar» al ticket cuya dependencia está en `awaiting_user_tests` con commits fuera de la base (R-DEP-002)
       <!-- test: npx vitest run tests/tramo-dependencia-integrada.test.ts -->
-- [ ] C4: el brief deja en espera con el motivo «falta entregar» al ticket cuya dependencia sigue en `in_progress` (R-DEP-002)
+- [x] C4: el brief deja en espera con el motivo «falta entregar» al ticket cuya dependencia sigue en `in_progress` (R-DEP-002)
       <!-- test: npx vitest run tests/tramo-dependencia-integrada.test.ts -->
-- [ ] C5: el plan de tramos muestra como listo al ticket cuya dependencia está entregada e integrada (R-DEP-001)
+- [x] C5: el plan de tramos muestra como listo al ticket cuya dependencia está entregada e integrada (R-DEP-001)
       <!-- test: npx vitest run tests/tramo-dependencia-integrada.test.ts -->
-- [ ] C6: el plan de tramos muestra en espera por «falta integrar» al ticket cuya dependencia está entregada sin integrar (R-DEP-002)
+- [x] C6: el plan de tramos muestra en espera por «falta integrar» al ticket cuya dependencia está entregada sin integrar (R-DEP-002)
       <!-- test: npx vitest run tests/tramo-dependencia-integrada.test.ts -->
-- [ ] C7: el JSON del plan trae `listos` y `enEspera` por tramo y conserva `esquema` 1 y los campos anteriores
+- [x] C7: el JSON del plan trae `listos` y `enEspera` por tramo y conserva `esquema` 1 y los campos anteriores
       <!-- test: npx vitest run tests/tramo-dependencia-integrada.test.ts -->
-- [ ] C8: los comandos `journey relevo --escribir` y `--leer` conservan su comportamiento anterior
+- [x] C8: los comandos `journey relevo --escribir` y `--leer` conservan su comportamiento anterior
       <!-- test: npx vitest run tests/journey-relevo.test.ts -->
-- [ ] C9: `journey plan --tramos` conserva sus partes anteriores (tickets, olas, tokens y costos)
+- [x] C9: `journey plan --tramos` conserva sus partes anteriores (tickets, olas, tokens y costos)
       <!-- test: npx vitest run tests/journey-tramos.test.ts -->
 - [ ] C10: el código compila sin errores de tipos
       <!-- test: npx tsc -->
@@ -100,11 +100,22 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/tramo-dependencias.ts` (nuevo): `disponibilidadDeTramo(project, ticketIds, worktrees?)` parte los tickets en `listos` y `enEspera` con la regla de `dependencias.ts` (`dependenciasDelTicket` + `evaluarDependenciaDelRegistro`, rama base de `ramaBaseDelProyecto`, estado en worktree) y `lineasDeDisponibilidad`. Exportado en `index.ts`. Un ticket ya entregado no empieza: no figura en ninguna lista.
+- `journey-relevo.ts`: `leerRelevo` calcula la disponibilidad del tramo siguiente y `renderBriefDelTramo` agrega «Listos para empezar» (con «cumplida, espera prueba del PO») y «En espera» («falta integrar en <base>» / «falta entregar»); las secciones anteriores no cambian. `estadoDelTramo` pasa los worktrees ya leídos al plan.
+- `journey-tramos.ts`: `planDeTramosDeFeature` calcula la disponibilidad por tramo; el texto agrega «Listos»/«En espera» por tramo sin nombrar dependencias (la prueba C16 existente exige que un cerrado no aparezca) y el JSON suma `listos` y `enEspera` opcionales, esquema 1.
+- D-001: `resumen-corrida.ts` no se toca.
+- Prueba en rojo primero: `tests/tramo-dependencia-integrada.test.ts` falló 7 de 7 sin el código y pasa 7 de 7 con él. Las pruebas existentes de relevo y tramos no se editaron.
+- C10 sin marcar: `npx tsc` devuelve 12 errores que ya existen sin este cambio (`packages/cli/src/contexto.ts` no ve `carpetaDeMemoria`, `medirContextoFijo`, `revisarIndice` de `@valmen/engine`, y `tests/autoaprobar-review-corrida.test.ts:399`); ninguno es de los archivos de este ticket (mismo conteo con el cambio guardado aparte).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del repositorio (o del worktree). Sin requisitos de ambiente: git y Node 24.
+
+- `npx vitest run tests/tramo-dependencia-integrada.test.ts` → 7 pruebas en verde (C1 a C7).
+- `npx vitest run tests/journey-relevo.test.ts` → 24 en verde (C8).
+- `npx vitest run tests/journey-tramos.test.ts` → 18 en verde (C9).
+- `npx tsc` → 12 errores ya existentes, ninguno en los archivos del ticket (C10).
+- Validación manual: `valmen journey plan --feature <slug> --tramos` muestra «Listos»/«En espera» bajo cada tramo y `valmen journey relevo --journey <JOR> --leer` las secciones «Listos para empezar» y «En espera».
 
 ## QA
 

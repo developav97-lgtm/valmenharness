@@ -30,6 +30,12 @@ import {
 import { readDecomposition } from "./materialize.js";
 import { declaredFunctionalFiles } from "./references.js";
 import { type AuthorizedProject } from "./project-resolution.js";
+import { type WorktreeDeGit, listarWorktreesDeGit } from "./journey-wave.js";
+import {
+  type DisponibilidadDeTramo,
+  disponibilidadDeTramo,
+  lineasDeDisponibilidad,
+} from "./tramo-dependencias.js";
 
 /** El tope sigue en tokens del orquestador, sin calibrar: su medición es de otro ticket (D-001). */
 export const TOKENS_POR_TICKET_POR_DEFECTO = 25000;
@@ -308,6 +314,8 @@ export interface OpcionesDePlanDeTramos {
   readonly concurrencia: number;
   /** Deja los tickets cerrados en el plan para que el número de cada tramo no se corra (D-001). */
   readonly incluirCerrados?: boolean;
+  /** Los worktrees de git ya leídos; sin ellos se leen. Costura de prueba. */
+  readonly worktrees?: readonly WorktreeDeGit[];
 }
 
 export interface PlanDeTramosJson {
@@ -324,6 +332,14 @@ export interface PlanDeTramosJson {
     readonly costeUsd: number | null;
     readonly calibrado: boolean;
     readonly sprints: readonly string[];
+    /** Tickets que pueden empezar: sus dependencias están entregadas e integradas (R-DEP-001). */
+    readonly listos?: readonly { readonly ticketId: string; readonly dependencias: readonly string[] }[];
+    /** Tickets que esperan, con lo que falta: integrar o entregar (R-DEP-002). */
+    readonly enEspera?: readonly {
+      readonly ticketId: string;
+      readonly falta: "entregar" | "integrar";
+      readonly dependencias: readonly string[];
+    }[];
   }[];
   readonly avisos: readonly string[];
   readonly calibracion: Calibracion;
@@ -389,6 +405,10 @@ export function planDeTramosDeFeature(
     tokensPorTicket: TOKENS_POR_TICKET_POR_DEFECTO,
     estimaciones,
   });
+  const worktrees = opciones.worktrees ?? listarWorktreesDeGit(project.root).worktrees;
+  const disponibilidad = particion.tramos.map((t) =>
+    disponibilidadDeTramo(project, t.tickets, worktrees),
+  );
   return {
     total: entradas.length,
     particion,
@@ -397,8 +417,9 @@ export function planDeTramosDeFeature(
       entradas.length,
       particion,
       [...tiposSinMediciones].sort(),
+      disponibilidad,
     ),
-    json: planDeTramosAJson(slug, entradas.length, particion, calibracion),
+    json: planDeTramosAJson(slug, entradas.length, particion, calibracion, disponibilidad),
   };
 }
 
@@ -412,6 +433,7 @@ export function renderPlanDeTramos(
   total: number,
   particion: ParticionEnTramos,
   tiposSinMediciones: readonly string[] = [],
+  disponibilidad: readonly DisponibilidadDeTramo[] = [],
 ): string {
   const lineas = [`${slug}: ${total} tickets → ${particion.tramos.length} tramos`];
   particion.tramos.forEach((t, i) => {
@@ -422,6 +444,11 @@ export function renderPlanDeTramos(
         `costo ≈ ${Math.round(t.tokensSubagentes)} tokens de subagentes, ${usd}, ` +
         `sprints ${t.sprints.join(", ")} — ${t.tickets.join(", ")}`,
     );
+    const d = disponibilidad[i];
+    if (d === undefined) return;
+    const { listos, enEspera } = lineasDeDisponibilidad(d, false);
+    if (listos.length > 0) lineas.push(`  Listos: ${listos.join(" | ")}`);
+    if (enEspera.length > 0) lineas.push(`  En espera: ${enEspera.join(" | ")}`);
   });
   for (const aviso of particion.avisos) lineas.push(`Aviso: ${aviso}.`);
   const sin = particion.tramos.flatMap((t, i) => (t.calibrado ? [] : [i + 1]));
@@ -440,6 +467,7 @@ export function planDeTramosAJson(
   total: number,
   particion: ParticionEnTramos,
   calibracion: Calibracion,
+  disponibilidad: readonly DisponibilidadDeTramo[] = [],
 ): PlanDeTramosJson {
   return {
     esquema: 1,
@@ -455,6 +483,21 @@ export function planDeTramosAJson(
       costeUsd: t.costeUsd,
       calibrado: t.calibrado,
       sprints: t.sprints,
+      ...(disponibilidad[i] === undefined
+        ? {}
+        : {
+            listos: disponibilidad[i]!.listos.map((x) => ({
+              ticketId: x.ticketId,
+              dependencias: x.dependencias.map((d) => d.ticketId),
+            })),
+            enEspera: disponibilidad[i]!.enEspera.map((x) => ({
+              ticketId: x.ticketId,
+              falta: x.falta,
+              dependencias: x.dependencias
+                .filter((d) => d.falta !== null)
+                .map((d) => d.ticketId),
+            })),
+          }),
     })),
     avisos: particion.avisos,
     calibracion,
