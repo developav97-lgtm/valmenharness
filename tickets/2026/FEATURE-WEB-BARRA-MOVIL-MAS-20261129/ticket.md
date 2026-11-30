@@ -4,7 +4,7 @@ id: FEATURE-WEB-BARRA-MOVIL-MAS-20261129
 title: Barra inferior móvil con cuatro entradas y un Más que abre una hoja de opciones
 type: FEATURE
 module: WEB
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -228,6 +228,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-11-29",
+    "at": "2026-11-30T00:13:37.703Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"Y podemos corregir esos hallazgos por ejemplo en el primero la politica por defecto debería cubrir todos\",\"planHash\":\"sha256:fb1edb9b4274e222a023470e05a59c4a73ab7230a9da87e1ca07840534a70add\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9\",\"stage\":\"plan\",\"receiptId\":\"GR-20261129-FEATURE-WEB-BARRA-MOVIL-MAS-20261129-plan-2\",\"receiptStateHash\":\"sha256:491ae152822ac544f283c73d38c55f33c1b552a1d27dbab3c3b40fae0f3ba662\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-11-29",
+    "at": "2026-11-30T00:13:38.528Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:4d0ec2c19749bb90702cb7df2e9a4981ebc4a2d96739e8f945d5c9a98a863bc9), plan sha256:fb1edb9b4274e222a023470e05a59c4a73ab7230a9da87e1ca07840534a70add."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-11-29",
+    "at": "2026-11-30T00:13:38.528Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
