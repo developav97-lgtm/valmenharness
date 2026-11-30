@@ -14,6 +14,7 @@ export * from "./templates.js";
 export * from "./project.js";
 export * from "./rule-projection.js";
 export * from "./agents-size.js";
+export * from "./subagent-agents.js";
 export * from "./claude-code.js";
 export * from "./denied-clients.js";
 export * from "./verbosity.js";
