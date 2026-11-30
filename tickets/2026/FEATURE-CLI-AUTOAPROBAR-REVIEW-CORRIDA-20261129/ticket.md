@@ -408,6 +408,14 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (registros temp
     "description": "E2E S2 sobre el registro real, sin pantalla: valmen ratify --feature aprobacion-autonoma-informada lista por ticket las decisiones y aprobaciones pendientes con su motivo y los puntajes en duda (EVENT-007 de RATIFY, D-001..D-003); valmen feature report aprobacion-autonoma-informada imprime tickets, REVIEW aprobados por el agente (sin dato donde lo decidió el PO), QA por comando y validación en pantalla (C14 de DECISION, manual y pendiente); resume de un ticket fuera de delegación sigue nombrando review-agent (tests/politica-por-defecto.test.ts:223 en verde en la suite).",
     "reference": "commit:0c7752f4ca43b955673c337cf83c5f1d9ccaff2d",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-11-30",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de aprobacion-autonoma-informada en verde: `npx vitest run`",
+    "reference": "commit:32e3d2c1679560abe07207775d81b11878d108b0",
+    "point_id": null
   }
 ]
 ```
@@ -842,6 +850,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":201,\"borradas\":45,\"total\":246,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/ceremony.ts\",\"packages/engine/src/delegation.ts\",\"packages/engine/src/next-step.ts\",\"tests/autoaprobar-review-corrida.test.ts\",\"tests/autoaprobar-review-siguiente-paso.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-046",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:28:52.228Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
   }
 ]
 ```

@@ -13,7 +13,7 @@ migration_impact: false
 docker_impact: false
 risk_level: normal
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 related_ticket: null
 target_release: null
 released_in: null
@@ -160,6 +160,14 @@ Directorio de ejecución: la raíz del repositorio (o de este worktree). Sin req
     "description": "E2E S1 sobre el registro real, sin pantalla (motor y CLI): (1) approve-by-authorization del plan de FEATURE-CLI-RATIFY-FEATURE-LOTE-20261129 en su worktree escribió «### Aprobaciones del agente» bajo ## Evidencia con recibo, veredicto, motivo, en duda y autorización POLITICA-POR-DEFECTO; (2) leerDecisionDeAprobacionDeReview sobre los recibos reales de REGISTRO y DECISION (plan, ya decididos por el PO) devuelve «frena: el último recibo no es un REVIEW» y sobre AUTOAPROBAR (análisis sin recibo) «frena: la compuerta no tiene recibo»: no aprueba nada que no sea un REVIEW vigente.",
     "reference": "commit:cdb5a0dbf5e1d95c42a039545da79b853f970aa1",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-11-30",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de aprobacion-autonoma-informada en verde: `npx vitest run`",
+    "reference": "commit:32e3d2c1679560abe07207775d81b11878d108b0",
+    "point_id": null
   }
 ]
 ```
@@ -297,6 +305,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-11-30",
+    "at": "2026-11-30T05:28:53.617Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```
