@@ -4,7 +4,7 @@ id: FEATURE-WEB-MAPA-CORRIDA-V2-20261129
 title: Mapa animado de la corrida v2 con orquestador, catálogo de agentes, agentes en ejecución y registro
 type: FEATURE
 module: WEB
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -74,35 +74,35 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1. El resumen entrega el `tipo` de cada subagente leído de `agentType`, null si falta
+- [x] C1. El resumen entrega el `tipo` de cada subagente leído de `agentType`, null si falta
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C2. El resumen entrega el `avance` de cada subagente según el estado real de su ticket, null sin ticket
+- [x] C2. El resumen entrega el `avance` de cada subagente según el estado real de su ticket, null sin ticket
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C3. El resumen entrega la `ultimaHerramienta` de cada sesión sin texto de prompts
+- [x] C3. El resumen entrega la `ultimaHerramienta` de cada sesión sin texto de prompts
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C4. El resumen entrega el `catalogo` de agentes agrupado por origen con sus invocaciones
+- [x] C4. El resumen entrega el `catalogo` de agentes agrupado por origen con sus invocaciones
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C5. El resumen entrega un `registro` de hasta 12 hechos con hora, del más reciente al más antiguo
+- [x] C5. El resumen entrega un `registro` de hasta 12 hechos con hora, del más reciente al más antiguo
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C6. Las filas de `GET /api/corrida/agentes` no traen ningún campo nuevo
+- [x] C6. Las filas de `GET /api/corrida/agentes` no traen ningún campo nuevo
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C7. Los campos anteriores del resumen siguen con el mismo valor
+- [x] C7. Los campos anteriores del resumen siguen con el mismo valor
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C8. La vista pinta la caja del orquestador con «ahora» a partir de la última herramienta
+- [x] C8. La vista pinta la caja del orquestador con «ahora» a partir de la última herramienta
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C9. La vista pinta cada tarjeta de subagente con su barra de avance
+- [x] C9. La vista pinta cada tarjeta de subagente con su barra de avance
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C10. La vista escribe «sin dato» donde el campo del resumen es null
+- [x] C10. La vista escribe «sin dato» donde el campo del resumen es null
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C11. La vista no pinta las notas del prototipo
+- [x] C11. La vista no pinta las notas del prototipo
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C12. El mensajero se mueve solo cuando cambia el estado de un subagente entre dos resúmenes
+- [x] C12. El mensajero se mueve solo cuando cambia el estado de un subagente entre dos resúmenes
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C13. El botón «Pausar animación» detiene el mensajero
+- [x] C13. El botón «Pausar animación» detiene el mensajero
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C14. Con `prefers-reduced-motion: reduce` el mensajero queda sin movimiento
+- [x] C14. Con `prefers-reduced-motion: reduce` el mensajero queda sin movimiento
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
-- [ ] C15. `revisar_presentacion` no avisa de colores a mano nuevos
+- [x] C15. `revisar_presentacion` no avisa de colores a mano nuevos
       <!-- test: npx vitest run tests/mapa-corrida-v2.test.ts -->
 - [ ] C16. A 375x812 el mapa no desborda horizontalmente en ambos temas
       <!-- verify: manual -->
@@ -117,11 +117,25 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Estado: **detenida por tamaño** (pasos 1 a 5 y 6 hechos; pasos 7 y 8 sin hacer). El cambio suma unas 1.170 líneas
+(14 en `agentes.ts`, 91 en `resumen-corrida.ts`, 512 en `index.html`, 551 de pruebas) contra las 780 previstas y el tope de 900.
+El plan dice qué hacer: partir en dos tickets, el endpoint (pasos 2 y 3 con sus pruebas C1 a C7) y la vista (pasos 4 y 5, C8 a C15).
+Decide una persona; no se avanzó a `awaiting_user_tests` ni se cerró nada.
+
+- Rojo observado antes de implementar: `npx vitest run tests/mapa-corrida-v2.test.ts` dio 12 fallos y 3 verdes (C6 y C11, regresión y ausencia; C15, sobre el mapa v1 sin colores a mano).
+- Lector: `metaDe` devuelve `{description, agentType}`; `AgenteConHerramientas.tipo`; `leerAgentesDeCorrida` lo descarta, así que `/api/corrida/agentes` queda igual (C6).
+- Resumen: `avanceDeTicket`, `tipo`, `avance`, `ultimaHerramienta`, `catalogo` y `registro`, aditivos y de solo lectura.
+- Vista: `mapaDeFlujo` rehecho conservando las clases y textos del mapa v1 (las pruebas existentes pasan sin editarse); mensajero con estado fuera del DOM, pausa, `prefers-reduced-motion` y canvas detenido con la pestaña oculta.
+- Verde: `tests/mapa-corrida-v2.test.ts` (15), `tests/resumen-corrida.test.ts`, `tests/mapa-flujo-corrida.test.ts`, `tests/vista-resumen-corrida.test.ts` (58 en total); `node scripts/verificar-interfaz.mjs` y `valmen ux review` (0 colores fijos) sin avisos; `valmen secrets` limpio.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del repositorio (worktree del ticket).
+- Comando: `npx vitest run tests/mapa-corrida-v2.test.ts` — esperado: 15 pruebas en verde.
+- Regresión: `npx vitest run tests/resumen-corrida.test.ts tests/mapa-flujo-corrida.test.ts tests/vista-resumen-corrida.test.ts` — esperado: verde, sin editar.
+- Manual C16 (375x812, tema claro y oscuro): `npm run build`, levantar el servidor, abrir `#/resumen` con una corrida real; el mapa no desborda en horizontal. Citar captura en `## Evidencia`.
+- Manual C17 (escritorio, ambos temas): lo mismo a ancho de escritorio; al cambiar el estado de un subagente (aparece o entrega) el mensajero sale del orquestador y llega a la tarjeta o al bloque de retorno; «Pausar animación» lo deja quieto.
+- Ambiente: Node 24, `npm run build` previo para que `packages/cli/dist/web` coincida con la fuente.
 
 ## QA
 
@@ -132,7 +146,16 @@ Pendiente de ejecución.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-11-29",
+    "kind": "ux-review",
+    "description": "Revisión de UX de 1 archivo(s) de interfaz (packages/server/web/index.html); 0 color(es) fijo(s). Skills: ui-ux-pro-max no declarada (el proyecto no la declara en external-skills); impeccable no declarada (el proyecto no la declara en external-skills). Sin informe de Impeccable.",
+    "reference": null,
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -304,6 +327,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-11-29",
+    "at": "2026-11-30T02:53:18.036Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-11-29",
+    "at": "2026-11-30T02:59:25.209Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
