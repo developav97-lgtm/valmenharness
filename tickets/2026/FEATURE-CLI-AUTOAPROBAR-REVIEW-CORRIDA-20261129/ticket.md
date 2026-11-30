@@ -4,7 +4,7 @@ id: FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129
 title: Aprobación de REVIEW sin --reason en corrida delegada, orquestada y resume
 type: FEATURE
 module: CLI
-workflow_status: qa_approved
+workflow_status: closed
 qa_status: approved
 release_status: unreleased
 user_visible: false
@@ -1442,6 +1442,15 @@ Sin publicar todavía.
     "action": "close-attempted",
     "actor": "cli",
     "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-096",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:07:22.367Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

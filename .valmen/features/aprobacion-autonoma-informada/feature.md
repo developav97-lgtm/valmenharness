@@ -2,9 +2,9 @@
 schema_version: 2
 id: aprobacion-autonoma-informada
 title: Aprobación autónoma informada: REVIEW aprobado por el agente, documentado en el ticket e informado al cierre de la feature
-state: decomposed
+state: complete
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Aprobación autónoma informada: REVIEW aprobado por el agente, documentado en el ticket e informado al cierre de la feature
