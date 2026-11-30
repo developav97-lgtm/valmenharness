@@ -15,6 +15,7 @@ import { REAL_GIT, runDelegation, type DelegationDeps } from "../packages/cli/sr
 import { run } from "../packages/cli/src/main.js";
 import {
   anexarEntradaDeAprobacion,
+  appendReceipt,
   grantDelegation,
   type EntradaDeAprobacionDelAgente,
   type RegistryPaths,
@@ -116,6 +117,45 @@ function ponerQa(id: string, ciclos: readonly Ciclo[]): void {
     ),
     "utf8",
   );
+}
+
+const DELEGACION =
+  "«Corre la feature completa y decide tú» — delegación DEL-20261129-004 del PO Juan David Andrade";
+
+/** Un recibo de REVIEW que una persona resolvió con `gate-decide`. */
+function reciboDePersona(id: string, decision: "approve" | "reject" = "approve"): void {
+  appendReceipt(PATHS(), id, {
+    kind: "gate-receipt",
+    receiptVersion: 1,
+    schemaVersion: "1",
+    id: `GR-persona-${id}`,
+    gate: "plan",
+    gateHash: "h",
+    subject: { type: "ticket", id },
+    outcome: "review",
+    reason: "en banda",
+    actor: "engine",
+    decidedAt: "2026-11-29T10:00:00Z",
+    stateHash: "s",
+    policy: {},
+    mechanicalChecks: [],
+    modelAnswers: [],
+    propositions: [
+      { id: "cubre_todos_los_criterios", value: 0.55, inBand: true },
+      { id: "riesgos_cubren_impactos", value: 0.95, inBand: false },
+    ],
+    model: null,
+    usage: null,
+    latencyMs: null,
+    escalatedTo: "human",
+    humanDecision: {
+      actor: "Juan David Andrade",
+      decision,
+      reason: "el alcance es de texto, lo revisé",
+      channel: "cli",
+      decidedAt: "2026-11-29T11:00:00Z",
+    },
+  } as never);
 }
 
 const POLITICA = `policy:QAA-20261129-001:sha256:${"a".repeat(64)}|recibo:.valmen/receipts/x.json:1`;
@@ -340,6 +380,29 @@ describe("el informe: REVIEW aprobados por el agente", () => {
     expect(review).toMatch(/1 ilegible/);
   });
 
+  it("C3: un REVIEW que resolvió una persona con gate-decide aparece como aprobó una persona", () => {
+    reciboDePersona(B);
+    const review = seccion(armar(), "REVIEW aprobados por el agente");
+    expect(review).toContain(B);
+    expect(review).toContain("GR-persona-" + B);
+    expect(review).toContain("aprobó una persona");
+    expect(review).toContain("Juan David Andrade");
+    expect(review).toContain("el alcance es de texto, lo revisé");
+    expect(review).toContain("cubre_todos_los_criterios (0,55)");
+    expect(review).not.toContain("riesgos_cubren_impactos");
+    expect(review).not.toMatch(new RegExp(`${B}.*sin dato`));
+  });
+
+  it("C3: las entradas del agente se rotulan como aprobó el agente", () => {
+    aprobar(A, entrada());
+    expect(seccion(armar(), "REVIEW aprobados por el agente")).toContain("aprobó el agente");
+  });
+
+  it("C5: un REVIEW que la persona rechazó no aparece como aprobado", () => {
+    reciboDePersona(B, "reject");
+    expect(seccion(armar(), "REVIEW aprobados por el agente")).not.toContain("GR-persona-" + B);
+  });
+
   it("C10: un secreto en el motivo no aparece en el informe", () => {
     aprobar(A, entrada({ motivo: `usé la llave ${SECRETO} para probar` }));
     const texto = armar();
@@ -380,6 +443,33 @@ describe("el informe: QA por comando y validación del PO", () => {
     expect(po).toMatch(/marcado.*La pantalla se ve bien en móvil\./);
     expect(po).toMatch(/pendiente.*El kardex imprime sin cortes\./);
     expect(po).not.toContain("El modelo guarda cada movimiento.");
+  });
+
+  it("C6: un ticket con todos sus criterios test cerrado por una delegación va a QA por comando", () => {
+    writeFileSync(
+      rutaDe(A),
+      renderFixtureTicket({
+        id: A,
+        workflowStatus: "closed",
+        criterios: [
+          "- [x] El modelo guarda cada movimiento.",
+          "      <!-- test: npx vitest run tests/modelo.test.ts -->",
+        ].join("\n"),
+      }),
+      "utf8",
+    );
+    ponerQa(A, [{ confirmacion: DELEGACION }]);
+    const texto = armar();
+    const qa = seccion(texto, "QA cerrada por comando");
+    expect(qa).toContain(A);
+    expect(qa).toContain("DEL-20261129-004");
+    expect(qa).toContain("El modelo guarda cada movimiento.");
+    expect(seccion(texto, "Validación del PO en pantalla")).not.toContain("DEL-20261129-004");
+  });
+
+  it("C7: un ticket con criterios verify: manual cerrado con palabras de la persona sigue en pantalla", () => {
+    ponerQa(B, [{ confirmacion: "Juan: lo probé en pantalla y funciona" }]);
+    expect(seccion(armar(), "QA cerrada por comando")).not.toContain(B);
   });
 
   it("C6/C7: sin ciclos dice «ninguno» en vez de inventar", () => {
