@@ -1,0 +1,137 @@
+# Informe de cierre de la feature orquestacion-costos
+
+## Tickets (8)
+
+- FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129 — closed
+- FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129 — closed
+- FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129 — closed
+- FEATURE-ENGINE-TRAMO-DEPENDENCIA-INTEGRADA-20261129 — closed
+- BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129 — closed
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 — awaiting_user_tests
+- FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129 — closed
+- FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129 — closed
+
+## REVIEW aprobados por el agente
+
+- FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129: sin dato (el ticket no tiene «Aprobaciones del agente»)
+- FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129: sin dato (el ticket no tiene «Aprobaciones del agente»)
+- FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129: sin dato (el ticket no tiene «Aprobaciones del agente»)
+- BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129 · 2026-11-30 · etapa plan · recibo GR-20261130-BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129-plan-2 · aprobó una persona: Juan David Andrade (canal cli)
+  - motivo: PO por AskUserQuestion el 2026-11-30: «Apruebo el plan (Recomendado)». La pregunta le mostró criterio_06=0.88, criterio_07=0.69 y criterio_08=0.66 en banda (ninguna bajo 0,5): son criterios de regresión (salida de la ola sin reservas muertas, fallo «no tiene cupo» con reservas vivas, reconciliación por actividad) que el plan cubre con pruebas en tests/cupo-reserva-worktree.test.ts; el cambio es reversible con revert.
+  - en duda: criterio_05 (0,88), criterio_06 (0,88), criterio_07 (0,69), criterio_08 (0,66), cubre_todos_los_criterios (0,75), corresponde_a_la_investigacion (0,84), compatibilidad_hacia_atras (0,63)
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · 2026-11-30 · etapa analysis · recibo GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-analysis-1 · aprobó una persona: Juan David Andrade (canal cli)
+  - motivo: PO por AskUserQuestion el 2026-11-30: «Apruebo el análisis (Recomendado)». La pregunta le mostró diagnostico_explica_el_sintoma=0.86 y causa_especifica=0.86 (nada bajo 0,5): es un requisito nuevo (R-KCTX-002) sin síntoma de defecto, así que el diagnóstico describe lo que falta en el código con ruta:línea en vez de una causa.
+  - en duda: diagnostico_explica_el_sintoma (0,8599999999999999), causa_especifica (0,8599999999999999), nombra_archivos_reales (0,895)
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · 2026-11-30 · etapa plan · recibo GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-plan-2 · aprobó una persona: Juan David Andrade (canal cli)
+  - motivo: PO por AskUserQuestion el 2026-11-30: «Apruebo el plan (Recomendado)». La pregunta le mostró criterio_10=0.87 (la parte común del brief no cambia con el perfil activo o apagado), cubierto en el paso 1 con pruebas sobre armarBriefDeSubagente/renderBrief.
+  - en duda: criterio_10 (0,8739999999999999), corresponde_a_la_investigacion (0,804), compatibilidad_hacia_atras (0,8599999999999999)
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · 2026-11-30 · etapa plan · recibo GR-20261130-SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129-plan-3 · aprobó una persona: Juan David Andrade (canal cli)
+  - motivo: PO por AskUserQuestion el 2026-11-30: «Devolver y corregir (Recomendado)», con la enmienda del plan del SECURITY aprobada por esa misma frase. criterio_07=0.895 y criterio_10=0.895 en banda (nada bajo 0,5): son criterios ya verificados en la entrega; la enmienda solo declara las pruebas adapters y config-view que cuentan el archivo proyectado.
+  - en duda: criterio_07 (0,895), criterio_10 (0,895), corresponde_a_la_investigacion (0,7899999999999999), compatibilidad_hacia_atras (0,8599999999999999)
+- FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129 · 2026-11-30 · etapa analysis · recibo GR-20261130-FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129-analysis-1 · aprobó una persona: Juan David Andrade (canal cli)
+  - motivo: PO por AskUserQuestion el 2026-11-30: «Apruebo el análisis (Recomendado)». La pregunta le mostró causa_especifica=0.895 (única en banda): es un requisito nuevo sin defecto, así que la causa es la ausencia de --aplicar en valmen contexto.
+  - en duda: causa_especifica (0,895)
+- FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129 · 2026-11-30 · etapa plan · recibo GR-20261130-FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129-plan-4 · aprobó una persona: Juan David Andrade (canal cli)
+  - motivo: PO por AskUserQuestion el 2026-11-30: «Apruebo el plan (Recomendado)». La pregunta le mostró criterio_19=0.72 (un traslado fallido no cambia el código de salida 0), única en banda, cubierta por el paso 2 (c) y su prueba con fixtures.
+  - en duda: criterio_10 (0,8459999999999999), criterio_15 (0,895), criterio_16 (0,895), criterio_19 (0,72), cubre_todos_los_criterios (0,804)
+- FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129 · 2026-11-30 · etapa plan · recibo GR-20261130-FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129-plan-3 · aprobó una persona: Juan David Andrade (canal cli)
+  - motivo: PO por AskUserQuestion el 2026-11-30: «Apruebo el plan (Recomendado)». La pregunta le mostró criterio_09=0.73, criterio_10=0.57, criterio_11=0.48 y criterio_12=0.64 con otro evaluador; la corrida anterior del mismo plan dio APPROVE y la suite completa está en verde (6718 pruebas); la enmienda solo declara pruebas existentes que cambian por R-ROL-002.
+  - en duda: criterio_03 (0,82), criterio_05 (0,81), criterio_08 (0,8), criterio_09 (0,73), criterio_10 (0,57), criterio_11 (0,48), criterio_12 (0,64), cubre_todos_los_criterios (0,62), corresponde_a_la_investigacion (0,65), compatibilidad_hacia_atras (0,5)
+
+## QA cerrada por comando
+
+- FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129 · ciclo QA-010 · 2026-11-30 · confirmó: Ratifico todo (Recomendado)
+  - marcado · test: C1: `projectFiles` incluye `AGENTS.subagente.md` con la sección «Cómo se responde»
+  - marcado · test: C2: `AGENTS.subagente.md` lleva la tabla de comandos exactos sin las secciones de flujo, invariantes ni entrega de `AGENTS.md`
+  - marcado · test: C3: con un `AGENTS.md` de unos 50 KB, `AGENTS.subagente.md` pesa 8 000 B o menos por defecto
+  - marcado · test: C4: con un tope menor que las reglas reducidas, el archivo deja solo los títulos de las reglas con su puntero
+  - marcado · test: C5: `subagent-agents-budget` inválido falla con un mensaje que nombra la clave
+  - marcado · test: C6: `valmen sync --check` falla con el archivo ausente o editado a mano
+  - marcado · test: C7: `valmen sync --check` falla con un mensaje que dice cuántos bytes sobran cuando ni los títulos caben en el tope
+  - marcado · test: C8: cada comando de la tabla del archivo existe en la tabla de comandos de la CLI
+  - marcado · test: C9: el brief de subagente cita `AGENTS.subagente.md` cuando el archivo existe
+  - marcado · test: C10: el brief de subagente no cambia cuando el archivo no existe
+  - marcado · test: C11: el `AGENTS.subagente.md` de este repositorio coincide con lo que proyecta `valmen sync`
+  - marcado · test: C12: `AGENTS.md` y los archivos de runtime se proyectan igual que antes del cambio
+  - marcado · test: C13: `valmen sync` sin `--check` sale con 0 aunque el corto pase del tope, con un aviso
+- FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129 · ciclo QA-002 · 2026-11-30 · confirmó: Ratifico todo (Recomendado)
+  - marcado · test: C1 R-KCTX-003: `valmen contexto` imprime por cada archivo fijo sus tokens estimados como `ceil(bytes / 4)`.
+  - marcado · test: C2 R-KCTX-003: `valmen contexto` imprime un total fijo igual a la suma de los tokens de sus archivos.
+  - marcado · test: C3 R-KCTX-003: `valmen contexto` señala las entradas del índice de más de 150 caracteres.
+  - marcado · test: C4 R-KCTX-003: `valmen contexto` lista como archivables las 30 memorias de corridas cerradas de un índice de 100 entradas.
+  - marcado · test: C5 R-KCTX-003: `valmen contexto` conserva una memoria que dice «cerrada» sin vínculo comprobable con el registro.
+  - marcado · test: C6 R-KCTX-003: `valmen contexto` deja idéntico el árbol de archivos de `home` y del proyecto.
+  - marcado · test: C7 R-KCTX-003: sin `MEMORY.md`, `valmen contexto` sale con 0 y dice «sin índice de memoria».
+  - marcado · test: C8 R-KCTX-003: `valmen contexto --json` emite los mismos archivos y tokens que el informe de texto.
+  - marcado · test: C9 R-KCTX-003: el informe de `valmen contexto` no incluye el cuerpo de ninguna memoria.
+  - marcado · test: C10 R-KCTX-003: sin `--project` ni `project-id` en la configuración, `valmen contexto` sale con 2.
+  - marcado · test: C11 Regresión: la tabla de comandos, `USAGE` y el despacho siguen coherentes tras agregar `contexto`.
+- FEATURE-ENGINE-BRIEF-PREFIJO-ESTABLE-20261129 · ciclo QA-002 · 2026-11-30 · confirmó: Ratifico todo (Recomendado)
+  - marcado · test: C1: Dos briefs de implementación de tickets distintos del mismo proyecto son idénticos byte a byte hasta el separador (R-CACHE-001)
+  - marcado · test: C2: El texto anterior al separador es el mismo para un ticket en `intake` y uno en `approved` (R-CACHE-001)
+  - marcado · test: C3: El texto anterior al separador no contiene el id, el título ni la ruta del worktree del ticket (R-CACHE-001)
+  - marcado · test: C4: Después del separador vienen, en orden, el id, el estado, el plan aprobado, los criterios y la tabla de comandos del ticket (R-CACHE-001)
+  - marcado · test: C5: Los briefs conservan el contrato de entrega, lo que no se hace y la tabla de comandos, y `journey brief --out` escribe el mismo texto (regresión de `journey brief`)
+  - marcado · test: C6: El bloque «Ticket SECURITY — solo persona» de un ticket SECURITY queda después del separador (R-CACHE-001)
+  - marcado · test: C7: `skills/corrida-orquestada/SKILL.md` manda esperar la notificación de fin de cada subagente mientras corren (R-CACHE-002)
+  - marcado · test: C8: `skills/corrida-orquestada/SKILL.md` prohíbe repetir `journey next --wave` y leer el estado de los subagentes mientras corren (R-CACHE-002)
+  - marcado · test: C9: `SKILL.md` no pasa de 6335 bytes, su copia proyectada es idéntica y las pruebas de la skill siguen en verde (regresión de la skill)
+- FEATURE-ENGINE-TRAMO-DEPENDENCIA-INTEGRADA-20261129 · ciclo QA-002 · 2026-11-30 · confirmó: Ratifico todo (Recomendado)
+  - marcado · test: C1: el brief del tramo siguiente lista como listo para empezar al ticket cuya dependencia está en `awaiting_user_tests` con su rama integrada en la base (R-DEP-001)
+  - marcado · test: C2: el brief nombra esa dependencia como «cumplida, espera prueba del PO» (R-DEP-001)
+  - marcado · test: C3: el brief deja en espera con el motivo «falta integrar» al ticket cuya dependencia está en `awaiting_user_tests` con commits fuera de la base (R-DEP-002)
+  - marcado · test: C4: el brief deja en espera con el motivo «falta entregar» al ticket cuya dependencia sigue en `in_progress` (R-DEP-002)
+  - marcado · test: C5: el plan de tramos muestra como listo al ticket cuya dependencia está entregada e integrada (R-DEP-001)
+  - marcado · test: C6: el plan de tramos muestra en espera por «falta integrar» al ticket cuya dependencia está entregada sin integrar (R-DEP-002)
+  - marcado · test: C7: el JSON del plan trae `listos` y `enEspera` por tramo y conserva `esquema` 1 y los campos anteriores
+  - marcado · test: C8: los comandos `journey relevo --escribir` y `--leer` conservan su comportamiento anterior
+  - marcado · test: C9: `journey plan --tramos` conserva sus partes anteriores (tickets, olas, tokens y costos)
+  - marcado · test: C10: el código compila sin errores de tipos
+- BUGFIX-ENGINE-CUPO-RESERVA-WORKTREE-20261129 · ciclo QA-002 · 2026-11-30 · confirmó: Ratifico todo (Recomendado)
+  - marcado · test: C1: la reconciliación libera una reserva de intento `worktree` cuya carpeta no existe y cuyo pid no está vivo, y lo dice con «worktree inexistente» (R-CUPO-001)
+  - marcado · test: C2: la reconciliación conserva una reserva de intento `worktree` cuya carpeta existe y cuya rama no está integrada, aunque su pid esté muerto (R-CUPO-002)
+  - marcado · test: C3: la reconciliación conserva una reserva sin carpeta cuyo pid sigue vivo, porque su creación está en curso
+  - marcado · test: C4: `journey worktree create` reconcilia antes de reclamar el cupo, crea el worktree con el tope lleno de reservas muertas y dice cuántas liberó (R-CUPO-003)
+  - marcado · test: C5: `journey next --wave` libera dos reservas de worktrees inexistentes con tope 2, lista dos tickets y dice «liberadas: 2» (R-CUPO-003)
+  - marcado · test: C6: `journey next --wave` sin reservas muertas imprime la misma salida que antes, sin línea de liberadas
+  - marcado · test: C7: `journey worktree create` con el tope lleno de reservas vivas sigue fallando con «no tiene cupo»
+  - marcado · test: C8: la reconciliación por actividad `finished` o `failed` sigue recuperando como antes
+- FEATURE-CLI-CONTEXTO-APLICAR-ARCHIVO-20261129 · ciclo QA-002 · 2026-11-30 · confirmó: Ratifico todo (Recomendado)
+  - marcado · test: C1. Con `--aplicar`, cada memoria archivable de la fixture queda en `archivo/`
+  - pendiente · test: C2. Con `--aplicar`, la memoria archivada empieza con `` seguida de su cuerpo intacto
+  - marcado · test: C3. Con `--aplicar`, el índice reescrito omite las entradas archivadas
+  - marcado · test: C4. Con `--aplicar`, ninguna entrada del índice pasa de 150 caracteres
+  - marcado · test: C5. Con `--aplicar`, una entrada acortada conserva su enlace `(archivo.md)`
+  - marcado · test: C6. Con `--aplicar`, ningún archivo de la memoria desaparece del árbol
+  - marcado · test: C7. Con `--aplicar`, el índice previo queda guardado en `archivo/MEMORY.antes-<fecha>.md`
+  - marcado · test: C8. Con `--aplicar`, la salida muestra la vista previa antes de lo aplicado
+  - marcado · test: C9. Un segundo `--aplicar` sobre la memoria ya aplicada no escribe ningún archivo
+  - marcado · test: C10. Con `--aplicar`, una memoria sin vínculo comprobable se conserva en su lugar
+  - marcado · test: C11. Con `--aplicar`, si `archivo/<nombre>` existe, la memoria nueva se guarda con sufijo `-2`
+  - marcado · test: C12. Con `--aplicar`, una entrada con ruta fuera de la memoria no se mueve
+  - marcado · test: C13. Con `--aplicar`, si mover una memoria falla, su original sigue en su lugar
+  - marcado · test: C14. Con `--aplicar`, una memoria cuyo traslado falla sale en `noArchivadas`
+  - marcado · test: C15. Con `--aplicar --json`, el informe trae `aplicado` con lo archivado
+  - marcado · test: C16. Sin `--aplicar`, el comando no escribe nada
+  - marcado · test: C17. La tabla de comandos, el `USAGE` y el despacho siguen coherentes con `--aplicar` declarada
+  - marcado · test: C18. Los tipos del motor compilan sin errores
+  - marcado · test: C19. Con `--aplicar`, un traslado fallido no cambia el código de salida 0 del comando
+- FEATURE-CORE-ROUTING-ROL-ORQUESTADOR-20261129 · ciclo QA-010 · 2026-11-30 · confirmó: Ratifico todo (Recomendado)
+  - marcado · test: C1: El brief del tramo (`journey relevo --leer`) dice que el orquestador corre en `claude-sonnet-5-5`
+  - marcado · test: C2: El rol `orchestrator` del perfil `claude-code-completo` resuelve `claude-sonnet-5-5`
+  - marcado · test: C3: El brief de análisis de un ticket SYNC cita `claude-opus-5-5`
+  - marcado · test: C4: El análisis de un ticket SECURITY resuelve `claude-opus-5-5` en el perfil `claude-code-completo`
+  - marcado · test: C5: El brief de análisis de un ticket FEATURE cita `claude-sonnet-5-5`
+  - marcado · test: C6: El rol `agent-plan` del perfil `claude-code-completo` resuelve `claude-sonnet-5-5`
+  - marcado · test: C7: El rol `reviewer` del perfil `claude-code-completo` resuelve `claude-opus-5-5`
+  - marcado · test: C8: Una excepción `por-tipo:` de `routing.yaml` gana a la del perfil para ese tipo
+  - marcado · test: C9: Un `roles: agent-analysis` de `routing.yaml` gana al `porTipo` del perfil
+  - marcado · test: C10: El perfil `codex-completo` resuelve los mismos modelos de fase que antes (regresión de `routingCommand` y `rutasDelProyecto`)
+  - marcado · test: C11: Un perfil de proyecto sin `porTipo` se lee y se escribe igual que antes (regresión de `parsePerfiles` y `renderPerfiles`)
+  - marcado · test: C12: `journey next --wave --modelo-sesion` sigue avisando cuando el modelo de la sesión no es el del orquestador (regresión)
+  - marcado · test: C13: `npx tsc --build tsconfig.build.json` compila sin errores
+
+## Validación del PO en pantalla
+
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · criterio manual · pendiente · C13 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` no ve herramientas de navegador, computer-use ni `ccd_*`.
+- SECURITY-ADAPTER-PERFIL-SUBAGENTE-SIN-NAVEGADOR-20261129 · criterio manual · pendiente · C14 — En Claude Code, un subagente lanzado con el tipo `valmen-subagente` carga `mcp__valmen__buscar_memoria` con `ToolSearch`.
