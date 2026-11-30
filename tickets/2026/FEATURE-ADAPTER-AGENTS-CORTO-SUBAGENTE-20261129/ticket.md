@@ -4,7 +4,7 @@ id: FEATURE-ADAPTER-AGENTS-CORTO-SUBAGENTE-20261129
 title: valmen sync genera un AGENTS corto para subagentes
 type: FEATURE
 module: ADAPTER
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -77,31 +77,31 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: `projectFiles` incluye `AGENTS.subagente.md` con la sección «Cómo se responde»
+- [x] C1: `projectFiles` incluye `AGENTS.subagente.md` con la sección «Cómo se responde»
       <!-- test: npx vitest run tests/agents-subagente.test.ts -->
-- [ ] C2: `AGENTS.subagente.md` lleva la tabla de comandos exactos sin las secciones de flujo, invariantes ni entrega de `AGENTS.md`
+- [x] C2: `AGENTS.subagente.md` lleva la tabla de comandos exactos sin las secciones de flujo, invariantes ni entrega de `AGENTS.md`
       <!-- test: npx vitest run tests/agents-subagente.test.ts -->
-- [ ] C3: con un `AGENTS.md` de unos 50 KB, `AGENTS.subagente.md` pesa 8 000 B o menos por defecto
+- [x] C3: con un `AGENTS.md` de unos 50 KB, `AGENTS.subagente.md` pesa 8 000 B o menos por defecto
       <!-- test: npx vitest run tests/agents-subagente.test.ts -->
-- [ ] C4: con un tope menor que las reglas reducidas, el archivo deja solo los títulos de las reglas con su puntero
+- [x] C4: con un tope menor que las reglas reducidas, el archivo deja solo los títulos de las reglas con su puntero
       <!-- test: npx vitest run tests/agents-subagente.test.ts -->
-- [ ] C5: `subagent-agents-budget` inválido falla con un mensaje que nombra la clave
+- [x] C5: `subagent-agents-budget` inválido falla con un mensaje que nombra la clave
       <!-- test: npx vitest run tests/agents-subagente.test.ts -->
-- [ ] C6: `valmen sync --check` falla con el archivo ausente o editado a mano
+- [x] C6: `valmen sync --check` falla con el archivo ausente o editado a mano
       <!-- test: npx vitest run tests/agents-subagente.test.ts -->
-- [ ] C7: `valmen sync --check` falla con un mensaje que dice cuántos bytes sobran cuando ni los títulos caben en el tope
+- [x] C7: `valmen sync --check` falla con un mensaje que dice cuántos bytes sobran cuando ni los títulos caben en el tope
       <!-- test: npx vitest run tests/agents-subagente.test.ts -->
-- [ ] C8: cada comando de la tabla del archivo existe en la tabla de comandos de la CLI
+- [x] C8: cada comando de la tabla del archivo existe en la tabla de comandos de la CLI
       <!-- test: npx vitest run tests/agents-subagente.test.ts -->
-- [ ] C9: el brief de subagente cita `AGENTS.subagente.md` cuando el archivo existe
+- [x] C9: el brief de subagente cita `AGENTS.subagente.md` cuando el archivo existe
       <!-- test: npx vitest run tests/agents-subagente.test.ts -->
-- [ ] C10: el brief de subagente no cambia cuando el archivo no existe
+- [x] C10: el brief de subagente no cambia cuando el archivo no existe
       <!-- test: npx vitest run tests/agents-subagente.test.ts tests/brief-contexto-contenido.test.ts -->
-- [ ] C11: el `AGENTS.subagente.md` de este repositorio coincide con lo que proyecta `valmen sync`
+- [x] C11: el `AGENTS.subagente.md` de este repositorio coincide con lo que proyecta `valmen sync`
       <!-- test: npx vitest run tests/agents-subagente.test.ts -->
-- [ ] C12: `AGENTS.md` y los archivos de runtime se proyectan igual que antes del cambio
+- [x] C12: `AGENTS.md` y los archivos de runtime se proyectan igual que antes del cambio
       <!-- test: npx vitest run tests/adapters.test.ts tests/agents-md-tamano.test.ts tests/respuesta-agents-md.test.ts -->
-- [ ] C13: `valmen sync` sin `--check` sale con 0 aunque el corto pase del tope, con un aviso
+- [x] C13: `valmen sync` sin `--check` sale con 0 aunque el corto pase del tope, con un aviso
       <!-- test: npx vitest run tests/agents-subagente.test.ts tests/sync-respaldo.test.ts -->
 
 ## Puntos
@@ -112,11 +112,37 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Modo: harness completo (plan aprobado por la delegación DEL-20261130-001).
+
+Prueba primero: `tests/agents-subagente.test.ts` (21 pruebas, C1–C13) se escribió antes y se observó en rojo (20 de 21 fallaban; la restante era una regresión que ya pasaba).
+
+Cambios:
+- `packages/adapter/src/templates.ts`: `SUBAGENT_COMMANDS` (10 comandos exactos) y `SUBAGENT_AGENTS_TITLE`.
+- `packages/adapter/src/agents-size.ts`: `SUBAGENT_AGENTS_BUDGET_DEFAULT` (8 000), `readSubagentBudget`, `describeSubagentAgentsSize` y `subagentAgentsWarning`.
+- `packages/adapter/src/subagent-agents.ts` (nuevo): `SUBAGENT_AGENTS_PATH` y `projectSubagentAgentsMd(model, budget)` → `{ content, nivel }`, con la escalera completo → títulos.
+- `packages/adapter/src/projection.ts`: el archivo tras `AGENTS.md`, `Projection.subagentAgentsMd` y su aviso en `warnings`; exportado desde `index.ts`.
+- `packages/cli/src/commands.ts`: `sync --check` falla si el corto pasa del tope (bytes de más y cómo bajarlo); `sync` escribe, avisa y sale con 0; línea de tamaño del corto.
+- `packages/engine/src/journey-brief.ts`: `contextoBase` y la línea «Contexto base» tras «Skills a cargar»; sin archivo, el brief no cambia.
+- `tests/adapters.test.ts:367`: el ayudante `rutas` excluye también `AGENTS.subagente.md` (cambio a propósito declarado en el plan, paso 8).
+- `docs/07-ADAPTADORES.md` y `AGENTS.subagente.md` regenerado con `valmen sync` (5 902 B de 8 000).
+
+Decisión de implementación: la línea de tamaño del corto dice «tope», no «presupuesto», porque una prueba existente (`tests/agents-md-tamano.test.ts`, «no avisa si no hay presupuesto») exige que la salida de `sync` sin `agents-md-budget` no contenga esa palabra; no se editó esa prueba.
+
+Nota de entorno: `npx valmen` resuelve a un `valmen` global; en el worktree se usó `node packages/cli/dist/main.js` tras `npm run build`.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del worktree/repositorio. Requisitos: Node 24 y `npm run build` hecho (para la CLI de `dist`).
+
+Comandos y resultado esperado (todos en verde):
+- `npx vitest run tests/agents-subagente.test.ts` — 21 pruebas (C1–C9, C11).
+- `npx vitest run tests/agents-subagente.test.ts tests/brief-contexto-contenido.test.ts` — 34 pruebas (C10).
+- `npx vitest run tests/adapters.test.ts tests/agents-md-tamano.test.ts tests/respuesta-agents-md.test.ts` — 86 pruebas (C12).
+- `npx vitest run tests/agents-subagente.test.ts tests/sync-respaldo.test.ts` — 33 pruebas (C13).
+- `node packages/cli/dist/main.js sync --check` — «Archivos generados al día» y `AGENTS.subagente.md: 5 902 B … tope 8 000 B`.
+- `node packages/cli/dist/main.js secrets` — sin secretos.
+
+Validación manual: abrir `AGENTS.subagente.md` y comprobar que lleva «Cómo se responde», una viñeta por regla, la tabla de comandos y el puntero a `.valmen/rules/`.
 
 ## QA
 
@@ -236,6 +262,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:38:03.104Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

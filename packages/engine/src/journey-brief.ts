@@ -6,8 +6,9 @@
  * qué no puede hacer. Es una consulta de solo lectura: no crea el worktree ni lanza al subagente.
  */
 import { existsSync } from "node:fs";
+import { join } from "node:path";
 
-import { type ClienteDeSesion, type FaseDeSesion } from "@valmen/adapter";
+import { SUBAGENT_AGENTS_PATH, type ClienteDeSesion, type FaseDeSesion } from "@valmen/adapter";
 import { parseTicket } from "@valmen/core";
 import { extractCriteriaSpecs, partirComando } from "@valmen/gate";
 
@@ -89,6 +90,11 @@ export interface BriefDeSubagente {
   /** La fase del estado, con su modelo, esfuerzo y alias de subagente. */
   readonly fase: FaseDeSesion | null;
   readonly skills: readonly string[];
+  /**
+   * El contexto base corto que el subagente lee en vez de `AGENTS.md` entero: `AGENTS.subagente.md`
+   * si existe en el worktree o en la raíz, `null` si el proyecto no lo proyecta todavía.
+   */
+  readonly contextoBase: string | null;
   readonly compuertas: readonly CompuertaDelBrief[];
   /**
    * El traspaso de la fase de implementación: el plan aprobado y los criterios, para que el
@@ -169,6 +175,11 @@ export function armarBriefDeSubagente(request: ArmarBriefRequest): BriefDeSubage
     resume,
     fase: resume.fases.fases.find((fase) => fase.fase === resume.fases.faseActual) ?? null,
     skills: resume.nextStep.skills,
+    contextoBase:
+      existsSync(join(worktree.ruta, SUBAGENT_AGENTS_PATH)) ||
+      existsSync(join(project.root, SUBAGENT_AGENTS_PATH))
+        ? SUBAGENT_AGENTS_PATH
+        : null,
     compuertas: compuertasPorFase(ticketId, codeReviewExigida(project.root)),
     traspaso,
     pruebasPuntuales,
@@ -280,6 +291,11 @@ export function renderBriefDeSubagente(brief: BriefDeSubagente): string {
       ? `Skills a cargar: ${brief.skills.join(", ")}.`
       : "Skills a cargar: ninguna de proceso en esta fase.",
   );
+  if (brief.contextoBase !== null) {
+    lineas.push(
+      `Contexto base: lee \`${brief.contextoBase}\` (corto, para subagentes) y no \`AGENTS.md\` entero; el texto completo de una regla está en \`.valmen/rules/\`.`,
+    );
+  }
   if (brief.presupuesto !== null) {
     lineas.push(
       "",

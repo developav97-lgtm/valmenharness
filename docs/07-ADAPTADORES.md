@@ -298,6 +298,25 @@ estimados y presupuesto si lo hay) y el aviso; con `--check`, el resultado al d�
 que el proyecto declaró. Un valor que no sea un entero ≥ 1000 hace fallar la proyección en vez de
 ignorarse.
 
+### `AGENTS.subagente.md`: el contexto base corto de los subagentes
+
+`valmen sync` proyecta, junto a `AGENTS.md`, un segundo archivo para los subagentes de la corrida.
+Lleva el contrato «Cómo se responde» (sin el límite del informe: lo fija el brief), una sección por
+archivo de reglas con una viñeta por sección —título y primer párrafo en una línea, hasta 240
+caracteres, sin el «Por qué»—, la tabla de comandos exactos que un subagente corre y el puntero a
+`AGENTS.md` y `.valmen/rules/`. No lleva el flujo, los invariantes ni la entrega.
+
+```yaml
+subagent-agents-budget: 8000   # bytes; entero ≥ 1000. Sin la clave, 8 000.
+```
+
+Si las viñetas pasan del tope, el archivo baja a solo los títulos con el puntero. Si ni así cabe,
+`valmen sync` lo escribe y **avisa** (sale con 0), pero `valmen sync --check` **falla** diciendo
+cuántos bytes sobran y cómo bajarlos: este archivo se carga en cada subagente y su tope es una
+condición, no un consejo. `sync --check` también falla si el archivo falta o se editó a mano, como
+con `AGENTS.md`; un proyecto sincronizado con un harness anterior lo recibe en su próximo `sync`. El
+brief de subagente cita el archivo («Contexto base») cuando existe y, si no, no cambia.
+
 `skill-budget` aplica el mismo presupuesto a cada skill proyectada, que se carga entera cuando el
 agente la invoca:
 

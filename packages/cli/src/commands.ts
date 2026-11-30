@@ -64,6 +64,8 @@ import {
   rutasDelProyecto,
   derivaPublicada,
   describeAgentsMdSize,
+  describeSubagentAgentsSize,
+  subagentAgentsWarning,
   descripcionDeDeriva,
   instalarPublicadas,
   escriturasDePublicadas,
@@ -970,6 +972,7 @@ function lineaDeComparadas(root: string): string {
 function lineasDeTamano(proyeccion: Projection): string[] {
   return [
     `AGENTS.md: ${describeAgentsMdSize(proyeccion.agentsMd)}`,
+    `AGENTS.subagente.md: ${describeSubagentAgentsSize(proyeccion.subagentAgentsMd)}`,
     ...proyeccion.warnings.map((aviso) => `Aviso: ${aviso}`),
   ];
 }
@@ -1093,6 +1096,7 @@ export function syncProject(
 
     if (
       stale.length > 0 ||
+      proyeccion.subagentAgentsMd.exceeded ||
       deriva.length > 0 ||
       proyeccion.claudeDenyMissing.length > 0 ||
       proyeccion.opencodeDenyMissing.length > 0
@@ -1118,11 +1122,19 @@ export function syncProject(
             proyeccion.opencodeDenyMissing.join(", "),
         );
       }
+      // El corto pasa del tope aunque esté al día: se dice cuánto sobra y cómo bajarlo.
+      if (proyeccion.subagentAgentsMd.exceeded) {
+        partes.push(subagentAgentsWarning(proyeccion.subagentAgentsMd) as string);
+      }
       partes.push(...lineasDeDenegaciones(proyeccion));
       if (deriva.length > 0) partes.push(descripcionDeDeriva(deriva));
       // El aviso de tamaño también cuenta cuando hay otra cosa que arreglar: es lo
       // que se vería de todos modos tras el próximo `sync`.
-      partes.push(...proyeccion.warnings.map((aviso) => `Aviso: ${aviso}`));
+      partes.push(
+        ...proyeccion.warnings
+          .filter((aviso) => !aviso.startsWith("AGENTS.subagente.md pasa del tope"))
+          .map((aviso) => `Aviso: ${aviso}`),
+      );
       return error(partes.join("\n"));
     }
 
@@ -1162,6 +1174,7 @@ export function syncProject(
     "Sincronización",
     `  AGENTS.md                (${proyeccion.ruleCount} archivo(s) de reglas del proyecto)`,
     `  tamaño de AGENTS.md      ${describeAgentsMdSize(proyeccion.agentsMd)}`,
+    `  tamaño de AGENTS.subagente.md  ${describeSubagentAgentsSize(proyeccion.subagentAgentsMd)}`,
   ];
 
   if (proyeccion.agentCount > 0) {

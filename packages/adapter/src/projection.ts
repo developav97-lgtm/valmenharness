@@ -24,9 +24,12 @@ import {
   measureAgentsMd,
   readAgentsMdBudget,
   readSkillBudget,
+  readSubagentBudget,
   measureSkill,
   skillWarning,
+  subagentAgentsWarning,
 } from "./agents-size.js";
+import { SUBAGENT_AGENTS_PATH, projectSubagentAgentsMd } from "./subagent-agents.js";
 import {
   CLAUDE_MD_PATH,
   CLAUDE_SETTINGS_PATH,
@@ -131,6 +134,11 @@ export interface Projection {
    */
   readonly agentsMd: AgentsMdSize;
   /**
+   * Cuánto pesa `AGENTS.subagente.md` contra `subagent-agents-budget` (8 000 B por defecto).
+   * `sync --check` falla si lo pasa; `sync` solo avisa.
+   */
+  readonly subagentAgentsMd: AgentsMdSize;
+  /**
    * Las denegaciones del harness que `.claude/settings.json` no trae hoy en disco, para que
    * `sync --check` diga cuál falta (R-PER-003) y `sync` cuántas agregó. Vacío sin el runtime `claude`.
    */
@@ -191,6 +199,10 @@ export function projectFiles(
   const agentsMd = projectAgentsMd(model);
   const size = measureAgentsMd(agentsMd, readAgentsMdBudget(model.config));
   const warning = agentsMdWarning(size);
+  const subagentBudget = readSubagentBudget(model.config);
+  const subagente = projectSubagentAgentsMd(model, subagentBudget);
+  const subagentSize = measureAgentsMd(subagente.content, subagentBudget);
+  const subagentWarning = subagentAgentsWarning(subagentSize);
 
   // Cada skill se mide como se escribe (reglas encaminadas, marca y `local.md`): el contenido
   // es el mismo en todo runtime, así que se mide una vez. Sin la clave no se mide nada.
@@ -261,6 +273,7 @@ export function projectFiles(
 
   const files: ProjectedFile[] = [
     { path: "AGENTS.md", content: agentsMd },
+    { path: SUBAGENT_AGENTS_PATH, content: subagente.content },
     ...claudeCode,
     ...codex,
     ...denegaciones,
@@ -285,6 +298,7 @@ export function projectFiles(
     agentCount: agents.length,
     skillCount: skills.length,
     agentsMd: size,
+    subagentAgentsMd: subagentSize,
     claudeDenyMissing: runtimes.includes("claude")
       ? missingClaudeDenyRules(settingsActual)
       : [],
@@ -295,6 +309,7 @@ export function projectFiles(
     denyNotApplied: denyNotApplied(runtimes, opencodeActual, hayJsonc),
     warnings: [
       ...(warning === null ? [] : [warning]),
+      ...(subagentWarning === null ? [] : [subagentWarning]),
       ...avisosDeSkills,
       ...(runtimes.includes("claude") ? claudeAllowConflicts(settingsActual) : []),
     ],
