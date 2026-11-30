@@ -4,7 +4,7 @@ id: FEATURE-CLI-CONTEXTO-VISTA-PREVIA-20261129
 title: valmen contexto mide el contexto fijo y revisa el índice de memoria
 type: FEATURE
 module: CLI
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -78,27 +78,27 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1 R-KCTX-003: `valmen contexto` imprime por cada archivo fijo sus tokens estimados como `ceil(bytes / 4)`.
+- [x] C1 R-KCTX-003: `valmen contexto` imprime por cada archivo fijo sus tokens estimados como `ceil(bytes / 4)`.
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C2 R-KCTX-003: `valmen contexto` imprime un total fijo igual a la suma de los tokens de sus archivos.
+- [x] C2 R-KCTX-003: `valmen contexto` imprime un total fijo igual a la suma de los tokens de sus archivos.
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C3 R-KCTX-003: `valmen contexto` señala las entradas del índice de más de 150 caracteres.
+- [x] C3 R-KCTX-003: `valmen contexto` señala las entradas del índice de más de 150 caracteres.
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C4 R-KCTX-003: `valmen contexto` lista como archivables las 30 memorias de corridas cerradas de un índice de 100 entradas.
+- [x] C4 R-KCTX-003: `valmen contexto` lista como archivables las 30 memorias de corridas cerradas de un índice de 100 entradas.
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C5 R-KCTX-003: `valmen contexto` conserva una memoria que dice «cerrada» sin vínculo comprobable con el registro.
+- [x] C5 R-KCTX-003: `valmen contexto` conserva una memoria que dice «cerrada» sin vínculo comprobable con el registro.
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C6 R-KCTX-003: `valmen contexto` deja idéntico el árbol de archivos de `home` y del proyecto.
+- [x] C6 R-KCTX-003: `valmen contexto` deja idéntico el árbol de archivos de `home` y del proyecto.
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C7 R-KCTX-003: sin `MEMORY.md`, `valmen contexto` sale con 0 y dice «sin índice de memoria».
+- [x] C7 R-KCTX-003: sin `MEMORY.md`, `valmen contexto` sale con 0 y dice «sin índice de memoria».
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C8 R-KCTX-003: `valmen contexto --json` emite los mismos archivos y tokens que el informe de texto.
+- [x] C8 R-KCTX-003: `valmen contexto --json` emite los mismos archivos y tokens que el informe de texto.
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C9 R-KCTX-003: el informe de `valmen contexto` no incluye el cuerpo de ninguna memoria.
+- [x] C9 R-KCTX-003: el informe de `valmen contexto` no incluye el cuerpo de ninguna memoria.
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C10 R-KCTX-003: sin `--project` ni `project-id` en la configuración, `valmen contexto` sale con 2.
+- [x] C10 R-KCTX-003: sin `--project` ni `project-id` en la configuración, `valmen contexto` sale con 2.
       <!-- test: npx vitest run tests/contexto-vista-previa.test.ts -->
-- [ ] C11 Regresión: la tabla de comandos, `USAGE` y el despacho siguen coherentes tras agregar `contexto`.
+- [x] C11 Regresión: la tabla de comandos, `USAGE` y el despacho siguen coherentes tras agregar `contexto`.
       <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts -->
 
 ## Puntos
@@ -109,11 +109,21 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Modo: flujo completo (feature de la corrida DEL-20261130-001). Prueba primero: `tests/contexto-vista-previa.test.ts` se observó en rojo (módulo inexistente) y luego en verde.
+
+- `packages/adapter/src/agents-size.ts`: `estimarTokens(bytes)` exportada; `measureAgentsMd` la usa sin cambiar su salida.
+- `packages/engine/src/contexto.ts` (nuevo, exportado en `index.ts`): `medirContextoFijo`, `carpetaDeMemoria`, `revisarIndice`, `LINEA_CORTA_MAX = 150`. Solo lectura. Una memoria es archivable solo si su archivo nombra (palabra completa) el slug de una feature `complete` o el id de una jornada con `closedAt`; sin vínculo o con archivo ilegible se conserva. Los `CLAUDE.md` de ancestros se leen hasta `home` si la raíz está bajo él, o hasta `/`.
+- `packages/cli/src/contexto.ts` (nuevo): `contextoCommand`; `--project` / `project-id` (C10), `--memory-dir`, `--json`; cierra con «Vista previa: no se cambió nada.»; sin `MEMORY.md` dice «sin índice de memoria».
+- `packages/cli/src/main.ts` (despacho y `USAGE`) y `packages/cli/src/command-table.ts` (entrada `contexto`).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (el worktree). Ambiente: Node 24, sin servicios; las pruebas usan un `home` temporal y nunca leen `~/.claude`.
+
+- `npx vitest run tests/contexto-vista-previa.test.ts` → 10 pruebas en verde (C1–C10).
+- `npx vitest run tests/cli-tabla-comandos.test.ts tests/cli-mensajes-coherencia.test.ts` → verde (C11); `tests/agents-md-tamano.test.ts` verde (45 pruebas, `measureAgentsMd` intacto).
+- `npx tsc --build tsconfig.build.json` → sin errores.
+- Validación manual (responsable): `npx valmen contexto --project <id>` en un proyecto real; confirmar que lista los archivos fijos con `~tokens`, el total y los archivables, y que no cambia nada (`git status` y `~/.claude` iguales).
 
 ## QA
 
@@ -242,6 +252,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-11-30",
+    "at": "2026-11-30T06:31:05.605Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
