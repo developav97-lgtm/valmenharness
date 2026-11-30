@@ -163,6 +163,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-11-29",
+    "at": "2026-11-30T04:09:54.850Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por Juan David Andrade (recibo GR-20261129-FEATURE-ENGINE-INFORME-CIERRE-FEATURE-20261129-analysis-1, canal cli, decidida 2026-11-30T04:09:54.846Z): causa_especifica=0.895 queda a 0,005 del umbral y el diagnóstico nombra la causa con ruta:línea; el revisor no pudo decidir (mismo modelo que el productor). El PO lo aprueba por AskUserQuestion: «Apruebo el análisis (Recomendado)»."
   }
 ]
 ```
