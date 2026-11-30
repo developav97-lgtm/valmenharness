@@ -44,7 +44,7 @@ Lo que el grafo asignó a otros tickets y este no hace:
 campo, bandera, columna, migración— y no lo especifica, listá cada elemento
 con su pregunta antes de avanzar a análisis; el análisis no planifica sobre
 la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
-- S-1 — Atribución de la aprobación nueva. La spec (`.valmen/features/aprobacion-autonoma-informada/spec/a1-review/spec.md:7`) atribuye la aprobación a POLITICA-POR-DEFECTO **y** a la frase del PO del 2026-11-29, pero la versión vigente de la política (`packages/engine/src/approval-authorization.ts:418-440`) cita la frase del 2026-11-01 y dice «un review lo decide el revisor»; aprobar un REVIEW que el revisor rechazó o no pudo revisar es más de lo que esa versión dice. Pregunta al PO: ¿la frase del 2026-11-29 entra como **versión nueva** de POLITICA-POR-DEFECTO (otro hash, append-only, como la del 2026-11-01), o la aprobación cita la versión vigente y lleva la frase del 2026-11-29 solo como cita en el evento? Recomendación del análisis: versión nueva —crear o ampliar una autorización es de una persona (AGENTS.md, «Acciones que nunca se automatizan»), y el hash nuevo deja auditable desde cuándo rige la regla—. Se resuelve en la aprobación humana del plan; el plan se escribe con la recomendación y queda sujeto a esta respuesta.
+- S-1 — Atribución de la aprobación nueva. La spec (`.valmen/features/aprobacion-autonoma-informada/spec/a1-review/spec.md:7`) atribuye la aprobación a POLITICA-POR-DEFECTO **y** a la frase del PO del 2026-11-29, pero la versión vigente de la política (`packages/engine/src/approval-authorization.ts:418-440`) cita la frase del 2026-11-01 y dice «un review lo decide el revisor»; aprobar un REVIEW que el revisor rechazó o no pudo revisar es más de lo que esa versión dice. Pregunta al PO: ¿la frase del 2026-11-29 entra como **versión nueva** de POLITICA-POR-DEFECTO (otro hash, append-only, como la del 2026-11-01), o la aprobación cita la versión vigente y lleva la frase del 2026-11-29 solo como cita en el evento? Recomendación del análisis: versión nueva —crear o ampliar una autorización es de una persona (AGENTS.md, «Acciones que nunca se automatizan»), y el hash nuevo deja auditable desde cuándo rige la regla—. Se resuelve en la aprobación humana del plan; el plan se escribe con la recomendación y queda sujeto a esta respuesta. **Resuelto — Respuesta del PO** (2026-11-29, AskUserQuestion): «Versión nueva (Recomendado)». La frase entra como versión nueva de POLITICA-POR-DEFECTO; crearla es de una persona y el plan deja el comando listo.
 
 ## Descripción funcional
 
@@ -190,6 +190,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:56:28.688Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por Juan David Andrade (recibo GR-20261129-FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129-analysis-1, canal cli, decidida 2026-11-30T03:56:28.684Z): causa_especifica=0.895 queda a 0,005 del umbral y el diagnóstico cita la causa con ruta:línea (approval-authorization.ts:418-440, decide.ts:433); el PO lo aprueba por AskUserQuestion: «Apruebo el análisis (Recomendado)». Lo decide una persona porque el ticket cambia quién decide un REVIEW. S-1: «Versión nueva (Recomendado)»."
   }
 ]
 ```
