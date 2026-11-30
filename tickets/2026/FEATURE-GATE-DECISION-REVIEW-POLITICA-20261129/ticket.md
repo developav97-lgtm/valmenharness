@@ -4,7 +4,7 @@ id: FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129
 title: Regla de aprobación de REVIEW por política por defecto con freno por falta de datos
 type: FEATURE
 module: GATE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -79,38 +79,52 @@ la adivinanza. Si no hay ninguno, escribí «Ninguno» y seguí. -->
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente. Este plan lo aprueba solo el PO (la regla cambia quién decide un REVIEW y un gate no amplía su propia autoridad): ni la política, ni `approve-by-authorization`, ni `review-agent`.
+- Alcance: una regla nueva, pura y de solo lectura, con su lectura del registro y la versión nueva de POLITICA-POR-DEFECTO (S-1, respuesta del PO «Versión nueva»). Ningún veredicto escribe en el registro.
+- Exclusiones: conectar la regla a `resolverCompuerta`, a `computeNextStep`, a `avanzar_ticket_delegado` y escribir el evento de aprobación (FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129); la sección `### Aprobaciones del agente` (FEATURE-ENGINE-REGISTRO-APROBACION-AGENTE-20261129); la banda del REVIEW y sus umbrales; `review-agent`, `registrarDecisionDelRevisor` y `approval-eligibility` no cambian de comportamiento.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo (C1 a C13). `tests/review-aprobacion-regla.test.ts`: la función pura con entradas planas, un caso por regla y por barrera. `tests/review-aprobacion-lectura.test.ts`: la lectura del registro con un registro temporal. Se observa el rojo con `npx vitest run tests/review-aprobacion-regla.test.ts` antes de implementar.
+  2. Regla pura en `packages/gate/src/review-approval.ts`, exportada desde `packages/gate/src/index.ts`: `decidirAprobacionDeReview(entrada): DecisionDeAprobacionDeReview`. Entrada plana: proposiciones `{id, value, verdict}`, `outcome` del último recibo, `stateHash` de los dos últimos recibos de la compuerta, tipo, riesgo, impactos (`migration_impact`, despliegue declarado), `politica: "vigente" | "revocada" | "no-cubre"`, rechazo humano, supuestos pendientes `{id, pregunta}` y estado del revisor (`aprobo | rechazo | no-aplica | sin-revisar`; es dato de auditoría, no cambia el veredicto). Salida: `{veredicto: "aprueba-el-agente" | "frena" | "de-una-persona", motivos: [...], citas: [...]}`. Orden de decisión: primero lo de una persona (SECURITY, `migration_impact`, despliegue, riesgo `high`/`critical`, BLOCK, rechazo humano, política revocada o que no cubre), después los frenos por falta de información (supuesto pendiente, proposición con `verdict: true` bajo 0,5, REVIEW repetido con el mismo `stateHash`), y si nada frena, aprueba (C1 a C10).
+  3. Lectura del registro en `packages/engine/src/review-approval.ts`, exportada desde `packages/engine/src/index.ts`: `leerDecisionDeAprobacionDeReview(paths, ticketId, etapa, ahora?)`. Arma la entrada con `readReceipts`/`currentReceipts` (`packages/engine/src/receipts.ts:44-75`), el ticket parseado, `politicaPorDefectoVigente` y `autorizacionDeAprobacionQueCubre` (`packages/engine/src/approval-authorization.ts:456-466`, `:544`) y las comprobaciones de SECURITY y despliegue de `elegibilidadDeAprobacion` (`packages/engine/src/approval-eligibility.ts:121-140`), reutilizadas y no copiadas. Lee la política en el instante de decidir, sin caché (C9, C11).
+  4. Lectura de supuestos en la misma función de `packages/engine/src/review-approval.ts` (`supuestosPendientes(ticketText)`), según D-001 (`valmen agent-decision`, EVENT-002): resuelto solo si el elemento cita «Decidido», «Respuesta del PO», «decidido por el PO» o «Resuelto»; sección vacía, comentario, «Ninguno» o «Sin decisiones pendientes» no cuentan; el resto es pendiente (C6, C12).
+  5. Regresión de lo existente (C13): se corren sin editarlas `tests/elegibilidad-aprobacion.test.ts`, `tests/autorizacion-aprobacion.test.ts`, `tests/politica-por-defecto-versiones.test.ts` y `tests/next-step.test.ts`. Si alguna sale en rojo, se detiene la implementación y se reporta en el ticket: no se edita.
+  6. Versión nueva de POLITICA-POR-DEFECTO (S-1), constante nueva en `packages/engine/src/approval-authorization.ts` añadida a `VERSIONES_DE_POLITICA_POR_DEFECTO` tras `POLITICA_POR_DEFECTO`, sin tocar las dos versiones anteriores (append-only): mismo `id`, tipos, módulos, riesgo normal, impactos y etapas que la de 2026-11-01; `quote` literal del PO del 2026-11-29 tomada de `.valmen/features/aprobacion-autonoma-informada/feature.md:18`; `validFrom` y `createdAt` los fija la persona al activarla. Crearla es de una persona: el subagente de implementación deja el cambio en el árbol de trabajo, pero no lo commitea ni lo activa. El comando para el PO (queda en `## Pruebas` al entregar): `git add packages/engine/src/approval-authorization.ts tests/politica-por-defecto-versiones.test.ts && git commit -m "registro(FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129): versión nueva de POLITICA-POR-DEFECTO por frase del PO del 2026-11-29"`, tras revisar el diff y confirmar el hash nuevo con `valmen approval-authorize list`. Una prueba en `tests/politica-por-defecto-versiones.test.ts` fija que las dos versiones anteriores conservan su hash y que la nueva tiene hash distinto (C14).
+  7. Entrega: `npx tsc` sin errores, `valmen secrets`, y la sección `## Pruebas` con el contrato; el ticket pasa a `awaiting_user_tests`.
+- Impactos declarados: sincronización, migración y contenedores: ninguno (no hay datos sincronizados, ni migraciones, ni imagen que publicar). Despliegue: ninguno.
+- Tamaño previsto: unas 560 líneas (190 de producción, 370 de pruebas), 14 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): el código es aditivo y nadie lo consume aún, así que revertir el commit del ticket (`git revert <hash>`) lo retira sin efecto sobre el motor. Si la versión nueva de la política ya se activó, se revoca con `valmen approval-authorize revoke --id POLITICA-POR-DEFECTO --actor <persona> --reason "<motivo>"` o se revierte su commit; las versiones anteriores siguen válidas por su hash.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-AREV-001: El agente DEBE aprobar un análisis o plan en REVIEW dentro de la política por defecto cuando recomienda aprobar (solo la parte de «Regla de aprobación de REVIEW por política por defecto con freno por falta de datos»; el resto lo cubre FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129)
-- [ ] R-AREV-002: El agente NO DEBE aprobar un REVIEW cuando falta información (solo la parte de «Regla de aprobación de REVIEW por política por defecto con freno por falta de datos»; el resto lo cubre FEATURE-CLI-AUTOAPROBAR-REVIEW-CORRIDA-20261129)
-- [ ] R-AREV-003: La aprobación por el agente NO DEBE cubrir lo que es de una persona
+- [ ] C1. R-AREV-001: con todas las proposiciones con veredicto en 0,5 o más, sin supuestos pendientes ni repetición, un REVIEW de un FEATURE normal devuelve «aprueba el agente»
+      <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "aprueba con una proposicion menor" -->
+- [ ] C2. R-AREV-001: con un revisor que no aplica, un REVIEW sin otra falta devuelve «aprueba el agente»
+      <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "revisor no aplica" -->
+- [ ] C3. R-AREV-001: con un revisor que rechazó, un REVIEW con todas las proposiciones en 0,5 o más devuelve «aprueba el agente» con el rechazo en los motivos
+      <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "revisor rechazo" -->
+- [ ] C4. R-AREV-002: con una proposición con veredicto en 0,31, un REVIEW devuelve «frena» citando su puntaje
+      <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "proposicion baja" -->
+- [ ] C5. R-AREV-002: con dos recibos REVIEW seguidos de igual stateHash, la regla devuelve «frena»
+      <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "review repetido" -->
+- [ ] C6. R-AREV-002: con un supuesto sin resolver, la regla devuelve «frena» citando su pregunta
+      <!-- test: npx vitest run tests/review-aprobacion-lectura.test.ts -t "supuestos" -->
+- [ ] C7. R-AREV-003: con un ticket SECURITY en REVIEW sobre 0,5, la regla devuelve «de una persona»
+      <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "security" -->
+- [ ] C8. R-AREV-003: con migration_impact, despliegue declarado o riesgo alto, la regla devuelve «de una persona»
+      <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "barreras" -->
+- [ ] C9. R-AREV-003: con la política revocada, la regla devuelve «de una persona» sin reiniciar
+      <!-- test: npx vitest run tests/review-aprobacion-lectura.test.ts -t "politica revocada" -->
+- [ ] C10. Con una proposición aislada en 0,04 por contradicción del evaluador, la regla devuelve «frena»
+      <!-- test: npx vitest run tests/review-aprobacion-regla.test.ts -t "contradiccion del evaluador" -->
+- [ ] C11. La lectura del registro deja idénticos los archivos del ticket y los recibos
+      <!-- test: npx vitest run tests/review-aprobacion-lectura.test.ts -t "solo lectura" -->
+- [ ] C12. Con un recibo aprobado o bloqueado, la regla no devuelve «aprueba el agente»
+      <!-- test: npx vitest run tests/review-aprobacion-lectura.test.ts -t "sin review" -->
+- [ ] C13. Regresión: la elegibilidad, la aprobación por autorización y el siguiente paso mantienen su comportamiento
+      <!-- test: npx vitest run tests/elegibilidad-aprobacion.test.ts tests/autorizacion-aprobacion.test.ts tests/next-step.test.ts -->
+- [ ] C14. La versión nueva de POLITICA-POR-DEFECTO deja intactos los hashes de las versiones anteriores
+      <!-- test: npx vitest run tests/politica-por-defecto-versiones.test.ts -->
 
 ## Puntos
 
@@ -199,6 +213,15 @@ Sin publicar todavía.
     "action": "gate-approved",
     "actor": "cli",
     "details": "Gate analysis aprobado por Juan David Andrade (recibo GR-20261129-FEATURE-GATE-DECISION-REVIEW-POLITICA-20261129-analysis-1, canal cli, decidida 2026-11-30T03:56:28.684Z): causa_especifica=0.895 queda a 0,005 del umbral y el diagnóstico cita la causa con ruta:línea (approval-authorization.ts:418-440, decide.ts:433); el PO lo aprueba por AskUserQuestion: «Apruebo el análisis (Recomendado)». Lo decide una persona porque el ticket cambia quién decide un REVIEW. S-1: «Versión nueva (Recomendado)»."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-11-29",
+    "at": "2026-11-30T03:58:12.921Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
