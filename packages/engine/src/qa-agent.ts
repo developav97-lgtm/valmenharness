@@ -9,7 +9,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -39,22 +39,43 @@ export interface EjecucionDeComando {
 export type EjecutorDeComando = (
   programa: string,
   args: readonly string[],
-  opciones: { readonly cwd: string; readonly timeoutMs: number },
+  opciones: {
+    readonly cwd: string;
+    readonly timeoutMs: number;
+    /** El entorno completo del comando: el mínimo más lo declarado en `qa-agent.env-passthrough`. */
+    readonly env: Readonly<Record<string, string>>;
+  },
 ) => EjecucionDeComando;
 
-const ejecutarComandoDeVerdad: EjecutorDeComando = (programa, args, { cwd, timeoutMs }) => {
+/**
+ * El entorno de los comandos de prueba. Entorno mínimo: ningún secreto del proceso del agente
+ * llega a las pruebas. Solo se suman las variables que el proyecto nombra en
+ * `qa-agent.env-passthrough` (por ejemplo `SSH_AUTH_SOCK` para correr en otra máquina) y que el
+ * proceso tenga definidas.
+ */
+export function entornoDeQaAgent(
+  passthrough: readonly string[],
+  origen: NodeJS.ProcessEnv = process.env,
+): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const nombre of passthrough) {
+    const valor = origen[nombre];
+    if (valor !== undefined) env[nombre] = valor;
+  }
+  env["PATH"] = origen["PATH"] ?? "";
+  env["HOME"] = origen["HOME"] ?? "";
+  env["LANG"] = "C.UTF-8";
+  env["CI"] = "1";
+  return env;
+}
+
+const ejecutarComandoDeVerdad: EjecutorDeComando = (programa, args, { cwd, timeoutMs, env }) => {
   const r = spawnSync(programa, [...args], {
     cwd,
     encoding: "utf8",
     timeout: timeoutMs,
     maxBuffer: 16 * 1024 * 1024,
-    // Entorno mínimo: ningún secreto del proceso del agente llega a las pruebas.
-    env: {
-      PATH: process.env["PATH"] ?? "",
-      HOME: process.env["HOME"] ?? "",
-      LANG: "C.UTF-8",
-      CI: "1",
-    },
+    env: { ...env },
   });
   return {
     status: r.status ?? (r.error === undefined ? 1 : 124),
@@ -71,6 +92,8 @@ export interface QaAgentRequest {
   readonly ahora?: Date;
   readonly ejecutarGit?: EjecutorGitQa;
   readonly ejecutar?: EjecutorDeComando;
+  /** El entorno del que se toman las variables declaradas; por defecto, el del proceso. */
+  readonly entorno?: NodeJS.ProcessEnv;
 }
 
 export interface ResultadoQaAgent {
@@ -84,6 +107,17 @@ const COLA = 2000;
 
 function sha(texto: string): string {
   return createHash("sha256").update(texto).digest("hex");
+}
+
+/** `qa-agent.env-passthrough` del config.yaml de la raíz; sin archivo o sin clave, ninguna. */
+function envPassthroughDeLaRaiz(root: string): readonly string[] {
+  let texto: string;
+  try {
+    texto = readFileSync(join(root, ".valmen", "config.yaml"), "utf8");
+  } catch {
+    return [];
+  }
+  return readQaAgentConfig(parseConfig(texto)).envPassthrough;
 }
 
 /** Corre la compuerta. Siempre elimina los worktrees que creó. */
@@ -163,6 +197,10 @@ export function correrQaAgent(request: QaAgentRequest): ResultadoQaAgent {
   const segundos = Number(readString(config, "test-timeout", "30"));
   const timeoutMs = (Number.isFinite(segundos) && segundos > 0 ? segundos : 30) * 1000;
   const regresion = readQaAgentConfig(config).regressionCommands;
+  // Las variables que pasan salen de la configuración de la raíz, no del base: nombran cosas de la
+  // máquina (el agente SSH, la dirección de la torre), no autorizan comandos, y un ticket cuyo base
+  // es anterior a la clave también tiene que poder correr donde corren las pruebas.
+  const env = entornoDeQaAgent(envPassthroughDeLaRaiz(paths.root), request.entorno);
 
   const criterios = extractCriteriaSpecs(ticket.sections["Criterios de aceptación"] ?? "");
   const { checks, refused } = commandChecksFor(criterios, permitidos, timeoutMs, null);
@@ -200,7 +238,7 @@ export function correrQaAgent(request: QaAgentRequest): ResultadoQaAgent {
     args: readonly string[],
   ): number => {
     const inicio = Date.now();
-    const r = ejecutar(programa, args, { cwd, timeoutMs });
+    const r = ejecutar(programa, args, { cwd, timeoutMs, env });
     const salida = `${r.stdout}${r.stderr}`;
     comandos.push({
       fase,

@@ -1186,7 +1186,20 @@ export interface QaAgentConfig {
   readonly regressionCommands: readonly string[];
   /** `shadow` (por defecto): corre y registra sin cerrar; `close`: puede cerrar si hay una promoción registrada. */
   readonly mode: "shadow" | "close";
+  /**
+   * Variables del proceso que llegan a los comandos de prueba además del entorno mínimo
+   * (`qa-agent.env-passthrough`): solo los nombres declarados, nunca todo el entorno.
+   */
+  readonly envPassthrough: readonly string[];
 }
+
+/** El entorno mínimo que la compuerta siempre fija; no se reemplaza desde la configuración. */
+export const QA_AGENT_BASE_ENV: readonly string[] = ["PATH", "HOME", "LANG", "CI"];
+
+const ENV_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+// Un nombre con forma de secreto no se deja pasar: la lista abre el entorno a socket y direcciones,
+// no a credenciales.
+const ENV_SECRETO_RE = /(^|_)(SECRET|TOKEN|PASSWORD|PASSWD|PASS|KEY|CREDENTIALS?|PRIVATE)(_|$)/i;
 
 /** Lee `qa-agent.regression-commands`; sin la clave no hay regresión declarada. */
 export function readQaAgentConfig(config: ConfigMap): QaAgentConfig {
@@ -1195,7 +1208,27 @@ export function readQaAgentConfig(config: ConfigMap): QaAgentConfig {
   if (mode !== "shadow" && mode !== "close") {
     fail(`config.yaml: "qa-agent.mode" debe ser "shadow" o "close", no «${mode}».`);
   }
-  return { regressionCommands: readList(qa, "regression-commands", []), mode };
+  const envPassthrough = readList(qa, "env-passthrough", []).map((n) => n.trim());
+  for (const nombre of envPassthrough) {
+    if (!ENV_NAME_RE.test(nombre)) {
+      fail(`config.yaml: "qa-agent.env-passthrough" tiene un nombre de variable inválido: «${nombre}».`);
+    }
+    if (QA_AGENT_BASE_ENV.includes(nombre)) {
+      fail(
+        `config.yaml: "qa-agent.env-passthrough" no puede declarar «${nombre}»: la compuerta ya lo fija.`,
+      );
+    }
+    if (ENV_SECRETO_RE.test(nombre)) {
+      fail(
+        `config.yaml: "qa-agent.env-passthrough" no deja pasar «${nombre}»: su nombre es de un secreto.`,
+      );
+    }
+  }
+  return {
+    regressionCommands: readList(qa, "regression-commands", []),
+    mode,
+    envPassthrough: [...new Set(envPassthrough)],
+  };
 }
 
 /** La suite completa cuando el proyecto no declara `full-suite-commands`. */

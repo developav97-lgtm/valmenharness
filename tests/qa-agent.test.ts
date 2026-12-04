@@ -19,9 +19,11 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { qaAgentCommand } from "../packages/cli/src/commands.js";
+import { parseConfig, readQaAgentConfig } from "../packages/adapter/src/index.js";
 import {
   correrQaAgent,
   crearAutorizacion,
+  entornoDeQaAgent,
   ejecutarGitDeQaAgent,
   leerRecibosQaAgent,
   reproducirReciboQaAgent,
@@ -300,6 +302,94 @@ describe("rechazos", () => {
     expect(r.verdict).toBe("block");
     expect(r.reasons.join(" ")).toContain("se cayó el runner");
     expect(worktrees()).toHaveLength(1);
+  });
+});
+
+describe("el entorno de los comandos", () => {
+  /** El criterio vuelca su entorno; la prueba lee qué variables le llegaron. */
+  const CRITERIO_ENTORNO =
+    "- [ ] El comando ve solo el entorno declarado.\n      <!-- test: node tests/entorno.mjs -->";
+
+  function repoQueVuelcaElEntorno(): { base: string; delivered: string } {
+    mkdirSync(root, { recursive: true });
+    git("init", "-q", "-b", "main");
+    // El base no declara env-passthrough: la clave sale del config.yaml de la raíz.
+    escribir(".valmen/config.yaml", "name: Demo\ntest-commands:\n  - node\ntest-timeout: 20\n");
+    citados();
+    git("add", "-A");
+    git("commit", "-q", "-m", "base");
+    const base = git("rev-parse", "HEAD");
+    escribir(
+      "tests/entorno.mjs",
+      `import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(join(root, "entorno.json"))}, JSON.stringify(process.env));\n`,
+    );
+    git("add", "-A");
+    git("commit", "-q", "-m", "entrega");
+    return { base, delivered: git("rev-parse", "HEAD") };
+  }
+
+  it("deja pasar solo las variables que la raíz declara en qa-agent.env-passthrough", () => {
+    const { base, delivered } = repoQueVuelcaElEntorno();
+    escribir(
+      ".valmen/config.yaml",
+      "name: Demo\ntest-commands:\n  - node\nqa-agent:\n  env-passthrough:\n    - SSH_AUTH_SOCK\n    - TORRE_LAN\n    - NO_DEFINIDA\n",
+    );
+    writeFixtureTicket(root, {
+      id: "IMPROVEMENT-POS-QAAGENT-20261005",
+      workflowStatus: "awaiting_user_tests",
+      type: "IMPROVEMENT",
+      module: "POS",
+      criterios: CRITERIO_ENTORNO,
+    });
+    autorizar();
+    const r = correrQaAgent({
+      paths: paths(),
+      ticketId: "IMPROVEMENT-POS-QAAGENT-20261005",
+      base,
+      delivered,
+      ahora: AHORA,
+      entorno: {
+        PATH: process.env["PATH"],
+        HOME: "/home/x",
+        SSH_AUTH_SOCK: "/tmp/agente.sock",
+        TORRE_LAN: "10.0.0.5",
+        AWS_SECRET_ACCESS_KEY: "no-debe-llegar",
+        OTRA: "tampoco",
+      },
+    });
+    expect(r.verdict, r.reasons.join("; ")).toBe("approve");
+    const visto = JSON.parse(readFileSync(join(root, "entorno.json"), "utf8")) as Record<
+      string,
+      string
+    >;
+    expect(visto["SSH_AUTH_SOCK"]).toBe("/tmp/agente.sock");
+    expect(visto["TORRE_LAN"]).toBe("10.0.0.5");
+    expect(visto["HOME"]).toBe("/home/x");
+    expect(visto["CI"]).toBe("1");
+    expect(visto).not.toHaveProperty("AWS_SECRET_ACCESS_KEY");
+    expect(visto).not.toHaveProperty("OTRA");
+    expect(visto).not.toHaveProperty("NO_DEFINIDA");
+  });
+
+  it("sin la clave el entorno es el mínimo, y la lista no reemplaza lo que la compuerta fija", () => {
+    const origen = { PATH: "/bin", HOME: "/h", LANG: "es", CI: "0", SSH_AUTH_SOCK: "/s" };
+    expect(entornoDeQaAgent([], origen)).toEqual({
+      PATH: "/bin",
+      HOME: "/h",
+      LANG: "C.UTF-8",
+      CI: "1",
+    });
+    expect(entornoDeQaAgent(["SSH_AUTH_SOCK"], origen)["SSH_AUTH_SOCK"]).toBe("/s");
+  });
+
+  it("la configuración rechaza nombres inválidos, de secreto o del entorno mínimo", () => {
+    const leer = (nombre: string) =>
+      readQaAgentConfig(parseConfig(`qa-agent:\n  env-passthrough:\n    - ${nombre}\n`));
+    expect(leer("SSH_AUTH_SOCK").envPassthrough).toEqual(["SSH_AUTH_SOCK"]);
+    expect(() => leer("AWS_SECRET_ACCESS_KEY")).toThrow(/secreto/);
+    expect(() => leer("GITHUB_TOKEN")).toThrow(/secreto/);
+    expect(() => leer("PATH")).toThrow(/ya lo fija/);
+    expect(() => leer("MAL-NOMBRE")).toThrow(/inválido/);
   });
 });
 
