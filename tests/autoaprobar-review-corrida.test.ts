@@ -396,12 +396,10 @@ describe("E-002: --reason no salta la regla", () => {
 
 describe("las herramientas y las skills", () => {
   it("herramienta MCP avanzar_ticket_delegado sin motivo aprueba el REVIEW igual que el CLI", async () => {
-    const jev: NonNullable<ToolContext["jev"]> = async (options: {
-      propositions?: readonly { id: string; criteria?: Record<string, string> }[];
-    }) => ({
+    const jev: NonNullable<ToolContext["jev"]> = async (options) => ({
       answers: (options.propositions ?? []).map((p) =>
         p.id === "clasificacion"
-          ? { id: p.id, kind: "choice" as const, choice: Object.keys(p.criteria ?? { completa: "" })[0] as string, confidence: 0.9, rationale: "falso" }
+          ? { id: p.id, kind: "choice" as const, choice: Object.keys((p as { criteria?: object }).criteria ?? { completa: "" })[0] as string, confidence: 0.9, rationale: "falso" }
           : { id: p.id, kind: "noul" as const, value: 0.72, rationale: "x".repeat(400) },
       ),
       model: { provider: "falso", model: "para-pruebas", resolvedVersion: "falso/para-pruebas@0" },

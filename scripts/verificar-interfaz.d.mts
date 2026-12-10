@@ -33,6 +33,20 @@ export interface NodoFalso {
   readonly open?: boolean;
   /** Si la interfaz lo ocultó con la propiedad `hidden`. */
   readonly hidden?: boolean;
+  /** El `href` y el `title` que la interfaz fijó como propiedades. */
+  readonly href: string;
+  readonly title: string;
+  /** Las clases, como el `classList` del navegador. */
+  readonly classList: {
+    add(clase: string): void;
+    remove(clase: string): void;
+    contains(clase: string): boolean;
+    toggle(clase: string, forzar?: boolean): boolean;
+  };
+  /** Abre un `<dialog>`. */
+  showModal(): void;
+  /** Cierra un `<dialog>`. */
+  close(): void;
 }
 
 /** El `location` que el verificador instala en `globalThis`. */
