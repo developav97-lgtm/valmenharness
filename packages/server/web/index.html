@@ -15832,6 +15832,7 @@
        *    parpadea justo cuando se acaba de pulsar un botón.
        */
       let refrescoPendiente = null;
+      let refrescoDiferido = false;
       let ocupado = false;
       let suscripcionDeEventos = null;
       const cursoresDeEjecucion = new Map();
@@ -15938,35 +15939,67 @@
         return !["INPUT", "TEXTAREA", "SELECT"].includes(foco.tagName);
       }
 
-      function programarRefrescoPorEvento(rutas) {
+      // Una pestaña sin la API de visibilidad (un entorno sin navegador) cuenta
+      // como visible: solo «oculta» de verdad deja de consultar.
+      function pestanaOculta() {
+        return "visibilityState" in document && document.visibilityState !== "visible";
+      }
+
+      // Una sola ventana de agrupación de 300 ms: cada aviso la reinicia y la
+      // ronda —contadores y, si toca la vista, repintado— se hace una vez al
+      // cerrarse. Es distinta de `refrescoPendiente`, que `navegar` cancela: una
+      // navegación no debe perder la ronda de contadores que ya estaba en camino.
+      let ventanaDeRefresco = null;
+      let lotesDeRutas = [];
+
+      function ejecutarRondaDeRefresco() {
+        ventanaDeRefresco = null;
+        const lotes = lotesDeRutas;
+        lotesDeRutas = [];
         // Los contadores de la navegación se actualizan siempre: son un número
         // chico y dicen si hay algo esperando, aunque la vista no se repinte.
         void marcarPendientes();
-
-        if (!elCambioTocaLaVista(rutas)) return;
-
+        if (!lotes.some((rutas) => elCambioTocaLaVista(rutas))) return;
         if (!puedeRefrescar()) {
+          avisarQueHayCambios();
+          return;
+        }
+        marcarActualizado();
+        // Conservando la vista: refrescar no es navegar, y nadie tiene por qué
+        // perder dónde estaba leyendo.
+        void navegar({ conservarVista: true });
+      }
+
+      function programarRefrescoPorEvento(rutas) {
+        lotesDeRutas.push(rutas);
+        // Una pestaña oculta no consulta: guarda que hay algo pendiente y lo
+        // hace una sola vez al volver a verse.
+        if (pestanaOculta()) {
+          refrescoDiferido = true;
+          return;
+        }
+
+        if (elCambioTocaLaVista(rutas) && !puedeRefrescar()) {
           // La persona está escribiendo, tiene un diálogo abierto, o el harness
           // está en medio de una mutación: no se le mueve la pantalla, y se le
           // dice que hay algo nuevo para mirar cuando quiera.
           avisarQueHayCambios();
-          return;
         }
 
-        clearTimeout(refrescoPendiente);
+        clearTimeout(ventanaDeRefresco);
         // Un margen corto: una mutación escribe el ticket, el índice y el
         // recibo en milisegundos, y sin él la vista se reharía tres veces.
-        refrescoPendiente = setTimeout(() => {
-          if (!puedeRefrescar()) {
-            avisarQueHayCambios();
-            return;
-          }
-          if (!elCambioTocaLaVista(rutas)) return;
-          marcarActualizado();
-          // Conservando la vista: refrescar no es navegar, y nadie tiene por qué
-          // perder dónde estaba leyendo.
-          void navegar({ conservarVista: true });
-        }, 300);
+        ventanaDeRefresco = setTimeout(ejecutarRondaDeRefresco, 300);
+      }
+
+      function engancharRefrescoAlVolverASerVisible() {
+        if (typeof document.addEventListener !== "function") return;
+        document.addEventListener("visibilitychange", () => {
+          if (pestanaOculta() || !refrescoDiferido) return;
+          refrescoDiferido = false;
+          clearTimeout(ventanaDeRefresco);
+          ventanaDeRefresco = setTimeout(ejecutarRondaDeRefresco, 300);
+        });
       }
 
       function conectarEventos() {
@@ -16362,6 +16395,7 @@
       montarPliegue();
       montarPedirCambio();
       montarHojaMas();
+      engancharRefrescoAlVolverASerVisible();
       conectarEventos();
       void marcarPendientes();
       void navegar();
