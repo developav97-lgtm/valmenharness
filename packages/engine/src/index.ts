@@ -15,6 +15,7 @@ export * from "./result.js";
 export * from "./etapas.js";
 export * from "./fases.js";
 export * from "./discovery.js";
+export * from "./lectura-texto.js";
 export * from "./plan-approval-batch.js";
 export * from "./qa-authorization.js";
 export * from "./qa-eligibility.js";

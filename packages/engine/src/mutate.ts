@@ -101,7 +101,7 @@ export interface RegistryDocumentOrError {
  * que es peor que no tenerlo.
  */
 export function documentsForReport(paths: RegistryPaths): RegistryDocumentOrError[] {
-  const tickets = findAllTickets(paths);
+  const tickets = findAllTickets(paths, { copia: true });
   // El conjunto de identificadores se arma una vez: validar cada `related_ticket`
   // volviendo a listar el registro leía todos los tickets por cada referencia.
   const existentes = new Set(tickets.map((ticket) => ticket.id));
