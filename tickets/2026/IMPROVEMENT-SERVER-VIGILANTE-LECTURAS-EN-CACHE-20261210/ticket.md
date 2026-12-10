@@ -4,7 +4,7 @@ id: IMPROVEMENT-SERVER-VIGILANTE-LECTURAS-EN-CACHE-20261210
 title: El vigilante ignora lock y temporales, agrupa avisos y sirve lecturas en caché
 type: IMPROVEMENT
 module: SERVER
-workflow_status: intake
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -41,53 +41,58 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el vigilante de Mission Control (`vigilar`, `packages/server/src/server.ts:2455`) y las lecturas del registro del motor (`listTickets`, `documentsForReport`). Dos reglas: R-MC-001 (filtrar lock y temporales; a lo sumo un aviso por segundo en una ráfaga) y R-MC-002 (servir las lecturas de una copia mientras nada cambie en disco).
+- Usuario o rol afectado: quien mira Mission Control mientras un agente escribe en el registro.
+- Comportamiento actual: toda escritura atómica genera eventos de `fs.watch` sobre `.<archivo>.<pid>.tmp` (`packages/core/src/fs.ts:113-131`) y sobre `.valmen.lock` (`fs.ts:185`); el vigilante los cuenta como cambios. Los avisos se agrupan con un debounce de 250 ms que se reinicia en cada evento (`server.ts:2476-2486`): una ráfaga continua no avisa hasta que cesa, y una ráfaga larga con pausas de más de 250 ms avisa muchas veces. Cada petición de lectura relee de disco todos los `ticket.md` (`tickets.ts:206`, `mutate.ts:100` vía `findAllTickets`, `discovery.ts:427`) y solo evita el parseo comparando el texto entero (`lectura-memo.ts`).
+- Comportamiento esperado: ningún aviso por lock ni temporales; como máximo un aviso por segundo durante una ráfaga (sin perder el último cambio); una lectura del registro sin cambios en disco no vuelve a leer ni parsear los archivos.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): (1) `registrarCambio` (`packages/server/src/server.ts:2472`) no filtra por nombre: `.valmen.lock` y `.<nombre>.<pid>.tmp` entran a `tocadas` y disparan `broadcast` (`server.ts:2417`). (2) El temporizador se reinicia con cada evento (`server.ts:2473-2474`): es un debounce, no un tope de frecuencia; el intervalo fijo es 250 ms (`server.ts:2481`), no 1 s. (3) `MemoDeLectura.obtener` (`packages/engine/src/lectura-memo.ts:38`) exige el texto, así que `listTickets` (`tickets.ts:206`) y `findAllTickets` (`discovery.ts:448`) leen todo el registro en cada petición aunque nada cambió; con ~500 tickets esa lectura bloquea el bucle de eventos mientras el agente escribe.
+- Hipótesis pendientes: H1. una copia validada por `mtimeMs`+`size`+`ino` puede servir texto viejo si dos escrituras ocurren en el mismo tick de mtime con igual tamaño; se mitiga con la regla «racy» (no confiar en la firma si el mtime es de hace menos de ~2 s) y se verifica con prueba. H2. el costo medido de la lectura del registro completo no está medido en este ticket; no condiciona el diseño.
+- Consumidores afectados: `/api/inicio`, `/api/features`, portafolio y timeline (usan `listTickets`/`documentsForReport`); el flujo SSE de `broadcast` y las pantallas que se repintan con él. Las mutaciones usan `allDocuments`/`readAndValidate` y no se tocan (invariante 3: un solo escritor).
+- Archivos y flujo investigados: `packages/server/src/server.ts:2417-2500` (broadcast, vigilar, createMissionControl); `packages/core/src/fs.ts:104-135,185` (nombres de temporal y lock); `packages/engine/src/tickets.ts:82-111,121-155,204-214`; `packages/engine/src/discovery.ts:427-450`; `packages/engine/src/lectura-memo.ts`; `packages/engine/src/mutate.ts:99-136`. Memoria: sin precedente exacto; IMPROVEMENT-ENGINE-VIGILANTE-JORNADA-20261005 es el vigilante de Telegram (otro), y `commit 150bf796` introdujo el memo por texto.
+- Riesgos y compatibilidad: el filtro nunca debe ocultar `ticket.md` (el rename emite el nombre destino, no el temporal), por eso solo se ignoran nombres que sean exactamente el lock o el patrón `.*.<pid>.tmp`. El tope de 1 s debe ser leading+trailing para no perder el último cambio. Con la firma por stat, un archivo borrado o nuevo se detecta porque el listado de directorios se sigue leyendo; solo el contenido se sirve de la copia. Sin cambios de formato ni de API.
+- Impactos de sync, migración, Docker o despliegue: ninguno (sync_impact, migration_impact y docker_impact en false; sin migraciones, sin despliegue)
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: política por defecto (autorización vigente de la corrida); sin impactos críticos ni SECURITY.
+- Alcance: el filtro y el tope de frecuencia del vigilante, y una copia de lectura del texto de los tickets validada por la firma del archivo en disco. Exclusiones: mutaciones del motor (siguen leyendo de disco), el lock y `atomicWrite` (no cambian), la interfaz web, el vigilante de Telegram.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero (en rojo): `tests/vigilante-avisos.test.ts` con el filtro y el agrupador (C1, C2, C3, C4, C5) y `tests/lectura-registro-en-cache.test.ts` con la copia (C6, C7, C8); más un caso de regresión de `listTickets` sin copia (C9).
+  2. Crear `packages/server/src/vigilante-avisos.ts` con `esRuidoDelRegistro(nombre)` (true solo para `.valmen.lock` y `.<nombre>.<pid>.tmp`) y `crearAgrupadorDeAvisos(emitir, { intervaloMs: 1000 })`, que avisa de inmediato el primer cambio, junta los siguientes y emite a lo sumo uno por intervalo con todas las rutas, sin perder el último (C1–C5).
+  3. En `vigilar` (`packages/server/src/server.ts:2455`), reemplazar `registrarCambio` y su temporizador de 250 ms por el filtro y el agrupador; `broadcast` y el cierre (`clearTimeout`, `tocadas.clear`) pasan por el agrupador (C1–C5, C10).
+  4. Crear `packages/engine/src/lectura-texto.ts` con `leerTextoEnCopia(ruta)`: guarda texto por ruta con firma `mtimeMs+size+ino+ctimeMs`; solo reutiliza si el mtime tiene más de 2 s de antigüedad (regla «racy») y la firma coincide; si no, relee (C6, C7, C8).
+  5. Usar `leerTextoEnCopia` en `listTickets` (`packages/engine/src/tickets.ts:206`) y en `findAllTickets` (`packages/engine/src/discovery.ts:448`) mediante un parámetro opcional `{ copia: true }` que solo pasan `documentsForReport`/`listTickets`; las mutaciones conservan `readFileSync` (C9).
+  6. Correr solo los archivos de prueba del ticket y `npx tsc` del monorepo (C10).
+- Impactos declarados: sincronización: ninguno, no cambia datos ni formato de lo sincronizado; migración: ninguna; contenedores: ninguno, sin imagen ni publicación.
+- Tamaño previsto: unas 330 líneas (110 de producción, 220 de pruebas), 10 criterios.
+- Si excede el tope: no excede el tope
+- Rollback (obligatorio): revertir el commit del ticket; no hay datos ni esquema que deshacer, y la copia vive solo en memoria del proceso.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-MC-001: El vigilante NO DEBE avisar por el lock ni por archivos temporales, y DEBE avisar a lo sumo una vez por segundo durante una ráfaga
-- [ ] R-MC-002: Las lecturas del registro DEBEN servirse de una copia mientras nada cambie en disco
+- [ ] C1. Un evento sobre `.valmen.lock` no produce ningún aviso
+      <!-- test: npx vitest run tests/vigilante-avisos.test.ts -->
+- [ ] C2. Un evento sobre un temporal `.<archivo>.<pid>.tmp` no produce ningún aviso
+      <!-- test: npx vitest run tests/vigilante-avisos.test.ts -->
+- [ ] C3. Un evento sobre `ticket.md` sí produce un aviso con su ruta
+      <!-- test: npx vitest run tests/vigilante-avisos.test.ts -->
+- [ ] C4. Una ráfaga de eventos durante 3 s emite a lo sumo un aviso por segundo
+      <!-- test: npx vitest run tests/vigilante-avisos.test.ts -->
+- [ ] C5. El último cambio de una ráfaga se avisa al cerrarse el intervalo, con todas las rutas juntas
+      <!-- test: npx vitest run tests/vigilante-avisos.test.ts -->
+- [ ] C6. Una lectura repetida de un ticket sin cambios en disco no vuelve a leer el archivo
+      <!-- test: npx vitest run tests/lectura-registro-en-cache.test.ts -->
+- [ ] C7. Un ticket modificado en disco devuelve el texto nuevo en la lectura siguiente
+      <!-- test: npx vitest run tests/lectura-registro-en-cache.test.ts -->
+- [ ] C8. Un ticket reescrito con el mismo tamaño y dentro de los 2 s del anterior devuelve el texto nuevo
+      <!-- test: npx vitest run tests/lectura-registro-en-cache.test.ts -->
+- [ ] C9. `listTickets` devuelve las mismas filas con la copia que sin ella
+      <!-- test: npx vitest run tests/lectura-registro-en-cache.test.ts tests/tickets-parseo-memo.test.ts -->
+- [ ] C10. El monorepo compila sin errores de tipos
+      <!-- test: npx tsc --noEmit -p tsconfig.json -->
 
 ## Puntos
 
@@ -149,6 +154,24 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:22:48.758Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:58.117Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
