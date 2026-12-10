@@ -4,7 +4,7 @@ id: IMPROVEMENT-WEB-REFRESCOS-AGRUPADOS-20261210
 title: La interfaz agrupa los refrescos y no refresca una pestaña oculta
 type: IMPROVEMENT
 module: WEB
-workflow_status: planned
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -56,7 +56,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente de la política por defecto (la aprobación del plan es del orquestador).
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261210-004 del 2026-12-10 («Sí, reabre y sigue (Recomendado)»); compuerta `plan` decidida y registrada en su recibo.
 - Pasos ordenados:
   1. Prueba primero: crear `tests/refrescos-agrupados.test.ts` con el arnés de `ejecutarInterfaz` (`scripts/verificar-interfaz.mjs:648`), el patrón de `tests/interfaz-ejecutable.test.ts:215-330` (EventSource capturado, temporizadores falsos) y un `document.visibilityState` y un oyente `visibilitychange` inyectados en el script. Una prueba en rojo por regla: diez avisos en un segundo producen una sola ronda de consultas (C1) y un solo repintado (C2); con la pestaña oculta los avisos no consultan nada (C3); al volver a ser visible se hace una sola ronda (C4); sin avisos pendientes, volver a ser visible no consulta (C5). Una de regresión: con la pestaña visible el repintado conserva el margen de 300 ms (C6). Verlas en rojo antes de implementar.
   2. En `packages/server/web/index.html`, reescribir `programarRefrescoPorEvento` (`:15941`): quitar el `void marcarPendientes()` directo y poner una sola ventana de agrupación de 300 ms cuyo disparo ejecuta una ronda (`marcarPendientes` más `navegar({conservarVista:true})` cuando `elCambioTocaLaVista` lo pide). Cada aviso reinicia la ventana y acumula si el cambio toca la vista (C1, C2, C6).
@@ -73,17 +73,17 @@ Ninguno.
      verificación. -->
 ## Criterios de aceptación
 
-- [ ] C1: diez avisos de cambio en un segundo con la pestaña visible producen una sola ronda de consultas de contadores
+- [x] C1: diez avisos de cambio en un segundo con la pestaña visible producen una sola ronda de consultas de contadores
 <!-- test: npx vitest run tests/refrescos-agrupados.test.ts -->
-- [ ] C2: diez avisos de cambio en un segundo con la pestaña visible producen un solo repintado de la vista
+- [x] C2: diez avisos de cambio en un segundo con la pestaña visible producen un solo repintado de la vista
 <!-- test: npx vitest run tests/refrescos-agrupados.test.ts -->
-- [ ] C3: con la pestaña oculta un aviso de cambio no dispara ninguna consulta
+- [x] C3: con la pestaña oculta un aviso de cambio no dispara ninguna consulta
 <!-- test: npx vitest run tests/refrescos-agrupados.test.ts -->
-- [ ] C4: al volver a ser visible una pestaña con avisos acumulados se hace una sola ronda de consultas
+- [x] C4: al volver a ser visible una pestaña con avisos acumulados se hace una sola ronda de consultas
 <!-- test: npx vitest run tests/refrescos-agrupados.test.ts -->
-- [ ] C5: al volver a ser visible una pestaña sin avisos acumulados no se hace ninguna consulta
+- [x] C5: al volver a ser visible una pestaña sin avisos acumulados no se hace ninguna consulta
 <!-- test: npx vitest run tests/refrescos-agrupados.test.ts -->
-- [ ] C6: con la pestaña visible el repintado por aviso sigue esperando el margen de 300 ms (regresión)
+- [x] C6: con la pestaña visible el repintado por aviso sigue esperando el margen de 300 ms (regresión)
 <!-- test: npx vitest run tests/interfaz-ejecutable.test.ts -->
 
 ## Puntos
@@ -94,11 +94,20 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/server/web/index.html`: `programarRefrescoPorEvento` ya no llama `marcarPendientes()` por aviso. Acumula las rutas y reinicia una sola ventana de 300 ms (`ventanaDeRefresco`, aparte de `refrescoPendiente`, que `navegar` cancela) cuyo disparo (`ejecutarRondaDeRefresco`) hace una ronda: `marcarPendientes` y, si algún lote toca la vista, `navegar({conservarVista:true})` respetando `puedeRefrescar`.
+- Pestaña oculta: no se programa nada y se marca `refrescoDiferido`; un oyente `visibilitychange` (`engancharRefrescoAlVolverASerVisible`, llamado antes de `conectarEventos`) dispara la misma ventana una vez al volver a verse, y no hace nada sin pendiente.
+- Decisión: sin `document.visibilityState` (arnés sin navegador) la pestaña cuenta como visible, para no romper las pruebas existentes.
+- Prueba nueva `tests/refrescos-agrupados.test.ts` (6 casos). Vistas en rojo antes de implementar: C1, C3 y C4; C2, C5 y C6 ya pasaban (el repintado ya tenía antibote y no había consulta al volver a ser visible), así que quedan como protección.
+- `npm run build` regeneró `packages/cli/dist/web` (ignorado por git), que `interfaz-ejecutable` exige idéntico a la fuente.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Requisito: `npm run build` hecho (la prueba de interfaz compara `packages/cli/dist/web` con la fuente).
+
+- `npx vitest run tests/refrescos-agrupados.test.ts` → 6 pruebas en verde (C1-C5, más C6 de margen).
+- `npx vitest run tests/interfaz-ejecutable.test.ts` → verde (C6, regresión del margen de 300 ms).
+- También en verde: `tests/reconexion-mc.test.ts tests/fase-en-vivo-feature-ticket.test.ts tests/vista-corrida.test.ts` y `npx tsc`.
+- Validación manual: abrir Mission Control, ocultar la pestaña, cambiar un ticket y volver: una sola ronda de consultas y la vista al día.
 
 ## QA
 
@@ -164,6 +173,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:38:07.715Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"delegacion\",\"quote\":\"Sí, reabre y sigue (Recomendado)\",\"planHash\":\"sha256:07a4da25423ae4757c5caf639cf09b83497e60ebb97dd45ac5b08644f120cdd0\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:38:07.913Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente delegacion), plan sha256:07a4da25423ae4757c5caf639cf09b83497e60ebb97dd45ac5b08644f120cdd0."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:38:07.913Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:38:08.061Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:40:06.732Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
