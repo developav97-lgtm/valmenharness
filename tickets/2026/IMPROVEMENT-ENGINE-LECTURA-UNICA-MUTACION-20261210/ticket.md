@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210
 title: Una mutación lee el registro una vez para validar y reescribir el índice
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -156,6 +156,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:16:09.190Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
