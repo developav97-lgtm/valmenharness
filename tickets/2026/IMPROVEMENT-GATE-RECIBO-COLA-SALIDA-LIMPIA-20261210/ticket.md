@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-RECIBO-COLA-SALIDA-LIMPIA-20261210
 title: El recibo guarda la cola de salida sin secuencias de terminal ni progreso
 type: IMPROVEMENT
 module: GATE
-workflow_status: intake
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -40,43 +40,35 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: la cola de salida (`stdout` y `stderr`) que el gate por comando guarda en el recibo de cada check, y la que `test-setup` devuelve como `tail`. No cambia qué comandos corren, ni cómo se decide el gate, ni los hashes y bytes de la salida completa.
+- Usuario o rol afectado: quien lee un recibo (`.valmen/receipts/`) o la pantalla de gates para entender por qué falló un comando, y el modelo de la cascada que lee esa evidencia.
+- Comportamiento actual: la cola son los últimos 2000 caracteres de la salida cruda. Si el runner imprime colores (`\x1b[32m…\x1b[0m`), cursor o borrado de línea (`\x1b[2K`, `\x1b[1A`) o una barra de progreso que se reescribe con `\r`, el recibo guarda esas secuencias y todos los cuadros intermedios del progreso, que gastan el tope y ensucian la evidencia.
+- Comportamiento esperado (R-REC-001): la cola se guarda sin secuencias de terminal y con cada línea sobrescrita reducida a su último estado, conservando el resumen del runner al final. `stdoutSha256` y `stdoutBytes` siguen describiendo la salida completa original.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+Memoria consultada (`buscar_memoria` «recibo gate cola de salida secuencias de terminal ANSI progreso qa-mechanical»): sin caso resuelto; solo precedentes que introdujeron la cola (BUGFIX-GATECOMMAND-FALLOS-ENTORNO-20261005, `tickets/2026/BUGFIX-GATECOMMAND-FALLOS-ENTORNO-20261005/ticket.md:59`) y leyeron stderr con exit 0 (BUGFIX-GATE-COMMAND-STDERR-EXITO-20261008). Ninguno limpia la salida. Es una mejora, no un defecto con síntoma previo.
+
+- Causa comprobada (con `ruta:línea`): `tailOf` (`packages/gate-command/src/command.ts:164-166`) solo recorta con `texto.slice(texto.length - max)`; no filtra nada. `ejecutarCheck` le pasa la salida cruda de `spawnSync` (`command.ts:405-406`), y el recibo la guarda tal cual. Ningún otro código del repo quita secuencias de terminal (búsqueda de `\x1b`, `\u001b` y `stripAnsi` en `packages/*/src`: sin resultados). Además recortar antes de limpiar cuenta como cola caracteres de control y cuadros de progreso que luego desaparecerían, así que el orden correcto es limpiar y después recortar.
+- Hipótesis pendientes: (1) si hay runners que usan `\r\n` como fin de línea normal: `\r` seguido de `\n` no es progreso y se debe normalizar a `\n`, no borrar la línea; se cubre con una prueba. (2) Si conviene también quitar el retroceso `\b`: se decide como conservador, se incluye solo si la prueba lo pide; no es parte de R-REC-001.
+- Consumidores afectados: `ejecutarCheck` (`command.ts:405-406`) y el mensaje de `CommandError` (`command.ts:657`), por los que pasan todos los recibos de gates por comando (`qa-mechanical`, criterios); `packages/engine/src/test-setup.ts:86` (`tail` de la preparación del ambiente). Lectores del recibo no cambian de forma: los campos `stdout`/`stderr` siguen siendo texto. Pruebas existentes que tocan la cola: `tests/comando-fallo-entorno.test.ts:249-254` (longitud <= `MAX_CAPTURED_OUTPUT`, termina en el resumen, sha y bytes de la salida completa), que deben seguir verdes sin editarse.
+- Archivos y flujo investigados: `packages/gate-command/src/command.ts` completo (flujo `evaluateWithCommands` -> `correrConReintento`/`correrGrupo` -> `runCommandCheck` -> `ejecutarCheck` -> `tailOf`); la clasificación de entorno (`classifyEnvironmentFailure`, `command.ts:~205`) lee la salida completa y cruda, antes del recorte, y debe seguir así. `packages/engine/src/test-setup.ts:19,86`. No hay migración de recibos viejos: conservan su cola cruda.
+- Riesgos y compatibilidad: bajo. Función pura, sin red ni disco. Riesgo principal: sobrelimpiar y perder el resumen del runner (se prueba que el resumen de vitest con colores queda legible al final) o romper `\r\n`. Los recibos ya escritos no se reescriben (append-only). El hash y los bytes no cambian de significado: siguen siendo de la salida original, por lo que "la cola contra el hash" ya no coincide byte a byte con un sufijo de la salida completa; el comentario de `stdoutSha256` (`command.ts:~96`) debe aclararlo en el plan.
+- Impactos de sync, migración, Docker o despliegue: ninguno (sync_impact, migration_impact y docker_impact en false; cambio de código puro en `@valmen/gate-command`, sin despliegue).
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate `plan` con evaluador cascade; aprobación por la política por defecto si da APPROVE. Sin SECURITY, migración ni despliegue.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero en rojo, en `tests/recibo-cola-limpia.test.ts` (nuevo): ejecutar `runCommandCheck` (`packages/gate-command/src/command.ts`) con un `node -e` que imprime colores y cursor ANSI (C1), y otro que imprime una barra de progreso con `\r` seguida del resumen de vitest (C2); y un caso de `\r\n` que no borra líneas (C3). Verificar en rojo con `npx vitest run tests/recibo-cola-limpia.test.ts` (C1, C2, C3).
+  2. Añadir en `packages/gate-command/src/command.ts` la función pura exportada `limpiarSalida(texto)`: quita secuencias CSI (`\x1b[...letra`), OSC (`\x1b]...BEL|ST`) y escapes de dos caracteres; normaliza `\r\n` a `\n`; en cada línea conserva solo el texto tras el último `\r` (C1, C2, C3).
+  3. Cambiar `tailOf` para que limpie primero y recorte después (`limpiarSalida(texto)` y luego el `slice` de los últimos `max` caracteres), de modo que `ejecutarCheck` (`command.ts:405-406`), `CommandError` (`command.ts:657`) y `test-setup.ts:86` queden cubiertos sin tocarlos. `classifyEnvironmentFailure`, `stdoutSha256` y `stdoutBytes` siguen usando la salida cruda (C1, C2, C4).
+  4. Ajustar el comentario de `stdoutSha256`/`stdoutBytes` y de `stdout`/`stderr` en `CommandCheckResult` para decir que la cola va limpia y el hash es de la salida completa original.
+  5. Regresión: correr `tests/comando-fallo-entorno.test.ts` y `tests/gate-command.test.ts` sin editarlos; deben seguir verdes (C4). Después `valmen secrets` y la entrega.
+- Impactos declarados: sincronización: ninguno, los recibos ya escritos conservan su cola cruda y no se reescriben (append-only); migración: ninguna; contenedores: ninguno, sin imagen ni publicación.
+- Tamaño previsto: unas 120 líneas (30 de producción, 90 de pruebas), 4 criterios.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit de la rama; `tailOf` vuelve a recortar la salida cruda. No hay datos migrados ni recibos reescritos que deshacer.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -85,7 +77,14 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-REC-001: La cola de salida de un recibo DEBE guardarse sin secuencias de terminal ni líneas de progreso sobrescritas
+- [ ] C1 (R-REC-001): la cola de salida del recibo no contiene secuencias de escape de terminal
+  <!-- test: npx vitest run tests/recibo-cola-limpia.test.ts -->
+- [ ] C2 (R-REC-001): una línea de progreso sobrescrita con retorno de carro queda reducida a su último estado y el resumen del runner sigue al final
+  <!-- test: npx vitest run tests/recibo-cola-limpia.test.ts -->
+- [ ] C3 (R-REC-001): un fin de línea `\r\n` se guarda como salto de línea sin borrar texto
+  <!-- test: npx vitest run tests/recibo-cola-limpia.test.ts -->
+- [ ] C4: la cola sigue acotada a `MAX_CAPTURED_OUTPUT` y el hash y los bytes siguen siendo los de la salida completa
+  <!-- test: npx vitest run tests/comando-fallo-entorno.test.ts -->
 
 ## Puntos
 
@@ -147,6 +146,24 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:16:34.090Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:17:20.022Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
