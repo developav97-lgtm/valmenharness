@@ -2,7 +2,7 @@
 schema_version: 2
 id: rendimiento-del-cierre
 title: Rendimiento del cierre: una lectura por mutación, cierre en lote y Mission Control que no se cuelga
-state: decomposed
+state: complete
 created: 2026-12-10
 updated: 2026-12-10
 ---

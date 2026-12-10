@@ -4,7 +4,7 @@ id: IMPROVEMENT-SERVER-GATE-FUERA-DEL-HILO-20261210
 title: Los gates lanzados desde la interfaz corren sin bloquear las consultas
 type: IMPROVEMENT
 module: SERVER
-workflow_status: qa_approved
+workflow_status: closed
 qa_status: approved
 release_status: unreleased
 user_visible: false
@@ -371,6 +371,24 @@ Sin publicar todavía.
     "action": "close-attempted",
     "actor": "cli",
     "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:54:37.620Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"quote\":\"Ratifico los cinco (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:54:44.101Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
