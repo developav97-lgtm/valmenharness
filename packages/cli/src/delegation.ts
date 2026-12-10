@@ -651,6 +651,100 @@ export async function closeDelegated(
   );
 }
 
+/** Los datos que `delegation close` necesita, tomados de las secciones del ticket. */
+export function resumenesDelTicket(
+  texto: string,
+): { opciones: Omit<CloseOptions, "poConfirmation">; motivo: null } | { motivo: string } {
+  const secciones = parseTicket(texto).sections;
+  const vacia = (s: string | undefined): boolean =>
+    s === undefined || s.trim() === "" || /^pendiente\b/i.test(s.trim());
+  const implementacion = secciones["Implementación"];
+  const pruebas = secciones["Pruebas"];
+  if (vacia(implementacion)) return { motivo: "sin resumen: `## Implementación` sin escribir" };
+  if (vacia(pruebas)) return { motivo: "sin resumen: `## Pruebas` sin escribir" };
+  const linea = (implementacion as string)
+    .trim()
+    .split(/\n\s*\n/)[0]!
+    .replace(/\s+/g, " ")
+    .trim();
+  const files = [
+    ...new Set(
+      [...(implementacion as string).matchAll(/`([^`\s]+\.[A-Za-z0-9]+)`/g)].map((m) => m[1] as string),
+    ),
+  ];
+  if (files.length === 0)
+    return { motivo: "sin resumen: `## Implementación` no nombra archivos con extensión" };
+  const primeraDePruebas = (pruebas as string)
+    .split("\n")
+    .map((l) => l.trim())
+    .find((l) => l !== "") as string;
+  const impacto = /release-impact:\s*(.+)/i.exec(secciones["Release"] ?? "")?.[1]?.trim();
+  return {
+    motivo: null,
+    opciones: {
+      files,
+      environment: "local",
+      tests: primeraDePruebas,
+      testsPassed: false,
+      technicalSummary: linea,
+      functionalSummary: linea,
+      releaseImpact: impacto ?? "unreleased: sin cambio de despliegue",
+      visual: false,
+      usageSource: undefined,
+      confidence: undefined,
+      model: undefined,
+      notes: undefined,
+    },
+  };
+}
+
+/**
+ * Cierra en lote los tickets de la feature que esperan al PO, la dependencia antes que su
+ * dependiente, con la frase literal del PO. Lo que no se puede cerrar se omite con su motivo y el
+ * lote sigue; un gate humano duro se omite sin anotar un `stop` en la delegación.
+ */
+export async function closeFeatureBatch(
+  paths: RegistryPaths,
+  delegation: Delegation,
+  poConfirmation: string,
+  deps: DelegationDeps,
+): Promise<CommandResult> {
+  const cerrados: string[] = [];
+  const omitidos: { id: string; motivo: string }[] = [];
+  for (const { id } of delegatedTickets(paths, delegation)) {
+    const antes = leer(paths, id);
+    const estado = parseTicket(antes).fields.workflow_status;
+    if (estado !== "awaiting_user_tests" && estado !== "qa_approved") continue;
+    const dura = hardGateStop(antes);
+    if (dura !== null) {
+      omitidos.push({ id, motivo: dura });
+      continue;
+    }
+    const datos = resumenesDelTicket(antes);
+    if (datos.motivo !== null) {
+      omitidos.push({ id, motivo: datos.motivo });
+      continue;
+    }
+    const r = await closeDelegated(
+      paths,
+      delegation,
+      id,
+      { ...datos.opciones, poConfirmation },
+      deps,
+    );
+    if (parseTicket(leer(paths, id)).fields.workflow_status === "closed") {
+      cerrados.push(id);
+      continue;
+    }
+    const salida = (r.exitCode === 0 ? r.stdout : r.stderr).trim().split("\n")[0] ?? "";
+    omitidos.push({ id, motivo: salida === "" ? "no quedó cerrado" : salida });
+  }
+  const texto =
+    `Cerrados (${cerrados.length}): ${cerrados.join(", ") || "ninguno"}\n` +
+    `Omitidos (${omitidos.length}): ${omitidos.map((o) => `${o.id} — ${o.motivo}`).join("; ") || "ninguno"}\n`;
+  return omitidos.length === 0 ? ok(texto) : { stdout: texto, stderr: "", exitCode: EXIT_INVARIANT };
+}
+
 /**
  * El ticket quedó en `qa_approved` y solo lo frena una ratificación pendiente: lo aprobó el agente
  * (la política o esta delegación) y `closed` espera a una persona. No es una parada de la corrida:
@@ -956,6 +1050,25 @@ export async function runDelegation(
     if (sub === "finish") return finishDelegated(paths, delegation, deps.home);
 
     const id = texto(flags, "id");
+    const feature = texto(flags, "feature");
+    if (sub === "close" && feature !== undefined) {
+      if (id !== undefined)
+        return error("delegation close no admite --feature junto con --id.", EXIT_SCHEMA);
+      const po = texto(flags, "po-confirmation");
+      if (po === undefined) {
+        return error(
+          "delegation close --feature requiere --po-confirmation con las palabras literales del PO.",
+          EXIT_SCHEMA,
+        );
+      }
+      if (delegation.scope.feature !== feature) {
+        return error(
+          `La delegación ${delegation.id} no es de la feature ${feature}.`,
+          EXIT_SCHEMA,
+        );
+      }
+      return await closeFeatureBatch(paths, delegation, po, deps);
+    }
     if ((sub === "advance" || sub === "close") && id === undefined) {
       return error(`delegation ${sub} requiere --id <TICKET-ID>.`, EXIT_SCHEMA);
     }
