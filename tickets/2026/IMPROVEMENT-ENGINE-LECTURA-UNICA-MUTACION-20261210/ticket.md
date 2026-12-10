@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210
 title: Una mutación lee el registro una vez para validar y reescribir el índice
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -74,17 +74,17 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: una mutación sobre un ticket con `related_ticket` lee cada `ticket.md` del registro a lo sumo una vez, más la lectura del propio ticket (R-MUT-001)
+- [x] C1: una mutación sobre un ticket con `related_ticket` lee cada `ticket.md` del registro a lo sumo una vez, más la lectura del propio ticket (R-MUT-001)
 <!-- test: npx vitest run tests/mutacion-lectura-unica.test.ts -t "lee cada ticket una vez" -->
-- [ ] C2: tras la mutación el evento queda escrito y el índice es idéntico al que produce `refreshIndex` (R-MUT-001)
+- [x] C2: tras la mutación el evento queda escrito y el índice es idéntico al que produce `refreshIndex` (R-MUT-001)
 <!-- test: npx vitest run tests/mutacion-lectura-unica.test.ts -t "mismo índice" -->
-- [ ] C3: un `related_ticket` inexistente se rechaza y el archivo no cambia (R-MUT-002)
+- [x] C3: un `related_ticket` inexistente se rechaza y el archivo no cambia (R-MUT-002)
 <!-- test: npx vitest run tests/mutacion-lectura-unica.test.ts -t "related_ticket inexistente" -->
-- [ ] C4: un ticket hermano inválido impide la mutación y el archivo no cambia (R-MUT-002)
+- [x] C4: un ticket hermano inválido impide la mutación y el archivo no cambia (R-MUT-002)
 <!-- test: npx vitest run tests/mutacion-lectura-unica.test.ts -t "hermano no valida" -->
-- [ ] C5: los informes siguen leyendo cada ticket una sola vez
+- [x] C5: los informes siguen leyendo cada ticket una sola vez
 <!-- test: npx vitest run tests/registro-lectura-unica.test.ts -->
-- [ ] C6: las transiciones y la creación de tickets conservan su comportamiento
+- [x] C6: las transiciones y la creación de tickets conservan su comportamiento
 <!-- test: npx vitest run tests/transitions.test.ts tests/referencia-registro.test.ts tests/cierre-honesto.test.ts -->
 
 ## Puntos
@@ -95,11 +95,15 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+En `packages/engine/src/mutate.ts`: `findTicketSilently` comprueba `<año>/<id>/ticket.md` con `statSync` sin leer textos; `finalizeMutation` guarda la lista de `allDocuments`, valida el texto nuevo contra su conjunto de identificadores y escribe el índice con `renderIndex` sobre esa lista con el texto nuevo del ticket mutado (sin `refreshIndex`); `refreshIndex` pasa el conjunto de identificadores a `readAndValidate`. Prueba nueva: `tests/mutacion-lectura-unica.test.ts`. Sin cambio de formato en disco.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Sin requisitos de ambiente especiales.
+
+- `npx vitest run tests/mutacion-lectura-unica.test.ts tests/registro-lectura-unica.test.ts tests/transitions.test.ts tests/referencia-registro.test.ts tests/cierre-honesto.test.ts`: esperado 5 archivos, 39 pruebas en verde (obtenido).
+- `npx tsc --noEmit -p tsconfig.json`: sin errores en `mutate.ts` ni en la prueba nueva (hay errores previos en pruebas ajenas de la interfaz).
+- Validación manual: ninguna; la medición de `valmen add-ai-usage` en el clon de SaiOpenCloud queda al responsable.
 
 ## QA
 
@@ -210,6 +214,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:22:06.013Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

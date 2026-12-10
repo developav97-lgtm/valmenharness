@@ -24,6 +24,9 @@
  * propósito: deshacer una escritura ya confirmada es más peligroso que un índice
  * desactualizado, que se regenera con un comando.
  */
+import { readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+
 import {
   type JsonObject,
   type ParsedTicket,
@@ -44,6 +47,7 @@ import {
   findAllTickets,
   findTicket,
   indexPath,
+  ticketsPath,
   zonaDelProyecto,
 } from "./discovery.js";
 import { renderIndex } from "./index-file.js";
@@ -171,8 +175,18 @@ export function readAndValidate(
  * comprobación no puede lanzar: devuelve un booleano.
  */
 function findTicketSilently(paths: RegistryPaths, id: string): boolean {
+  // Solo se comprueba que exista `<año>/<id>/ticket.md`: listar el registro leía
+  // todos los tickets por cada referencia.
   try {
-    return findAllTickets(paths).some((ticket) => ticket.id === id);
+    const base = ticketsPath(paths);
+    for (const year of readdirSync(base)) {
+      try {
+        if (statSync(join(base, year, id, "ticket.md")).isFile()) return true;
+      } catch {
+        // No está en este año.
+      }
+    }
+    return false;
   } catch {
     return false;
   }
@@ -238,7 +252,8 @@ export function finalizeMutation(request: MutationRequest): MutationResult {
   const date = fechaDelDia(momento, zona);
 
   // 1. El registro entero tiene que estar sano antes de escribir nada.
-  allDocuments(paths);
+  const documentos = allDocuments(paths);
+  const existentes = new Set(documentos.map((d) => d.ticket.id));
 
   // 2. El evento se anexa al final. `newEvent` numera por longitud, así que el
   //    identificador es el siguiente de la serie sin tener que buscarlo.
@@ -255,7 +270,7 @@ export function finalizeMutation(request: MutationRequest): MutationResult {
   const nuevoDocumento = parseTicket(nuevo);
   validateDocument(nuevoDocumento, {
     expectedId: located.id,
-    ticketExists: (id) => findTicketSilently(paths, id),
+    ticketExists: (id) => existentes.has(id),
   });
 
   // 5. Escritura atómica: el archivo cambia entero o no cambia.
@@ -263,7 +278,19 @@ export function finalizeMutation(request: MutationRequest): MutationResult {
 
   // 6. El índice derivado. Si esto falla, el ticket ya está escrito: es el único
   //    punto de la secuencia sin vuelta atrás, y se dice en la documentación.
-  refreshIndex(paths);
+  //    Se reutiliza la lista ya leída, con el texto nuevo del ticket mutado: releer
+  //    el registro por el índice costaba otra lectura entera.
+  atomicWrite(
+    indexPath(paths),
+    renderIndex(
+      paths,
+      documentos.map(({ ticket }) =>
+        ticket.id === located.id && ticket.absolutePath === located.absolutePath
+          ? { ...ticket, text: nuevo }
+          : ticket,
+      ),
+    ),
+  );
 
   return { text: nuevo, document: nuevoDocumento, date };
 }
@@ -311,8 +338,10 @@ export function appendEvent(
  * anunciaría un estado que no existe.
  */
 export function refreshIndex(paths: RegistryPaths): void {
-  const tickets = findAllTickets(paths).map((ticket) => {
-    readAndValidate(paths, ticket);
+  const todos = findAllTickets(paths);
+  const existentes = new Set(todos.map((ticket) => ticket.id));
+  const tickets = todos.map((ticket) => {
+    readAndValidate(paths, ticket, existentes);
     return ticket;
   });
   atomicWrite(indexPath(paths), renderIndex(paths, tickets));
