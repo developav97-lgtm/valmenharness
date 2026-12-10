@@ -134,6 +134,7 @@ import {
   routingFromForm,
   writeRouting,
 } from "./routing.js";
+import { crearAgrupadorDeAvisos, esRuidoDelRegistro } from "./vigilante-avisos.js";
 import { listarOpcionesDeAutorizacion } from "./autorizaciones-opciones.js";
 import {
   crearAutorizacionDeAprobacionMc,
@@ -2470,20 +2471,16 @@ function vigilar(context: ServerContext, paths: RegistryPaths): () => void {
     join(root, ".valmen"),
   ]);
   const vigías: FSWatcher[] = [];
-  let pendiente: NodeJS.Timeout | null = null;
-  // Las rutas del lote que se está juntando. Una mutación del harness escribe el
-  // ticket, el índice y el recibo en milisegundos: se avisa una vez, con las tres.
-  const tocadas = new Set<string>();
+  // Una mutación del harness escribe el ticket, el índice y el recibo en
+  // milisegundos: se avisa de inmediato el primero y, a lo sumo una vez por
+  // segundo, el resto junto. El lock y los temporales del propio motor no cuentan.
+  const agrupador = crearAgrupadorDeAvisos(broadcast, { intervaloMs: 1000 });
 
   const registrarCambio = (objetivo: string, archivo: string | Buffer | null) => {
-    if (archivo !== null) tocadas.add(join(objetivo, String(archivo)));
-    if (pendiente !== null) clearTimeout(pendiente);
-    pendiente = setTimeout(() => {
-      pendiente = null;
-      const rutas = [...tocadas];
-      tocadas.clear();
-      broadcast(rutas);
-    }, 250);
+    if (archivo === null) return;
+    const nombre = String(archivo);
+    if (esRuidoDelRegistro(nombre)) return;
+    agrupador.agregar(join(objetivo, nombre));
   };
 
   for (const objetivo of objetivos) {
@@ -2509,8 +2506,7 @@ function vigilar(context: ServerContext, paths: RegistryPaths): () => void {
   }
 
   return () => {
-    if (pendiente !== null) clearTimeout(pendiente);
-    tocadas.clear();
+    agrupador.cerrar();
     for (const vigía of vigías) vigía.close();
   };
 }

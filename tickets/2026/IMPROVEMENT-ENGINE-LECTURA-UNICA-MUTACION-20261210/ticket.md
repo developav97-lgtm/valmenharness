@@ -4,8 +4,8 @@ id: IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210
 title: Una mutación lee el registro una vez para validar y reescribir el índice
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -105,16 +105,52 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente especiales.
 - `npx tsc --noEmit -p tsconfig.json`: sin errores en `mutate.ts` ni en la prueba nueva (hay errores previos en pruebas ajenas de la interfaz).
 - Validación manual: ninguna; la medición de `valmen add-ai-usage` en el clon de SaiOpenCloud queda al responsable.
 
+- Resultado del PO: necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/mutacion-lectura-unica.test.ts tests/registro-lectura-unica.test.ts tests/transitions.test.ts tests/referencia-registro.test.ts tests/cierre-honesto.test.ts
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-10",
+    "build_reference": "commit:3533d2773b33ca85d1bea18feb026a3da357583d",
+    "environment": "local macOS, Node 24, checkout principal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/mutacion-lectura-unica.test.ts tests/registro-lectura-unica.test.ts tests/transitions.test.ts tests/referencia-registro.test.ts tests/cierre-honesto.test.ts",
+    "reference": "worktree:sha256:568c5479939ff16862b73fe57277760fcc12804dc84f4f3d1a6dab5016439d17",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/mutate.ts",
+      "tests/mutacion-lectura-unica.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -126,13 +162,56 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente especiales.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-10",
+    "technical_summary": "findTicketSilently usa statSync; finalizeMutation reutiliza la lista de allDocuments para validar y escribir el índice; refreshIndex recibe el conjunto de ids",
+    "functional_summary": "Una escritura del motor lee el registro una sola vez: cerrar y mover tickets deja de tardar segundos por paso",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Sin migración ni despliegue; la validación rechaza los mismos registros inválidos"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ac27125fcd39f49aa",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ac27125fcd39f49aa, leído de su transcripción. claude-sonnet-5-5: entrada 12, escritura de caché 48822, lectura de caché 206804, salida 2111. El total incluye la caché leída.",
+    "input_tokens": 48834,
+    "output_tokens": 2111,
+    "total_tokens": 257749,
+    "estimated_cost_usd": null,
+    "source": "claude:9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ac27125fcd39f49aa",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ac47d16b31d9a99d8",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ac47d16b31d9a99d8, leído de su transcripción. claude-sonnet-5-5: entrada 24, escritura de caché 52668, lectura de caché 562434, salida 4910. El total incluye la caché leída.",
+    "input_tokens": 52692,
+    "output_tokens": 4910,
+    "total_tokens": 620036,
+    "estimated_cost_usd": null,
+    "source": "claude:9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ac47d16b31d9a99d8",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -232,6 +311,87 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":35,\"borradas\":6,\"total\":41,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/mutate.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:35.193Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:35.352Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:35.474Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:35.621Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:35.833Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:35.945Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:36.075Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:36.187Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:36.305Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

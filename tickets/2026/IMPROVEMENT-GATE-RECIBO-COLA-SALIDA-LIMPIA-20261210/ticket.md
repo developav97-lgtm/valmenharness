@@ -4,8 +4,8 @@ id: IMPROVEMENT-GATE-RECIBO-COLA-SALIDA-LIMPIA-20261210
 title: El recibo guarda la cola de salida sin secuencias de terminal ni progreso
 type: IMPROVEMENT
 module: GATE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: qa_approved
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -105,16 +105,52 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente.
 - `npx vitest run tests/comando-fallo-entorno.test.ts` → 14 verdes (C4); `tests/gate-command.test.ts` → 30 verdes, sin editarlos.
 - Validación manual: ninguna.
 
+- Resultado del PO: necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/recibo-cola-limpia.test.ts tests/comando-fallo-entorno.test.ts
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-10",
+    "build_reference": "commit:3533d2773b33ca85d1bea18feb026a3da357583d",
+    "environment": "local macOS, Node 24, checkout principal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/recibo-cola-limpia.test.ts tests/comando-fallo-entorno.test.ts",
+    "reference": "worktree:sha256:6644c02d31f87eebb5bf66f1c306f4557ceda3a1d6371c001149334203169702",
+    "point_id": null,
+    "affected_files": [
+      "packages/gate-command/src/command.ts",
+      "tests/recibo-cola-limpia.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -126,13 +162,56 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-10",
+    "technical_summary": "limpiarSalida quita CSI/OSC, normaliza CRLF y reduce cada línea a su último CR; tailOf limpia y luego recorta; hash y bytes siguen sobre la salida original",
+    "functional_summary": "La cola de salida del recibo se lee sin secuencias de terminal ni barras de progreso",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Sin migración ni despliegue; afecta solo el texto guardado en recibos nuevos"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ac8c84884eac3dbb3",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ac8c84884eac3dbb3, leído de su transcripción. claude-sonnet-5-5: entrada 26, escritura de caché 77043, lectura de caché 652916, salida 7456. El total incluye la caché leída.",
+    "input_tokens": 77069,
+    "output_tokens": 7456,
+    "total_tokens": 737441,
+    "estimated_cost_usd": null,
+    "source": "claude:9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ac8c84884eac3dbb3",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a41043405e8b50a9c",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a41043405e8b50a9c, leído de su transcripción. claude-sonnet-5-5: entrada 22, escritura de caché 45940, lectura de caché 468498, salida 5112. El total incluye la caché leída.",
+    "input_tokens": 45962,
+    "output_tokens": 5112,
+    "total_tokens": 519572,
+    "estimated_cost_usd": null,
+    "source": "claude:9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a41043405e8b50a9c",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -223,6 +302,78 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":84,\"borradas\":5,\"total\":89,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/gate-command/src/command.ts\",\"tests/recibo-cola-limpia.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:23.434Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:23.644Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:23.786Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:23.943Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:24.159Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:24.281Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:24.395Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:23:24.518Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
   }
 ]
 ```
