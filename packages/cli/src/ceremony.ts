@@ -26,6 +26,7 @@ import {
 import {
   type DecisionDeAprobacionDeReview,
   type GateReceipt,
+  hashState,
 } from "@valmen/gate";
 import {
   POLITICA_POR_DEFECTO_ID,
@@ -36,6 +37,7 @@ import {
   addRetest,
   aprobacionDePlanVigente,
   autorizacionDeAprobacionQueCubre,
+  buildGateState,
   closeAttempt,
   leerDecisionDeAprobacionDeReview,
   motivoDeAprobacionDeReview,
@@ -135,7 +137,13 @@ export async function resolverCompuerta(
   siempre = false,
 ): Promise<string | null> {
   let veredicto = veredictoDeCompuerta(readReceipts(paths, ticketId), gateId);
-  if (siempre || veredicto.tipo !== "aprobada") {
+  // Un REVIEW del estado vigente ya es la respuesta del evaluador: volver a correrlo da un
+  // recibo idéntico que la regla lee como «REVIEW repetido», y el `stop` termina la delegación.
+  const reviewVigente =
+    veredicto.tipo === "espera-persona" &&
+    veredicto.recibo.outcome === "review" &&
+    veredicto.recibo.stateHash === hashState(buildGateState(leer(paths, ticketId)));
+  if (siempre || (veredicto.tipo !== "aprobada" && !reviewVigente)) {
     const corrida = await deps.runGate(gateId, ticketId);
     veredicto = veredictoDeCompuerta(readReceipts(paths, ticketId), gateId);
     if (veredicto.tipo === "sin-recibo") {
@@ -143,6 +151,7 @@ export async function resolverCompuerta(
     }
   }
   if (veredicto.tipo === "aprobada") return null;
+  if (veredicto.tipo === "sin-recibo") return `la compuerta ${gateId} no tiene recibo`;
   if (veredicto.tipo === "bloqueada") {
     return (
       `la compuerta ${gateId} dio BLOCK (${veredicto.recibo.reason}). Un BLOCK no se aprueba por ` +

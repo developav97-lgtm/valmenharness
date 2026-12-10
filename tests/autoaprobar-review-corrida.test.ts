@@ -234,7 +234,10 @@ describe("la corrida se detiene sin decidir el recibo", () => {
   });
 
   it("review repetido sobre el mismo estado", async () => {
+    // Dos REVIEW previos: uno solo del estado vigente se decide sin volver a correr la
+    // compuerta (BUGFIX-CLI-ADVANCE-REVIEW-REPETIDO-20261210, plan paso 3).
     escribirA("analyzed");
+    appendReceipt(PATHS(), A, recibo("analysis", 0.72));
     appendReceipt(PATHS(), A, recibo("analysis", 0.72));
     const r = await avanzar({ analysis: 0.72 });
     expect(r.exitCode).toBe(3);
