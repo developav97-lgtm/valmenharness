@@ -4,7 +4,7 @@ id: FEATURE-CLI-CIERRE-LOTE-FEATURE-20261210
 title: valmen delegation close cierra en lote los tickets de una feature
 type: FEATURE
 module: CLI
-workflow_status: planned
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -59,7 +59,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente de la política por defecto (REVIEW lo decide el orquestador; sin SECURITY ni impactos críticos).
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261210-004 del 2026-12-10 («Sí, reabre y sigue (Recomendado)»); compuerta `plan` decidida y registrada en su recibo.
 - Pasos ordenados:
   1. `packages/cli/src/command-table.ts`: agregar `--feature` a `delegation.close.conValor` y `"--feature"` sin tocar el resto de banderas (C1, C6).
   2. `packages/cli/src/delegation.ts`: nueva función exportada `closeFeatureBatch(paths, delegation, poConfirmation, deps)`. Toma `delegatedTickets(paths, delegation)` (ya en orden de dependencias), lee cada ticket y descarta los que no estén en `awaiting_user_tests` o `qa_approved` (no se listan). Para cada uno: si `hardGateStop(texto)` no es null, lo omite con ese motivo SIN llamar `closeDelegated` (no anota `stop`); deriva los argumentos con `resumenesDelTicket` (paso 3) y, si falta alguno, lo omite con motivo; si no, llama `closeDelegated` y relee el estado: `closed` lo cuenta cerrado; cualquier otro estado o salida con exitCode distinto de cero lo cuenta omitido con el motivo de la salida (ratificación pendiente, dependencia, fallo de cadena) y el lote sigue con el siguiente (C1, C2, C3, C4, C5).
@@ -175,6 +175,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:41:14.601Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"delegacion\",\"quote\":\"Sí, reabre y sigue (Recomendado)\",\"planHash\":\"sha256:c4498da20bc8178d09cf30a083c6461ac086c5609cbda2596787346209429e5a\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:41:15.262Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente delegacion), plan sha256:c4498da20bc8178d09cf30a083c6461ac086c5609cbda2596787346209429e5a."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:41:15.262Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:41:15.753Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
