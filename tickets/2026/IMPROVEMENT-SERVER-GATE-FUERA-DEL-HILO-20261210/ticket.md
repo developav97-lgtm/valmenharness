@@ -4,8 +4,8 @@ id: IMPROVEMENT-SERVER-GATE-FUERA-DEL-HILO-20261210
 title: Los gates lanzados desde la interfaz corren sin bloquear las consultas
 type: IMPROVEMENT
 module: SERVER
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: qa_approved
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -100,16 +100,54 @@ Ninguno.
 - `npx vitest run tests/gate-view.test.ts -t "ejecuta un gate con el evaluador inyectado"` → pasa (C4); el archivo entero también pasa (33).
 - Validación manual: ninguna.
 
+- Resultado del PO: necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/gate-fuera-del-hilo.test.ts tests/gate-view.test.ts
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-10",
+    "build_reference": "commit:a572cafed2b70ef0aae7a2d2f0276f1b31584d66",
+    "environment": "local macOS, Node 24, checkout principal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/gate-fuera-del-hilo.test.ts tests/gate-view.test.ts",
+    "reference": "worktree:sha256:6bd91a87b387b5f6efba57661cf7aa074c747008069036afb16bd970a35c5719",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/src/gate-worker.ts",
+      "packages/server/src/gates.ts",
+      "packages/server/src/server.ts",
+      "tests/gate-fuera-del-hilo.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -121,13 +159,56 @@ Ninguno.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-10",
+    "technical_summary": "runTicketGate corre en un worker_threads (gate-worker.ts) con guarda 409 por ticket y gate; con dependencias inyectadas sigue en proceso",
+    "functional_summary": "Un gate lanzado desde la interfaz ya no congela las demás consultas de Mission Control",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Sin migración ni despliegue; requiere reiniciar Mission Control"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a5cac6452dc41ab1f",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a5cac6452dc41ab1f, leído de su transcripción. claude-sonnet-5-5: entrada 54, escritura de caché 93324, lectura de caché 1694376, salida 15174. El total incluye la caché leída.",
+    "input_tokens": 93378,
+    "output_tokens": 15174,
+    "total_tokens": 1802928,
+    "estimated_cost_usd": null,
+    "source": "claude:9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a5cac6452dc41ab1f",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a7619dd70dc1449a5",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a7619dd70dc1449a5, leído de su transcripción. claude-sonnet-5-5: entrada 38, escritura de caché 73564, lectura de caché 1145256, salida 14537. El total incluye la caché leída.",
+    "input_tokens": 73602,
+    "output_tokens": 14537,
+    "total_tokens": 1233395,
+    "estimated_cost_usd": null,
+    "source": "claude:9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a7619dd70dc1449a5",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -218,6 +299,78 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":313,\"borradas\":10,\"total\":323,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/src/gate-worker.ts\",\"packages/server/src/gates.ts\",\"packages/server/src/server.ts\",\"tests/gate-fuera-del-hilo.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:45.655Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:46.108Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:46.414Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:47.134Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:48.148Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:48.432Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:48.697Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:48.944Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
   }
 ]
 ```

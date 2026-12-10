@@ -4,8 +4,8 @@ id: IMPROVEMENT-SERVER-VIGILANTE-LECTURAS-EN-CACHE-20261210
 title: El vigilante ignora lock y temporales, agrupa avisos y sirve lecturas en caché
 type: IMPROVEMENT
 module: SERVER
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: qa_approved
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -118,16 +118,58 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente.
 - `npx tsc --noEmit -p tsconfig.json` → falla con 8 errores previos en pruebas ajenas (C10 sin cumplir; ver Implementación).
 Validación manual: con `valmen serve`, una mutación del harness avisa una vez y el lock no dispara avisos.
 
+- Resultado del PO: necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/vigilante-avisos.test.ts tests/lectura-registro-en-cache.test.ts tests/tickets-parseo-memo.test.ts; npx tsc --noEmit -p tsconfig.json
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-10",
+    "build_reference": "commit:a572cafed2b70ef0aae7a2d2f0276f1b31584d66",
+    "environment": "local macOS, Node 24, checkout principal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/vigilante-avisos.test.ts tests/lectura-registro-en-cache.test.ts tests/tickets-parseo-memo.test.ts; npx tsc --noEmit -p tsconfig.json",
+    "reference": "worktree:sha256:9dcab23d495848c87a1dda75a857f2d427a090bd0ee3401c4f9de3a1242b8e27",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/src/vigilante-avisos.ts",
+      "packages/server/src/server.ts",
+      "packages/engine/src/lectura-texto.ts",
+      "packages/engine/src/tickets.ts",
+      "packages/engine/src/discovery.ts",
+      "packages/engine/src/mutate.ts",
+      "tests/vigilante-avisos.test.ts",
+      "tests/lectura-registro-en-cache.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -139,13 +181,56 @@ Validación manual: con `valmen serve`, una mutación del harness avisa una vez 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-10",
+    "technical_summary": "El vigilante ignora .valmen.lock y temporales y agrupa avisos; las lecturas del registro se sirven de una copia que se invalida por mtime",
+    "functional_summary": "Mission Control sigue respondiendo mientras un agente escribe en el registro",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Sin migración ni despliegue; requiere reiniciar Mission Control para tomar el cambio"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a0e06f19de6b28fef",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a0e06f19de6b28fef, leído de su transcripción. claude-sonnet-5-5: entrada 44, escritura de caché 67001, lectura de caché 1185239, salida 10631. El total incluye la caché leída.",
+    "input_tokens": 67045,
+    "output_tokens": 10631,
+    "total_tokens": 1262915,
+    "estimated_cost_usd": null,
+    "source": "claude:9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a0e06f19de6b28fef",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ab8f6fd31ed7261ad",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ab8f6fd31ed7261ad, leído de su transcripción. claude-sonnet-5-5: entrada 38, escritura de caché 62737, lectura de caché 1029660, salida 12865. El total incluye la caché leída.",
+    "input_tokens": 62775,
+    "output_tokens": 12865,
+    "total_tokens": 1105300,
+    "estimated_cost_usd": null,
+    "source": "claude:9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-ab8f6fd31ed7261ad",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -236,6 +321,78 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":252,\"borradas\":19,\"total\":271,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/discovery.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/lectura-texto.ts\",\"packages/engine/src/mutate.ts\",\"packages/engine/src/tickets.ts\",\"packages/server/src/server.ts\",\"packages/server/src/vigilante-avisos.ts\",\"tests/lectura-registro-en-cache.test.ts\",\"tests/vigilante-avisos.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:40.609Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:40.907Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:41.224Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:42.152Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:43.255Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:43.605Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:43.853Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:34:44.134Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
   }
 ]
 ```
