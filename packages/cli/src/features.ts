@@ -396,7 +396,7 @@ export async function featureDecompose(
           // El presupuesto de salida es generoso a propósito: un modelo que
           // razona gasta tokens pensando **antes** de escribir, y con un límite
           // bajo devuelve contenido vacío con HTTP 200. Medido con K3.
-          maxTokens: 16_000,
+          maxTokens: 64_000,
           // Y el de tiempo también: el tope por defecto de una llamada son 90
           // segundos, que alcanzan para una pregunta y no para esto —un grafo con
           // sus sprints, sus dependencias y su cobertura, razonado a esfuerzo

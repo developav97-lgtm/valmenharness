@@ -971,7 +971,7 @@ export async function handleApi(
             model: modelo,
             // El presupuesto de salida es generoso porque un modelo que razona
             // gasta tokens pensando **antes** de escribir.
-            maxTokens: 16_000,
+            maxTokens: 64_000,
             // Quince minutos: el tope por defecto de una llamada —90 segundos—
             // alcanza para una pregunta y no para un grafo razonado a esfuerzo
             // alto, y una spec de 70 requisitos no cupo en cinco. El fallo, si no,
