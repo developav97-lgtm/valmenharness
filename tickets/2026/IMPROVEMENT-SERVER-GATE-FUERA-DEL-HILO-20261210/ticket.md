@@ -4,7 +4,7 @@ id: IMPROVEMENT-SERVER-GATE-FUERA-DEL-HILO-20261210
 title: Los gates lanzados desde la interfaz corren sin bloquear las consultas
 type: IMPROVEMENT
 module: SERVER
-workflow_status: intake
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -40,52 +40,44 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el endpoint `POST /api/tickets/:id/gates/:gateId/run` de Mission Control (`packages/server/src/server.ts:1647`) y `runTicketGate` (`packages/server/src/gates.ts:423`). No cambia el CLI ni el contrato de la respuesta.
+- Usuario o rol afectado: quien usa Mission Control. Mientras un gate con comandos corre desde el botón, toda la interfaz (tablero, SSE `/api/events`, fichas) deja de responder.
+- Comportamiento actual: el gate `qa-mechanical` ejecuta los comandos de los criterios con `spawnSync` dentro del proceso del servidor; el bucle de eventos queda detenido hasta que terminan (hasta `test-timeout`, 420 s en este proyecto, `.valmen/config.yaml:31`).
+- Comportamiento esperado (R-MC-004): un gate lanzado desde la interfaz no bloquea las demás consultas: el servidor sigue atendiendo `GET` y SSE mientras el gate corre, y el resultado devuelto es el mismo.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): la ruta hace `await runTicketGate(...)` (`server.ts:1667`), pero el `await` no libera el hilo porque lo costoso es síncrono. Cadena: `runTicketGate` → `runGate` (`packages/engine/src/gate.ts:538`) → `evaluateGate` (`gate.ts:1017`) → `evaluateWithCommands` (`packages/engine/src/evaluators.ts:296`, función síncrona en `packages/gate-command/src/command.ts:583`) → `correrGrupo`/`correrConReintento` (`command.ts:503`, `command.ts:546`) → `runCommandCheck` (`command.ts:351`) → `ejecutarCheck` → `spawnSync` (`command.ts:367`). Antes, `runTestSetup` (`packages/engine/src/test-setup.ts:37`) corre la preparación por la misma vía síncrona, y el carril único de pruebas espera con `Atomics.wait` (`packages/engine/src/test-lane.ts:88`, `withTestLane` en `:98`) cuando otro proceso lo tiene. Un criterio con `test:` que dure N segundos congela el servidor N segundos; con reintento por falla de entorno (`command.ts:556`), el doble. Comprobado leyendo el código; la medición con un criterio lento queda como prueba en rojo del plan.
+- Hipótesis pendientes: (1) los gates semánticos (`analysis`, `plan`) no bloquean: el juez usa `spawn` asíncrono (`packages/credentials/src/claude-cli.ts:211`) y solo `spawnSync` de `auth status` (`claude-cli.ts:528`) es corto; se confirma midiendo en la prueba. (2) `code-review` lee el diff con `spawnSync` de git (`packages/engine/src/diff.ts:47,59`), de milisegundos a segundos según el diff; si la prueba lo muestra, entra en el mismo mecanismo. (3) `tomarArbol` y `arbol-probado.ts:52` usan `spawnSync("git")` cortos: no se tocan.
+- Consumidores afectados: `POST /api/tickets/:id/gates/:gateId/run` y la pantalla de gates que lo llama; las pruebas `tests/gate-view.test.ts:507-535` y `tests/api-rutas.test.ts:51`. El CLI y el MCP llaman a `runGate` en su propio proceso y no se ven afectados.
+- Archivos y flujo investigados: `packages/server/src/server.ts` (ruta y `createMissionControl`, `:2513`, un solo bucle de eventos), `packages/server/src/gates.ts`, `packages/engine/src/gate.ts`, `evaluators.ts`, `test-setup.ts`, `test-lane.ts`, `packages/gate-command/src/command.ts`, `vitest.config.ts` (las pruebas resuelven a `src`, no a `dist`). Memoria: `buscar_memoria` no devolvió un precedente del síntoma.
+- Riesgos y compatibilidad: (a) convertir toda la cadena a asíncrona toca `gate-command`, `evaluators`, `test-setup` y el carril (cientos de líneas y un contrato sincrónico que usa el CLI): descartado como primer corte. Opción elegida para el plan: correr `runTicketGate` en un `worker_threads` (el `spawnSync` y el `Atomics.wait` bloquean al worker, no al servidor), con el mismo código y el mismo recibo. (b) Dos POST del mismo ticket y gate ya no se serializan solos: hoy el bloqueo los serializa; el plan añade una guarda en curso por ticket y gate (409), porque el recibo tiene un solo escritor. (c) El worker se resuelve desde `dist` (`gate-worker.js`); bajo vitest, que corre sobre `src`, y con evaluadores inyectados (`jev`, `judge`, `now`, que no se pueden clonar al worker) el gate sigue en proceso: es el camino de las pruebas existentes y no cambia. (d) Un worker que muere o se queda sin salida debe devolver el mismo error que hoy, no colgar la petición.
+- Impactos de sync, migración, Docker o despliegue: ninguno (sin sincronización, migración ni contenedor; cambio local del servidor, sin despliegue).
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: gate de plan con evaluador `cascade`; aprobación por la política por defecto (o el orquestador con la autorización de la corrida); la persona ratifica con `valmen ratify` antes de cerrar.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo (C1 a C4), en `tests/gate-fuera-del-hilo.test.ts`: un ticket con un criterio `<!-- test: node -e "..." -->` que duerme 2 s con `spawnSync`, `createMissionControl` en un puerto libre, `beforeAll` que compila con `npx tsc --build tsconfig.build.json` para que exista `dist/gate-worker.js`. (C1, C2, C3, C4)
+  2. Crear `packages/server/src/gate-worker.ts`: entrada de `worker_threads` que recibe `{ paths, ticketId, gateId, request }` por `workerData`, llama a `runTicketGate` (el mismo código de hoy) y devuelve el `GateRunOutcome` por `parentPort`, o el error serializado (nombre, mensaje, `exitCode`). (C1, C2)
+  3. En `packages/server/src/gates.ts`, renombrar el cuerpo actual de `runTicketGate` a `runTicketGateEnProceso` (sin cambiar su firma ni su lógica) y añadir `runTicketGate` nuevo: si el request trae `jev`, `judge` o `now`, o `dist/gate-worker.js` no existe junto al módulo, delega en `runTicketGateEnProceso`; si no, lanza un `Worker`, espera su mensaje y relanza el error con el mismo tipo y código de salida. (C1, C2, C4)
+  4. En el mismo `gates.ts`, un `Set` de `${ticketId}:${gateId}` en curso: una segunda llamada mientras la primera corre lanza un error `409` («el gate ya está corriendo para este ticket»), y la clave se libera en `finally`. En `server.ts:1667` el error se traduce a `status: 409` con el mismo cuerpo `{ ok: false, error }` que ya usa la ruta. (C3)
+  5. Ejecutar las pruebas del ticket y las de regresión de la ruta: `npx vitest run tests/gate-fuera-del-hilo.test.ts tests/gate-view.test.ts` y `npx tsc --noEmit -p tsconfig.json`. (C1 a C4)
+- Impactos declarados: sincronización: ninguno, no toca datos sincronizados ni clientes; migración: ninguna; contenedores: ninguno, sin imagen ni publicación. Concurrencia: el worker escribe el recibo con el mismo código del CLI y la guarda de paso 4 evita dos escritores sobre el mismo ticket y gate.
+- Tamaño previsto: unas 190 líneas (70 de producción, 120 de pruebas), 4 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket; `runTicketGate` vuelve a correr en proceso y no queda estado persistente ni datos que deshacer. `gate-worker.ts` es un archivo nuevo, se borra con el revert.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-MC-004: Un gate lanzado desde la interfaz NO DEBE bloquear las demás consultas
+- [ ] C1: R-MC-004: mientras un gate `qa-mechanical` con un criterio de 2 s corre desde `POST /api/tickets/:id/gates/qa-mechanical/run`, un `GET /api/tickets` concurrente responde 200 en menos de 1 s
+      <!-- test: npx vitest run tests/gate-fuera-del-hilo.test.ts -t "no bloquea las demás consultas" -->
+- [ ] C2: el gate corrido fuera del hilo devuelve el mismo `outcome` y deja el mismo recibo (id, gate, outcome) que el gate corrido en proceso
+      <!-- test: npx vitest run tests/gate-fuera-del-hilo.test.ts -t "mismo recibo que en proceso" -->
+- [ ] C3: una segunda petición del mismo ticket y gate mientras la primera corre responde 409 y no anexa un segundo recibo
+      <!-- test: npx vitest run tests/gate-fuera-del-hilo.test.ts -t "segunda petición" -->
+- [ ] C4: con evaluador inyectado (`jev`) la ruta `gates/plan/run` sigue ejecutándose en proceso y devuelve el recibo y el informe de antes
+      <!-- test: npx vitest run tests/gate-view.test.ts -t "ejecuta un gate con el evaluador inyectado" -->
 
 ## Puntos
 
@@ -147,6 +139,24 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:24:41.708Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:25:47.366Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
