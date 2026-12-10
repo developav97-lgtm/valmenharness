@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210
 title: Una mutación lee el registro una vez para validar y reescribir el índice
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: analyzed
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -55,7 +55,7 @@ Ninguno.
 - Impactos de sync, migración, Docker o despliegue: ninguno; cambio interno del motor, sin formato nuevo en disco.
 ## Plan
 
-- Gate de plan y aprobación: 
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), con AskUserQuestion el 2026-12-10 («Apruebo el plan (Recomendado)») tras dos REVIEW sobre el mismo estado (recibo GR-20261210-IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210-plan-2).
 - Pasos ordenados: 
   1. Prueba primero en rojo, `tests/mutacion-lectura-unica.test.ts`: lecturas por mutación, índice igual al de `refreshIndex`, rechazo de `related_ticket` inexistente y de hermano inválido (C1 a C4).
   2. `packages/engine/src/mutate.ts`, `findTicketSilently`: comprobar la existencia de `<año>/<id>/ticket.md` con `statSync` en cada directorio de año, sin leer textos (C1, C3).
@@ -74,17 +74,17 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: una mutación sobre un ticket con `related_ticket` lee cada `ticket.md` del registro a lo sumo una vez, más la lectura del propio ticket (R-MUT-001)
+- [x] C1: una mutación sobre un ticket con `related_ticket` lee cada `ticket.md` del registro a lo sumo una vez, más la lectura del propio ticket (R-MUT-001)
 <!-- test: npx vitest run tests/mutacion-lectura-unica.test.ts -t "lee cada ticket una vez" -->
-- [ ] C2: tras la mutación el evento queda escrito y el índice es idéntico al que produce `refreshIndex` (R-MUT-001)
+- [x] C2: tras la mutación el evento queda escrito y el índice es idéntico al que produce `refreshIndex` (R-MUT-001)
 <!-- test: npx vitest run tests/mutacion-lectura-unica.test.ts -t "mismo índice" -->
-- [ ] C3: un `related_ticket` inexistente se rechaza y el archivo no cambia (R-MUT-002)
+- [x] C3: un `related_ticket` inexistente se rechaza y el archivo no cambia (R-MUT-002)
 <!-- test: npx vitest run tests/mutacion-lectura-unica.test.ts -t "related_ticket inexistente" -->
-- [ ] C4: un ticket hermano inválido impide la mutación y el archivo no cambia (R-MUT-002)
+- [x] C4: un ticket hermano inválido impide la mutación y el archivo no cambia (R-MUT-002)
 <!-- test: npx vitest run tests/mutacion-lectura-unica.test.ts -t "hermano no valida" -->
-- [ ] C5: los informes siguen leyendo cada ticket una sola vez
+- [x] C5: los informes siguen leyendo cada ticket una sola vez
 <!-- test: npx vitest run tests/registro-lectura-unica.test.ts -->
-- [ ] C6: las transiciones y la creación de tickets conservan su comportamiento
+- [x] C6: las transiciones y la creación de tickets conservan su comportamiento
 <!-- test: npx vitest run tests/transitions.test.ts tests/referencia-registro.test.ts tests/cierre-honesto.test.ts -->
 
 ## Puntos
@@ -95,11 +95,15 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+En `packages/engine/src/mutate.ts`: `findTicketSilently` comprueba `<año>/<id>/ticket.md` con `statSync` sin leer textos; `finalizeMutation` guarda la lista de `allDocuments`, valida el texto nuevo contra su conjunto de identificadores y escribe el índice con `renderIndex` sobre esa lista con el texto nuevo del ticket mutado (sin `refreshIndex`); `refreshIndex` pasa el conjunto de identificadores a `readAndValidate`. Prueba nueva: `tests/mutacion-lectura-unica.test.ts`. Sin cambio de formato en disco.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Sin requisitos de ambiente especiales.
+
+- `npx vitest run tests/mutacion-lectura-unica.test.ts tests/registro-lectura-unica.test.ts tests/transitions.test.ts tests/referencia-registro.test.ts tests/cierre-honesto.test.ts`: esperado 5 archivos, 39 pruebas en verde (obtenido).
+- `npx tsc --noEmit -p tsconfig.json`: sin errores en `mutate.ts` ni en la prueba nueva (hay errores previos en pruebas ajenas de la interfaz).
+- Validación manual: ninguna; la medición de `valmen add-ai-usage` en el clon de SaiOpenCloud queda al responsable.
 
 ## QA
 
@@ -156,6 +160,78 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:16:09.190Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:20:07.099Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"cli\",\"quote\":\"Apruebo el plan (Recomendado)\",\"planHash\":\"sha256:2070e8eadda584ebd7380b61cc62abb26c53ee25a699fb1fd48965e7ecca3d68\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:20:34.867Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por PO (recibo GR-20261210-IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210-plan-2, canal cli, decidida 2026-12-10T07:20:34.862Z): PO por AskUserQuestion: «Apruebo el plan (Recomendado)». Se le presentó que criterio_03=0.86, criterio_04=0.79, criterio_05=0.85, cubre_todos_los_criterios=0.76, corresponde_a_la_investigacion=0.85 y compatibilidad_hacia_atras=0.83 quedaron en banda de revisión, ninguna bajo 0.5, tras dos REVIEW sobre el mismo estado; lo aprueba porque la prueba en rojo tests/mutacion-lectura-unica.test.ts fija esos criterios y la implementación se verifica contra ella."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:20:35.458Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente cli), plan sha256:2070e8eadda584ebd7380b61cc62abb26c53ee25a699fb1fd48965e7ecca3d68."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:20:35.458Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:20:35.996Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:22:06.013Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:22:26.787Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":35,\"borradas\":6,\"total\":41,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/mutate.ts\"]}"
   }
 ]
 ```
