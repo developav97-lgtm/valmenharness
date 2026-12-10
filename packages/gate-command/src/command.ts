@@ -91,13 +91,13 @@ export interface CommandCheckResult {
   readonly exitCode: number;
   readonly expectedExitCode: number;
   readonly passed: boolean;
-  /** La **cola** de la salida: ahí está el resumen del runner, no al comienzo. */
+  /** La **cola** de la salida, sin secuencias de terminal: ahí está el resumen del runner. */
   readonly stdout: string;
   readonly stderr: string;
-  /** El sha256 de la salida completa, para poder comprobar la cola contra ella. */
+  /** El sha256 de la salida completa original (cruda, no la cola limpia). */
   readonly stdoutSha256?: string;
   readonly stderrSha256?: string;
-  /** Bytes de la salida completa, antes de recortar. */
+  /** Bytes de la salida completa original, antes de limpiar y recortar. */
   readonly stdoutBytes?: number;
   readonly stderrBytes?: number;
   /**
@@ -160,9 +160,28 @@ export class CommandError extends Error {
 /** Límite de salida que se guarda en el recibo, por flujo: los **últimos** caracteres. */
 export const MAX_CAPTURED_OUTPUT = 2000;
 
-/** La cola de un texto: el resumen de una suite está al final, no al comienzo. */
+/**
+ * Quita lo que un terminal interpreta y un recibo no: secuencias CSI, OSC y escapes
+ * de dos caracteres; `\r\n` pasa a `\n` y, en cada línea, solo queda el texto tras
+ * el último `\r` (la barra de progreso en su último estado).
+ */
+export function limpiarSalida(texto: string): string {
+  /* eslint-disable no-control-regex */
+  return texto
+    .replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "")
+    .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, "")
+    .replace(/\x1b[@-Z\\-_]/g, "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((linea) => linea.slice(linea.lastIndexOf("\r") + 1))
+    .join("\n");
+  /* eslint-enable no-control-regex */
+}
+
+/** La cola de un texto, limpia: el resumen de una suite está al final, no al comienzo. */
 export function tailOf(texto: string, max: number = MAX_CAPTURED_OUTPUT): string {
-  return texto.length <= max ? texto : texto.slice(texto.length - max);
+  const limpio = limpiarSalida(texto);
+  return limpio.length <= max ? limpio : limpio.slice(limpio.length - max);
 }
 
 function sha256De(texto: string): string {

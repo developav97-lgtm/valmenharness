@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-RECIBO-COLA-SALIDA-LIMPIA-20261210
 title: El recibo guarda la cola de salida sin secuencias de terminal ni progreso
 type: IMPROVEMENT
 module: GATE
-workflow_status: planned
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -58,7 +58,7 @@ Memoria consultada (`buscar_memoria` «recibo gate cola de salida secuencias de 
 
 ## Plan
 
-- Gate de plan y aprobación: gate `plan` con evaluador cascade; aprobación por la política por defecto si da APPROVE. Sin SECURITY, migración ni despliegue.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261210-002 del 2026-12-10 («necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud»); compuerta `plan` decidida y registrada en su recibo.
 - Pasos ordenados:
   1. Pruebas primero en rojo, en `tests/recibo-cola-limpia.test.ts` (nuevo): ejecutar `runCommandCheck` (`packages/gate-command/src/command.ts`) con un `node -e` que imprime colores y cursor ANSI (C1), y otro que imprime una barra de progreso con `\r` seguida del resumen de vitest (C2); y un caso de `\r\n` que no borra líneas (C3). Verificar en rojo con `npx vitest run tests/recibo-cola-limpia.test.ts` (C1, C2, C3).
   2. Añadir en `packages/gate-command/src/command.ts` la función pura exportada `limpiarSalida(texto)`: quita secuencias CSI (`\x1b[...letra`), OSC (`\x1b]...BEL|ST`) y escapes de dos caracteres; normaliza `\r\n` a `\n`; en cada línea conserva solo el texto tras el último `\r` (C1, C2, C3).
@@ -77,13 +77,13 @@ Memoria consultada (`buscar_memoria` «recibo gate cola de salida secuencias de 
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-REC-001): la cola de salida del recibo no contiene secuencias de escape de terminal
+- [x] C1 (R-REC-001): la cola de salida del recibo no contiene secuencias de escape de terminal
   <!-- test: npx vitest run tests/recibo-cola-limpia.test.ts -->
-- [ ] C2 (R-REC-001): una línea de progreso sobrescrita con retorno de carro queda reducida a su último estado y el resumen del runner sigue al final
+- [x] C2 (R-REC-001): una línea de progreso sobrescrita con retorno de carro queda reducida a su último estado y el resumen del runner sigue al final
   <!-- test: npx vitest run tests/recibo-cola-limpia.test.ts -->
-- [ ] C3 (R-REC-001): un fin de línea `\r\n` se guarda como salto de línea sin borrar texto
+- [x] C3 (R-REC-001): un fin de línea `\r\n` se guarda como salto de línea sin borrar texto
   <!-- test: npx vitest run tests/recibo-cola-limpia.test.ts -->
-- [ ] C4: la cola sigue acotada a `MAX_CAPTURED_OUTPUT` y el hash y los bytes siguen siendo los de la salida completa
+- [x] C4: la cola sigue acotada a `MAX_CAPTURED_OUTPUT` y el hash y los bytes siguen siendo los de la salida completa
   <!-- test: npx vitest run tests/comando-fallo-entorno.test.ts -->
 
 ## Puntos
@@ -94,11 +94,16 @@ Memoria consultada (`buscar_memoria` «recibo gate cola de salida secuencias de 
 
 ## Implementación
 
-Pendiente.
+- `packages/gate-command/src/command.ts`: nueva función pura `limpiarSalida` (quita CSI, OSC y escapes de dos caracteres; `\r\n` a `\n`; por línea conserva el texto tras el último `\r`). `tailOf` limpia y luego recorta a `MAX_CAPTURED_OUTPUT`, con lo que `ejecutarCheck`, `CommandError` y `test-setup.ts` quedan cubiertos sin tocarlos. `stdoutSha256`, `stdoutBytes` y `classifyEnvironmentFailure` siguen usando la salida cruda. Comentarios de `CommandCheckResult` ajustados.
+- `tests/recibo-cola-limpia.test.ts` (nuevo): C1, C2 y C3, vistas en rojo antes de implementar.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Sin requisitos de ambiente.
+
+- `npx vitest run tests/recibo-cola-limpia.test.ts` → 3 pruebas verdes (C1, C2, C3).
+- `npx vitest run tests/comando-fallo-entorno.test.ts` → 14 verdes (C4); `tests/gate-command.test.ts` → 30 verdes, sin editarlos.
+- Validación manual: ninguna.
 
 ## QA
 
@@ -164,6 +169,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:19:32.636Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"delegacion\",\"quote\":\"necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud\",\"planHash\":\"sha256:bdfc7e35b89869101b2b2d75cccfa01598b9a82737bdde2b7313d34aeec94af7\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:19:33.041Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente delegacion), plan sha256:bdfc7e35b89869101b2b2d75cccfa01598b9a82737bdde2b7313d34aeec94af7."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:19:33.041Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:19:33.338Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:20:27.939Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
