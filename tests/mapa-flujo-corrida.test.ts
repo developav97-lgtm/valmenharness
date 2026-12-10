@@ -254,7 +254,7 @@ describe("servidor: llamadas, tarea y entregas por sesión", () => {
   });
 });
 
-type Nodo = { tagName?: string; _texto?: string; className?: string; style?: Record<string, string>; children: Nodo[]; attrs?: Record<string, string> };
+type Nodo = { tagName?: string; _texto?: string; className?: string; title?: string; style?: Record<string, string>; children: Nodo[]; attrs?: Record<string, string> };
 const textoDe = (n: Nodo | undefined): string =>
   n === undefined ? "" : [n._texto ?? "", ...n.children.map(textoDe)].filter((p) => p !== "").join(" | ");
 const buscar = (n: Nodo | undefined, prueba: (x: Nodo) => boolean): Nodo[] =>

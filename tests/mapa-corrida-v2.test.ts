@@ -22,6 +22,7 @@ import {
 import { avanceDeTicket } from "../packages/server/src/resumen-corrida.js";
 import { handleApi, type ServerContext } from "../packages/server/src/server.js";
 import { disparar, ejecutarInterfaz } from "../scripts/verificar-interfaz.mjs";
+import type { NodoFalso } from "../scripts/verificar-interfaz.mjs";
 import { escribirSesionDeClaude } from "./helpers/claude.js";
 import { crearEntornoOla, enJornada, ticketEn, type EntornoOla } from "./helpers/ola.js";
 
@@ -360,6 +361,7 @@ type Nodo = {
   children: Nodo[];
   attrs?: Record<string, string>;
   dataset?: Record<string, string>;
+  href?: string;
 };
 const textoDe = (n: Nodo | undefined): string =>
   n === undefined ? "" : [n._texto ?? "", ...n.children.map(textoDe)].filter((p) => p !== "").join(" | ");
@@ -513,7 +515,7 @@ describe("vista: el mapa v2", () => {
     const { contenido, repintar, mapa } = await abrir(FEATURE, { ...FEATURE, sesiones: [ORQ, SUB("a1"), SUB("b2")] });
     const boton = buscar(contenido, (n) => conClase(n, "mapa-pausa"))[0] as Nodo;
     expect(textoDe(boton)).toContain("Pausar animación");
-    await disparar(boton, "click");
+    await disparar(boton as unknown as NodoFalso, "click");
     expect(textoDe(boton)).toContain("Reanudar animación");
     await repintar();
     expect(mapa()?.dataset?.["animacion"]).toBe("pausada");
@@ -589,7 +591,7 @@ describe("corrección: personajes siempre visibles (POINT-001)", () => {
   it("P4: «Pausar animación» congela los personajes sin quitarlos", async () => {
     const { contenido, repintar } = await abrir(FEATURE);
     const boton = buscar(contenido, (n) => conClase(n, "mapa-pausa"))[0] as Nodo;
-    await disparar(boton, "click");
+    await disparar(boton as unknown as NodoFalso, "click");
     await repintar();
     expect(lienzos(contenido, "mapa-personaje")).toHaveLength(1);
     expect(lienzos(contenido, "mapa-personaje")[0]?.dataset?.["animacion"]).toBe("pausada");

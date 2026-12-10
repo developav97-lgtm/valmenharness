@@ -1,0 +1,3 @@
+{"kind":"grant","id":"DEL-20261210-003","at":"2026-12-10T07:22:17.382Z","actor":"PO","quote":"Sí, reabre la delegación (Recomendado)","scope":{"feature":"rendimiento-del-cierre","tickets":[]}}
+{"kind":"note","ticketId":"IMPROVEMENT-GATE-RECIBO-COLA-SALIDA-LIMPIA-20261210","detail":"IMPROVEMENT-GATE-RECIBO-COLA-SALIDA-LIMPIA-20261210 queda en qa_approved, pendiente de ratificar (1): una persona ratifica lo que aprobó o decidió el agente antes de `closed`.","at":"2026-12-10T07:23:24.696Z"}
+{"kind":"close","ticketId":"IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210","detail":"QA aprobado y ticket cerrado","at":"2026-12-10T07:23:36.428Z"}
