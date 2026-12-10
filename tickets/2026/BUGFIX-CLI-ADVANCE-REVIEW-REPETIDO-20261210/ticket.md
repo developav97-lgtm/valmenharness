@@ -4,8 +4,8 @@ id: BUGFIX-CLI-ADVANCE-REVIEW-REPETIDO-20261210
 title: delegation advance vuelve a correr una compuerta en REVIEW vigente y termina la delegación
 type: BUGFIX
 module: CLI
-workflow_status: in_progress
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -64,17 +64,17 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1. Con un recibo REVIEW de `analysis` sobre el estado vigente, `delegation advance` sin `--reason` no vuelve a correr la compuerta y aprueba ese recibo por la regla.
+- [x] C1. Con un recibo REVIEW de `analysis` sobre el estado vigente, `delegation advance` sin `--reason` no vuelve a correr la compuerta y aprueba ese recibo por la regla.
   <!-- test: npx vitest run tests/advance-review-vigente.test.ts -->
-- [ ] C2. Con un recibo REVIEW de `plan` sobre el estado vigente, `delegation advance` sin `--reason` no vuelve a correr la compuerta, aprueba ese recibo y deja el ticket en `in_progress`.
+- [x] C2. Con un recibo REVIEW de `plan` sobre el estado vigente, `delegation advance` sin `--reason` no vuelve a correr la compuerta, aprueba ese recibo y deja el ticket en `in_progress`.
   <!-- test: npx vitest run tests/advance-review-vigente.test.ts -->
-- [ ] C3. Con un recibo REVIEW de un estado anterior del ticket, `delegation advance` corre la compuerta una vez.
+- [x] C3. Con un recibo REVIEW de un estado anterior del ticket, `delegation advance` corre la compuerta una vez.
   <!-- test: npx vitest run tests/advance-review-vigente.test.ts -->
-- [ ] C4. Con dos recibos REVIEW previos sobre el mismo estado, `delegation advance` se detiene con «REVIEW repetido» y no decide ningún recibo.
+- [x] C4. Con dos recibos REVIEW previos sobre el mismo estado, `delegation advance` se detiene con «REVIEW repetido» y no decide ningún recibo.
   <!-- test: npx vitest run tests/advance-review-vigente.test.ts tests/autoaprobar-review-corrida.test.ts -->
-- [ ] C5. La suite completa pasa.
+- [x] C5. La suite completa pasa.
   <!-- test: npx vitest run -->
-- [ ] C6. El chequeo de tipos pasa sin errores.
+- [x] C6. El chequeo de tipos pasa sin errores.
   <!-- test: npx tsc --noEmit -p . -->
 
 ## Puntos
@@ -96,16 +96,53 @@ Ninguno.
 - `npx tsc --noEmit -p .`: 0 errores.
 - `npx vitest run`: 403 archivos y 6 759 pruebas en verde, 49 omitidas.
 
+- Resultado del PO: «Si dale y lo ejecutas de una vez» — delegación DEL-20261210-005 del PO PO. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run (6759 en verde), npx tsc --noEmit -p . (0 errores), tests/advance-review-vigente.test.ts (4/4)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-10",
+    "build_reference": "commit:865a94e261b6229e2d5042f094048afac4d8c48b",
+    "environment": "local, Node 24, macOS",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "«Si dale y lo ejecutas de una vez» — delegación DEL-20261210-005 del PO PO"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "automated-test",
+    "description": "npx vitest run (6759 en verde), npx tsc --noEmit -p . (0 errores), tests/advance-review-vigente.test.ts (4/4)",
+    "reference": "worktree:sha256:2925ec04586ec98595623455f010d91b1013395ca79ce7b0e45e9759aa9ae871",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/ceremony.ts",
+      "tests/advance-review-vigente.test.ts",
+      "tests/autoaprobar-review-corrida.test.ts"
+    ]
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -125,13 +162,41 @@ Ninguno.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-10",
+    "technical_summary": "resolverCompuerta no vuelve a correr una compuerta cuyo último recibo es un REVIEW sin decidir del estado vigente: lo decide con la regla.",
+    "functional_summary": "delegation advance ya no termina la delegación por un REVIEW repetido artificial; aprueba el REVIEW que la regla permite.",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno: lógica del CLI del harness, sin datos ni migraciones."
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Sesión que atendió varios tickets de la delegación; sin números por ticket para no repartir a ojo un costo que no se midió por ticket. Sin transcripción utilizable en el registro de fases.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:sesión de Claude Code por delegación DEL-20261210-005",
+    "confidence": "medium",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -222,6 +287,96 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-10T12:43:18.538Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-10T12:43:18.831Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-10T12:43:19.065Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-10",
+    "at": "2026-12-10T12:43:19.373Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-10T12:43:19.498Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-10T12:43:19.631Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-10T12:43:19.764Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-10T12:43:19.913Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-10",
+    "at": "2026-12-10T12:45:25.358Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"quote\":\"Ratifico y cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\",\"EVENT-005\",\"EVENT-006\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-10",
+    "at": "2026-12-10T12:45:25.869Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
