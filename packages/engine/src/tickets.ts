@@ -27,6 +27,7 @@ import { type ParsedTicket, parseTicket, validateDocument } from "@valmen/core";
 
 import { type RegistryPaths, ticketsPath } from "./discovery.js";
 import { MemoDeLectura } from "./lectura-memo.js";
+import { leerTextoEnCopia } from "./lectura-texto.js";
 
 /** Una fila de la lista de tickets. */
 export interface TicketRow {
@@ -201,9 +202,14 @@ function ultimaFechaDeCierre(parsed: ParsedTicket): string | null {
  * con un ticket roto es precisamente lo que hay que ver, y esconderlo dejaría
  * al usuario con la lista aparentemente completa.
  */
-export function listTickets(paths: RegistryPaths): TicketRow[] {
+export function listTickets(
+  paths: RegistryPaths,
+  opciones: { readonly copia?: boolean } = {},
+): TicketRow[] {
+  const copia = opciones.copia ?? true;
   return ticketFiles(paths).map(({ id, path, relativePath }) => {
-    const text = readFileSync(path, "utf8");
+    // Con copia, el archivo que no cambió en disco no se vuelve a leer.
+    const text = copia ? leerTextoEnCopia(path) : readFileSync(path, "utf8");
     // La fila es función del texto: un ticket que no cambió no se vuelve a parsear.
     return FILAS.obtener(`${path}\0${relativePath}`, text, undefined, () =>
       filaDeTexto(id, text, relativePath),

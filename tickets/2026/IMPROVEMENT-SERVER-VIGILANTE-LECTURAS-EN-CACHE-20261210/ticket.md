@@ -4,7 +4,7 @@ id: IMPROVEMENT-SERVER-VIGILANTE-LECTURAS-EN-CACHE-20261210
 title: El vigilante ignora lock y temporales, agrupa avisos y sirve lecturas en caché
 type: IMPROVEMENT
 module: SERVER
-workflow_status: planned
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -57,7 +57,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: política por defecto (autorización vigente de la corrida); sin impactos críticos ni SECURITY.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261210-003 del 2026-12-10 («Sí, reabre la delegación (Recomendado)»); compuerta `plan` decidida y registrada en su recibo.
 - Alcance: el filtro y el tope de frecuencia del vigilante, y una copia de lectura del texto de los tickets validada por la firma del archivo en disco. Exclusiones: mutaciones del motor (siguen leyendo de disco), el lock y `atomicWrite` (no cambian), la interfaz web, el vigilante de Telegram.
 - Pasos ordenados:
   1. Prueba primero (en rojo): `tests/vigilante-avisos.test.ts` con el filtro y el agrupador (C1, C2, C3, C4, C5) y `tests/lectura-registro-en-cache.test.ts` con la copia (C6, C7, C8); más un caso de regresión de `listTickets` sin copia (C9).
@@ -73,23 +73,23 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1. Un evento sobre `.valmen.lock` no produce ningún aviso
+- [x] C1. Un evento sobre `.valmen.lock` no produce ningún aviso
       <!-- test: npx vitest run tests/vigilante-avisos.test.ts -->
-- [ ] C2. Un evento sobre un temporal `.<archivo>.<pid>.tmp` no produce ningún aviso
+- [x] C2. Un evento sobre un temporal `.<archivo>.<pid>.tmp` no produce ningún aviso
       <!-- test: npx vitest run tests/vigilante-avisos.test.ts -->
-- [ ] C3. Un evento sobre `ticket.md` sí produce un aviso con su ruta
+- [x] C3. Un evento sobre `ticket.md` sí produce un aviso con su ruta
       <!-- test: npx vitest run tests/vigilante-avisos.test.ts -->
-- [ ] C4. Una ráfaga de eventos durante 3 s emite a lo sumo un aviso por segundo
+- [x] C4. Una ráfaga de eventos durante 3 s emite a lo sumo un aviso por segundo
       <!-- test: npx vitest run tests/vigilante-avisos.test.ts -->
-- [ ] C5. El último cambio de una ráfaga se avisa al cerrarse el intervalo, con todas las rutas juntas
+- [x] C5. El último cambio de una ráfaga se avisa al cerrarse el intervalo, con todas las rutas juntas
       <!-- test: npx vitest run tests/vigilante-avisos.test.ts -->
-- [ ] C6. Una lectura repetida de un ticket sin cambios en disco no vuelve a leer el archivo
+- [x] C6. Una lectura repetida de un ticket sin cambios en disco no vuelve a leer el archivo
       <!-- test: npx vitest run tests/lectura-registro-en-cache.test.ts -->
-- [ ] C7. Un ticket modificado en disco devuelve el texto nuevo en la lectura siguiente
+- [x] C7. Un ticket modificado en disco devuelve el texto nuevo en la lectura siguiente
       <!-- test: npx vitest run tests/lectura-registro-en-cache.test.ts -->
-- [ ] C8. Un ticket reescrito con el mismo tamaño y dentro de los 2 s del anterior devuelve el texto nuevo
+- [x] C8. Un ticket reescrito con el mismo tamaño y dentro de los 2 s del anterior devuelve el texto nuevo
       <!-- test: npx vitest run tests/lectura-registro-en-cache.test.ts -->
-- [ ] C9. `listTickets` devuelve las mismas filas con la copia que sin ella
+- [x] C9. `listTickets` devuelve las mismas filas con la copia que sin ella
       <!-- test: npx vitest run tests/lectura-registro-en-cache.test.ts tests/tickets-parseo-memo.test.ts -->
 - [ ] C10. El monorepo compila sin errores de tipos
       <!-- test: npx tsc --noEmit -p tsconfig.json -->
@@ -102,11 +102,21 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado, con prueba primero:
+- `packages/server/src/vigilante-avisos.ts`: `esRuidoDelRegistro` y `crearAgrupadorDeAvisos` (primer cambio inmediato, resto agrupado a lo sumo uno por segundo, sin perder el último).
+- `packages/server/src/server.ts` (`vigilar`): reemplaza `registrarCambio` y el temporizador de 250 ms por el filtro y el agrupador; el cierre llama a `agrupador.cerrar()`.
+- `packages/engine/src/lectura-texto.ts`: `leerTextoEnCopia` con firma `mtimeMs+size+ino+ctimeMs` y regla racy de 2 s; exportada desde el índice del motor.
+- `listTickets` (copia por defecto, `{ copia: false }` para comparar) y `findAllTickets(paths, { copia: true })`, que solo pasa `documentsForReport`; las mutaciones siguen leyendo de disco.
+- Pruebas: `tests/vigilante-avisos.test.ts` (C1-C5) y `tests/lectura-registro-en-cache.test.ts` (C6-C9).
+- C10 sin marcar: `npx tsc --noEmit -p tsconfig.json` falla por 8 errores previos en archivos de prueba ajenos (`autoaprobar-review-corrida`, `barra-movil-mas`, `mapa-corrida-v2`, `mapa-flujo-corrida`); ningún error viene de los archivos de este ticket (tras `npx tsc -b packages/engine`).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Sin requisitos de ambiente.
+- `npx vitest run tests/vigilante-avisos.test.ts` → 5 pruebas verdes (C1-C5).
+- `npx vitest run tests/lectura-registro-en-cache.test.ts tests/tickets-parseo-memo.test.ts` → 10 pruebas verdes (C6-C9).
+- `npx tsc --noEmit -p tsconfig.json` → falla con 8 errores previos en pruebas ajenas (C10 sin cumplir; ver Implementación).
+Validación manual: con `valmen serve`, una mutación del harness avisa una vez y el lock no dispara avisos.
 
 ## QA
 
@@ -172,6 +182,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:25:47.398Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"delegacion\",\"quote\":\"Sí, reabre la delegación (Recomendado)\",\"planHash\":\"sha256:f827fddc97e39f76afed3d736bde58cad2e01029484398796274da3233a61a44\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:25:47.670Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente delegacion), plan sha256:f827fddc97e39f76afed3d736bde58cad2e01029484398796274da3233a61a44."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:25:47.670Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:25:47.837Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```

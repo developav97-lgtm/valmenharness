@@ -11,6 +11,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
+import { leerTextoEnCopia } from "./lectura-texto.js";
+
 import {
   EXIT_SCHEMA,
   fechaCompacta,
@@ -424,7 +426,10 @@ function assertNoSymlink(paths: RegistryPaths, absolute: string): void {
  * siempre la misma salida. Sin esa garantía, un índice generado no sería
  * reproducible y el check de frescura daría falsos positivos.
  */
-export function findAllTickets(paths: RegistryPaths): LocatedTicket[] {
+export function findAllTickets(
+  paths: RegistryPaths,
+  opciones: { readonly copia?: boolean } = {},
+): LocatedTicket[] {
   const base = ticketsPath(paths);
 
   let years: string[] = [];
@@ -452,7 +457,7 @@ export function findAllTickets(paths: RegistryPaths): LocatedTicket[] {
           fail(`El ticket ${id} es un enlace simbólico no permitido.`);
         }
         if (!info.isFile()) continue;
-        text = readFileSync(file, "utf8");
+        text = opciones.copia === true ? leerTextoEnCopia(file) : readFileSync(file, "utf8");
       } catch {
         continue;
       }
