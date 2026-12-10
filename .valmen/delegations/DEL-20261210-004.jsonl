@@ -1,0 +1,3 @@
+{"kind":"grant","id":"DEL-20261210-004","at":"2026-12-10T07:37:35.631Z","actor":"PO","quote":"Sí, reabre y sigue (Recomendado)","scope":{"feature":"rendimiento-del-cierre","tickets":[]}}
+{"kind":"note","ticketId":"IMPROVEMENT-WEB-REFRESCOS-AGRUPADOS-20261210","detail":"avanzó a in_progress (approved → in_progress)","at":"2026-12-10T07:38:08.181Z"}
+{"kind":"note","ticketId":"IMPROVEMENT-WEB-REFRESCOS-AGRUPADOS-20261210","detail":"IMPROVEMENT-WEB-REFRESCOS-AGRUPADOS-20261210 queda en qa_approved, pendiente de ratificar (1): una persona ratifica lo que aprobó o decidió el agente antes de `closed`.","at":"2026-12-10T07:41:02.254Z"}
