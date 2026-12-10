@@ -1,0 +1,71 @@
+feature: rendimiento-del-cierre
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "Escrituras del motor con una sola lectura del registro, recibos con cola de salida limpia y Mission Control que sigue respondiendo mientras un agente escribe"
+    tickets:
+      - id: IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210
+        title: Una mutación lee el registro una vez para validar y reescribir el índice
+        depends_on: []
+        estimated_lines: 550
+        estimated_criteria: 10
+      - id: IMPROVEMENT-GATE-RECIBO-COLA-SALIDA-LIMPIA-20261210
+        title: El recibo guarda la cola de salida sin secuencias de terminal ni progreso
+        depends_on: []
+        estimated_lines: 250
+        estimated_criteria: 6
+      - id: IMPROVEMENT-SERVER-VIGILANTE-LECTURAS-EN-CACHE-20261210
+        title: "El vigilante ignora lock y temporales, agrupa avisos y sirve lecturas en caché"
+        depends_on: []
+        estimated_lines: 600
+        estimated_criteria: 11
+      - id: IMPROVEMENT-SERVER-GATE-FUERA-DEL-HILO-20261210
+        title: Los gates lanzados desde la interfaz corren sin bloquear las consultas
+        depends_on: []
+        estimated_lines: 350
+        estimated_criteria: 7
+      - id: IMPROVEMENT-WEB-REFRESCOS-AGRUPADOS-20261210
+        title: La interfaz agrupa los refrescos y no refresca una pestaña oculta
+        depends_on: []
+        estimated_lines: 300
+        estimated_criteria: 6
+  - id: S2
+    goal: "El PO cierra con un comando los tickets de una feature que esperan su decisión, sin tocar lo que es de una persona"
+    tickets:
+      - id: FEATURE-CLI-CIERRE-LOTE-FEATURE-20261210
+        title: valmen delegation close cierra en lote los tickets de una feature
+        depends_on:
+          - IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210
+        estimated_lines: 600
+        estimated_criteria: 12
+coverage:
+  - requirement: R-LOT-001
+    covered_by:
+      - FEATURE-CLI-CIERRE-LOTE-FEATURE-20261210
+  - requirement: R-LOT-002
+    covered_by:
+      - FEATURE-CLI-CIERRE-LOTE-FEATURE-20261210
+  - requirement: R-MUT-001
+    covered_by:
+      - IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210
+  - requirement: R-MUT-002
+    covered_by:
+      - IMPROVEMENT-ENGINE-LECTURA-UNICA-MUTACION-20261210
+  - requirement: R-REC-001
+    covered_by:
+      - IMPROVEMENT-GATE-RECIBO-COLA-SALIDA-LIMPIA-20261210
+  - requirement: R-MC-001
+    covered_by:
+      - IMPROVEMENT-SERVER-VIGILANTE-LECTURAS-EN-CACHE-20261210
+  - requirement: R-MC-002
+    covered_by:
+      - IMPROVEMENT-SERVER-VIGILANTE-LECTURAS-EN-CACHE-20261210
+  - requirement: R-MC-003
+    covered_by:
+      - IMPROVEMENT-WEB-REFRESCOS-AGRUPADOS-20261210
+  - requirement: R-MC-004
+    covered_by:
+      - IMPROVEMENT-SERVER-GATE-FUERA-DEL-HILO-20261210
+gaps: []
