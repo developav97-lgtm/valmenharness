@@ -4,7 +4,7 @@ id: IMPROVEMENT-SERVER-VIGILANTE-LECTURAS-EN-CACHE-20261210
 title: El vigilante ignora lock y temporales, agrupa avisos y sirve lecturas en caché
 type: IMPROVEMENT
 module: SERVER
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -91,7 +91,7 @@ Ninguno.
       <!-- test: npx vitest run tests/lectura-registro-en-cache.test.ts -->
 - [x] C9. `listTickets` devuelve las mismas filas con la copia que sin ella
       <!-- test: npx vitest run tests/lectura-registro-en-cache.test.ts tests/tickets-parseo-memo.test.ts -->
-- [ ] C10. El monorepo compila sin errores de tipos
+- [x] C10. El monorepo compila sin errores de tipos
       <!-- test: npx tsc --noEmit -p tsconfig.json -->
 
 ## Puntos
@@ -218,6 +218,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:31:47.695Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
