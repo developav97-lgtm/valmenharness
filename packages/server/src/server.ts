@@ -101,6 +101,7 @@ import {
   listGateDecisions,
   pendingCorrections,
   recordHumanDecision,
+  GateEnCursoError,
   runTicketGate,
 } from "./gates.js";
 import {
@@ -1665,14 +1666,23 @@ export async function handleApi(
       };
     }
 
-    const resultado: GateRunOutcome = await runTicketGate(paths, id, gateId, {
-      ...(evaluador === undefined || evaluador === "auto" ? {} : { evaluator: evaluador }),
-      ...(context.jev === undefined ? {} : { jev: context.jev }),
-      ...(context.judge === undefined ? {} : { judge: context.judge }),
-      // El archivo del servidor, no el del `$HOME`: es el que el usuario
-      // configuró en la pantalla, y la evaluación tiene que usar ese.
-      credentialsFile: context.credentialsFile,
-    });
+    let resultado: GateRunOutcome;
+    try {
+      resultado = await runTicketGate(paths, id, gateId, {
+        ...(evaluador === undefined || evaluador === "auto" ? {} : { evaluator: evaluador }),
+        ...(context.jev === undefined ? {} : { jev: context.jev }),
+        ...(context.judge === undefined ? {} : { judge: context.judge }),
+        // El archivo del servidor, no el del `$HOME`: es el que el usuario
+        // configuró en la pantalla, y la evaluación tiene que usar ese.
+        credentialsFile: context.credentialsFile,
+      });
+    } catch (caught) {
+      // Ya corre el mismo gate para este ticket: no se anexa un segundo recibo.
+      if (caught instanceof GateEnCursoError) {
+        return { status: 409, body: { ok: false, error: caught.message } };
+      }
+      throw caught;
+    }
 
     // Un bloqueo por checks mecánicos es un resultado, no un error del servidor:
     // se devuelve 200 con el motivo para que la pantalla lo explique.
