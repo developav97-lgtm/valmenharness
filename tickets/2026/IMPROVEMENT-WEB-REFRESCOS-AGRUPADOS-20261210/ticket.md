@@ -4,8 +4,8 @@ id: IMPROVEMENT-WEB-REFRESCOS-AGRUPADOS-20261210
 title: La interfaz agrupa los refrescos y no refresca una pestaña oculta
 type: IMPROVEMENT
 module: WEB
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: qa_approved
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -109,16 +109,52 @@ Directorio: raíz del repositorio. Requisito: `npm run build` hecho (la prueba d
 - También en verde: `tests/reconexion-mc.test.ts tests/fase-en-vivo-feature-ticket.test.ts tests/vista-corrida.test.ts` y `npx tsc`.
 - Validación manual: abrir Mission Control, ocultar la pestaña, cambiar un ticket y volver: una sola ronda de consultas y la vista al día.
 
+- Resultado del PO: necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/refrescos-agrupados.test.ts tests/interfaz-ejecutable.test.ts tests/reconexion-mc.test.ts
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-10",
+    "build_reference": "commit:68a5f197bf220ae57b1d9203ab483ed53ae45ef3",
+    "environment": "local macOS, Node 24, checkout principal",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/refrescos-agrupados.test.ts tests/interfaz-ejecutable.test.ts tests/reconexion-mc.test.ts",
+    "reference": "worktree:sha256:49e7a39f329512ade1b703678f155c5d604072c46deefc35e9a7923c28a4e9ab",
+    "point_id": null,
+    "affected_files": [
+      "packages/server/web/index.html",
+      "tests/refrescos-agrupados.test.ts"
+    ]
+  }
+]
 ```
 
 ## Retests
@@ -130,13 +166,56 @@ Directorio: raíz del repositorio. Requisito: `npm run build` hecho (la prueba d
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-10",
+    "technical_summary": "programarRefrescoPorEvento agrupa los avisos en una ventana de 300 ms por ronda y difiere el refresco mientras la pestaña está oculta, con un oyente visibilitychange",
+    "functional_summary": "Mission Control lanza una sola ronda de consultas por ráfaga de avisos y no consulta desde una pestaña oculta",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Sin migración ni despliegue; requiere recargar Mission Control"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a0ecbcab6193cb457",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a0ecbcab6193cb457, leído de su transcripción. claude-sonnet-5-5: entrada 48, escritura de caché 73621, lectura de caché 1343232, salida 12306. El total incluye la caché leída.",
+    "input_tokens": 73669,
+    "output_tokens": 12306,
+    "total_tokens": 1429207,
+    "estimated_cost_usd": null,
+    "source": "claude:9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-a0ecbcab6193cb457",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-abf23e372a36fdde5",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-abf23e372a36fdde5, leído de su transcripción. claude-sonnet-5-5: entrada 30, escritura de caché 60546, lectura de caché 799293, salida 10517. El total incluye la caché leída.",
+    "input_tokens": 60576,
+    "output_tokens": 10517,
+    "total_tokens": 870386,
+    "estimated_cost_usd": null,
+    "source": "claude:9574ffaa-ddf7-48fd-acf3-ff60891ed5ac/agent-abf23e372a36fdde5",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -227,6 +306,78 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":237,\"borradas\":16,\"total\":253,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/server/web/index.html\",\"tests/refrescos-agrupados.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:40:58.915Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:40:59.307Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:40:59.719Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:41:00.394Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:41:01.026Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:41:01.405Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:41:01.706Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:41:02.000Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
   }
 ]
 ```
