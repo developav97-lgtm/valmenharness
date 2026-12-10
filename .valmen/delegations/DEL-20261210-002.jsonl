@@ -1,1 +1,2 @@
 {"kind":"grant","id":"DEL-20261210-002","at":"2026-12-10T07:15:09.382Z","actor":"PO","quote":"necesito que corras rendimiento-del-cierre con toda la delegacion para aprobacion, y cierre de los tickets me dices cuando este listo e integrado tambien en el proyecto saiopencloud","scope":{"feature":"rendimiento-del-cierre","tickets":[]}}
+{"kind":"note","ticketId":"IMPROVEMENT-GATE-RECIBO-COLA-SALIDA-LIMPIA-20261210","detail":"avanzó a in_progress (approved → in_progress)","at":"2026-12-10T07:19:33.606Z"}
