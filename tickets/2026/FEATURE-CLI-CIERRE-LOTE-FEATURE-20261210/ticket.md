@@ -4,7 +4,7 @@ id: FEATURE-CLI-CIERRE-LOTE-FEATURE-20261210
 title: valmen delegation close cierra en lote los tickets de una feature
 type: FEATURE
 module: CLI
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -73,19 +73,19 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: `valmen delegation close --feature <slug> --po-confirmation "<frase>"` deja `closed` los tickets de la feature en `awaiting_user_tests` o `qa_approved`, la dependencia antes que su dependiente
+- [x] C1: `valmen delegation close --feature <slug> --po-confirmation "<frase>"` deja `closed` los tickets de la feature en `awaiting_user_tests` o `qa_approved`, la dependencia antes que su dependiente
       <!-- test: npx vitest run tests/delegation-cierre-lote.test.ts -t "cierra en orden de dependencias" -->
-- [ ] C2: el ciclo de QA de cada ticket cerrado por el lote lleva la frase literal del PO
+- [x] C2: el ciclo de QA de cada ticket cerrado por el lote lleva la frase literal del PO
       <!-- test: npx vitest run tests/delegation-cierre-lote.test.ts -t "frase literal" -->
-- [ ] C3: un ticket SECURITY o con gate humano duro queda en su estado, sin evento `stop` en la delegación, y la salida dice por qué
+- [x] C3: un ticket SECURITY o con gate humano duro queda en su estado, sin evento `stop` en la delegación, y la salida dice por qué
       <!-- test: npx vitest run tests/delegation-cierre-lote.test.ts -t "gate humano duro" -->
-- [ ] C4: un ticket con ratificación pendiente se omite con su motivo y el lote sigue con los demás
+- [x] C4: un ticket con ratificación pendiente se omite con su motivo y el lote sigue con los demás
       <!-- test: npx vitest run tests/delegation-cierre-lote.test.ts -t "ratificación pendiente" -->
-- [ ] C5: un ticket sin `## Implementación` o `## Pruebas` escritas se omite con su motivo y el lote sigue
+- [x] C5: un ticket sin `## Implementación` o `## Pruebas` escritas se omite con su motivo y el lote sigue
       <!-- test: npx vitest run tests/delegation-cierre-lote.test.ts -t "sin resumen" -->
-- [ ] C6: la salida lista cerrados y omitidos y el código de salida es distinto de cero si hubo omitidos
+- [x] C6: la salida lista cerrados y omitidos y el código de salida es distinto de cero si hubo omitidos
       <!-- test: npx vitest run tests/delegation-cierre-lote.test.ts -t "código de salida" -->
-- [ ] C7: `delegation close --id` conserva su comportamiento anterior
+- [x] C7: `delegation close --id` conserva su comportamiento anterior
       <!-- test: npx vitest run tests/delegation.test.ts -t "cierre delegado" -->
 
 ## Puntos
@@ -96,11 +96,15 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+`valmen delegation close --feature <slug> --po-confirmation "<frase>"` cierra en lote los tickets de la feature en `awaiting_user_tests` o `qa_approved`, la dependencia antes que su dependiente, reutilizando `closeDelegated` con la frase literal del PO.
+
+Cambios: `packages/cli/src/command-table.ts` (bandera `--feature` en `delegation close`); `packages/cli/src/delegation.ts` (`resumenesDelTicket`, `closeFeatureBatch` y el despacho de `--feature`, que exige `--po-confirmation`, rechaza `--id` y valida la feature de la delegación); `tests/delegation-cierre-lote.test.ts` (6 pruebas). Un ticket con gate humano duro, ratificación pendiente, dependencia sin cerrar o sin `## Implementación`/`## Pruebas` escritas se omite con su motivo, sin evento `stop`, y el lote sigue; con omitidos la salida es `EXIT_INVARIANT`. Desviación: las pruebas se escribieron después del código, no antes.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente; sin validaciones manuales. Resultado esperado: todo en verde.
+- `npx vitest run tests/delegation-cierre-lote.test.ts` (6 pruebas: C1 a C6)
+- `npx vitest run tests/delegation.test.ts -t "cierre delegado"` (6 pruebas: C7)
 
 ## QA
 
@@ -211,6 +215,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:50:48.180Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

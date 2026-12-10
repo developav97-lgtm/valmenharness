@@ -332,6 +332,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
         conValor: [
           "--delegation",
           "--id",
+          "--feature",
           "--files",
           "--environment",
           "--tests",
