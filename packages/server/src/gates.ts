@@ -22,7 +22,10 @@
  *
  * Ver docs/06-CONTROL-APP.md §2.3 y docs/03-GATES.md §7.
  */
-import { statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Worker } from "node:worker_threads";
 
 import {
   type CommandCheckSpec,
@@ -47,6 +50,7 @@ import {
   interfazDelTicket,
   motivoDeArbolNoVigente,
 } from "@valmen/engine";
+import type { GateWorkerMessage } from "./gate-worker.js";
 import { cascadeRouting, gateRouting } from "./routing.js";
 import {
   type EvaluatorId,
@@ -420,7 +424,7 @@ export interface GateRunRequest {
  * produjera algo distinto de lo que produce el comando, la pantalla sería una
  * comodidad y no una interfaz sobre el harness.
  */
-export async function runTicketGate(
+export async function runTicketGateEnProceso(
   paths: RegistryPaths,
   ticketId: string,
   gateId: string,
@@ -535,6 +539,78 @@ export async function runTicketGate(
     },
     tickets: listGateCards(paths, ticketId),
   };
+}
+
+/** Un gate ya corre para ese ticket: la segunda petición no escribe un segundo recibo. */
+export class GateEnCursoError extends Error {
+  readonly exitCode = 409;
+  constructor(ticketId: string, gateId: string) {
+    super(`El gate ${gateId} ya está corriendo para ${ticketId}.`);
+    this.name = "GateEnCursoError";
+  }
+}
+
+const enCurso = new Set<string>();
+
+/** El worker compilado, junto al módulo (dist) o en `dist` si se carga desde `src`. */
+function rutaDelWorker(): string | null {
+  const aqui = dirname(fileURLToPath(import.meta.url));
+  for (const candidata of [join(aqui, "gate-worker.js"), join(aqui, "..", "dist", "gate-worker.js")]) {
+    if (existsSync(candidata)) return candidata;
+  }
+  return null;
+}
+
+/**
+ * Ejecuta un gate sin bloquear el hilo del servidor (R-MC-004).
+ *
+ * Los comandos de verificación corren con `spawnSync`; en un `worker_thread` el
+ * servidor sigue atendiendo. Con evaluadores o reloj inyectados (pruebas) o sin el
+ * worker compilado, se corre en proceso como siempre.
+ */
+export async function runTicketGate(
+  paths: RegistryPaths,
+  ticketId: string,
+  gateId: string,
+  request: GateRunRequest = {},
+): Promise<GateRunOutcome> {
+  const clave = `${ticketId}:${gateId}`;
+  if (enCurso.has(clave)) throw new GateEnCursoError(ticketId, gateId);
+  enCurso.add(clave);
+  try {
+    const worker = rutaDelWorker();
+    if (
+      worker === null ||
+      request.jev !== undefined ||
+      request.judge !== undefined ||
+      request.now !== undefined
+    ) {
+      return await runTicketGateEnProceso(paths, ticketId, gateId, request);
+    }
+    return await new Promise<GateRunOutcome>((resolve, reject) => {
+      const hilo = new Worker(worker, { workerData: { paths, ticketId, gateId, request } });
+      let respondio = false;
+      hilo.once("message", (mensaje: GateWorkerMessage) => {
+        respondio = true;
+        if (mensaje.ok) {
+          resolve(mensaje.outcome);
+          return;
+        }
+        const error = new Error(mensaje.message);
+        error.name = mensaje.name;
+        if (mensaje.exitCode !== undefined) {
+          (error as Error & { exitCode?: number }).exitCode = mensaje.exitCode;
+        }
+        reject(error);
+      });
+      hilo.once("error", reject);
+      hilo.once("exit", (codigo) => {
+        if (!respondio) reject(new Error(`El worker del gate terminó sin respuesta (código ${codigo}).`));
+      });
+    });
+  } finally {
+    enCurso.delete(clave);
+  }
 }
 
 /**

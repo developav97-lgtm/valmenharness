@@ -4,7 +4,7 @@ id: IMPROVEMENT-SERVER-GATE-FUERA-DEL-HILO-20261210
 title: Los gates lanzados desde la interfaz corren sin bloquear las consultas
 type: IMPROVEMENT
 module: SERVER
-workflow_status: planned
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -56,7 +56,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: gate de plan con evaluador `cascade`; aprobación por la política por defecto (o el orquestador con la autorización de la corrida); la persona ratifica con `valmen ratify` antes de cerrar.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261210-003 del 2026-12-10 («Sí, reabre la delegación (Recomendado)»); compuerta `plan` decidida y registrada en su recibo.
 - Pasos ordenados:
   1. Pruebas primero, en rojo (C1 a C4), en `tests/gate-fuera-del-hilo.test.ts`: un ticket con un criterio `<!-- test: node -e "..." -->` que duerme 2 s con `spawnSync`, `createMissionControl` en un puerto libre, `beforeAll` que compila con `npx tsc --build tsconfig.build.json` para que exista `dist/gate-worker.js`. (C1, C2, C3, C4)
   2. Crear `packages/server/src/gate-worker.ts`: entrada de `worker_threads` que recibe `{ paths, ticketId, gateId, request }` por `workerData`, llama a `runTicketGate` (el mismo código de hoy) y devuelve el `GateRunOutcome` por `parentPort`, o el error serializado (nombre, mensaje, `exitCode`). (C1, C2)
@@ -70,13 +70,13 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: R-MC-004: mientras un gate `qa-mechanical` con un criterio de 2 s corre desde `POST /api/tickets/:id/gates/qa-mechanical/run`, un `GET /api/tickets` concurrente responde 200 en menos de 1 s
+- [x] C1: R-MC-004: mientras un gate `qa-mechanical` con un criterio de 2 s corre desde `POST /api/tickets/:id/gates/qa-mechanical/run`, un `GET /api/tickets` concurrente responde 200 en menos de 1 s
       <!-- test: npx vitest run tests/gate-fuera-del-hilo.test.ts -t "no bloquea las demás consultas" -->
-- [ ] C2: el gate corrido fuera del hilo devuelve el mismo `outcome` y deja el mismo recibo (id, gate, outcome) que el gate corrido en proceso
+- [x] C2: el gate corrido fuera del hilo devuelve el mismo `outcome` y deja el mismo recibo (id, gate, outcome) que el gate corrido en proceso
       <!-- test: npx vitest run tests/gate-fuera-del-hilo.test.ts -t "mismo recibo que en proceso" -->
-- [ ] C3: una segunda petición del mismo ticket y gate mientras la primera corre responde 409 y no anexa un segundo recibo
+- [x] C3: una segunda petición del mismo ticket y gate mientras la primera corre responde 409 y no anexa un segundo recibo
       <!-- test: npx vitest run tests/gate-fuera-del-hilo.test.ts -t "segunda petición" -->
-- [ ] C4: con evaluador inyectado (`jev`) la ruta `gates/plan/run` sigue ejecutándose en proceso y devuelve el recibo y el informe de antes
+- [x] C4: con evaluador inyectado (`jev`) la ruta `gates/plan/run` sigue ejecutándose en proceso y devuelve el recibo y el informe de antes
       <!-- test: npx vitest run tests/gate-view.test.ts -t "ejecuta un gate con el evaluador inyectado" -->
 
 ## Puntos
@@ -87,11 +87,18 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/server/src/gate-worker.ts` (nuevo): entrada de `worker_threads`; llama a `runTicketGateEnProceso` y devuelve el resultado o el error serializado (nombre, mensaje, `exitCode`).
+- `packages/server/src/gates.ts`: el cuerpo anterior pasó a `runTicketGateEnProceso` sin cambios; `runTicketGate` nuevo lanza el worker, salvo con `jev`, `judge` o `now` inyectados o sin `gate-worker.js` compilado (entonces corre en proceso). Un `Set` de `ticket:gate` en curso lanza `GateEnCursoError` (exitCode 409) y se libera en `finally`.
+- `packages/server/src/server.ts`: la ruta `gates/:gateId/run` traduce `GateEnCursoError` a 409 `{ ok: false, error }`.
+- `tests/gate-fuera-del-hilo.test.ts` (nuevo, 3 pruebas, vistas en rojo antes). La medición de C1 usa un cliente en otro proceso: en el de vitest servidor y cliente comparten hilo y un hilo bloqueado congelaría también la medición.
+- Nota: `npx tsc --noEmit -p tsconfig.json` ya falla antes del cambio en `tests/autoaprobar-review-corrida.test.ts:399` (tipo del mock); no es de este ticket.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del repositorio. Ambiente: Node 24; la prueba compila con `npx tsc --build tsconfig.build.json` (crea `packages/server/dist/gate-worker.js`).
+- `npx vitest run tests/gate-fuera-del-hilo.test.ts` → 3 pruebas pasan (C1, C2, C3).
+- `npx vitest run tests/gate-view.test.ts -t "ejecuta un gate con el evaluador inyectado"` → pasa (C4); el archivo entero también pasa (33).
+- Validación manual: ninguna.
 
 ## QA
 
@@ -157,6 +164,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:27:03.697Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"delegacion\",\"quote\":\"Sí, reabre la delegación (Recomendado)\",\"planHash\":\"sha256:228dee8352ef0b972d5b8644a7ecbc4acdd5958ba9efa644744c070a8a16e45b\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:27:04.069Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente delegacion), plan sha256:228dee8352ef0b972d5b8644a7ecbc4acdd5958ba9efa644744c070a8a16e45b."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:27:04.069Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:27:04.330Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:31:08.110Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
