@@ -4,7 +4,7 @@ id: IMPROVEMENT-WEB-REFRESCOS-AGRUPADOS-20261210
 title: La interfaz agrupa los refrescos y no refresca una pestaña oculta
 type: IMPROVEMENT
 module: WEB
-workflow_status: intake
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -40,52 +40,51 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el refresco por aviso de la interfaz de Mission Control (`packages/server/web/index.html`), el que dispara el flujo SSE `/api/events`. R-MC-003 de la spec del servidor de la feature rendimiento-del-cierre (`.valmen/features/rendimiento-del-cierre/spec/servidor/spec.md:26-34`).
+- Usuario o rol afectado: la persona que mira Mission Control con el tablero abierto mientras un agente escribe en el registro, y el servidor, que contesta cada consulta de más.
+- Comportamiento actual: cada aviso de cambio lanza de inmediato una ronda de contadores de navegación (`/api/standards`, `/api/tickets`, `/api/corrida/agentes`, `/api/inicio`) y, aparte, tras 300 ms sin más avisos, repinta la vista. La ronda de contadores no se agrupa y el repintado no mira si la pestaña está oculta.
+- Comportamiento esperado: los avisos que llegan dentro de la ventana de agrupación producen una sola ronda de consultas (contadores y repintado juntos); con la pestaña oculta no se consulta nada y el refresco queda diferido hasta que la pestaña vuelve a verse, entonces se hace una sola ronda.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): `programarRefrescoPorEvento` (`packages/server/web/index.html:15941`) llama `void marcarPendientes()` en su primera línea (`:15944`) antes de cualquier agrupación ni chequeo de visibilidad; `marcarPendientes` (`:16123`) hace hasta cuatro GET (`/api/standards`, `/api/tickets`, `/api/inicio` y `/api/corrida/agentes`, `:16130-16160`). Diez avisos en un segundo (`:16018-16031`, `:15997`, `:16006`) son diez rondas de contadores: el escenario de la spec se incumple aunque el repintado sí se agrupe (el `clearTimeout`+`setTimeout` de 300 ms en `:15958-15969` ya colapsa el repintado, por eso el síntoma no se ve en la vista). Además, ni la ronda de contadores ni el temporizador de repintado consultan `document.visibilityState`: una pestaña oculta sigue consultando y repintando con cada aviso (solo los sondeos de corrida lo respetan: `:12131`, `:12767`, `:12806`; el único `visibilitychange` existente, `:12455`, es del lienzo animado y no refresca datos).
+- Hipótesis pendientes: ninguna que bloquee. A confirmar al implementar: que `navegar({conservarVista:true})` (`:16268`) ya reaplique contadores o no; si no los repinta, el repintado diferido debe llamar también a `marcarPendientes` una sola vez.
+- Consumidores afectados: `programarRefrescoPorEvento` lo llaman el oyente `execution` (`:16018`), `reconcile` (`:16006`) y `onmessage` (`:16031`); `marcarPendientes` además se llama al arrancar y tras acciones de la persona (a confirmar con `grep`); `avisarQueHayCambios` (`:16240`, botón `hay-cambios`). Pruebas que ejercen el margen de 300 ms: `tests/interfaz-ejecutable.test.ts:215-330` (montarEnVivo, fake timers) y `tests/reconexion-mc.test.ts`, `tests/fase-en-vivo-feature-ticket.test.ts`, `tests/vista-corrida.test.ts`, que deben seguir en verde.
+- Archivos y flujo investigados: `packages/server/web/index.html:15834` (estado `refrescoPendiente`), `:15927-15935` (`puedeRefrescar`), `:15941-15970`, `:15972-16032` (`conectarEventos`), `:16123-16165`, `:16240-16300` (`elCambioTocaLaVista`, `navegar`); servidor `packages/server/src/server.ts:2549-2590` (SSE, latido de 25 s; no cambia); arnés de pruebas de interfaz `scripts/verificar-interfaz.mjs:648-730` (EventSource falso, `ejecutarInterfaz`) y `tests/interfaz-ejecutable.test.ts`. Memoria (`buscar_memoria`): sin precedente directo; FEATURE-WEB-VISTA-LIENZO-20261008 documenta el sondeo de 5 s de la vista Agentes, que no cambia.
+- Riesgos y compatibilidad: solo cambia código del navegador; el contrato de `/api/events` y las respuestas de la API no cambian. Riesgo: que un cambio ocurrido con la pestaña oculta se pierda; se mitiga marcando un pendiente y ejecutándolo al volver a ser visible (el cursor de ejecución ya se guarda aparte, `guardarCursorDeEjecucion`). Riesgo bajo de romper las pruebas del margen de 300 ms: se conserva la ventana de 300 ms.
+- Impactos de sync, migración, Docker o despliegue: ninguno (solo el HTML estático servido por Mission Control; sin datos, migraciones ni imagen).
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente de la política por defecto (la aprobación del plan es del orquestador).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/refrescos-agrupados.test.ts` con el arnés de `ejecutarInterfaz` (`scripts/verificar-interfaz.mjs:648`), el patrón de `tests/interfaz-ejecutable.test.ts:215-330` (EventSource capturado, temporizadores falsos) y un `document.visibilityState` y un oyente `visibilitychange` inyectados en el script. Una prueba en rojo por regla: diez avisos en un segundo producen una sola ronda de consultas (C1) y un solo repintado (C2); con la pestaña oculta los avisos no consultan nada (C3); al volver a ser visible se hace una sola ronda (C4); sin avisos pendientes, volver a ser visible no consulta (C5). Una de regresión: con la pestaña visible el repintado conserva el margen de 300 ms (C6). Verlas en rojo antes de implementar.
+  2. En `packages/server/web/index.html`, reescribir `programarRefrescoPorEvento` (`:15941`): quitar el `void marcarPendientes()` directo y poner una sola ventana de agrupación de 300 ms cuyo disparo ejecuta una ronda (`marcarPendientes` más `navegar({conservarVista:true})` cuando `elCambioTocaLaVista` lo pide). Cada aviso reinicia la ventana y acumula si el cambio toca la vista (C1, C2, C6).
+  3. Misma función: si `document.visibilityState !== "visible"`, no se programa la ventana ni se consulta; se guarda un pendiente (`refrescoDiferido`, junto a `refrescoPendiente` en `:15834`) (C3).
+  4. Añadir un oyente `visibilitychange` (junto a `conectarEventos`, `:15972`) que, al volver a ser visible con un pendiente, lo borra y dispara la misma ventana una sola vez; sin pendiente no hace nada (C4, C5). Respetar `puedeRefrescar` como hoy (`avisarQueHayCambios`).
+  5. Correr `npx vitest run tests/refrescos-agrupados.test.ts tests/interfaz-ejecutable.test.ts tests/reconexion-mc.test.ts tests/fase-en-vivo-feature-ticket.test.ts tests/vista-corrida.test.ts` (las existentes no se editan) y `npx tsc`.
+- Impactos declarados: sin impacto de sincronización (no hay datos ni clientes versionados: es HTML servido por el mismo proceso), sin migración y sin contenedores; solo cambia código del navegador y no cambia ningún contrato de `/api/events` ni de la API.
+- Tamaño previsto: unas 260 líneas (60 de producción, 200 de pruebas), 6 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket (`git revert`); es un solo archivo HTML más una prueba nueva, sin datos ni estado persistido que deshacer.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
+     verificación. -->
 ## Criterios de aceptación
 
-- [ ] R-MC-003: La interfaz DEBE agrupar los refrescos y no refrescar una pestaña oculta
+- [ ] C1: diez avisos de cambio en un segundo con la pestaña visible producen una sola ronda de consultas de contadores
+<!-- test: npx vitest run tests/refrescos-agrupados.test.ts -->
+- [ ] C2: diez avisos de cambio en un segundo con la pestaña visible producen un solo repintado de la vista
+<!-- test: npx vitest run tests/refrescos-agrupados.test.ts -->
+- [ ] C3: con la pestaña oculta un aviso de cambio no dispara ninguna consulta
+<!-- test: npx vitest run tests/refrescos-agrupados.test.ts -->
+- [ ] C4: al volver a ser visible una pestaña con avisos acumulados se hace una sola ronda de consultas
+<!-- test: npx vitest run tests/refrescos-agrupados.test.ts -->
+- [ ] C5: al volver a ser visible una pestaña sin avisos acumulados no se hace ninguna consulta
+<!-- test: npx vitest run tests/refrescos-agrupados.test.ts -->
+- [ ] C6: con la pestaña visible el repintado por aviso sigue esperando el margen de 300 ms (regresión)
+<!-- test: npx vitest run tests/interfaz-ejecutable.test.ts -->
 
 ## Puntos
 
@@ -147,6 +146,24 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:35:14.481Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-10T07:36:47.350Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
