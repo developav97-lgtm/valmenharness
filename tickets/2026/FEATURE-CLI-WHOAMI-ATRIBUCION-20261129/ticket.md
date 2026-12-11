@@ -108,7 +108,26 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "main.ts sin formato Prettier",
+    "status": "open",
+    "severity": "low",
+    "actual": "packages/cli/src/main.ts:1813 (commit 963a89ad) no cumple Prettier; falla tests/formato-prettier.test.ts",
+    "expected": "main.ts formateado con Prettier y la prueba en verde",
+    "evidence": [],
+    "affected_files": [
+      "packages/cli/src/main.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -135,7 +154,16 @@ Ninguno.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de multi-desarrollador en rojo: `npx vitest run`",
+    "reference": "commit:117eb3584fc36b4b6100eba2d0bd1091c0f768c7",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -261,6 +289,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":408,\"borradas\":0,\"total\":408,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/adapter/src/config.ts\",\"packages/cli/src/command-table.ts\",\"packages/cli/src/commands.ts\",\"packages/cli/src/identidad.ts\",\"packages/cli/src/main.ts\",\"tests/whoami-atribucion.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:38:54.858Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:38:55.724Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
   }
 ]
 ```
