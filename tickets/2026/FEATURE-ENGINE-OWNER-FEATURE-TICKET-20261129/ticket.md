@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129
 title: Campo owner en features y tickets tomado del mapa modules o de whoami
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -57,27 +57,23 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente de la política por defecto (gate `plan` con evaluador cascade); este plan no lo aprueba el subagente.
+- Alcance y exclusiones: entra el campo `owner` en ticket y feature, su lectura/validación, el mapa `modules:` de config y el cálculo al crear (módulo → `whoami`). Quedan fuera: ids de lecciones y jornadas con persona (otro ticket del sprint), atribución de autorizaciones (R-OWN-003), rama por feature, y cualquier migración de tickets existentes.
+- Decisiones del agente (se registran con `valmen agent-decision` al implementar): `owner` es la 19.ª clave opcional, solo al final (reversible: quitar la clave); `modules:` es `{módulo: persona}` con coincidencia sin distinguir mayúsculas; sin dueño de módulo ni `whoami` no se escribe la línea.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en `tests/owner-ticket-feature.test.ts`, en rojo: una por regla (C1-C8) y una de regresión por comando tocado (`create`, `feature new`, `materialize`) (C9, C10).
+  2. `packages/core/src/contract.ts`: constante `OPTIONAL_FRONTMATTER_FIELDS = ["owner"]`; `packages/core/src/parser.ts` `parseFrontmatter`: acepta las 18 claves o las 18 más `owner` al final, y el tipo devuelve `owner?` (C1, C2, C3).
+  3. `packages/core/src/validate.ts`: si hay `owner`, debe ser un slug seguro `[a-z0-9][a-z0-9._-]*` (C4).
+  4. `packages/core/src/edit.ts`: `appendFrontmatterField(text, key, value)` que añade la clave al final del bloque (solo para `owner`) (C5).
+  5. `packages/core/src/feature.ts`: `FEATURE_FRONTMATTER_FIELDS` sigue con 6 obligatorias y se añade `FEATURE_OPTIONAL_FIELDS = ["owner"]`; `parseFeatureFrontmatter` la acepta y valida igual que en el ticket; `packages/engine/src/features.ts`: `readFeature`/`FeatureRow` exponen `owner` y `createFeature` lo escribe (C6, C7).
+  6. `packages/adapter/src/config.ts`: `readModules(config)` → `{módulo en mayúsculas: persona}`; valor no texto o vacío falla (C8).
+  7. `packages/engine/src/create.ts`: `CreateRequest.owner?` y `createTicket` lo añade con `appendFrontmatterField` cuando viene; `packages/engine/src/owner.ts`: `ownerDeCreacion({root, module, whoami})` = dueño de `modules` o `whoami` o `undefined` (C5, C8).
+  8. Llamadores: `packages/cli/src/main.ts` (`create`), `packages/cli/src/features.ts` (`featureNew`), `packages/mcp/src/tools.ts` (`crear_ticket`) y `packages/engine/src/materialize.ts` (opción `owner`, resuelta por el CLI) resuelven `whoami` con `resolverIdentidad` y llaman a `ownerDeCreacion` (C5, C7).
+  9. Regresión: `npx vitest run tests/owner-ticket-feature.test.ts tests/feature-contract.test.ts tests/equivalence-parser.test.ts tests/whoami-atribucion.test.ts` y `npx tsc` (C9, C10).
+- Impactos declarados: sincronización — no hay datos sincronizados ni clientes remotos; migración — no hay migración ni reordenamiento de tickets existentes, `schema_version` no cambia; contenedores — no hay imagen ni publicación. Compatibilidad: una versión vieja del harness no lee un ticket con `owner`; por eso solo se escribe cuando hay dueño.
+- Tamaño previsto: unas 330 líneas (110 de producción, 220 de pruebas), 10 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): revertir el commit de la rama; los tickets con `owner` ya creados se arreglan quitando la línea `owner:` de su frontmatter; sin migraciones ni datos externos que deshacer.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -86,7 +82,26 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-OWN-002: Features y tickets DEBEN aceptar un campo `owner`, y al crearlos DEBERÍA tomarse del mapa de módulos o de `whoami`
+- [ ] C1: un ticket sin `owner` (18 claves) se lee y valida igual que antes y su dueño figura vacío
+      <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "ticket sin owner" -->
+- [ ] C2: un ticket con `owner: luis` como 19.ª clave se lee y expone `owner` igual a `luis`
+      <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "ticket con owner" -->
+- [ ] C3: un ticket con `owner` fuera del final del frontmatter se rechaza
+      <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "owner fuera de orden" -->
+- [ ] C4: un `owner` que no es un slug seguro se rechaza al validar
+      <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "owner inválido" -->
+- [ ] C5: crear un ticket de un módulo con dueño en `modules:` escribe ese `owner`, aunque `whoami` sea otra persona
+      <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "dueño del módulo" -->
+- [ ] C6: crear un ticket de un módulo sin dueño escribe como `owner` la persona de `whoami`, y sin identidad no escribe la línea
+      <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "dueño por whoami" -->
+- [ ] C7: una feature acepta `owner`, lo expone al leerla y lo escribe al crearla con `feature new`
+      <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "feature con owner" -->
+- [ ] C8: un `modules:` cuyo valor no es texto o está vacío falla con un mensaje que nombra el módulo
+      <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "modules inválido" -->
+- [ ] C9: los tickets y features ya registrados siguen validando y los comandos `create`, `feature new` y `materialize` sin dueño producen el mismo texto que antes
+      <!-- test: npx vitest run tests/owner-ticket-feature.test.ts tests/feature-contract.test.ts tests/equivalence-parser.test.ts tests/whoami-atribucion.test.ts -->
+- [ ] C10: la compilación de tipos del monorepo pasa sin errores
+      <!-- test: npx tsc -->
 
 ## Puntos
 
@@ -157,6 +172,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:38:31.015Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
