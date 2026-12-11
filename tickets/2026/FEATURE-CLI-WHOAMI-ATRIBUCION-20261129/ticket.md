@@ -4,7 +4,7 @@ id: FEATURE-CLI-WHOAMI-ATRIBUCION-20261129
 title: valmen whoami desde git y atribución de autorizaciones a esa persona
 type: FEATURE
 module: CLI
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -200,6 +200,24 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:186948b31e81341bfea2b09dcff4fa33c7058b6ffc63dc8d627a68401fa87d43\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261210-FEATURE-CLI-WHOAMI-ATRIBUCION-20261129-plan-1\",\"receiptStateHash\":\"sha256:ac571ea785f9941d6059f27df9a067b2539ce4d67f798af85236e5ae8c60b019\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:30:34.052Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f), plan sha256:186948b31e81341bfea2b09dcff4fa33c7058b6ffc63dc8d627a68401fa87d43."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:30:34.052Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
