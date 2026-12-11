@@ -4,7 +4,7 @@ id: CHORE-ENGINE-INDICE-GITIGNORE-UNION-20261129
 title: index.md generado fuera de git y merge=union para JSONL sin cursor
 type: CHORE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -58,36 +58,41 @@ Ninguno.
 ## Plan
 
 - Gate de plan y aprobación:
+- Alcance: `valmen sync` (sin `--check` ni `--dry-run`) deja `<registro>/index.md` en `.gitignore` y fuera del índice de git sin borrarlo del disco, y completa `.gitattributes` con `merge=union` para los JSONL append-only sin cursor. Exclusiones: no se tocan `buildIndex`, `mutate.ts`, `worktree-integrar.ts` ni `tests/fixtures/saicloud/tickets/index.md`; no se agregan rutas con `cursor`; no se hace commit del cambio de `git rm --cached` (queda en el índice de git para que lo commitee una persona).
+- Decisión de la hipótesis (a): los escritores de `.valmen/approval/authorizations.jsonl` y `.valmen/qa/authorizations.jsonl` usan solo `appendFileSync` (`packages/engine/src/approval-authorization.ts:154`, `packages/engine/src/qa-authorization.ts`, sin `writeFileSync`), así que son estrictamente append-only y entran en la lista. Hipótesis (b): la regla se deriva por archivo, no por carpeta: un JSONL con alguna línea que trae la clave `cursor` queda fuera.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/registro-git-sync.test.ts` con un repo git temporal (patrón de `tests/sync-respaldo.test.ts`) y verla en rojo: `index.md` rastreado queda ignorado y fuera del índice con el archivo en disco (C1, C2); JSONL sin cursor sin regla recibe `merge=union` y `events.jsonl` con cursor no (C3, C4); un segundo `sync` no cambia nada (C5); `sync --check` no escribe (C6); fuera de git avisa y no falla (C7); regresión de `sync` (C8) y de `index --check` (C9).
+  2. Crear `packages/engine/src/registro-git.ts` con `rutasUnibles(root): string[]` (recorre `.valmen/**/*.jsonl`, descarta el archivo si alguna línea parseada trae `cursor`, y descarta rutas ajenas a la lista de append-only: la lista cerrada `approval/*.jsonl`, `qa/authorizations.jsonl`, `autonomous-stops.jsonl`, `delegations/*.jsonl`, `receipts/*.jsonl`, `journeys/{handoffs,pasadas,arbol-sucio,fases}.jsonl`), `completarGitattributes(contenido, rutas): string` (agrega solo las que faltan, conserva lo existente, idempotente) y `completarGitignore(contenido, rutaIndice): string` ((C1, C5)). Exportarlo desde `packages/engine/src/index.ts`.
+  3. Crear en el mismo archivo `prepararRegistroParaGit(root, paths, { check })` que lee/escribe `.gitignore` y `.gitattributes` con `atomicWrite`, y si `git -C root ls-files --error-unmatch <index>` dice que está rastreado ejecuta `git rm --cached -q -- <index>` (`execFileSync`, sin shell); si no es repo git o el comando falla devuelve un aviso y no lanza. Con `check` solo devuelve la diferencia (C2, C3, C6, C7).
+  4. Llamarlo desde `syncProject` en `packages/cli/src/commands.ts` (después de proyectar, antes del informe `lines`; con `check` suma la diferencia a los desactualizados) y agregar al informe una línea «registro y git» con lo hecho; `syncProject` recibe `paths` desde `packages/cli/src/main.ts:1667` con `resolvePaths(options)` y `onboarding-verify.ts:63` lo calcula del directorio temporal (C8).
+  5. Que `buildIndex --check` con el índice ausente diga cómo regenerarlo: mensaje «No se pudo leer el índice de tickets; ejecute `valmen index` para regenerarlo» en `packages/cli/src/commands.ts:760` (R-REG-003: se regenera si falta) (C9).
+  6. Correr solo los archivos de prueba del ticket y `npx tsc`; `valmen secrets` antes del commit WIP.
+- Impactos declarados: sincronización: ninguna de datos ni de clientes, el único efecto es sobre el control de versiones del propio registro, y quien no corra `valmen sync` sigue como hoy; migración: ninguna; contenedores: ninguno.
+- Tamaño previsto: unas 330 líneas (110 de producción, 220 de pruebas), 9 criterios.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit del ticket; en un proyecto ya sincronizado, `git add -f tickets/index.md` y quitar la línea del `.gitignore` y las líneas `merge=union` agregadas de `.gitattributes`; el archivo del disco nunca se borra.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
+<!-- Los criterios de la sección siguiente se numeran C1…Cn. -->
 ## Criterios de aceptación
 
-- [ ] R-REG-003: El índice de tickets NO DEBE versionarse
-- [ ] R-REG-004: Los JSONL append-only sin cursor DEBEN llevar `merge=union` en `.gitattributes`
+- [ ] C1: tras `valmen sync`, `.gitignore` contiene la ruta de `index.md` del registro (R-REG-003)
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "ignora el índice" -->
+- [ ] C2: tras `valmen sync`, un `index.md` que estaba rastreado queda fuera del índice de git y sigue en disco (R-REG-003)
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "saca el índice de git" -->
+- [ ] C3: tras `valmen sync`, un JSONL append-only sin cursor ausente de `.gitattributes` queda con `merge=union` (R-REG-004)
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "agrega merge=union" -->
+- [ ] C4: `valmen sync` no agrega a `.gitattributes` un JSONL que trae `cursor`, como `.valmen/journeys/events.jsonl` (R-REG-004)
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "no agrega los que llevan cursor" -->
+- [ ] C5: repetir `valmen sync` deja `.gitignore` y `.gitattributes` byte a byte iguales
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "es idempotente" -->
+- [ ] C6: `valmen sync --check` no escribe `.gitignore`, `.gitattributes` ni toca el índice de git
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "check no escribe" -->
+- [ ] C7: `valmen sync` en un directorio que no es repo git avisa y termina sin error
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "fuera de git" -->
+- [ ] C8: las pruebas existentes de `sync` siguen en verde
+      <!-- test: npx vitest run tests/sync-respaldo.test.ts -->
+- [ ] C9: `valmen index --check` sin `index.md` falla indicando `valmen index` y con el índice presente sigue pasando
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "index check" -->
 
 ## Puntos
 
@@ -158,6 +163,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:29:34.437Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
