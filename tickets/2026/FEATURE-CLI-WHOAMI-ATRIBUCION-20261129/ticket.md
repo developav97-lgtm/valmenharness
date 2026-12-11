@@ -131,6 +131,14 @@ Pendiente de ejecución.
 []
 ```
 
+### Aprobaciones del agente
+
+- 2026-12-10 · compuerta plan · etapa plan · recibo GR-20261210-FEATURE-CLI-WHOAMI-ATRIBUCION-20261129-plan-1 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_12 (0,9), cubre_todos_los_criterios (0,9), corresponde_a_la_investigacion (0,83), compatibilidad_hacia_atras (0,9)
+  - autorización: POLITICA-POR-DEFECTO
+
 ## Retests
 
 ```json
@@ -183,6 +191,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:30:13.893Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:186948b31e81341bfea2b09dcff4fa33c7058b6ffc63dc8d627a68401fa87d43\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261210-FEATURE-CLI-WHOAMI-ATRIBUCION-20261129-plan-1\",\"receiptStateHash\":\"sha256:ac571ea785f9941d6059f27df9a067b2539ce4d67f798af85236e5ae8c60b019\"}"
   }
 ]
 ```
