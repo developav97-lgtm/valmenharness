@@ -34,6 +34,10 @@ import {
   armarInformeDeFeature,
   detachTicketFromFeature,
   renderInformeDeFeature,
+  prepararPrDeFeature,
+  readDecomposition,
+  readTicket,
+  ordenDelGrafo,
   listFeatures,
   readFeature,
   renderAttachedTicket,
@@ -337,6 +341,37 @@ export function featureBranch(root: string, slug: string | undefined): CommandRe
   }
 }
 
+/** `feature pr`: imprime el push y el `gh pr create` de la rama de la feature a dev. Solo lectura. */
+export function featurePr(root: string, slug: string | undefined): CommandResult {
+  if (slug === undefined || slug === "") {
+    return error("feature pr requiere un slug: valmen feature pr <slug>.", EXIT_SCHEMA);
+  }
+  try {
+    const paths = choosePaths(root);
+    const leida = readFeature(root, slug);
+    const feature = leida === null ? null : { slug, branch: leida.row.branch };
+    const tickets =
+      feature === null
+        ? []
+        : ordenDelGrafo(paths, slug).map((nodo) => {
+            const ticket = readTicket(paths, nodo.id);
+            const titulo = readDecomposition(paths, slug).tickets.find(
+              (t) => t.id === nodo.id,
+            )?.title;
+            return {
+              id: nodo.id,
+              title: ticket?.title ?? titulo ?? nodo.id,
+              estado: ticket?.workflowStatus ?? "sin dato",
+            };
+          });
+    const pr = prepararPrDeFeature(slug, feature, tickets);
+    return ok(`${pr.comandoPush}\n${pr.comandoPr}\n`);
+  } catch (caught) {
+    const failure = toFailure(caught);
+    return error(failure.message, failure.exitCode);
+  }
+}
+
 export function featureNew(
   root: string,
   slug: string | undefined,
@@ -588,19 +623,21 @@ export async function runFeature(
     case "branch":
     case "rama":
       return featureBranch(root, resto[0]);
+    case "pr":
+      return featurePr(root, resto[0]);
     case "asset":
     case "adjunto":
       return featureAsset(root, resto[0], resto[1], flags);
     case undefined:
       return error(
         "feature requiere un subcomando: new, show, list, decompose, materialize, " +
-          "attach, detach, asset, report, branch, advance o verify.",
+          "attach, detach, asset, report, branch, pr, advance o verify.",
         EXIT_SCHEMA,
       );
     default:
       return error(
         `Subcomando de feature desconocido: ${sub}. Use new, show, list, decompose, ` +
-          "materialize, attach, detach, asset, report, branch, advance o verify.",
+          "materialize, attach, detach, asset, report, branch, pr, advance o verify.",
         EXIT_SCHEMA,
       );
   }
