@@ -180,6 +180,10 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
     );
   }
 
+  /** Ignorado y no rastreado (`check-ignore` no informa los rastreados): se regenera, no se agrega. */
+  const indiceIgnorado = (): boolean =>
+    g(root, "check-ignore", "-q", "--", indiceRelativo).status === 0;
+
   const regenerarIndice = (): boolean => {
     const destino = indexPath(paths);
     const contenido = renderIndex(paths, findAllTickets(paths));
@@ -218,14 +222,16 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
     if (ff.status !== 0) fail(`merge --ff-only falló: ${ff.stderr.trim()}`, EXIT_INVARIANT);
     const regenerado = regenerarIndice();
     const rutaDelTicket = anotarEntrega();
-    if (regenerado || rutaDelTicket !== null) {
+    const ignorado = indiceIgnorado();
+    const porCommitear = rutaDelTicket !== null || (regenerado && !ignorado);
+    if (porCommitear) {
       indiceRegenerado = regenerado;
       const a = g(
         root,
         "add",
         "--",
         ...(rutaDelTicket === null ? [] : [rutaDelTicket]),
-        indiceRelativo,
+        ...(ignorado ? [] : [indiceRelativo]),
       );
       if (a.status !== 0) fail(`git add falló: ${a.stderr.trim()}`, EXIT_INVARIANT);
       const c = g(
@@ -309,10 +315,10 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
         const a = g(root, "add", "--", rutaDelTicket);
         if (a.status !== 0) abortar(`git add ${rutaDelTicket} falló: ${a.stderr.trim()}`);
       }
+      const regenerado = regenerarIndice();
       if (
-        regenerarIndice() ||
-        rutaDelTicket !== null ||
-        conflictos.includes(indiceRelativo)
+        !indiceIgnorado() &&
+        (regenerado || rutaDelTicket !== null || conflictos.includes(indiceRelativo))
       ) {
         indiceRegenerado = true;
         const a = g(root, "add", "--", indiceRelativo);

@@ -128,7 +128,16 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente; las pruebas usan 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "x-suite",
+    "description": "Suite del sprint S3 de multi-desarrollador en verde: `npx vitest run`",
+    "reference": "commit:25963d6673765f9b50f0dc2b67ea2b3361718d01",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -245,6 +254,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":442,\"borradas\":13,\"total\":455,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/features.ts\",\"packages/cli/src/main.ts\",\"packages/core/src/feature.ts\",\"packages/engine/src/feature-rama.ts\",\"packages/engine/src/features.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/rama-base.ts\",\"packages/engine/src/worktree-git.ts\",\"packages/engine/src/worktree-integrar.ts\",\"packages/engine/src/worktree.ts\",\"tests/rama-por-feature.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:04:16.571Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
