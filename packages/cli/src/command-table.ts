@@ -277,6 +277,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
     subcomandos: { list: {}, show: {}, elegir: {}, quitar: {} },
   },
   doctor: { conValor: [], booleanas: [] },
+  whoami: { conValor: [], booleanas: [] },
   onboarding: { conValor: [], booleanas: [], subcomandos: { verify: {} } },
   feature: {
     conValor: [],

@@ -283,6 +283,7 @@ import {
  */
 
 import { approvalSecret } from "./hermes.js";
+import { type LectorGit, resolverIdentidad } from "./identidad.js";
 
 export type CommandResult = RunnerResult;
 
@@ -4247,6 +4248,31 @@ export function ratifyCommand(
       stderr: "",
       exitCode: EXIT_OK,
     };
+  } catch (caught) {
+    const failure = toFailure(caught);
+    return error(failure.message, failure.exitCode);
+  }
+}
+
+/**
+ * `whoami` (R-OWN-001): imprime el slug de la persona de esta máquina, de `people:` o de la identidad de
+ * git. Sin ninguna sale con código distinto de 0 y dice cómo configurarla.
+ */
+export function whoamiCommand(
+  paths: RegistryPaths,
+  deps: { readonly git?: LectorGit } = {},
+): CommandResult {
+  try {
+    const slug = resolverIdentidad({
+      root: paths.root,
+      ...(deps.git === undefined ? {} : { git: deps.git }),
+    });
+    if (slug !== undefined) return { stdout: `${slug}\n`, stderr: "", exitCode: EXIT_OK };
+    return error(
+      "No hay identidad: configura `git config user.email <tu correo>` (o `git config user.name`), " +
+        "o declara tu correo en `people:` de .valmen/config.yaml (`<slug>: <correo>`).",
+      EXIT_SCHEMA,
+    );
   } catch (caught) {
     const failure = toFailure(caught);
     return error(failure.message, failure.exitCode);
