@@ -4,7 +4,7 @@ id: CHORE-ENGINE-INDICE-GITIGNORE-UNION-20261129
 title: index.md generado fuera de git y merge=union para JSONL sin cursor
 type: CHORE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -75,23 +75,23 @@ Ninguno.
 <!-- Los criterios de la sección siguiente se numeran C1…Cn. -->
 ## Criterios de aceptación
 
-- [ ] C1: tras `valmen sync`, `.gitignore` contiene la ruta de `index.md` del registro (R-REG-003)
+- [x] C1: tras `valmen sync`, `.gitignore` contiene la ruta de `index.md` del registro (R-REG-003)
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "ignora el índice" -->
-- [ ] C2: tras `valmen sync`, un `index.md` que estaba rastreado queda fuera del índice de git y sigue en disco (R-REG-003)
+- [x] C2: tras `valmen sync`, un `index.md` que estaba rastreado queda fuera del índice de git y sigue en disco (R-REG-003)
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "saca el índice de git" -->
-- [ ] C3: tras `valmen sync`, un JSONL append-only sin cursor ausente de `.gitattributes` queda con `merge=union` (R-REG-004)
+- [x] C3: tras `valmen sync`, un JSONL append-only sin cursor ausente de `.gitattributes` queda con `merge=union` (R-REG-004)
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "agrega merge=union" -->
-- [ ] C4: `valmen sync` no agrega a `.gitattributes` un JSONL que trae `cursor`, como `.valmen/journeys/events.jsonl` (R-REG-004)
+- [x] C4: `valmen sync` no agrega a `.gitattributes` un JSONL que trae `cursor`, como `.valmen/journeys/events.jsonl` (R-REG-004)
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "no agrega los que llevan cursor" -->
-- [ ] C5: repetir `valmen sync` deja `.gitignore` y `.gitattributes` byte a byte iguales
+- [x] C5: repetir `valmen sync` deja `.gitignore` y `.gitattributes` byte a byte iguales
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "es idempotente" -->
-- [ ] C6: `valmen sync --check` no escribe `.gitignore`, `.gitattributes` ni toca el índice de git
+- [x] C6: `valmen sync --check` no escribe `.gitignore`, `.gitattributes` ni toca el índice de git
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "check no escribe" -->
-- [ ] C7: `valmen sync` en un directorio que no es repo git avisa y termina sin error
+- [x] C7: `valmen sync` en un directorio que no es repo git avisa y termina sin error
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "fuera de git" -->
-- [ ] C8: las pruebas existentes de `sync` siguen en verde
+- [x] C8: las pruebas existentes de `sync` siguen en verde
       <!-- test: npx vitest run tests/sync-respaldo.test.ts -->
-- [ ] C9: `valmen index --check` sin `index.md` falla indicando `valmen index` y con el índice presente sigue pasando
+- [x] C9: `valmen index --check` sin `index.md` falla indicando `valmen index` y con el índice presente sigue pasando
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "index check" -->
 
 ## Puntos
@@ -102,11 +102,19 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- Prueba primero: `tests/registro-git-sync.test.ts` (8 pruebas); vista en rojo (5 fallos) antes de implementar.
+- `packages/engine/src/registro-git.ts` (nuevo, exportado desde el índice del motor): `rutasUnibles`, `completarGitattributes`, `completarGitignore`, `prepararRegistroParaGit`. Un JSONL con la clave `cursor` en el nivel superior de alguna línea queda fuera, aunque esté en la lista (por eso `journeys/handoffs.jsonl` y algunos recibos no reciben la regla).
+- `syncProject` (`packages/cli/src/commands.ts`) lo llama tras proyectar; con `--check` suma la diferencia a los desactualizados; el informe lleva la línea «registro y git». `main.ts` le pasa `resolvePaths(options)`; sin eso usa `chooseTicketsDir`.
+- `buildIndex --check` sin índice dice «ejecute `valmen index` para regenerarlo».
+- `git rm --cached` queda en el índice de git del proyecto: no se commitea (lo hace una persona).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Requisitos: git instalado.
+- `npx vitest run tests/registro-git-sync.test.ts` — 8 pruebas, todas en verde (C1 a C7 y C9).
+- `npx vitest run tests/sync-respaldo.test.ts` — 12 pruebas en verde (C8).
+- `npx tsc --noEmit -p tsconfig.json` tras `npm run build` — sin errores.
+Validación manual: ninguna.
 
 ## QA
 
@@ -207,6 +215,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:32:09.644Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:34:31.025Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

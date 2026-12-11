@@ -167,3 +167,4 @@ export * from "./transcript-usage.js";
 export * from "./journey-usage.js";
 export * from "./review-approval.js";
 export * from "./contexto.js";
+export * from "./registro-git.js";

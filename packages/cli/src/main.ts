@@ -1664,7 +1664,10 @@ export function dispatch(options: Options): CommandResult {
           exitCode: EXIT_SCHEMA,
         };
       }
-      return syncProject(options.root, basename(options.root), check, { dryRun });
+      return syncProject(options.root, basename(options.root), check, {
+        dryRun,
+        paths: resolvePaths(options),
+      });
     }
 
     case "contexto":

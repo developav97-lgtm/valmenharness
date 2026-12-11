@@ -182,6 +182,7 @@ import {
   budgetForTicket,
   choosePaths,
   chooseTicketsDir,
+  prepararRegistroParaGit,
   closedTickets,
   hermesSendChannel,
   learnTypicalCosts,
@@ -758,7 +759,9 @@ export function buildIndex(paths: RegistryPaths, check: boolean): CommandResult 
 
   if (check) {
     if (onDisk === null) {
-      return error("No se pudo leer el índice de tickets.");
+      return error(
+        "No se pudo leer el índice de tickets; ejecute `valmen index` para regenerarlo.",
+      );
     }
     if (!isIndexCurrent(paths, tickets, onDisk)) {
       return error("El índice está desactualizado; ejecute el comando index.");
@@ -1053,7 +1056,11 @@ export function syncProject(
   root: string,
   projectName: string,
   check: boolean,
-  opciones: { readonly dryRun?: boolean; readonly ahora?: Date } = {},
+  opciones: {
+    readonly dryRun?: boolean;
+    readonly ahora?: Date;
+    readonly paths?: RegistryPaths;
+  } = {},
 ): CommandResult {
   if (opciones.dryRun === true) return vistaPreviaDeSync(root, projectName);
 
@@ -1081,9 +1088,15 @@ export function syncProject(
   }
 
   const { files: projected, byRuntime } = proyeccion;
+  const rutasDelRegistro: RegistryPaths = opciones.paths ?? {
+    root,
+    ticketsDir: chooseTicketsDir(root),
+  };
 
   if (check) {
     const stale: string[] = [];
+    const registroGit = prepararRegistroParaGit(root, rutasDelRegistro, { check: true });
+    for (const cambio of registroGit.cambios) stale.push(`registro y git: ${cambio}`);
     for (const file of projected) {
       const onDisk = readIfExists(join(root, file.path));
       if (onDisk === null) stale.push(`${file.path} (falta)`);
@@ -1170,6 +1183,7 @@ export function syncProject(
     atomicWrite(join(root, file.path), file.content);
   }
   const conPermisos = projected.some((file) => file.path === CLAUDE_SETTINGS_PATH);
+  const registroGit = prepararRegistroParaGit(root, rutasDelRegistro);
 
   const lines = [
     "Sincronización",
@@ -1211,6 +1225,10 @@ export function syncProject(
   if (carpetaDeRespaldo !== null) {
     lines.push(`  respaldo                 ${carpetaDeRespaldo}`);
   }
+  lines.push(
+    `  registro y git           ${registroGit.cambios.length === 0 ? "al día" : registroGit.cambios.join("; ")}`,
+  );
+  for (const aviso of registroGit.avisos) lines.push(`    Aviso: ${aviso}`);
 
   if (conPermisos) {
     const total = claudeDenyRules().length;
