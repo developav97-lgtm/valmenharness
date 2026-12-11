@@ -1,1 +1,3 @@
 {"kind":"grant","id":"DEL-20261210-007","at":"2026-12-11T03:54:51.814Z","actor":"develop.av97","quote":"y solucionalo porfa","scope":{"feature":null,"tickets":["IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210"]}}
+{"kind":"close","ticketId":"IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210","detail":"QA aprobado y ticket cerrado","at":"2026-12-11T04:16:56.755Z"}
+{"kind":"finish","releasedReservations":[],"ticketId":"DEL-20261210-007","at":"2026-12-11T04:17:03.012Z","detail":"1 de 1 tickets cerrados; quedan: ninguno","closed":["IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210"],"remaining":[]}

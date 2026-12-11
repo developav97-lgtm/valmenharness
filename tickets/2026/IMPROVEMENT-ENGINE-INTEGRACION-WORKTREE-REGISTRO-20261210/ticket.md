@@ -4,8 +4,8 @@ id: IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210
 title: Integración de worktrees sin fricción de registro en delegación, índice, aprobación por lote y rama de feature
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -101,12 +101,13 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "el retiro del worktree tras integrar se frena por tickets/index.md modificado",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "high",
     "actual": "Con tickets/index.md modificado en el worktree, integrate ya integra, pero el retiro falla: «tiene cambios sin commit (tickets/index.md): se conservan el worktree y la rama» (packages/engine/src/worktree.ts:518); reproducido en un repo de prueba",
     "expected": "El retiro tras integrar ignora o descarta el índice generado, como la integración, y quita worktree, rama y cupo",
     "evidence": [
-      "EVIDENCE-002"
+      "EVIDENCE-002",
+      "EVIDENCE-004"
     ],
     "affected_files": [
       "packages/engine/src/worktree.ts"
@@ -114,7 +115,9 @@ Ninguno.
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-001"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -141,10 +144,33 @@ Directorio de ejecución: raíz del repositorio (o su worktree). Sin requisitos 
 - `npx tsc --build tsconfig.build.json` → sin errores (C11).
 - Resultado conjunto: 11 archivos, 192 pruebas verdes. Validaciones manuales: ninguna.
 
+- Resultado del PO: Ratifico y cierra (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: 4 pruebas nuevas del ticket; suite completa 6844 en verde; repo de prueba para retiro con índice modificado y rama de feature
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-10",
+    "build_reference": "commit:c658bea6887cb652290d7bbeb977681f75630de0",
+    "environment": "local, checkout principal de ValmenHarness (main)",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratifico y cierra (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -166,6 +192,22 @@ Directorio de ejecución: raíz del repositorio (o su worktree). Sin requisitos 
     "description": "npx vitest run tests/worktree*.test.ts tests/integrar-*.test.ts: 12 archivos, 173 pruebas verdes (C12 retiro tras integrar con índice modificado, C13 otro archivo sin commit sigue frenando); tsc --build tsconfig.build.json y prettier --check limpios",
     "reference": "commit:02d95d91212633deb071da08e4e2dd4853aae7ac",
     "point_id": "POINT-001"
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-12-10",
+    "kind": "test",
+    "description": "npx vitest run tras POINT-001: suite completa en verde; repo de prueba: integrar con tickets/index.md modificado integra y retira worktree, rama y cupo; ticket anexado tras feature branch nace de la rama de la feature y se integra a ella",
+    "reference": "commit:c658bea6887cb652290d7bbeb977681f75630de0",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-12-10",
+    "kind": "automated-test",
+    "description": "4 pruebas nuevas del ticket; suite completa 6844 en verde; repo de prueba para retiro con índice modificado y rama de feature",
+    "reference": "worktree:sha256:dba83e54fe4462411d504df05ca0086c31d32c0a4631d518adf3f4357289c337",
+    "point_id": "POINT-001"
   }
 ]
 ```
@@ -181,19 +223,86 @@ Directorio de ejecución: raíz del repositorio (o su worktree). Sin requisitos 
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-12-10",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Ratifico y cierra (Recomendado)"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-10",
+    "technical_summary": "Registro de delegación al principal desde un worktree; integración y retiro toleran tickets/index.md generado; approve-eligible lee el ticket en su worktree; la rama base ve el anexo a la feature",
+    "functional_summary": "Integrar worktrees ya no exige arreglos manuales del orquestador",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: sin migración ni despliegue"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-a911ef3e591c8bc4e",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-a911ef3e591c8bc4e, leído de su transcripción. claude-sonnet-5-5: entrada 48, escritura de caché 103163, lectura de caché 1807789, salida 16170. El total incluye la caché leída.",
+    "input_tokens": 103211,
+    "output_tokens": 16170,
+    "total_tokens": 1927170,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-a911ef3e591c8bc4e",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-a99ce5883d7c15efe",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-a99ce5883d7c15efe, leído de su transcripción. claude-sonnet-5-5: entrada 66, escritura de caché 119080, lectura de caché 3196741, salida 26089. El total incluye la caché leída.",
+    "input_tokens": 119146,
+    "output_tokens": 26089,
+    "total_tokens": 3341976,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-a99ce5883d7c15efe",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-ae18237504dccc7d6",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-ae18237504dccc7d6, leído de su transcripción. claude-sonnet-5-5: entrada 44, escritura de caché 65248, lectura de caché 1259189, salida 9727. El total incluye la caché leída.",
+    "input_tokens": 65292,
+    "output_tokens": 9727,
+    "total_tokens": 1334208,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-ae18237504dccc7d6",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  }
+]
 ```
 
 ## Release
@@ -347,6 +456,132 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":73,\"borradas\":10,\"total\":83,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/integration-commit.ts\",\"packages/engine/src/worktree-git.ts\",\"packages/engine/src/worktree-integrar.ts\",\"packages/engine/src/worktree.ts\",\"tests/integrar-indice-modificado.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:27.503Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:54.679Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Ratifico y cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:55.284Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:55.414Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:55.546Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:55.660Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:55.787Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:55.961Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:56.069Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:56.178Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:56.284Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:56.391Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:56.503Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:16:56.619Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
