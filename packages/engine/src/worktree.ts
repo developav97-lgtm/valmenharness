@@ -39,7 +39,7 @@ import {
   releaseMachineCapacity,
 } from "./machine-capacity.js";
 import { resolveAuthorizedProject, type AuthorizedProject } from "./project-resolution.js";
-import { ramaBaseDelTicket } from "./rama-base.js";
+import { ramaBaseDelProyecto, ramaBaseDelTicket } from "./rama-base.js";
 import {
   type EjecutorDeProceso,
   ejecutarGitDeWorktree,
@@ -186,6 +186,14 @@ function dejarDenegacionesEnElWorktree(
   ];
 }
 
+/** Si la base del ticket es la rama de una feature, el ticket puede estar solo en la base del proyecto. */
+function consejoDeRamaDeFeature(root: string, ramaBase: string): string {
+  const base = ramaBaseDelProyecto(root);
+  return ramaBase === base
+    ? ""
+    : ` Si el ticket se registró en ${base} después de crear la rama de la feature: trae ${base} a ${ramaBase} (merge) para que el ticket aparezca.`;
+}
+
 export function crearWorktree(request: WorktreeRequest): WorktreeCreado {
   const { paths, git } = request;
   const home = request.home ?? homedir();
@@ -208,7 +216,8 @@ export function crearWorktree(request: WorktreeRequest): WorktreeCreado {
     fail(
       `El ticket ${request.ticketId} no está registrado en ${ramaBase} (${ticket.relativePath}): commitéalo antes de crear su worktree ` +
         `(\`git add ${dirname(ticket.relativePath)} && git commit -m "docs(ticket): registra ${request.ticketId}"\`), ` +
-        `porque el worktree sale de ${ramaBase} y la rama del ticket chocaría con el archivo sin commitear al integrarla.`,
+        `porque el worktree sale de ${ramaBase} y la rama del ticket chocaría con el archivo sin commitear al integrarla.` +
+        consejoDeRamaDeFeature(root, ramaBase),
       EXIT_INVARIANT,
     );
   }

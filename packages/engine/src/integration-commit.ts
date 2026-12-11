@@ -33,6 +33,7 @@ import {
 const ESTADO_DEL_HARNESS = [
   ".valmen/journeys/",
   ".valmen/executions/",
+  ".valmen/delegations/",
   ".valmen/approvals.jsonl",
   ".valmen/autonomous-stops.jsonl",
   ".valmen/gates/approvals.json",

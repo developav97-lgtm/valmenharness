@@ -111,3 +111,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-RAMA-POR-FEATURE-20261129","stage":"plan","usedAt":"2026-12-11T02:54:15.513Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-IDS-CON-PERSONA-20261129","stage":"plan","usedAt":"2026-12-11T02:44:45.969Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CLI-PREPARAR-PR-DEV-20261129","stage":"plan","usedAt":"2026-12-11T03:08:49.134Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210","stage":"plan","usedAt":"2026-12-11T04:00:08.245Z"}

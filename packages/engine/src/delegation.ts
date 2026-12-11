@@ -23,8 +23,9 @@
  * El archivo de una delegación solo recibe líneas: `grant` abre y los eventos
  * siguientes cuentan lo que pasó, igual que los recibos de compuertas.
  */
+import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 import {
   EXIT_INVARIANT,
@@ -71,9 +72,30 @@ export interface DelegationEvent {
   readonly releasedReservations?: readonly string[];
 }
 
-/** Dónde viven las delegaciones, relativo a la raíz del proyecto. */
+/**
+ * La raíz donde viven las delegaciones: la del checkout principal. Desde un worktree enlazado
+ * (`--git-common-dir` distinto de `--git-dir`) los eventos de la corrida no pueden caer en una
+ * copia que se descarta al quitar el worktree. Fuera de git, o en un checkout normal, es `root`.
+ */
+export function raizDelRegistroDeDelegaciones(root: string): string {
+  try {
+    const git = (arg: string): string =>
+      execFileSync("git", ["rev-parse", "--path-format=absolute", arg], {
+        cwd: root,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+    const comun = git("--git-common-dir");
+    if (comun === git("--git-dir")) return root;
+    return basename(comun) === ".git" ? dirname(comun) : root;
+  } catch {
+    return root;
+  }
+}
+
+/** Dónde viven las delegaciones, relativo a la raíz del proyecto (la del checkout principal). */
 export function delegationsDir(root: string): string {
-  return join(root, ".valmen", "delegations");
+  return join(raizDelRegistroDeDelegaciones(root), ".valmen", "delegations");
 }
 
 function delegationPath(root: string, id: string): string {
