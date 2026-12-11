@@ -240,7 +240,7 @@ Comandos:
                             Guarda un aprendizaje en .valmen/memory/.
   memory list               Qué documentos son la memoria y qué se indexó.
   memory review             Los aprendizajes que esperan clasificación.
-  memory clasificar <AP-001> --decision <regla|caso|descartar> [--area <área>]
+  memory clasificar <AP-001|AP-persona-001> --decision <regla|caso|descartar> [--area <área>]
                             Clasifica un aprendizaje. «regla» crea una propuesta de
                             estándar —que decide una persona—; «caso» lo deja como
                             documentación; «descartar» lo marca y lo conserva.

@@ -15,7 +15,7 @@ import { EXIT_INVARIANT, EXIT_SCHEMA, fail, parseTicket } from "@valmen/core";
 import { ordenDelGrafo } from "./delegation.js";
 import { autonomousConfig, findTicket, zonaDelProyecto } from "./discovery.js";
 import {
-  jornadaDelDia,
+  jornadaDelDiaDe,
   jornadaParaPlanDelDia,
   jornadaVigente,
   ticketsPendientesDeJornada,
@@ -43,6 +43,8 @@ export interface ArmarJornadaRequest {
   /** Cuántos tickets entran al día; sin tope entran todos los pendientes. */
   readonly maximo?: number | undefined;
   readonly ahora?: (() => Date) | undefined;
+  /** Quien arma: su jornada del día lleva su slug (`JOR-AAAAMMDD-<persona>`). */
+  readonly persona?: string | undefined;
   /** Envía el plan del día; su fallo no deshace la escritura. */
   readonly notificar?: ((texto: string) => EntregaDeAviso) | undefined;
 }
@@ -167,11 +169,16 @@ export function armarJornada(request: ArmarJornadaRequest): JornadaArmada {
   const ahora = request.ahora?.() ?? new Date();
   const { journeyId, revisada } = jornadaParaPlanDelDia(
     readJourneys(project),
-    jornadaDelDia(ahora, zonaDelProyecto(project.root)),
+    jornadaDelDiaDe(
+      readJourneys(project),
+      ahora,
+      zonaDelProyecto(project.root),
+      request.persona,
+    ),
   );
   let heredados: HeredadosDelPlan | null = null;
   if (!revisada) {
-    const anteriorId = jornadaVigente(project, ahora);
+    const anteriorId = jornadaVigente(project, ahora, request.persona);
     const anterior = readJourneys(project).find(
       (jornada) => jornada.journeyId === anteriorId,
     );

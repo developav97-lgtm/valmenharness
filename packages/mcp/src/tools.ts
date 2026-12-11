@@ -152,6 +152,7 @@ import {
   listProcessRuns,
   ownerParaCrear,
   perfilesCommand,
+  resolverIdentidad,
   reportClosed,
   resumeTicket,
   scanPendingSecretsCommand,
@@ -418,7 +419,7 @@ const DEFINICIONES: readonly ToolDefinition[] = [
     description:
       "Arma la jornada del día en el registro de jornadas del proyecto: elige los tickets de una " +
       "feature (en orden de dependencias) o de una lista, descarta los cerrados y escribe la " +
-      "jornada `JOR-<AAAAMMDD>`; repetirla el mismo día la revisa y no la duplica. Con `destino` " +
+      "jornada `JOR-<AAAAMMDD>` (con `valmen journey plan`, `JOR-<AAAAMMDD>[-<persona>]`); repetirla el mismo día la revisa y no la duplica. Con `destino` " +
       "envía el plan del día por el canal de avisos (por ejemplo `telegram`). **No despacha, no " +
       "reserva capacidad ni concede permisos**: sin un ejecutor autorizado en la política del " +
       "proyecto no arma nada y dice qué declarar. Programar un día no crea jobs de cron por ticket.",
@@ -1635,7 +1636,8 @@ const DEFINICIONES: readonly ToolDefinition[] = [
       properties: {
         id: {
           type: "string",
-          description: "El aprendizaje (`AP-001`). Sin `id`, se devuelve la cola.",
+          description:
+            "El aprendizaje (`AP-001` o `AP-<persona>-001`). Sin `id`, se devuelve la cola.",
         },
         decision: {
           type: "string",
@@ -3266,9 +3268,12 @@ async function ejecutarHerramienta(
 
       case "guardar_aprendizaje": {
         const crudos = args["tickets"];
+        // Con identidad de git o de `people:` el id lleva la persona (`AP-<persona>-NNN`).
+        const persona = resolverIdentidad({ root: paths.root });
         const guardado = saveLearning(paths, {
           title: texto(args, "titulo") as string,
           body: texto(args, "cuerpo") as string,
+          ...(persona === undefined ? {} : { persona }),
           tickets: Array.isArray(crudos)
             ? crudos.filter(
                 (id): id is string => typeof id === "string" && id.trim() !== "",
