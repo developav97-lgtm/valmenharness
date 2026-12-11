@@ -166,6 +166,14 @@ Directorio: raíz del repositorio (worktree). Requisitos: Node 24, `npm ci`; ant
     "description": "E2E S2 por CLI en repo git de prueba: con modules {pos: carlos} un ticket POS nace con owner carlos y uno CAJA con owner ana.perez (whoami); memory save crea AP-ana-perez-001. El id JOR con persona no se probó aquí (exige binding del proyecto en ~/.valmen/bindings.local.yaml); lo cubre tests/ids-con-persona.test.ts",
     "reference": "commit:1138aa56da576300b8943c6bd7753f71e1ad05c7",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-12-10",
+    "kind": "x-e2e",
+    "description": "E2E de la feature por CLI en repo git nuevo (usuario luis.gomez): whoami → luis.gomez; sync saca tickets/index.md de git; ticket POS con modules {pos: carla} nace owner carla; feature branch crea feature/luis.gomez/cobro-rapido; el worktree nace de ella e integrate avanza la rama de la feature, no main; feature pr imprime git push -u y gh pr create --base dev sin ejecutarlos; memory save crea AP-luis-gomez-001",
+    "reference": "commit:5e470a48ec5142a4fc712f5d7d8d35e235323338",
+    "point_id": null
   }
 ]
 ```
@@ -302,6 +310,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:14:28.521Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```

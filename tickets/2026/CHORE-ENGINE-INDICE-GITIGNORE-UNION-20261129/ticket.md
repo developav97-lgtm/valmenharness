@@ -233,6 +233,14 @@ Validación manual: ninguna.
     "description": "E2E S3: integrar con tickets/index.md ignorado ya no falla (repo de prueba)",
     "reference": "commit:6f0aa8eb141270b239148370e14936b5d97a2819",
     "point_id": "POINT-003"
+  },
+  {
+    "id": "EVIDENCE-007",
+    "date": "2026-12-10",
+    "kind": "x-e2e",
+    "description": "E2E de la feature por CLI en repo git nuevo (usuario luis.gomez): whoami → luis.gomez; sync saca tickets/index.md de git; ticket POS con modules {pos: carla} nace owner carla; feature branch crea feature/luis.gomez/cobro-rapido; el worktree nace de ella e integrate avanza la rama de la feature, no main; feature pr imprime git push -u y gh pr create --base dev sin ejecutarlos; memory save crea AP-luis-gomez-001",
+    "reference": "commit:5e470a48ec5142a4fc712f5d7d8d35e235323338",
+    "point_id": null
   }
 ]
 ```
@@ -522,6 +530,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-006."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:14:27.880Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-007."
   }
 ]
 ```

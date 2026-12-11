@@ -188,6 +188,14 @@ Ninguno.
     "description": "E2E S1 por CLI en repo git de prueba: whoami → ana.perez (exit 0); sync saca tickets/index.md del índice y lo deja en disco y en .gitignore; uses.jsonl recibe merge=union y events.jsonl con cursor no; segundo sync «al día»; fuera de git sync sin Aviso",
     "reference": "commit:c673317c2a280c6550f77e678948761af2ced7f3",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-12-10",
+    "kind": "x-e2e",
+    "description": "E2E de la feature por CLI en repo git nuevo (usuario luis.gomez): whoami → luis.gomez; sync saca tickets/index.md de git; ticket POS con modules {pos: carla} nace owner carla; feature branch crea feature/luis.gomez/cobro-rapido; el worktree nace de ella e integrate avanza la rama de la feature, no main; feature pr imprime git push -u y gh pr create --base dev sin ejecutarlos; memory save crea AP-luis-gomez-001",
+    "reference": "commit:5e470a48ec5142a4fc712f5d7d8d35e235323338",
+    "point_id": null
   }
 ]
 ```
@@ -387,6 +395,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:14:27.557Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
   }
 ]
 ```

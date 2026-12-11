@@ -130,7 +130,24 @@ Hecho: `packages/engine/src/feature-pr.ts` (función pura `prepararPrDeFeature`,
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "x-suite",
+    "description": "Suite del sprint S4 de multi-desarrollador en verde: `npx vitest run`",
+    "reference": "commit:5e470a48ec5142a4fc712f5d7d8d35e235323338",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-10",
+    "kind": "x-e2e",
+    "description": "E2E de la feature por CLI en repo git nuevo (usuario luis.gomez): whoami → luis.gomez; sync saca tickets/index.md de git; ticket POS con modules {pos: carla} nace owner carla; feature branch crea feature/luis.gomez/cobro-rapido; el worktree nace de ella e integrate avanza la rama de la feature, no main; feature pr imprime git push -u y gh pr create --base dev sin ejecutarlos; memory save crea AP-luis-gomez-001",
+    "reference": "commit:5e470a48ec5142a4fc712f5d7d8d35e235323338",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -288,6 +305,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":294,\"borradas\":2,\"total\":296,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/features.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/feature-pr.ts\",\"packages/engine/src/index.ts\",\"tests/feature-pr.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:14:27.242Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:14:29.168Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
