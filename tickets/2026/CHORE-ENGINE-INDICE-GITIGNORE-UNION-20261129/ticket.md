@@ -106,7 +106,8 @@ Ninguno.
     "actual": "La suite completa del sprint S1 falló sobre commit:117eb3584fc36b4b6100eba2d0bd1091c0f768c7",
     "expected": "La suite completa del sprint S1 en verde",
     "evidence": [
-      "EVIDENCE-001"
+      "EVIDENCE-001",
+      "EVIDENCE-002"
     ],
     "affected_files": [],
     "diagnosis": null,
@@ -170,6 +171,14 @@ Validación manual: ninguna.
     "kind": "x-suite",
     "description": "Suite del sprint S1 de multi-desarrollador en rojo: `npx vitest run`",
     "reference": "commit:117eb3584fc36b4b6100eba2d0bd1091c0f768c7",
+    "point_id": "POINT-001"
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-10",
+    "kind": "test",
+    "description": "npx vitest run tests/registro-git-sync.test.ts tests/agents-md-tamano.test.ts tests/proyeccion-denegados.test.ts tests/sync-respaldo.test.ts: 4 archivos, 98 pruebas en verde; tsc --noEmit y prettier --check limpios",
+    "reference": "commit:0d425037da88b69cf71a9ea909b82afc94747e23",
     "point_id": "POINT-001"
   }
 ]
@@ -334,6 +343,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-001\",\"pregunta\":\"Fuera de un repo git, sync avisa (C7 original) o queda en silencio?\",\"eleccion\":\"Queda en silencio y sin fallar; C7 pasa a 'no avisa y no falla'\",\"alternativas\":[\"Mantener el aviso y editar las pruebas existentes\",\"Aviso solo con --verbose\"],\"criterio\":\"tests/agents-md-tamano.test.ts (2 casos) y tests/proyeccion-denegados.test.ts (C15) ya existían y exigen que sync no imprima Aviso; no se editan; fuera de git no hay índice que sacar\",\"fuente\":\"packages/engine/src/registro-git.ts:128; tests/agents-md-tamano.test.ts; tests/proyeccion-denegados.test.ts\",\"reversion\":\"Revertir el commit y volver a agregar el aviso en registro-git.ts, ajustando de nuevo C7 y su prueba\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:22.394Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
