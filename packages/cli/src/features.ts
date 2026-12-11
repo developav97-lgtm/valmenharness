@@ -25,6 +25,7 @@ import {
   listFeatureAssets,
   choosePaths,
   createFeature,
+  crearRamaDeFeature,
   decomposeFeature,
   decompositionPrompt,
   esquemaDescomposicion,
@@ -41,7 +42,7 @@ import {
 } from "@valmen/engine";
 
 import { type CommandResult, materializeCommand } from "./commands.js";
-import { ownerParaCrear } from "./identidad.js";
+import { ownerParaCrear, resolverIdentidad } from "./identidad.js";
 
 /** Escribe en stdout y termina con éxito. */
 function ok(stdout: string): CommandResult {
@@ -324,6 +325,18 @@ function featureAsset(
  * El título es obligatorio y se pide explícito: derivarlo del slug produce
  * títulos como «Modulo inventario» que después nadie corrige.
  */
+/** `feature branch`: crea `feature/<persona>/<slug>` desde la base del proyecto y la anota. */
+export function featureBranch(root: string, slug: string | undefined): CommandResult {
+  if (slug === undefined) return error("feature branch requiere un slug.", EXIT_SCHEMA);
+  try {
+    const rama = crearRamaDeFeature({ root, slug, persona: resolverIdentidad({ root }) });
+    return ok(`Rama creada: ${rama} → anotada en .valmen/features/${slug}/feature.md\n`);
+  } catch (caught) {
+    const failure = toFailure(caught);
+    return error(failure.message, failure.exitCode);
+  }
+}
+
 export function featureNew(
   root: string,
   slug: string | undefined,
@@ -572,19 +585,22 @@ export async function runFeature(
     case "report":
     case "informe":
       return featureReport(root, resto[0]);
+    case "branch":
+    case "rama":
+      return featureBranch(root, resto[0]);
     case "asset":
     case "adjunto":
       return featureAsset(root, resto[0], resto[1], flags);
     case undefined:
       return error(
         "feature requiere un subcomando: new, show, list, decompose, materialize, " +
-          "attach, detach, asset, report, advance o verify.",
+          "attach, detach, asset, report, branch, advance o verify.",
         EXIT_SCHEMA,
       );
     default:
       return error(
         `Subcomando de feature desconocido: ${sub}. Use new, show, list, decompose, ` +
-          "materialize, attach, detach, asset, report, advance o verify.",
+          "materialize, attach, detach, asset, report, branch, advance o verify.",
         EXIT_SCHEMA,
       );
   }

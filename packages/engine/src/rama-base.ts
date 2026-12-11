@@ -13,6 +13,9 @@ import { join } from "node:path";
 import { DEFAULT_BASE_BRANCH, parseConfig, readBaseBranch } from "@valmen/adapter";
 import { EXIT_INVARIANT, fail, toFailure } from "@valmen/core";
 
+import { readFeature } from "./features.js";
+import { procedenciaDeTicket } from "./provenance.js";
+
 export function ramaBaseDelProyecto(root: string): string {
   const ruta = join(root, ".valmen", "config.yaml");
   if (!existsSync(ruta)) return DEFAULT_BASE_BRANCH;
@@ -21,4 +24,20 @@ export function ramaBaseDelProyecto(root: string): string {
   } catch (caught) {
     return fail(toFailure(caught).message, EXIT_INVARIANT);
   }
+}
+
+/**
+ * La rama base de un ticket: la `branch` de su feature si la declara y, si no, la del proyecto.
+ *
+ * Un ticket sin feature, o de una feature sin rama, no cambia de comportamiento. Una feature
+ * inválida no frena la creación del worktree: se cae a la base del proyecto, y `valmen feature
+ * show` es quien dice qué le pasa.
+ */
+export function ramaBaseDelTicket(root: string, ticketId: string): string {
+  const procedencia = procedenciaDeTicket(root, ticketId);
+  if (procedencia !== null) {
+    const rama = readFeature(root, procedencia.slug)?.row.branch;
+    if (rama !== undefined) return rama;
+  }
+  return ramaBaseDelProyecto(root);
 }

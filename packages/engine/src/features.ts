@@ -40,6 +40,7 @@ import {
   parseTicket,
   previewTicketsYaml,
   renderTicketsYaml,
+  validateBranch,
   validateFeatureFields,
 } from "@valmen/core";
 
@@ -74,6 +75,8 @@ export interface FeatureRow {
   readonly updated: string;
   /** El dueño, si la feature lo declara; sin la clave, `undefined`. */
   readonly owner?: string | undefined;
+  /** La rama de integración de la feature, si la declara. */
+  readonly branch?: string | undefined;
   readonly artifacts: FeatureArtifacts;
   /** `null` si la feature es válida; el mensaje de error si no lo es. */
   readonly invalid: string | null;
@@ -150,6 +153,7 @@ export function readFeature(root: string, slug: string): ReadFeature | null {
       created: campos["created"] as string,
       updated: campos["updated"] as string,
       ...(campos["owner"] === undefined ? {} : { owner: campos["owner"] }),
+      ...(campos["branch"] === undefined ? {} : { branch: campos["branch"] }),
     };
     validateFeatureFields(feature);
     // El identificador tiene que coincidir con la carpeta: sin esta comprobación,
@@ -265,6 +269,34 @@ function reemplazarCampo(text: string, clave: string, valor: string): string {
     fail(`La plantilla de feature no tiene el campo ${clave} exactamente una vez.`);
   }
   return text.replace(patron, `${clave}: ${valor}`);
+}
+
+/**
+ * Anota la rama de integración en el frontmatter de una feature, tras `owner` o, sin él, tras
+ * `updated`. Bajo el lock del registro y sin tocar el resto del archivo. Falla si la feature no
+ * existe o ya declara una rama: reescribirla movería la base de sus tickets en curso.
+ */
+export function anotarRamaDeFeature(root: string, slug: string, rama: string): void {
+  assertWriteAllowed("anotar la rama de una feature");
+  validateBranch(rama);
+  const leida = readFeature(root, slug);
+  if (leida === null) fail(`No existe la feature "${slug}" en .valmen/features/.`);
+  if (leida.row.invalid !== null) {
+    fail(`La feature "${slug}" no es válida: ${leida.row.invalid}`);
+  }
+  if (leida.row.branch !== undefined) {
+    fail(`La feature "${slug}" ya declara la rama ${leida.row.branch}.`, EXIT_HISTORY);
+  }
+  const ancla = leida.row.owner === undefined ? /^(updated: .*)$/m : /^(owner: .*)$/m;
+  const texto = leida.text.replace(ancla, `$1\nbranch: ${rama}`);
+  parseFeatureFrontmatter(texto);
+
+  const lock = MutationLock.acquire(featuresDir(root));
+  try {
+    atomicWrite(featurePath(root, slug), texto);
+  } finally {
+    lock.release();
+  }
 }
 
 /** Lo que hace falta para mover el estado de una feature. */
