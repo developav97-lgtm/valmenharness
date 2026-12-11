@@ -171,14 +171,27 @@ export function grantDelegation(request: GrantDelegationRequest): Delegation {
   return delegation;
 }
 
-/** Las líneas de una delegación, o `null` si no existe. */
+/**
+ * Las líneas legibles de una delegación, o `null` si no existe. Una línea que no es JSON (un
+ * evento partido por un salto de línea sin escapar, visto en SaiOpenCloud el 2026-12-10) se
+ * salta: el registro es append-only y no se reescribe, y una línea rota no debe tumbar la corrida.
+ */
 function lines(root: string, id: string): Record<string, unknown>[] | null {
   const ruta = delegationPath(root, id);
   if (!existsSync(ruta)) return null;
-  return readFileSync(ruta, "utf8")
-    .split("\n")
-    .filter((l) => l.trim() !== "")
-    .map((l) => JSON.parse(l) as Record<string, unknown>);
+  const legibles: Record<string, unknown>[] = [];
+  for (const l of readFileSync(ruta, "utf8").split("\n")) {
+    if (l.trim() === "") continue;
+    try {
+      const valor: unknown = JSON.parse(l);
+      if (valor !== null && typeof valor === "object" && !Array.isArray(valor)) {
+        legibles.push(valor as Record<string, unknown>);
+      }
+    } catch {
+      // Línea ilegible: se salta.
+    }
+  }
+  return legibles;
 }
 
 /** Lee una delegación por su identificador. */
@@ -266,10 +279,15 @@ export function delegationCierre(
  * que la regla de aprobación de REVIEW apruebe sin una persona (E-002); si varias lo cubren,
  * la primera por orden de id.
  */
-export function delegacionVivaQueCubre(paths: RegistryPaths, ticketId: string): Delegation | null {
+export function delegacionVivaQueCubre(
+  paths: RegistryPaths,
+  ticketId: string,
+): Delegation | null {
   const dir = delegationsDir(paths.root);
   if (!existsSync(dir)) return null;
-  for (const archivo of readdirSync(dir).filter((n) => n.endsWith(".jsonl")).sort()) {
+  for (const archivo of readdirSync(dir)
+    .filter((n) => n.endsWith(".jsonl"))
+    .sort()) {
     const id = archivo.replace(/\.jsonl$/, "");
     try {
       if (delegationCierre(paths.root, id).estado !== "viva") continue;
