@@ -180,6 +180,22 @@ Validación manual: ninguna.
     "description": "npx vitest run tests/registro-git-sync.test.ts tests/agents-md-tamano.test.ts tests/proyeccion-denegados.test.ts tests/sync-respaldo.test.ts: 4 archivos, 98 pruebas en verde; tsc --noEmit y prettier --check limpios",
     "reference": "commit:0d425037da88b69cf71a9ea909b82afc94747e23",
     "point_id": "POINT-001"
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-12-10",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de multi-desarrollador en verde: `npx vitest run`",
+    "reference": "commit:c673317c2a280c6550f77e678948761af2ced7f3",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-12-10",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S1 por CLI en repo git de prueba: whoami → ana.perez (exit 0); sync saca tickets/index.md del índice y lo deja en disco y en .gitignore; uses.jsonl recibe merge=union y events.jsonl con cursor no; segundo sync «al día»; fuera de git sync sin Aviso",
+    "reference": "commit:c673317c2a280c6550f77e678948761af2ced7f3",
+    "point_id": null
   }
 ]
 ```
@@ -388,6 +404,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":18,\"borradas\":6,\"total\":24,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/registro-git.ts\",\"tests/registro-git-sync.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:44:45.670Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:45:23.467Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
   }
 ]
 ```
