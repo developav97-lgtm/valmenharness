@@ -126,8 +126,17 @@ export function motivoDeGitDeWorktree(
       if (resto.length === 2 && resto[0] === "remove" && esCarpetaDeTicket(resto[1]!))
         return null;
       return `git worktree solo se admite como \`list --porcelain\`, \`add -b <rama> <carpeta> ${ramaBase}\` o \`remove <carpeta>\` (sin --force).`;
+    case "restore":
+      // Solo para descartar un archivo generado (el índice de tickets) antes de retirar el worktree.
+      return resto.length === 2 &&
+        resto[0] === "--" &&
+        !resto[1]!.startsWith("/") &&
+        !resto[1]!.startsWith("-") &&
+        !resto[1]!.split("/").includes("..")
+        ? null
+        : "git restore solo se admite como `-- <ruta relativa>`.";
     default:
-      return `La operación git ${operacion} no está permitida en los worktrees (solo status, rev-parse, cat-file, merge-base, branch, worktree).`;
+      return `La operación git ${operacion} no está permitida en los worktrees (solo status, rev-parse, cat-file, merge-base, branch, worktree, restore).`;
   }
 }
 
