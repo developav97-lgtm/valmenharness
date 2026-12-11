@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210
 title: Integración de worktrees sin fricción de registro en delegación, índice, aprobación por lote y rama de feature
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: intake
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -36,52 +36,63 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: la integración de worktrees de ticket al checkout principal en una corrida orquestada (`journey worktree integrate`, `delegation advance`, `journey approve-eligible`, `feature branch`). Cuatro fricciones del registro que obligaron a pasos manuales en DEL-20261210-006 / JOR-20261210-2; ningún cambio toca código de aplicaciones de clientes.
+- Usuario o rol afectado: el orquestador (sesión del PO) y los subagentes de ticket; indirectamente el PO, que ve la corrida frenarse por avisos de «registro sucio».
+- Comportamiento actual: (1) un subagente que corre `delegation advance` dentro de su worktree escribe `.valmen/delegations/DEL-*.jsonl` en su rama y la integración la rechaza; (2) `tickets/index.md` queda modificado en cada worktree y frena la integración; (3) `journey approve-eligible` desde el principal no aprueba planes que están en `planned` dentro de un worktree; (4) un ticket anexado a una feature después de `valmen feature branch` hace que la integración elija como base la rama del proyecto y no la de la feature.
+- Comportamiento esperado: (1) los eventos de delegación van siempre al registro del checkout principal, nunca a la rama del ticket; (2) un `tickets/index.md` modificado no cuenta como «cambios sin commit» del worktree (lo regenera el orquestador al integrar); (3) `approve-eligible` ve el estado del ticket donde vive (su worktree) y aprueba ahí; (4) la rama base del ticket se resuelve aunque la feature se anexó después de crear su rama, y el error al crear el worktree dice cómo ponerse al día.
 
 ## Diagnóstico
 
 - Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+  - H1 (delegación). `delegationsDir(root)` es `join(root, ".valmen", "delegations")` (`packages/engine/src/delegation.ts:75-77`) y `appendDelegationEvent` escribe con `delegationPath(root, id)` (`delegation.ts:276-286`). `root` es `paths.root` del cwd; dentro de un worktree es el worktree, así que el evento cae en la copia del worktree, que es versionada (`git ls-files .valmen/delegations` lista DEL-*.jsonl). La lista cerrada `PROHIBIDOS` incluye `/^\.valmen\/delegations\//` (`packages/engine/src/integration-rules.ts:40-45`) y `motivoDeArchivoProhibido` produce el rechazo «es un archivo que una jornada no commitea» (`integration-rules.ts:52-53`); `integrarWorktree` lo aplica a cada archivo de la rama (`packages/engine/src/worktree-integrar.ts:156-163`). Y los eventos de delegación tampoco están en `esRegistroUnible` (`packages/engine/src/worktree-registros.ts:12-26`), así que no se unirían por la vía de registros aunque se permitiera. Causa: el escritor resuelve la delegación relativa al worktree, no al checkout principal, que es donde la delegación vive y donde la lee el orquestador (`delegacionVivaQueCubre`, `delegation.ts:248-262`).
+  - H2 (índice). `tickets/index.md` está versionado en este repo (`git ls-files tickets/index.md` lo lista, a pesar del `.gitignore`). Cada comando del registro lo regenera en el worktree. `estadoDelArbolDeTrabajo` filtra solo `ESTADO_DEL_HARNESS` (`packages/engine/src/integration-commit.ts:31-43,73-90`), que no incluye el índice; `integrarWorktree` usa ese estado para el worktree y falla con «tiene cambios sin commit» (`worktree-integrar.ts:128-134`). El orquestador regenera el índice al integrar (`worktree-integrar.ts:187-193`), así que el del worktree es descartable. El caso del índice ignorado ya está resuelto (`indiceIgnorado`, `worktree-integrar.ts:184-185`; POINT-003 de CHORE-ENGINE-INDICE-GITIGNORE-UNION-20261129) y queda fuera.
+  - H3 (aprobación por lote). `journeyApproveEligibleCommand` toma el proyecto autorizado (`packages/cli/src/commands.ts:3431-3440`, `proyectoDeLaOla` en `commands.ts:4516-4535`) y `aprobarPlanesElegiblesDeJornada` busca cada ticket con `findTicket(project.paths, ticket)` y salta los que no están en `planned` (`packages/engine/src/plan-approval-batch.ts:399-433`). `project.paths` apunta al checkout principal, donde el ticket sigue en `analyzed` o `intake` porque el estado vive en el worktree. Resultado: «no aprueba nada».
+  - H4 (rama de feature). `ramaBaseDelTicket` busca la feature con `procedenciaDeTicket(root, ticketId)` leyendo el `tickets.yaml` del árbol de trabajo de `root` (`packages/engine/src/rama-base.ts:36-42`, `packages/engine/src/provenance.ts:48-80`). Si el checkout principal está en la rama de la feature (que es lo que `integrarWorktree` exige: `worktree-integrar.ts:104-110`) y el ticket se anexó al grafo en `main` después de `valmen feature branch` (`packages/engine/src/feature-rama.ts:41-52`), ese `tickets.yaml` no lo lista; la función cae a `ramaBaseDelProyecto` y devuelve `main`. `crearWorktree` y `quitarWorktree` usan la misma función (`packages/engine/src/worktree.ts:197,477`) y `crearWorktree` ya falla bien si el ticket no está en la base (`worktree.ts:199-211`), pero con un consejo equivocado («commitéalo»).
+- Hipótesis pendientes: (a) para H3, que `approve-eligible` deba invocarse con `--project` o que el estado del worktree se lea con `git -C <worktree>`; se resuelve al implementar leyendo la ruta del worktree desde `nombresDeWorktree` (`worktree.ts`), sin hipótesis de producción pendiente. (b) para H4, si el ticket fue anexado en `main` o directamente en la rama de la feature; el fallback propuesto cubre el primer caso y el segundo ya funciona.
+- Consumidores afectados: `valmen delegation advance|decision|note|close|finish` y `valmen journey` (H1); `valmen journey worktree integrate`, `journey advance` (H2); `valmen journey approve-eligible` y la vista de planes pendientes (H3); `journey worktree create|integrate|remove` y `feature branch` (H4).
+- Archivos y flujo investigados: `packages/engine/src/{integration-rules,integration-commit,worktree-integrar,worktree-registros,worktree,rama-base,provenance,feature-rama,delegation,plan-approval-batch,journeys}.ts`, `packages/cli/src/{commands,delegation,main}.ts`. Pruebas existentes cercanas: `tests/worktree-integrar.test.ts`, `tests/worktree-rama-base.test.ts`, `tests/rama-base-restos.test.ts`, `tests/delegation.test.ts`, `tests/delegation-fase.test.ts`.
+- Riesgos y compatibilidad: H1 cambia dónde escribe un registro append-only (no se reescribe nada existente; las delegaciones históricas ya commiteadas siguen leyéndose). H2 solo afloja una comprobación de árbol sucio para una ruta derivada y regenerable; un índice modificado en el principal sigue sin contar y `solape` se conserva. H3 amplía lo que lee la aprobación pero no la autoridad: la barrera de sesión atendida, SECURITY, despliegue y cupo no se tocan. H4 es de solo lectura sobre git y no cambia proyectos sin feature. Todo vive en `packages/engine` y `packages/cli`; sin cambios de esquema.
+- Impactos de sync, migración, Docker o despliegue: ninguno (código del motor y CLI de este repositorio; sin migración de datos, sin imagen y sin despliegue).
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: política por defecto; riesgo normal, sin SECURITY ni despliegue.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/delegacion-en-worktree.test.ts` (C1, C2, C3), `tests/integrar-indice-modificado.test.ts` (C4, C5), `tests/approve-eligible-worktree.test.ts` (C6, C7) y `tests/rama-base-feature-anexada.test.ts` (C8, C9, C10), con repositorios git temporales como los de `tests/worktree-integrar.test.ts`.
+  2. H1: en `packages/engine/src/delegation.ts` añadir `raizDelRegistroDeDelegaciones(root)` —si `git rev-parse --git-common-dir` difiere de `--git-dir`, devuelve la raíz del checkout principal; si no, `root`— y usarla en `delegationsDir` para que `delegationPath`, `appendDelegationEvent`, `delegationCierre`, `delegacionVivaQueCubre` y el resto escriban y lean ahí (C1, C2, C3). Añadir `.valmen/delegations/` a `ESTADO_DEL_HARNESS` en `packages/engine/src/integration-commit.ts` para que el principal con eventos recién escritos no cuente como sucio.
+  3. H2: en `packages/engine/src/worktree-integrar.ts` (comprobación de `sucioElWorktree`, línea 128) descartar la ruta del índice (`indiceRelativo`) del estado sucio del worktree, solo ahí; el principal y el solape se dejan como están (C4, C5).
+  4. H3: en `packages/engine/src/plan-approval-batch.ts`, `aprobarPlanesElegiblesDeJornada`: para cada ticket de la jornada, si existe su worktree (`nombresDeWorktree` de `packages/engine/src/worktree.ts`) resolver `paths` apuntando a ese worktree y leer/aprobar ahí con `findTicket`, `elegibilidadDeAprobacion`, `aprobarPorAutorizacion` y `transition`; sin worktree, el comportamiento actual (C6, C7). Sin tocar `packages/cli/src/commands.ts` salvo que la firma lo pida.
+  5. H4: en `packages/engine/src/rama-base.ts`, `ramaBaseDelTicket`: si `procedenciaDeTicket(root, id)` da `null`, buscar la feature que lo lista en el `tickets.yaml` de la base del proyecto con `git show <base>:.valmen/features/<slug>/tickets.yaml` (lectura, sin cambiar el árbol) y devolver su `branch`; en `packages/engine/src/worktree.ts` (mensaje de `crearWorktree`, línea ~205) añadir el consejo «trae <base del proyecto> a <rama de la feature> (merge) para que el ticket aparezca» cuando la base resuelta es una rama de feature (C8, C9, C10).
+  6. Verificar: correr solo los archivos de prueba de los criterios y `npx tsc`; llenar `## Pruebas` con el contrato (C11).
+- Impactos declarados: sincronización: ninguno (no toca datos ya sincronizados ni clientes sin actualizar); migración: ninguna; contenedores: ninguno. Compatibilidad: las delegaciones ya commiteadas en `.valmen/delegations/` se siguen leyendo igual desde el principal; los proyectos sin feature con rama y sin worktrees no cambian de comportamiento.
+- Tamaño previsto: unas 700 líneas (unas 220 de producción: delegation.ts ~40, integration-commit.ts ~3, worktree-integrar.ts ~10, plan-approval-batch.ts ~90, rama-base.ts ~50, worktree.ts ~15; unas 480 de pruebas en cuatro archivos), 11 criterios.
+- Si excede el tope: no excede el tope (700 < `delivery-budget` 900). Si en la implementación H3 (el más grande y el más acoplado a `plan-approval-batch.ts`) supera lo previsto, el corte natural es un ticket aparte con H3 solo (código y pruebas propias), y H1+H2+H4 quedan juntos.
+- Rollback (obligatorio): revertir el commit del ticket en la rama; no hay migraciones ni datos escritos fuera de los registros append-only, que no se reescriben. Las líneas de delegación que ya cayeron en el principal por el cambio de H1 son hechos válidos y se conservan.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ]
+- [ ] C1. `appendDelegationEvent` corrido con raíz en un worktree enlazado escribe el evento en `.valmen/delegations/` del checkout principal y no en el del worktree
+      <!-- test: npx vitest run tests/delegacion-en-worktree.test.ts -->
+- [ ] C2. `delegationCierre` y `delegacionVivaQueCubre` desde un worktree enlazado leen la delegación del checkout principal
+      <!-- test: npx vitest run tests/delegacion-en-worktree.test.ts -->
+- [ ] C3. Con raíz en un checkout normal (sin worktree enlazado) `appendDelegationEvent` sigue escribiendo en su propio `.valmen/delegations/`
+      <!-- test: npx vitest run tests/delegacion-en-worktree.test.ts tests/delegation.test.ts -->
+- [ ] C4. `integrarWorktree` integra una rama cuyo worktree solo tiene `tickets/index.md` modificado sin commit
+      <!-- test: npx vitest run tests/integrar-indice-modificado.test.ts -->
+- [ ] C5. `integrarWorktree` sigue rechazando con «tiene cambios sin commit» un worktree con cualquier otro archivo modificado
+      <!-- test: npx vitest run tests/integrar-indice-modificado.test.ts tests/worktree-integrar.test.ts -->
+- [ ] C6. `aprobarPlanesElegiblesDeJornada` aprueba un plan elegible que está en `planned` solo dentro del worktree de su ticket
+      <!-- test: npx vitest run tests/approve-eligible-worktree.test.ts -->
+- [ ] C7. `aprobarPlanesElegiblesDeJornada` sigue aprobando un plan en `planned` en el checkout principal y deja pendiente uno no elegible
+      <!-- test: npx vitest run tests/approve-eligible-worktree.test.ts -->
+- [ ] C8. `ramaBaseDelTicket` devuelve la rama de la feature para un ticket anexado al grafo en la rama base del proyecto después de `feature branch`
+      <!-- test: npx vitest run tests/rama-base-feature-anexada.test.ts -->
+- [ ] C9. `ramaBaseDelTicket` sigue devolviendo la base del proyecto para un ticket sin feature y la rama de la feature para uno ya presente en su grafo
+      <!-- test: npx vitest run tests/rama-base-feature-anexada.test.ts tests/worktree-rama-base.test.ts tests/rama-base-restos.test.ts -->
+- [ ] C10. `crearWorktree` falla con un mensaje que indica traer la rama base del proyecto a la rama de la feature cuando el ticket anexado no está en ella
+      <!-- test: npx vitest run tests/rama-base-feature-anexada.test.ts -->
+- [ ] C11. El proyecto compila sin errores de tipos
+      <!-- test: npx tsc -->
 
 ## Puntos
 
@@ -143,6 +154,24 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:56:40.992Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:58:02.326Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
