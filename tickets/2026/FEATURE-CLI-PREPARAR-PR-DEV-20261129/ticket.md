@@ -4,8 +4,8 @@ id: FEATURE-CLI-PREPARAR-PR-DEV-20261129
 title: Preparar comando y descripción del PR de la rama de la feature a dev
 type: FEATURE
 module: CLI
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -121,10 +121,33 @@ Hecho: `packages/engine/src/feature-pr.ts` (función pura `prepararPrDeFeature`,
 - `npx tsc --noEmit -p packages/engine` → sin errores (C15).
 - Manual: `valmen feature pr <slug>` en una feature con rama imprime dos comandos; no empuja ni crea el PR.
 
+- Resultado del PO: Ratifico todo y cierra (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/feature-pr.test.ts; suite completa 6832 en verde; E2E de la feature por CLI
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-10",
+    "build_reference": "commit:a1b48a1352aac21e8485424df0a3e68206005ad6",
+    "environment": "local, checkout principal de ValmenHarness (main)",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratifico todo y cierra (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -146,6 +169,22 @@ Hecho: `packages/engine/src/feature-pr.ts` (función pura `prepararPrDeFeature`,
     "description": "E2E de la feature por CLI en repo git nuevo (usuario luis.gomez): whoami → luis.gomez; sync saca tickets/index.md de git; ticket POS con modules {pos: carla} nace owner carla; feature branch crea feature/luis.gomez/cobro-rapido; el worktree nace de ella e integrate avanza la rama de la feature, no main; feature pr imprime git push -u y gh pr create --base dev sin ejecutarlos; memory save crea AP-luis-gomez-001",
     "reference": "commit:5e470a48ec5142a4fc712f5d7d8d35e235323338",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-12-10",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/feature-pr.test.ts; suite completa 6832 en verde; E2E de la feature por CLI",
+    "reference": "worktree:sha256:12b760a27f00e122136bd5d374bdcf926843d41ec49879b01b922f198b36f918",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/command-table.ts",
+      "packages/cli/src/features.ts",
+      "packages/cli/src/main.ts",
+      "packages/engine/src/feature-pr.ts",
+      "packages/engine/src/index.ts",
+      "tests/feature-pr.test.ts"
+    ]
   }
 ]
 ```
@@ -172,13 +211,71 @@ Hecho: `packages/engine/src/feature-pr.ts` (función pura `prepararPrDeFeature`,
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-10",
+    "technical_summary": "valmen feature pr imprime git push -u y gh pr create --base dev con la lista de tickets, sin ejecutarlos",
+    "functional_summary": "El PR de la feature a dev queda listo para que la persona lo cree",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: sin migración ni despliegue"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-a2ecfee6d2d5b9e87",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-a2ecfee6d2d5b9e87, leído de su transcripción. claude-sonnet-5-5: entrada 34, escritura de caché 77038, lectura de caché 1003680, salida 6972. El total incluye la caché leída.",
+    "input_tokens": 77072,
+    "output_tokens": 6972,
+    "total_tokens": 1087724,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-a2ecfee6d2d5b9e87",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-ad0400633ec6cf920",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-ad0400633ec6cf920, leído de su transcripción. claude-sonnet-5-5: entrada 26, escritura de caché 63740, lectura de caché 718862, salida 7848. El total incluye la caché leída.",
+    "input_tokens": 63766,
+    "output_tokens": 7848,
+    "total_tokens": 790476,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-ad0400633ec6cf920",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-a363b8557a1cb795b",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-a363b8557a1cb795b, leído de su transcripción. claude-sonnet-5-5: entrada 44, escritura de caché 74512, lectura de caché 1432523, salida 13260. El total incluye la caché leída.",
+    "input_tokens": 74556,
+    "output_tokens": 13260,
+    "total_tokens": 1520339,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-a363b8557a1cb795b",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  }
+]
 ```
 
 ## Release
@@ -323,6 +420,105 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:11.892Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Ratifico todo y cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-003\",\"EVENT-004\",\"D-001\",\"EVENT-007\",\"D-002\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:49.098Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:49.228Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:49.356Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:49.467Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:49.673Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:50.004Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:50.113Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:50.217Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:50.326Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:16:30.500Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

@@ -4,8 +4,8 @@ id: CHORE-ENGINE-INDICE-GITIGNORE-UNION-20261129
 title: index.md generado fuera de git y merge=union para JSONL sin cursor
 type: CHORE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -101,19 +101,22 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "La suite del sprint S1 quedó en rojo",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "normal",
     "actual": "La suite completa del sprint S1 falló sobre commit:117eb3584fc36b4b6100eba2d0bd1091c0f768c7",
     "expected": "La suite completa del sprint S1 en verde",
     "evidence": [
       "EVIDENCE-001",
-      "EVIDENCE-002"
+      "EVIDENCE-002",
+      "EVIDENCE-008"
     ],
     "affected_files": [],
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-001"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   },
@@ -139,7 +142,7 @@ Ninguno.
   {
     "id": "POINT-003",
     "title": "integrar falla cuando tickets/index.md está ignorado por git",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "high",
     "actual": "En un proyecto donde valmen sync ya sacó tickets/index.md de git, valmen journey worktree integrate falla con 'git add tickets/index.md falló: The following paths are ignored' (packages/engine/src/worktree-integrar.ts:221 y los demás git add del índice); visto en el E2E del S3 sobre un repo de prueba",
     "expected": "Con el índice ignorado, integrar lo regenera en disco y no lo agrega a git; el commit lleva solo lo demás (o no se hace si no hay nada)",
@@ -153,7 +156,9 @@ Ninguno.
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-003"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -176,10 +181,54 @@ Directorio: raíz del repositorio. Requisitos: git instalado.
 - `npx tsc --noEmit -p tsconfig.json` tras `npm run build` — sin errores.
 Validación manual: ninguna.
 
+- Resultado del PO: Ratifico todo y cierra (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/registro-git-sync.test.ts tests/integrar-indice-ignorado.test.ts; suite completa 6832 en verde; E2E de la feature por CLI
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-10",
+    "build_reference": "commit:a1b48a1352aac21e8485424df0a3e68206005ad6",
+    "environment": "local, checkout principal de ValmenHarness (main)",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratifico todo y cierra (Recomendado)"
+  },
+  {
+    "id": "QA-003",
+    "date": "2026-12-10",
+    "build_reference": "commit:a1b48a1352aac21e8485424df0a3e68206005ad6",
+    "environment": "local, checkout principal de ValmenHarness (main)",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-004",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratifico todo y cierra (Recomendado)",
+    "not_covered": []
+  }
+]
 ```
 
 ## Evidencia
@@ -241,6 +290,14 @@ Validación manual: ninguna.
     "description": "E2E de la feature por CLI en repo git nuevo (usuario luis.gomez): whoami → luis.gomez; sync saca tickets/index.md de git; ticket POS con modules {pos: carla} nace owner carla; feature branch crea feature/luis.gomez/cobro-rapido; el worktree nace de ella e integrate avanza la rama de la feature, no main; feature pr imprime git push -u y gh pr create --base dev sin ejecutarlos; memory save crea AP-luis-gomez-001",
     "reference": "commit:5e470a48ec5142a4fc712f5d7d8d35e235323338",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-008",
+    "date": "2026-12-10",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/registro-git-sync.test.ts tests/integrar-indice-ignorado.test.ts; suite completa 6832 en verde; E2E de la feature por CLI",
+    "reference": "worktree:sha256:b748ebb86375e89a4e81aab59281c92108a170c7f8ea0e821fc36a783de84973",
+    "point_id": "POINT-001"
   }
 ]
 ```
@@ -256,19 +313,124 @@ Validación manual: ninguna.
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-12-10",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Ratifico todo y cierra (Recomendado)"
+  },
+  {
+    "id": "RETEST-002",
+    "date": "2026-12-10",
+    "point_id": "POINT-003",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "Ratifico todo y cierra (Recomendado)"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-10",
+    "technical_summary": "sync deja tickets/index.md fuera de git y completa merge=union para JSONL sin cursor; integrar no agrega el índice ignorado",
+    "functional_summary": "El índice ya no choca en cada merge entre personas",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: sin migración ni despliegue"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-a881140f383f40b4c",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-a881140f383f40b4c, leído de su transcripción. claude-sonnet-5-5: entrada 36, escritura de caché 67892, lectura de caché 908576, salida 7368. El total incluye la caché leída.",
+    "input_tokens": 67928,
+    "output_tokens": 7368,
+    "total_tokens": 983872,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-a881140f383f40b4c",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-abb8f609e16fc9732",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-abb8f609e16fc9732, leído de su transcripción. claude-sonnet-5-5: entrada 26, escritura de caché 69013, lectura de caché 750260, salida 6676. El total incluye la caché leída.",
+    "input_tokens": 69039,
+    "output_tokens": 6676,
+    "total_tokens": 825975,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-abb8f609e16fc9732",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-a6fdcfca22f9f9b10",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-a6fdcfca22f9f9b10, leído de su transcripción. claude-sonnet-5-5: entrada 34, escritura de caché 72805, lectura de caché 1072664, salida 11233. El total incluye la caché leída.",
+    "input_tokens": 72839,
+    "output_tokens": 11233,
+    "total_tokens": 1156736,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-a6fdcfca22f9f9b10",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-a4cfc7a038a3cb2e6",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-a4cfc7a038a3cb2e6, leído de su transcripción. claude-sonnet-5-5: entrada 26, escritura de caché 49256, lectura de caché 611275, salida 5348. El total incluye la caché leída.",
+    "input_tokens": 49282,
+    "output_tokens": 5348,
+    "total_tokens": 665905,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-a4cfc7a038a3cb2e6",
+    "confidence": "high",
+    "id": "CONSUMO-004"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-a75f23d1afad061a9",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-a75f23d1afad061a9, leído de su transcripción. claude-sonnet-5-5: entrada 38, escritura de caché 65446, lectura de caché 1089395, salida 9323. El total incluye la caché leída.",
+    "input_tokens": 65484,
+    "output_tokens": 9323,
+    "total_tokens": 1164202,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-a75f23d1afad061a9",
+    "confidence": "high",
+    "id": "CONSUMO-005"
+  }
+]
 ```
 
 ## Release
@@ -539,6 +701,177 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-007."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:11.436Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Ratifico todo y cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\",\"D-001\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:43.413Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:43.547Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:43.678Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:43.800Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:43.916Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:44.033Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:44.193Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-008."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-038",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:44.428Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-039",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:44.535Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-040",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:44.641Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-041",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:44.750Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-042",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:16:05.539Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-043",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:16:06.209Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-002 para POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-044",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:16:14.621Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-004 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-045",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:16:19.969Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-046",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:16:20.370Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-047",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:16:24.790Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-048",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:16:25.185Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

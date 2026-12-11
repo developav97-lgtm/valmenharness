@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129
 title: Campo owner en features y tickets tomado del mapa modules o de whoami
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -126,10 +126,33 @@ Directorio: raíz del repositorio. Requisitos: Node 24, `npm install`; antes de 
 - `npx prettier --check` sobre los archivos tocados — esperado: formato correcto.
 - Manual: ninguna.
 
+- Resultado del PO: Ratifico todo y cierra (Recomendado). Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/owner-ticket-feature.test.ts y suite completa 6832 en verde; E2E de la feature por CLI
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-10",
+    "build_reference": "commit:a1b48a1352aac21e8485424df0a3e68206005ad6",
+    "environment": "local, checkout principal de ValmenHarness (main)",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-10",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "Ratifico todo y cierra (Recomendado)"
+  }
+]
 ```
 
 ## Evidencia
@@ -159,6 +182,34 @@ Directorio: raíz del repositorio. Requisitos: Node 24, `npm install`; antes de 
     "description": "E2E de la feature por CLI en repo git nuevo (usuario luis.gomez): whoami → luis.gomez; sync saca tickets/index.md de git; ticket POS con modules {pos: carla} nace owner carla; feature branch crea feature/luis.gomez/cobro-rapido; el worktree nace de ella e integrate avanza la rama de la feature, no main; feature pr imprime git push -u y gh pr create --base dev sin ejecutarlos; memory save crea AP-luis-gomez-001",
     "reference": "commit:5e470a48ec5142a4fc712f5d7d8d35e235323338",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-12-10",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/owner-ticket-feature.test.ts y suite completa 6832 en verde; E2E de la feature por CLI",
+    "reference": "worktree:sha256:4b806221119a9a98ef755d311dda623c1355834f6b0d960b2ecc1f44da16bc48",
+    "point_id": null,
+    "affected_files": [
+      "packages/adapter/src/config.ts",
+      "packages/cli/src/commands.ts",
+      "packages/cli/src/features.ts",
+      "packages/cli/src/identidad.ts",
+      "packages/cli/src/index.ts",
+      "packages/cli/src/main.ts",
+      "packages/core/src/contract.ts",
+      "packages/core/src/edit.ts",
+      "packages/core/src/feature.ts",
+      "packages/core/src/parser.ts",
+      "packages/core/src/validate.ts",
+      "packages/engine/src/create.ts",
+      "packages/engine/src/features.ts",
+      "packages/engine/src/index.ts",
+      "packages/engine/src/materialize.ts",
+      "packages/engine/src/owner.ts",
+      "packages/mcp/src/tools.ts",
+      "tests/owner-ticket-feature.test.ts"
+    ]
   }
 ]
 ```
@@ -180,13 +231,56 @@ Directorio: raíz del repositorio. Requisitos: Node 24, `npm install`; antes de 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-10",
+    "technical_summary": "Campo owner opcional en ticket y feature; modules: {módulo: persona} en config.yaml; al crear, owner sale de modules o de whoami",
+    "functional_summary": "Cada ticket y feature nuevo nace con su dueño",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: sin migración; proyectos sin owner ni modules siguen igual"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-a3ae0618fbaa156b3",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-a3ae0618fbaa156b3, leído de su transcripción. claude-sonnet-5-5: entrada 46, escritura de caché 87592, lectura de caché 1388087, salida 11862. El total incluye la caché leída.",
+    "input_tokens": 87638,
+    "output_tokens": 11862,
+    "total_tokens": 1487587,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-a3ae0618fbaa156b3",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-10",
+    "session_reference": "a571bc64-4a28-4ef4-bf48-db2982711571/agent-a96098b436c73e221",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente a571bc64-4a28-4ef4-bf48-db2982711571/agent-a96098b436c73e221, leído de su transcripción. claude-sonnet-5-5: entrada 72, escritura de caché 112875, lectura de caché 3267464, salida 24281. El total incluye la caché leída.",
+    "input_tokens": 112947,
+    "output_tokens": 24281,
+    "total_tokens": 3404692,
+    "estimated_cost_usd": null,
+    "source": "claude:a571bc64-4a28-4ef4-bf48-db2982711571/agent-a96098b436c73e221",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  }
+]
 ```
 
 ## Release
@@ -331,6 +425,96 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:11.556Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"juan andrade\",\"quote\":\"Ratifico todo y cierra (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\",\"EVENT-005\",\"EVENT-006\",\"D-001\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:26.138Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:26.277Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:26.402Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:26.806Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:27.546Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:27.664Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:27.775Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:15:27.884Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:16:29.736Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

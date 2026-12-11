@@ -2,9 +2,9 @@
 schema_version: 2
 id: multi-desarrollador
 title: Varias personas en un monorepo: dueño por feature y ticket, whoami, rama por feature con PR a dev e IDs que no chocan
-state: decomposed
+state: complete
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-10
 ---
 
 # Varias personas en un monorepo: dueño por feature y ticket, whoami, rama por feature con PR a dev e IDs que no chocan
