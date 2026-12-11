@@ -139,11 +139,13 @@ Ninguno.
   {
     "id": "POINT-003",
     "title": "integrar falla cuando tickets/index.md está ignorado por git",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "high",
     "actual": "En un proyecto donde valmen sync ya sacó tickets/index.md de git, valmen journey worktree integrate falla con 'git add tickets/index.md falló: The following paths are ignored' (packages/engine/src/worktree-integrar.ts:221 y los demás git add del índice); visto en el E2E del S3 sobre un repo de prueba",
     "expected": "Con el índice ignorado, integrar lo regenera en disco y no lo agrega a git; el commit lleva solo lo demás (o no se hace si no hay nada)",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-005"
+    ],
     "affected_files": [
       "packages/engine/src/worktree-integrar.ts"
     ],
@@ -214,6 +216,14 @@ Validación manual: ninguna.
     "description": "E2E S1 por CLI en repo git de prueba: whoami → ana.perez (exit 0); sync saca tickets/index.md del índice y lo deja en disco y en .gitignore; uses.jsonl recibe merge=union y events.jsonl con cursor no; segundo sync «al día»; fuera de git sync sin Aviso",
     "reference": "commit:c673317c2a280c6550f77e678948761af2ced7f3",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-12-10",
+    "kind": "test",
+    "description": "npx vitest run tests/integrar-indice-ignorado.test.ts tests/worktree-integrar.test.ts tests/worktree-rama-base.test.ts tests/registro-git-sync.test.ts: 49 pasan (la nueva estaba en rojo antes del arreglo); tsc --build y prettier --check en verde",
+    "reference": "commit:1eccbaad46fce666f48978a70ab43fca95b98ab2",
+    "point_id": "POINT-003"
   }
 ]
 ```
@@ -449,6 +459,51 @@ Sin publicar todavía.
     "action": "point-added",
     "actor": "cli",
     "details": "Se agregó POINT-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:04:39.959Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:04:40.312Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:04:40.630Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:04:40.956Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-003: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:04:56.417Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":131,\"borradas\":6,\"total\":137,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/integration-commit.ts\",\"packages/engine/src/worktree-integracion-git.ts\",\"packages/engine/src/worktree-integrar.ts\",\"tests/integrar-indice-ignorado.test.ts\"]}"
   }
 ]
 ```

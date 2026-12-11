@@ -79,6 +79,13 @@ export function motivoDeGitDeIntegracion(argumentos: readonly string[]): string 
       )
         return null;
       return "git merge solo se admite como `--ff-only <rama>`, `--no-ff --no-commit <rama>` o `--abort`.";
+    case "check-ignore":
+      return resto.length === 3 &&
+        resto[0] === "-q" &&
+        resto[1] === "--" &&
+        rutaSegura(resto[2]!)
+        ? null
+        : "git check-ignore solo se admite como `-q -- <ruta>`.";
     case "add":
       return resto.length >= 2 && resto[0] === "--" && resto.slice(1).every(rutaSegura)
         ? null
