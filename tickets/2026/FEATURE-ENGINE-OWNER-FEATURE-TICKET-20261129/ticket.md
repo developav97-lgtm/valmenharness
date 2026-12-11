@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129
 title: Campo owner en features y tickets tomado del mapa modules o de whoami
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -57,7 +57,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: pendiente de la política por defecto (gate `plan` con evaluador cascade); este plan no lo aprueba el subagente.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261210-006 del 2026-12-10 («necesito que corramos el feature multi-desarrollador»); compuerta `plan` decidida y registrada en su recibo.
 - Alcance y exclusiones: entra el campo `owner` en ticket y feature, su lectura/validación, el mapa `modules:` de config y el cálculo al crear (módulo → `whoami`). Quedan fuera: ids de lecciones y jornadas con persona (otro ticket del sprint), atribución de autorizaciones (R-OWN-003), rama por feature, y cualquier migración de tickets existentes.
 - Decisiones del agente (se registran con `valmen agent-decision` al implementar): `owner` es la 19.ª clave opcional, solo al final (reversible: quitar la clave); `modules:` es `{módulo: persona}` con coincidencia sin distinguir mayúsculas; sin dueño de módulo ni `whoami` no se escribe la línea.
 - Pasos ordenados:
@@ -129,6 +129,14 @@ Pendiente de ejecución.
 []
 ```
 
+### Aprobaciones del agente
+
+- 2026-12-10 · compuerta plan · etapa plan · recibo GR-20261210-FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129-plan-1 · veredicto review
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: REVIEW aprobado por la política POLITICA-POR-DEFECTO: proposiciones en la banda de revisión: criterio_03 (0,86), criterio_05 (0,86), criterio_06 (0,65), criterio_08 (0,83), criterio_09 (0,9), cubre_todos_los_criterios (0,9), corresponde_a_la_investigacion (0,83); ninguna con veredicto bajo 0,5, sin supuestos pendientes ni REVIEW repetido (todas las proposiciones con veredicto están en 0.5 o más, sin supuestos pendientes ni repetición)
+  - en duda: criterio_03 (0,86), criterio_05 (0,86), criterio_06 (0,65), criterio_08 (0,83), criterio_09 (0,9), cubre_todos_los_criterios (0,9), corresponde_a_la_investigacion (0,83)
+  - autorización: POLITICA-POR-DEFECTO
+
 ## Retests
 
 ```json
@@ -181,6 +189,60 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:10.667Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Claude Code por delegación del PO (recibo GR-20261210-FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129-plan-1, canal delegation, decidida 2026-12-11T02:41:10.661Z): por delegación DEL-20261210-006 del PO PO: REVIEW aprobado por la política POLITICA-POR-DEFECTO: proposiciones en la banda de revisión: criterio_03 (0,86), criterio_05 (0,86), criterio_06 (0,65), criterio_08 (0,83), criterio_09 (0,9), cubre_todos_los_criterios (0,9), corresponde_a_la_investigacion (0,83); ninguna con veredicto bajo 0,5, sin supuestos pendientes ni REVIEW repetido (todas las proposiciones con veredicto están en 0.5 o más, sin supuestos pendientes ni repetición) — palabras del PO: «necesito que corramos el feature multi-desarrollador»"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:10.858Z",
+    "action": "review-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"politica\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"stage\":\"plan\",\"receiptId\":\"GR-20261210-FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129-plan-1\",\"receiptStateHash\":\"sha256:11f4f06f9da43e290a890c199075f02dc4449ed3288db3a758fc845f0fc9d9c4\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:11.027Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"PO\",\"source\":\"delegacion\",\"quote\":\"necesito que corramos el feature multi-desarrollador\",\"planHash\":\"sha256:77cc8ee6a637f1c198686a8f0df8821371d279c311cb952a9a8aa55be954f635\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:11.237Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: PO (fuente delegacion), plan sha256:77cc8ee6a637f1c198686a8f0df8821371d279c311cb952a9a8aa55be954f635."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:11.237Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:11.363Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
