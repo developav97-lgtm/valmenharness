@@ -3,7 +3,14 @@
  * índice, y `merge=union` en los JSONL append-only sin cursor (R-REG-003, R-REG-004).
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -98,12 +105,12 @@ describe("registro y git en sync", () => {
     expect(git("ls-files", INDICE).trim()).toBe(INDICE);
   });
 
-  it("fuera de git avisa y no falla", () => {
+  it("fuera de git no avisa y no falla", () => {
     adoptProject(lab, NOMBRE, {});
     escribir(INDICE, "# Índice\n");
     const resultado = syncProject(lab, NOMBRE, false);
     expect(resultado.exitCode).toBe(0);
-    expect(resultado.stdout).toMatch(/registro y git/i);
+    expect(resultado.stdout).not.toContain("Aviso");
     expect(leer(".gitignore")).toContain(INDICE);
   });
 
