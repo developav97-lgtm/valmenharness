@@ -4,7 +4,7 @@ id: FEATURE-CLI-PREPARAR-PR-DEV-20261129
 title: Preparar comando y descripción del PR de la rama de la feature a dev
 type: FEATURE
 module: CLI
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -114,6 +114,14 @@ Pendiente de ejecución.
 []
 ```
 
+### Aprobaciones del agente
+
+- 2026-12-10 · compuerta analysis · etapa análisis · recibo GR-20261210-FEATURE-CLI-PREPARAR-PR-DEV-20261129-analysis-1 · veredicto review
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: REVIEW aprobado por la política POLITICA-POR-DEFECTO: proposiciones en la banda de revisión: causa_especifica (0,86), nombra_archivos_reales (0,9); ninguna con veredicto bajo 0,5, sin supuestos pendientes ni REVIEW repetido (todas las proposiciones con veredicto están en 0.5 o más, sin supuestos pendientes ni repetición)
+  - en duda: causa_especifica (0,86), nombra_archivos_reales (0,9)
+  - autorización: POLITICA-POR-DEFECTO
+
 ## Retests
 
 ```json
@@ -157,6 +165,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:00:52.321Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por Claude Code por delegación del PO (recibo GR-20261210-FEATURE-CLI-PREPARAR-PR-DEV-20261129-analysis-1, canal delegation, decidida 2026-12-11T03:00:52.312Z): por delegación DEL-20261210-006 del PO PO: REVIEW aprobado por la política POLITICA-POR-DEFECTO: proposiciones en la banda de revisión: causa_especifica (0,86), nombra_archivos_reales (0,9); ninguna con veredicto bajo 0,5, sin supuestos pendientes ni REVIEW repetido (todas las proposiciones con veredicto están en 0.5 o más, sin supuestos pendientes ni repetición) — palabras del PO: «necesito que corramos el feature multi-desarrollador»"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:00:53.150Z",
+    "action": "review-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"politica\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"stage\":\"analysis\",\"receiptId\":\"GR-20261210-FEATURE-CLI-PREPARAR-PR-DEV-20261129-analysis-1\",\"receiptStateHash\":\"sha256:20eaa812411dd2bfce0383ae364e3bc089c4060c5be015f16e7a02cafab20f94\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:00:54.036Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
