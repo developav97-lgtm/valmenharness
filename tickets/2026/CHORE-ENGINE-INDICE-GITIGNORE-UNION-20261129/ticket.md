@@ -379,6 +379,15 @@ Sin publicar todavía.
     "action": "point-transition",
     "actor": "cli",
     "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:47.978Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":18,\"borradas\":6,\"total\":24,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/registro-git.ts\",\"tests/registro-git-sync.test.ts\"]}"
   }
 ]
 ```
