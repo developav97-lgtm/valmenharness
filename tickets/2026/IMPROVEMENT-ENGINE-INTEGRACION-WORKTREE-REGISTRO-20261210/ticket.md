@@ -97,7 +97,26 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "el retiro del worktree tras integrar se frena por tickets/index.md modificado",
+    "status": "open",
+    "severity": "high",
+    "actual": "Con tickets/index.md modificado en el worktree, integrate ya integra, pero el retiro falla: «tiene cambios sin commit (tickets/index.md): se conservan el worktree y la rama» (packages/engine/src/worktree.ts:518); reproducido en un repo de prueba",
+    "expected": "El retiro tras integrar ignora o descarta el índice generado, como la integración, y quita worktree, rama y cupo",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/worktree.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -264,6 +283,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:09:47.499Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
   }
 ]
 ```
