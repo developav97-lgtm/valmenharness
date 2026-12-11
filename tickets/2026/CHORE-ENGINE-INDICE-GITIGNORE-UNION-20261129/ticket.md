@@ -101,7 +101,7 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "La suite del sprint S1 quedó en rojo",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "normal",
     "actual": "La suite completa del sprint S1 falló sobre commit:117eb3584fc36b4b6100eba2d0bd1091c0f768c7",
     "expected": "La suite completa del sprint S1 en verde",
@@ -352,6 +352,33 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:34.343Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:34.703Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:35.034Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
   }
 ]
 ```
