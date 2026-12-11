@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210
 title: Integración de worktrees sin fricción de registro en delegación, índice, aprobación por lote y rama de feature
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -120,6 +120,14 @@ Pendiente de ejecución.
 []
 ```
 
+### Aprobaciones del agente
+
+- 2026-12-10 · compuerta plan · etapa plan · recibo GR-20261210-IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210-plan-1 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_09 (0,9), corresponde_a_la_investigacion (0,83), compatibilidad_hacia_atras (0,83)
+  - autorización: POLITICA-POR-DEFECTO
+
 ## Retests
 
 ```json
@@ -172,6 +180,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:00:08.245Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:690b103d456c7548bca9337bcdb5372f16338b172913e44c594b2474cda0dc1b\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261210-IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210-plan-1\",\"receiptStateHash\":\"sha256:550a9b66a2297d5af80138624dc7af831dff019a4a474a3d8d660f66eb9ce154\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:00:08.668Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f), plan sha256:690b103d456c7548bca9337bcdb5372f16338b172913e44c594b2474cda0dc1b."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:00:08.668Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
