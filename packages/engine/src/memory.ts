@@ -27,6 +27,7 @@ import { appendFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { configList, fechaLocal, type RegistryPaths } from "./discovery.js";
+import { slugDePersona } from "./persona-id.js";
 
 /** De qué clase es una entrada de la memoria. */
 export type MemoryKind =
@@ -65,7 +66,7 @@ export interface MemoryEntry {
  * eso se exigen, con corchetes o sin ellos, con guion o sin él.
  */
 const ENTRADA_RE =
-  /^(#{2,3})\s+(?:\[([A-Za-z]{1,5}-?\d{1,4})\]\s*|([A-Za-z]{1,5}-?\d{1,4})\s*[:—–-]\s*|(?:\d{4}-\d{2}-\d{2})\s*[:—–-]\s+)(.+)$/;
+  /^(#{2,3})\s+(?:\[(AP-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*-\d{3,4}|[A-Za-z]{1,5}-?\d{1,4})\]\s*|([A-Za-z]{1,5}-?\d{1,4})\s*[:—–-]\s*|(?:\d{4}-\d{2}-\d{2})\s*[:—–-]\s+)(.+)$/;
 
 /**
  * Las secciones que no son conocimiento: explican el formato o guardan la
@@ -169,6 +170,16 @@ function etiqueta(cuerpo: string, nombre: string): string | null {
 }
 
 /**
+ * El id de una entrada: en mayúsculas, salvo el de una lección con persona (`AP-ana-001`), que
+ * conserva el slug tal como se escribió para que se pueda citar y clasificar con el mismo texto.
+ */
+function idDeEntrada(crudo: string): string | null {
+  const persona = /^AP-([A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*-\d{3,4})$/i.exec(crudo);
+  if (persona !== null) return `AP-${persona[1] as string}`;
+  return crudo.toUpperCase() || null;
+}
+
+/**
  * Analiza un documento en entradas.
  *
  * Un archivo sin entradas reconocibles devuelve vacío, y eso es un resultado: hay
@@ -218,7 +229,7 @@ export function parseMemory(texto: string, path: string): MemoryEntry[] {
       cerrar();
       if (!plantilla) {
         actual = {
-          id: (match[2] ?? match[3] ?? "").toUpperCase() || null,
+          id: idDeEntrada(match[2] ?? match[3] ?? ""),
           title: (match[4] as string).trim(),
           line: indice + 1,
           cuerpo: [],
@@ -381,6 +392,8 @@ export interface NewLearning {
   readonly title: string;
   readonly body: string;
   readonly tickets?: readonly string[];
+  /** Quien guarda: con ella el id es `AP-<persona>-NNN` y se numera por persona. */
+  readonly persona?: string | undefined;
   readonly now?: (() => Date) | undefined;
 }
 
@@ -402,9 +415,16 @@ export function saveLearning(
 
   mkdirSync(directorio, { recursive: true });
 
+  const slug = slugDePersona(aprendizaje.persona);
   let previos = 0;
   try {
-    previos = parseMemory(readFileSync(archivo, "utf8"), relativa).length;
+    const entradas = parseMemory(readFileSync(archivo, "utf8"), relativa);
+    // Con persona se cuentan solo las suyas: dos personas en ramas distintas no fabrican el mismo id.
+    const propios = new RegExp(`^AP-${slug}-\\d+$`, "i");
+    previos =
+      slug === ""
+        ? entradas.length
+        : entradas.filter((entrada) => propios.test(entrada.id ?? "")).length;
   } catch {
     // El archivo no existe: es el primero, y lleva su título de documento.
     appendFileSync(
@@ -414,7 +434,8 @@ export function saveLearning(
     );
   }
 
-  const id = `AP-${String(previos + 1).padStart(3, "0")}`;
+  const numero = String(previos + 1).padStart(3, "0");
+  const id = slug === "" ? `AP-${numero}` : `AP-${slug}-${numero}`;
   const tickets = aprendizaje.tickets ?? [];
   const entrada = [
     "",

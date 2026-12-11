@@ -138,7 +138,7 @@ import {
   avanzarJornada,
   readJourneys,
   rutasPropiasDeLaJornada,
-  jornadaDelDia,
+  jornadaDelDiaDe,
   fechaLocal,
   zonaDelProyecto,
   jornadaVigente,
@@ -1847,6 +1847,7 @@ export function memoryCommand(
   paths: RegistryPaths,
   flags: Readonly<Record<string, string | true>>,
   verbo: string,
+  deps: { readonly git?: LectorGit } = {},
 ): CommandResult {
   try {
     if (verbo === "search") {
@@ -1884,7 +1885,17 @@ export function memoryCommand(
               .map((id) => id.trim())
               .filter((id) => id !== "")
           : [];
-      const guardado = saveLearning(paths, { title, body, tickets });
+      // La persona de esta máquina entra en el id (`AP-<persona>-NNN`); sin identidad, `AP-NNN`.
+      const persona = resolverIdentidad({
+        root: paths.root,
+        ...(deps.git === undefined ? {} : { git: deps.git }),
+      });
+      const guardado = saveLearning(paths, {
+        title,
+        body,
+        tickets,
+        ...(persona === undefined ? {} : { persona }),
+      });
       return ok(`Aprendizaje guardado: ${guardado.id} en ${guardado.path}\n`);
     }
 
@@ -3227,6 +3238,7 @@ export async function journeyAdvanceCommand(
       typeof avanzarJornada
     >[0]["ejecutarPreparacion"];
     readonly ahora?: () => Date;
+    readonly git?: LectorGit;
   } = {},
 ): Promise<CommandResult> {
   const proyecto = typeof flags["project"] === "string" ? flags["project"] : undefined;
@@ -3245,19 +3257,27 @@ export async function journeyAdvanceCommand(
     const home = opciones.home ?? homedir();
     const project = resolveAuthorizedProject({ projectId: proyecto, home });
     const destino = typeof flags["to"] === "string" ? flags["to"] : "";
+    const persona = resolverIdentidad({
+      root: project.root,
+      ...(opciones.git === undefined ? {} : { git: opciones.git }),
+    });
+    const ahoraAvance = (opciones.ahora ?? (() => new Date()))();
     const journeyId =
       typeof flags["journey"] === "string"
         ? flags["journey"]
-        : (jornadaVigente(project, (opciones.ahora ?? (() => new Date()))()) ??
-          jornadaDelDia(
-            (opciones.ahora ?? (() => new Date()))(),
+        : (jornadaVigente(project, ahoraAvance, persona) ??
+          jornadaDelDiaDe(
+            readJourneys(project),
+            ahoraAvance,
             zonaDelProyecto(project.root),
+            persona,
           ));
     let avance: Awaited<ReturnType<typeof avanzarJornada>>;
     try {
       avance = await avanzarJornada({
         project,
         home,
+        ...(persona === undefined ? {} : { persona }),
         ...(destino === ""
           ? {}
           : {
@@ -4583,8 +4603,10 @@ export function journeyNextCommand(
     }
     return withAccessMode("ask", () => {
       const project = proyectoDeLaOla(flags, opciones);
+      const persona = resolverIdentidad({ root: project.root });
       const ola = calcularOlaDeJornada({
         project,
+        ...(persona === undefined ? {} : { persona }),
         ...(typeof flags["journey"] === "string" ? { journeyId: flags["journey"] } : {}),
         ...(concurrency === undefined ? {} : { concurrency }),
         ...(opciones.ahora === undefined ? {} : { ahora: opciones.ahora }),
@@ -4688,6 +4710,7 @@ export function journeyInstallTriggerCommand(
 export function journeyPlanCommand(
   flags: Readonly<Record<string, string | true>>,
   runner?: CommandRunner,
+  deps: { readonly git?: LectorGit } = {},
 ): CommandResult {
   const texto = (nombre: string): string | undefined =>
     typeof flags[nombre] === "string" ? (flags[nombre] as string) : undefined;
@@ -4731,8 +4754,13 @@ export function journeyPlanCommand(
     const destino = texto("to") ?? "";
     const tickets = texto("tickets");
     const maximo = texto("max");
+    const persona = resolverIdentidad({
+      root: project.root,
+      ...(deps.git === undefined ? {} : { git: deps.git }),
+    });
     const jornada = armarJornada({
       project,
+      ...(persona === undefined ? {} : { persona }),
       ...(texto("feature") === undefined ? {} : { feature: texto("feature") as string }),
       ...(tickets === undefined
         ? {}

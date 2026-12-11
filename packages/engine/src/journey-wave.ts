@@ -187,6 +187,8 @@ export interface CalcularOlaRequest {
   readonly journeyId?: string | undefined;
   readonly concurrency?: number | undefined;
   readonly ahora?: (() => Date) | undefined;
+  /** Quien trabaja: sin jornada explícita se busca la suya del día. */
+  readonly persona?: string | undefined;
   /** Worktrees ya leídos; sin ellos se pregunta a git. */
   readonly worktrees?: readonly WorktreeDeGit[] | undefined;
   /** La memoria total de la máquina, en bytes; sin ella, la del sistema. */
@@ -285,7 +287,7 @@ export function calcularOlaDeJornada(request: CalcularOlaRequest): OlaDeJornada 
   const ahora = request.ahora?.() ?? new Date();
 
   const jornadas = readJourneys(project);
-  const journeyId = request.journeyId ?? jornadaVigente(project, ahora);
+  const journeyId = request.journeyId ?? jornadaVigente(project, ahora, request.persona);
   const journey =
     journeyId === null ? undefined : jornadas.find((item) => item.journeyId === journeyId);
   if (journey === undefined) {
