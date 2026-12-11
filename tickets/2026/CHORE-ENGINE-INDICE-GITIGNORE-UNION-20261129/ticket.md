@@ -4,7 +4,7 @@ id: CHORE-ENGINE-INDICE-GITIGNORE-UNION-20261129
 title: index.md generado fuera de git y merge=union para JSONL sin cursor
 type: CHORE
 module: ENGINE
-workflow_status: intake
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -13,7 +13,7 @@ migration_impact: false
 docker_impact: false
 risk_level: normal
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-10
 related_ticket: null
 target_release: null
 released_in: null
@@ -41,53 +41,58 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: `valmen sync` deja `<registro>/index.md` fuera de git (`.gitignore` + `git rm --cached`, sin borrar el archivo) y completa `.gitattributes` con `merge=union` para los JSONL append-only sin cursor (R-REG-003, R-REG-004).
+- Usuario o rol afectado: quien trabaja el harness en ramas paralelas (orquestador, subagentes, varios desarrolladores).
+- Comportamiento actual: `tickets/index.md` está versionado (`git ls-files`) y es derivado: cada mutación lo reescribe (`packages/engine/src/mutate.ts:284`, `:347`), así que dos ramas lo cambian y chocan; el integrador lo regenera aparte (`packages/engine/src/worktree-integrar.ts:184`). `.gitattributes` lista a mano solo `.valmen/approval/uses.jsonl` y `.valmen/journeys/fases.jsonl`; el resto de JSONL sin cursor (delegations, receipts, qa/authorizations, approval/authorizations, autonomous-stops, journeys/handoffs|pasadas|arbol-sucio) puede dar conflicto de git al traer `main`. `syncProject` solo proyecta archivos de agentes y no toca `.gitignore` ni `.gitattributes` (`packages/cli/src/commands.ts:1052-1195`).
+- Comportamiento esperado: tras `valmen sync`, `tickets/index.md` queda en `.gitignore`, fuera del índice de git y presente en disco; `.gitattributes` lleva `merge=union` en los JSONL sin cursor que falten y no agrega los que llevan cursor (`.valmen/journeys/events.jsonl`, `.valmen/executions/events.jsonl`). Repetir `sync` no cambia nada.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): (1) nada versiona o excluye el índice a propósito: `tickets/index.md` está en `git ls-files` y `.gitignore` no lo menciona (`.gitignore:1-45`), mientras su único lector, `index --check`, lo recalcula del registro (`packages/cli/src/commands.ts:756-775`) y todo escritor de tickets lo reescribe (`packages/engine/src/mutate.ts:347`). (2) `.gitattributes:1-11` se mantuvo a mano con dos rutas y ningún código lo completa; `syncProject` no lo toca (`packages/cli/src/commands.ts:1052-1195`). Los registros con cursor (`.valmen/executions/events.jsonl` 49 líneas con `"cursor"`, `.valmen/journeys/events.jsonl` 55) no deben ir en union: repetiría cursores (`packages/engine/src/worktree-registros.ts:4-8`, `:136-139`). Memoria consultada (`buscar_memoria`): sin precedente directo; el contexto está en FEATURE-ENGINE-INTEGRACION-RAMA-20261008.
+- Hipótesis pendientes: (a) si `.valmen/approval/authorizations.jsonl` y `.valmen/qa/authorizations.jsonl` son estrictamente append-only (una revocación podría reescribirlos): se decide en el plan leyendo sus escritores; si se reescriben, quedan fuera de la lista. (b) Los recibos `.valmen/receipts/*.jsonl` con cursor (2 de 332: FEATURE-ENGINE-INTEGRACION-RAMA/WORKTREE-20261008) deben excluirse: la regla por archivo se deriva de si alguna línea trae `cursor`, no de un comodín de carpeta.
+- Consumidores afectados: `valmen sync` (nuevo paso), `integration-commit.ts:64,282,361` y `worktree-integrar.ts:88,184` que ya tratan el índice como derivado (siguen igual: lo regeneran), `autonomous-run.ts:593`; `index --check` falla con «No se pudo leer el índice» si falta (`commands.ts:760`), por lo que debe regenerarlo o decir cómo, según R-REG-003 («los comandos que lo leen lo regeneran si falta»).
+- Archivos y flujo investigados: `.gitignore`, `.gitattributes`, `packages/cli/src/commands.ts` (index, syncProject), `packages/engine/src/mutate.ts`, `packages/engine/src/worktree-registros.ts`, `packages/engine/src/worktree-integrar.ts`, `packages/engine/src/discovery.ts:396`, spec `.valmen/features/multi-desarrollador/spec/m3-registro/spec.md:26-43`. `tests/fixtures/saicloud/tickets/index.md` es fixture y no se toca.
+- Riesgos y compatibilidad: `git rm --cached` solo si el directorio es repo git y el archivo está rastreado; fuera de git o con error, sync avisa y sigue sin fallar. Con `--check` no se escribe nada y se informa la diferencia. Quien no corra `sync` sigue como hoy. Un `merge=union` en un archivo que sí reescribe líneas las duplicaría: de ahí la hipótesis (a). Nunca se agregan rutas con cursor.
+- Impactos de sync, migración, Docker o despliegue: ninguno (sin migración, contenedores ni despliegue); el único efecto es sobre el control de versiones de archivos del propio registro.
 
 ## Plan
 
 - Gate de plan y aprobación:
+- Alcance: `valmen sync` (sin `--check` ni `--dry-run`) deja `<registro>/index.md` en `.gitignore` y fuera del índice de git sin borrarlo del disco, y completa `.gitattributes` con `merge=union` para los JSONL append-only sin cursor. Exclusiones: no se tocan `buildIndex`, `mutate.ts`, `worktree-integrar.ts` ni `tests/fixtures/saicloud/tickets/index.md`; no se agregan rutas con `cursor`; no se hace commit del cambio de `git rm --cached` (queda en el índice de git para que lo commitee una persona).
+- Decisión de la hipótesis (a): los escritores de `.valmen/approval/authorizations.jsonl` y `.valmen/qa/authorizations.jsonl` usan solo `appendFileSync` (`packages/engine/src/approval-authorization.ts:154`, `packages/engine/src/qa-authorization.ts`, sin `writeFileSync`), así que son estrictamente append-only y entran en la lista. Hipótesis (b): la regla se deriva por archivo, no por carpeta: un JSONL con alguna línea que trae la clave `cursor` queda fuera.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/registro-git-sync.test.ts` con un repo git temporal (patrón de `tests/sync-respaldo.test.ts`) y verla en rojo: `index.md` rastreado queda ignorado y fuera del índice con el archivo en disco (C1, C2); JSONL sin cursor sin regla recibe `merge=union` y `events.jsonl` con cursor no (C3, C4); un segundo `sync` no cambia nada (C5); `sync --check` no escribe (C6); fuera de git avisa y no falla (C7); regresión de `sync` (C8) y de `index --check` (C9).
+  2. Crear `packages/engine/src/registro-git.ts` con `rutasUnibles(root): string[]` (recorre `.valmen/**/*.jsonl`, descarta el archivo si alguna línea parseada trae `cursor`, y descarta rutas ajenas a la lista de append-only: la lista cerrada `approval/*.jsonl`, `qa/authorizations.jsonl`, `autonomous-stops.jsonl`, `delegations/*.jsonl`, `receipts/*.jsonl`, `journeys/{handoffs,pasadas,arbol-sucio,fases}.jsonl`), `completarGitattributes(contenido, rutas): string` (agrega solo las que faltan, conserva lo existente, idempotente) y `completarGitignore(contenido, rutaIndice): string` ((C1, C5)). Exportarlo desde `packages/engine/src/index.ts`.
+  3. Crear en el mismo archivo `prepararRegistroParaGit(root, paths, { check })` que lee/escribe `.gitignore` y `.gitattributes` con `atomicWrite`, y si `git -C root ls-files --error-unmatch <index>` dice que está rastreado ejecuta `git rm --cached -q -- <index>` (`execFileSync`, sin shell); si no es repo git o el comando falla devuelve un aviso y no lanza. Con `check` solo devuelve la diferencia (C2, C3, C6, C7).
+  4. Llamarlo desde `syncProject` en `packages/cli/src/commands.ts` (después de proyectar, antes del informe `lines`; con `check` suma la diferencia a los desactualizados) y agregar al informe una línea «registro y git» con lo hecho; `syncProject` recibe `paths` desde `packages/cli/src/main.ts:1667` con `resolvePaths(options)` y `onboarding-verify.ts:63` lo calcula del directorio temporal (C8).
+  5. Que `buildIndex --check` con el índice ausente diga cómo regenerarlo: mensaje «No se pudo leer el índice de tickets; ejecute `valmen index` para regenerarlo» en `packages/cli/src/commands.ts:760` (R-REG-003: se regenera si falta) (C9).
+  6. Correr solo los archivos de prueba del ticket y `npx tsc`; `valmen secrets` antes del commit WIP.
+- Impactos declarados: sincronización: ninguna de datos ni de clientes, el único efecto es sobre el control de versiones del propio registro, y quien no corra `valmen sync` sigue como hoy; migración: ninguna; contenedores: ninguno.
+- Tamaño previsto: unas 330 líneas (110 de producción, 220 de pruebas), 9 criterios.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit del ticket; en un proyecto ya sincronizado, `git add -f tickets/index.md` y quitar la línea del `.gitignore` y las líneas `merge=union` agregadas de `.gitattributes`; el archivo del disco nunca se borra.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
+<!-- Los criterios de la sección siguiente se numeran C1…Cn. -->
 ## Criterios de aceptación
 
-- [ ] R-REG-003: El índice de tickets NO DEBE versionarse
-- [ ] R-REG-004: Los JSONL append-only sin cursor DEBEN llevar `merge=union` en `.gitattributes`
+- [x] C1: tras `valmen sync`, `.gitignore` contiene la ruta de `index.md` del registro (R-REG-003)
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "ignora el índice" -->
+- [x] C2: tras `valmen sync`, un `index.md` que estaba rastreado queda fuera del índice de git y sigue en disco (R-REG-003)
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "saca el índice de git" -->
+- [x] C3: tras `valmen sync`, un JSONL append-only sin cursor ausente de `.gitattributes` queda con `merge=union` (R-REG-004)
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "agrega merge=union" -->
+- [x] C4: `valmen sync` no agrega a `.gitattributes` un JSONL que trae `cursor`, como `.valmen/journeys/events.jsonl` (R-REG-004)
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "no agrega los que llevan cursor" -->
+- [x] C5: repetir `valmen sync` deja `.gitignore` y `.gitattributes` byte a byte iguales
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "es idempotente" -->
+- [x] C6: `valmen sync --check` no escribe `.gitignore`, `.gitattributes` ni toca el índice de git
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "check no escribe" -->
+- [x] C7: `valmen sync` en un directorio que no es repo git avisa y termina sin error
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "fuera de git" -->
+- [x] C8: las pruebas existentes de `sync` siguen en verde
+      <!-- test: npx vitest run tests/sync-respaldo.test.ts -->
+- [x] C9: `valmen index --check` sin `index.md` falla indicando `valmen index` y con el índice presente sigue pasando
+      <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "index check" -->
 
 ## Puntos
 
@@ -97,11 +102,19 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- Prueba primero: `tests/registro-git-sync.test.ts` (8 pruebas); vista en rojo (5 fallos) antes de implementar.
+- `packages/engine/src/registro-git.ts` (nuevo, exportado desde el índice del motor): `rutasUnibles`, `completarGitattributes`, `completarGitignore`, `prepararRegistroParaGit`. Un JSONL con la clave `cursor` en el nivel superior de alguna línea queda fuera, aunque esté en la lista (por eso `journeys/handoffs.jsonl` y algunos recibos no reciben la regla).
+- `syncProject` (`packages/cli/src/commands.ts`) lo llama tras proyectar; con `--check` suma la diferencia a los desactualizados; el informe lleva la línea «registro y git». `main.ts` le pasa `resolvePaths(options)`; sin eso usa `chooseTicketsDir`.
+- `buildIndex --check` sin índice dice «ejecute `valmen index` para regenerarlo».
+- `git rm --cached` queda en el índice de git del proyecto: no se commitea (lo hace una persona).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Requisitos: git instalado.
+- `npx vitest run tests/registro-git-sync.test.ts` — 8 pruebas, todas en verde (C1 a C7 y C9).
+- `npx vitest run tests/sync-respaldo.test.ts` — 12 pruebas en verde (C8).
+- `npx tsc --noEmit -p tsconfig.json` tras `npm run build` — sin errores.
+Validación manual: ninguna.
 
 ## QA
 
@@ -114,6 +127,14 @@ Pendiente de ejecución.
 ```json
 []
 ```
+
+### Aprobaciones del agente
+
+- 2026-12-10 · compuerta plan · etapa plan · recibo GR-20261210-CHORE-ENGINE-INDICE-GITIGNORE-UNION-20261129-plan-1 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_08 (0,85), corresponde_a_la_investigacion (0,75), compatibilidad_hacia_atras (0,86)
+  - autorización: POLITICA-POR-DEFECTO
 
 ## Retests
 
@@ -149,6 +170,78 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:27:14.450Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:29:34.437Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:31:56.507Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:02eaa228aad08b3315bdcf69d0a089dea6281e6d681f14e8ddb9ab83764cdf0e\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261210-CHORE-ENGINE-INDICE-GITIGNORE-UNION-20261129-plan-1\",\"receiptStateHash\":\"sha256:ea75343677afcea7f3533fb95255a3df3e80d9b43fa15a2647754725ea56fd34\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:31:56.917Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f), plan sha256:02eaa228aad08b3315bdcf69d0a089dea6281e6d681f14e8ddb9ab83764cdf0e."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:31:56.917Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:32:09.644Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:34:31.025Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:34:58.060Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":293,\"borradas\":3,\"total\":296,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/registro-git.ts\",\"tests/registro-git-sync.test.ts\"]}"
   }
 ]
 ```
