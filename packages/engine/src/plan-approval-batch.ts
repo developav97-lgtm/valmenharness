@@ -9,6 +9,9 @@
  * Un código de gate no sirve aquí y uno de plan no sirve para decidir una compuerta: el sujeto
  * del token lo separa, y se comprueba al consumirlo.
  */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { declaredImpactIds, parseTicket } from "@valmen/core";
 
 import {
@@ -37,6 +40,7 @@ import {
   registrarAprobacionDePlan,
 } from "./plan-approval.js";
 import { transition } from "./transition.js";
+import { nombresDeWorktree } from "./worktree-git.js";
 import { type AuthorizedProject } from "./project-resolution.js";
 import { readReceipts, veredictoDeCompuerta } from "./receipts.js";
 
@@ -388,6 +392,17 @@ export interface AprobacionDeJornada {
 }
 
 /**
+ * Donde vive el ticket de una jornada: su worktree si existe (ahí está su plan, sin commitear en
+ * la base) y, si no, el checkout principal. La barrera de seguridad es la de siempre: solo cambia
+ * de dónde se lee y se escribe el ticket.
+ */
+function rutasDondeVive(principal: RegistryPaths, ticket: string): RegistryPaths {
+  const { carpeta } = nombresDeWorktree(ticket);
+  const absoluta = join(principal.root, carpeta);
+  return existsSync(absoluta) ? { ...principal, root: absoluta } : principal;
+}
+
+/**
  * Aprueba por autorización los planes elegibles de una jornada y deja el resto para una persona
  * (R-APRO-006).
  *
@@ -420,7 +435,8 @@ export function aprobarPlanesElegiblesDeJornada(request: {
     (a, b) => a.priority - b.priority || a.order - b.order,
   )) {
     const ticket = entrada.ticketId;
-    const ubicado = findTicket(project.paths, ticket);
+    const paths = rutasDondeVive(project.paths, ticket);
+    const ubicado = findTicket(paths, ticket);
     if (ubicado === undefined) continue;
     const documento = parseTicket(ubicado.text);
     if (documento.fields.workflow_status !== "planned") continue;
@@ -437,7 +453,7 @@ export function aprobarPlanesElegiblesDeJornada(request: {
         autorizacion = vigente.aprobacion.authorizationId ?? "?";
       } else {
         const e = elegibilidadDeAprobacion({
-          paths: project.paths,
+          paths,
           ticketId: ticket,
           etapa: "plan",
           ahora,
@@ -454,7 +470,7 @@ export function aprobarPlanesElegiblesDeJornada(request: {
           continue;
         }
         autorizacion = aprobarPorAutorizacion({
-          paths: project.paths,
+          paths,
           ticketId: ticket,
           etapa: "plan",
           ahora,
@@ -462,7 +478,7 @@ export function aprobarPlanesElegiblesDeJornada(request: {
         }).autorizacion.id;
       }
       transition({
-        paths: project.paths,
+        paths,
         ticketId: ticket,
         entity: "ticket",
         to: "approved",

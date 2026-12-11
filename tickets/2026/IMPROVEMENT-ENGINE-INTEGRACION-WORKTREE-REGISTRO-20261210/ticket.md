@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210
 title: Integración de worktrees sin fricción de registro en delegación, índice, aprobación por lote y rama de feature
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -71,27 +71,27 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1. `appendDelegationEvent` corrido con raíz en un worktree enlazado escribe el evento en `.valmen/delegations/` del checkout principal y no en el del worktree
+- [x] C1. `appendDelegationEvent` corrido con raíz en un worktree enlazado escribe el evento en `.valmen/delegations/` del checkout principal y no en el del worktree
       <!-- test: npx vitest run tests/delegacion-en-worktree.test.ts -->
-- [ ] C2. `delegationCierre` y `delegacionVivaQueCubre` desde un worktree enlazado leen la delegación del checkout principal
+- [x] C2. `delegationCierre` y `delegacionVivaQueCubre` desde un worktree enlazado leen la delegación del checkout principal
       <!-- test: npx vitest run tests/delegacion-en-worktree.test.ts -->
-- [ ] C3. Con raíz en un checkout normal (sin worktree enlazado) `appendDelegationEvent` sigue escribiendo en su propio `.valmen/delegations/`
+- [x] C3. Con raíz en un checkout normal (sin worktree enlazado) `appendDelegationEvent` sigue escribiendo en su propio `.valmen/delegations/`
       <!-- test: npx vitest run tests/delegacion-en-worktree.test.ts tests/delegation.test.ts -->
-- [ ] C4. `integrarWorktree` integra una rama cuyo worktree solo tiene `tickets/index.md` modificado sin commit
+- [x] C4. `integrarWorktree` integra una rama cuyo worktree solo tiene `tickets/index.md` modificado sin commit
       <!-- test: npx vitest run tests/integrar-indice-modificado.test.ts -->
-- [ ] C5. `integrarWorktree` sigue rechazando con «tiene cambios sin commit» un worktree con cualquier otro archivo modificado
+- [x] C5. `integrarWorktree` sigue rechazando con «tiene cambios sin commit» un worktree con cualquier otro archivo modificado
       <!-- test: npx vitest run tests/integrar-indice-modificado.test.ts tests/worktree-integrar.test.ts -->
-- [ ] C6. `aprobarPlanesElegiblesDeJornada` aprueba un plan elegible que está en `planned` solo dentro del worktree de su ticket
+- [x] C6. `aprobarPlanesElegiblesDeJornada` aprueba un plan elegible que está en `planned` solo dentro del worktree de su ticket
       <!-- test: npx vitest run tests/approve-eligible-worktree.test.ts -->
-- [ ] C7. `aprobarPlanesElegiblesDeJornada` sigue aprobando un plan en `planned` en el checkout principal y deja pendiente uno no elegible
+- [x] C7. `aprobarPlanesElegiblesDeJornada` sigue aprobando un plan en `planned` en el checkout principal y deja pendiente uno no elegible
       <!-- test: npx vitest run tests/approve-eligible-worktree.test.ts -->
-- [ ] C8. `ramaBaseDelTicket` devuelve la rama de la feature para un ticket anexado al grafo en la rama base del proyecto después de `feature branch`
+- [x] C8. `ramaBaseDelTicket` devuelve la rama de la feature para un ticket anexado al grafo en la rama base del proyecto después de `feature branch`
       <!-- test: npx vitest run tests/rama-base-feature-anexada.test.ts -->
-- [ ] C9. `ramaBaseDelTicket` sigue devolviendo la base del proyecto para un ticket sin feature y la rama de la feature para uno ya presente en su grafo
+- [x] C9. `ramaBaseDelTicket` sigue devolviendo la base del proyecto para un ticket sin feature y la rama de la feature para uno ya presente en su grafo
       <!-- test: npx vitest run tests/rama-base-feature-anexada.test.ts tests/worktree-rama-base.test.ts tests/rama-base-restos.test.ts -->
-- [ ] C10. `crearWorktree` falla con un mensaje que indica traer la rama base del proyecto a la rama de la feature cuando el ticket anexado no está en ella
+- [x] C10. `crearWorktree` falla con un mensaje que indica traer la rama base del proyecto a la rama de la feature cuando el ticket anexado no está en ella
       <!-- test: npx vitest run tests/rama-base-feature-anexada.test.ts -->
-- [ ] C11. El proyecto compila sin errores de tipos
+- [x] C11. El proyecto compila sin errores de tipos
       <!-- test: npx tsc -->
 
 ## Puntos
@@ -102,11 +102,23 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan, prueba primero (las de C1, C2, C4, C6, C8 y C10 se vieron en rojo antes de implementar; C3, C5, C7 y C9 son regresiones y pasaron desde el inicio):
+
+- H1: `raizDelRegistroDeDelegaciones` en `packages/engine/src/delegation.ts`; `delegationsDir` la usa. `.valmen/delegations/` entra en `ESTADO_DEL_HARNESS` (`integration-commit.ts`).
+- H2: `worktree-integrar.ts` descarta el índice del estado sucio del worktree.
+- H3: `plan-approval-batch.ts` resuelve las rutas del ticket en su worktree si existe (`nombresDeWorktree` se importa de `worktree-git.ts`). Limitación: la autorización, su cupo y la configuración se leen de la copia del worktree, así que una autorización creada después de crearlo y sin commitear no cubre ese ticket y queda pendiente.
+- H4: `rama-base.ts` busca la feature en el `tickets.yaml` de la base con `git show`; `worktree.ts` añade el consejo de traer la base a la rama de la feature.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: raíz del repositorio (o su worktree). Sin requisitos de ambiente: repositorios git temporales.
+
+- `npx vitest run tests/delegacion-en-worktree.test.ts tests/delegation.test.ts` → C1, C2, C3: pasan.
+- `npx vitest run tests/integrar-indice-modificado.test.ts tests/worktree-integrar.test.ts` → C4, C5: pasan.
+- `npx vitest run tests/approve-eligible-worktree.test.ts tests/aprobacion-de-lote.test.ts` → C6, C7: pasan.
+- `npx vitest run tests/rama-base-feature-anexada.test.ts tests/worktree-rama-base.test.ts tests/rama-base-restos.test.ts tests/rama-por-feature.test.ts` → C8, C9, C10: pasan.
+- `npx tsc --build tsconfig.build.json` → sin errores (C11).
+- Resultado conjunto: 11 archivos, 192 pruebas verdes. Validaciones manuales: ninguna.
 
 ## QA
 
@@ -207,6 +219,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:00:24.401Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:05:50.872Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

@@ -125,7 +125,11 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
     });
   }
 
-  const sucioElWorktree = estadoDelArbolDeTrabajo(absoluta, ejecutor);
+  // El índice se regenera en cualquier comando del ticket y lo regenera de nuevo la integración:
+  // que el worktree lo tenga modificado no es trabajo sin commit.
+  const sucioElWorktree = estadoDelArbolDeTrabajo(absoluta, ejecutor).filter(
+    (ruta) => ruta !== indiceRelativo,
+  );
   if (sucioElWorktree.length > 0) {
     fail(
       `El worktree ${carpeta} tiene cambios sin commit (${sucioElWorktree.slice(0, 5).join(", ")}): commitéalos antes de integrar.`,
