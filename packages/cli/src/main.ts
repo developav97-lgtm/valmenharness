@@ -67,7 +67,7 @@ import { worktreePruneCommand } from "./worktree-prune.js";
 import { journeyWorktreeCommand } from "./worktree.js";
 import { approveCommand, closeCommand } from "./ceremony.js";
 import { REAL_GIT, runDelegation } from "./delegation.js";
-import { type LectorGit, resolverIdentidad } from "./identidad.js";
+import { type LectorGit, ownerParaCrear, resolverIdentidad } from "./identidad.js";
 import { runFeature } from "./features.js";
 import { probeCodegraph } from "./codegraph.js";
 import {
@@ -1160,16 +1160,19 @@ export function runAppend(
     let salida: string;
 
     switch (command) {
-      case "create":
+      case "create": {
+        const modulo = obligatoria("module");
         salida = createTicket({
           paths,
           id: identificador(),
           title: obligatoria("title"),
           type: obligatoria("type"),
-          module: obligatoria("module"),
+          module: modulo,
           request: obligatoria("request"),
+          owner: ownerParaCrear(paths.root, modulo),
         });
         break;
+      }
 
       case "release-publish":
         salida = releasePublish({

@@ -23,7 +23,7 @@
  */
 import { fail } from "./errors.js";
 import { EXIT_INVARIANT, EXIT_SCHEMA } from "./errors.js";
-import { DATE_RE } from "./contract.js";
+import { DATE_RE, OWNER_RE } from "./contract.js";
 
 /**
  * Los estados de una feature.
@@ -81,6 +81,9 @@ export const FEATURE_FRONTMATTER_FIELDS = [
   "updated",
 ] as const;
 
+/** Las claves opcionales de una feature: van al final y solo se escriben con valor. */
+export const FEATURE_OPTIONAL_FIELDS = ["owner"] as const;
+
 /** El bloque de frontmatter, con el cuerpo ya separado. */
 const FEATURE_FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 /** Una línea `clave: valor` del frontmatter de una feature. */
@@ -111,10 +114,14 @@ export function parseFeatureFrontmatter(text: string): Record<string, string> {
       fail("El frontmatter de la feature solo admite líneas clave: valor.");
     }
     const clave = match[1] as string;
-    if (!(FEATURE_FRONTMATTER_FIELDS as readonly string[]).includes(clave)) {
+    const validas: readonly string[] = [
+      ...FEATURE_FRONTMATTER_FIELDS,
+      ...FEATURE_OPTIONAL_FIELDS,
+    ];
+    if (!validas.includes(clave)) {
       fail(
         `El campo de frontmatter "${clave}" no pertenece a la feature. ` +
-          `Los válidos son: ${FEATURE_FRONTMATTER_FIELDS.join(", ")}.`,
+          `Los válidos son: ${validas.join(", ")}.`,
       );
     }
     if (Object.hasOwn(campos, clave)) {
@@ -129,7 +136,18 @@ export function parseFeatureFrontmatter(text: string): Record<string, string> {
   if (faltan.length > 0) {
     fail(`A la feature le faltan campos: ${faltan.join(", ")}.`);
   }
+  if (campos["owner"] !== undefined) validateOwner(campos["owner"]);
   return campos;
+}
+
+/** Un dueño debe ser un slug seguro; lo comparten el ticket y la feature. */
+export function validateOwner(owner: string): void {
+  if (!OWNER_RE.test(owner)) {
+    fail(
+      "owner debe ser un slug seguro: minúsculas, dígitos, punto, guion y guion bajo.",
+      EXIT_SCHEMA,
+    );
+  }
 }
 
 /**
@@ -413,6 +431,7 @@ export interface FeatureFields {
   readonly state: string;
   readonly created: string;
   readonly updated: string;
+  readonly owner?: string | undefined;
 }
 
 /**
@@ -422,6 +441,7 @@ export interface FeatureFields {
  * cobertura necesita los requisitos y el grafo, y se comprueba aparte.
  */
 export function validateFeatureFields(fields: FeatureFields): void {
+  if (fields.owner !== undefined) validateOwner(fields.owner);
   if (!FEATURE_ID_RE.test(fields.id)) {
     fail(
       `El identificador de la feature "${fields.id}" debe ser un slug en ` +

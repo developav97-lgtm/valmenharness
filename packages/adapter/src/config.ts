@@ -112,11 +112,34 @@ export function readPeople(config: ConfigMap): Readonly<Record<string, string>> 
   const porCorreo: Record<string, string> = {};
   for (const [slug, correo] of Object.entries(personas)) {
     if (typeof correo !== "string" || correo.trim() === "") {
-      fail(`config.yaml: "people.${slug}" debe ser el correo de git de la persona, en texto.`);
+      fail(
+        `config.yaml: "people.${slug}" debe ser el correo de git de la persona, en texto.`,
+      );
     }
     porCorreo[correo.trim().toLowerCase()] = slug;
   }
   return porCorreo;
+}
+
+/**
+ * Los dueños por módulo: `modules:` en `config.yaml`, `módulo: persona`.
+ *
+ * El mapa que devuelve lleva el módulo en mayúsculas, como se escribe en el id de un ticket, así que la
+ * coincidencia no distingue mayúsculas. Sin la clave devuelve `{}`; un valor que no es texto o está vacío
+ * **falla** nombrando el módulo: un dueño leído «casi bien» atribuiría el trabajo a otra persona.
+ */
+export function readModules(config: ConfigMap): Readonly<Record<string, string>> {
+  const modulos = readMap(config, "modules");
+  const porModulo: Record<string, string> = {};
+  for (const [modulo, persona] of Object.entries(modulos)) {
+    if (typeof persona !== "string" || persona.trim() === "") {
+      fail(
+        `config.yaml: "modules.${modulo}" debe ser la persona dueña del módulo, en texto.`,
+      );
+    }
+    porModulo[modulo.toUpperCase()] = persona.trim();
+  }
+  return porModulo;
 }
 
 /** Etapas semánticas que pueden recibir preguntas adicionales de Jev. */
@@ -1219,7 +1242,8 @@ export const QA_AGENT_BASE_ENV: readonly string[] = ["PATH", "HOME", "LANG", "CI
 const ENV_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 // Un nombre con forma de secreto no se deja pasar: la lista abre el entorno a socket y direcciones,
 // no a credenciales.
-const ENV_SECRETO_RE = /(^|_)(SECRET|TOKEN|PASSWORD|PASSWD|PASS|KEY|CREDENTIALS?|PRIVATE)(_|$)/i;
+const ENV_SECRETO_RE =
+  /(^|_)(SECRET|TOKEN|PASSWORD|PASSWD|PASS|KEY|CREDENTIALS?|PRIVATE)(_|$)/i;
 
 /** Lee `qa-agent.regression-commands`; sin la clave no hay regresión declarada. */
 export function readQaAgentConfig(config: ConfigMap): QaAgentConfig {
@@ -1231,7 +1255,9 @@ export function readQaAgentConfig(config: ConfigMap): QaAgentConfig {
   const envPassthrough = readList(qa, "env-passthrough", []).map((n) => n.trim());
   for (const nombre of envPassthrough) {
     if (!ENV_NAME_RE.test(nombre)) {
-      fail(`config.yaml: "qa-agent.env-passthrough" tiene un nombre de variable inválido: «${nombre}».`);
+      fail(
+        `config.yaml: "qa-agent.env-passthrough" tiene un nombre de variable inválido: «${nombre}».`,
+      );
     }
     if (QA_AGENT_BASE_ENV.includes(nombre)) {
       fail(
@@ -1262,7 +1288,9 @@ export function readFullSuiteCommands(config: ConfigMap): readonly string[] | nu
   if (config["full-suite-commands"] === undefined) return null;
   const comandos = readList(config, "full-suite-commands", []).map((c) => c.trim());
   if (comandos.length === 0) {
-    fail('config.yaml: "full-suite-commands" no puede estar vacía: declara al menos un comando.');
+    fail(
+      'config.yaml: "full-suite-commands" no puede estar vacía: declara al menos un comando.',
+    );
   }
   if (comandos.some((c) => c === "")) {
     fail('config.yaml: "full-suite-commands" no admite un comando vacío.');

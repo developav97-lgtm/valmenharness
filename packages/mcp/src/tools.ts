@@ -150,6 +150,7 @@ import {
   featureShow,
   listProcesses,
   listProcessRuns,
+  ownerParaCrear,
   perfilesCommand,
   reportClosed,
   resumeTicket,
@@ -2153,7 +2154,10 @@ const DEFINICIONES: readonly ToolDefinition[] = [
       properties: {
         feature: { type: "string", description: "El slug de la feature; va con `sprint`." },
         sprint: { type: "string", description: "El id del sprint, por ejemplo S1." },
-        delegacion: { type: "string", description: "El identificador DEL-…; alternativa a feature y sprint." },
+        delegacion: {
+          type: "string",
+          description: "El identificador DEL-…; alternativa a feature y sprint.",
+        },
       },
     }),
   },
@@ -2197,7 +2201,11 @@ const DEFINICIONES: readonly ToolDefinition[] = [
       properties: {
         id: { type: "string", description: "El identificador del ticket." },
         delegacion: { type: "string", description: "El DEL-…; por defecto, la última." },
-        motivo: { type: "string", description: "Por qué una REVIEW no debe bloquear; sin él, aplica la regla de aprobación de REVIEW." },
+        motivo: {
+          type: "string",
+          description:
+            "Por qué una REVIEW no debe bloquear; sin él, aplica la regla de aprobación de REVIEW.",
+        },
         evaluator: { type: "string", description: `Uno de: ${EVALUATOR_IDS.join(", ")}.` },
       },
       required: ["id"],
@@ -2879,6 +2887,7 @@ async function ejecutarHerramienta(
           type: texto(args, "type") as string,
           module: texto(args, "module") as string,
           request: texto(args, "request") as string,
+          owner: ownerParaCrear(paths.root, texto(args, "module") as string),
         });
         // La ruta se devuelve explícita y no solo la línea de alta: el paso que
         // sigue es escribir en ese archivo, y el agente no debería tener que

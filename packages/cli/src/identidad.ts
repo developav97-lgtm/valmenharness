@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { parseConfig, readPeople } from "@valmen/adapter";
+import { ownerDeCreacion } from "@valmen/engine";
 
 /** Lo que git sabe de quien trabaja: cualquiera de los dos puede faltar. */
 export interface GitIdentidad {
@@ -78,4 +79,17 @@ export function resolverIdentidad(opciones: {
   }
   const nombre = normalizarNombre(git.name ?? "");
   return nombre === "" ? undefined : nombre;
+}
+
+/**
+ * El dueño de lo que se crea ahora: el de `modules:` para el módulo, o la persona de `whoami`.
+ * `undefined` si no hay ninguno: quien crea no escribe la clave.
+ */
+export function ownerParaCrear(
+  root: string,
+  module?: string,
+  git?: LectorGit,
+): string | undefined {
+  const whoami = resolverIdentidad({ root, ...(git === undefined ? {} : { git }) });
+  return ownerDeCreacion({ root, module, whoami });
 }

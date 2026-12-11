@@ -3,6 +3,7 @@ import {
   FRONTMATTER_FIELDS,
   FRONTMATTER_LINE_RE,
   type FrontmatterField,
+  OPTIONAL_FRONTMATTER_FIELDS,
   SECTIONS,
   STRUCTURED_SECTIONS,
   type SectionName,
@@ -28,7 +29,7 @@ export interface ParsedTicket {
   /** Texto crudo, tal cual está en disco. Nunca se normaliza. */
   readonly text: string;
   /** Los 18 campos de frontmatter, ya en el orden canónico. */
-  readonly fields: Readonly<Record<FrontmatterField, string>>;
+  readonly fields: Readonly<Record<FrontmatterField, string>> & { readonly owner?: string };
   /** Cuerpo de cada una de las 15 secciones, sin el encabezado. */
   readonly sections: Readonly<Record<SectionName, string>>;
   /** Arreglo de objetos de cada sección estructurada. */
@@ -63,7 +64,7 @@ export function isSafePlainScalar(value: string): boolean {
  * Devuelve los campos y el índice donde empieza el cuerpo.
  */
 export function parseFrontmatter(text: string): {
-  fields: Record<FrontmatterField, string>;
+  fields: Record<FrontmatterField, string> & { owner?: string };
   bodyStart: number;
 } {
   const match = FRONTMATTER_BLOCK_RE.exec(text);
@@ -96,15 +97,20 @@ export function parseFrontmatter(text: string): {
 
   // Igualdad exacta de la tupla de claves: ni una de más, ni de menos, ni en
   // otro orden. Un cambio de orden en un ticket existente lo invalida.
+  // Las claves opcionales (`owner`) pueden cerrar el bloque, y solo ahí.
+  const sinOpcionales = keys.slice(0, FRONTMATTER_FIELDS.length);
+  const opcionales = keys.slice(FRONTMATTER_FIELDS.length);
   if (
-    keys.length !== FRONTMATTER_FIELDS.length ||
-    keys.some((key, index) => key !== FRONTMATTER_FIELDS[index])
+    sinOpcionales.length !== FRONTMATTER_FIELDS.length ||
+    sinOpcionales.some((key, index) => key !== FRONTMATTER_FIELDS[index]) ||
+    opcionales.some((key, index) => key !== OPTIONAL_FRONTMATTER_FIELDS[index]) ||
+    opcionales.length > OPTIONAL_FRONTMATTER_FIELDS.length
   ) {
     fail("El frontmatter no contiene las claves exactas en el orden del esquema 1.");
   }
 
   return {
-    fields: fields as Record<FrontmatterField, string>,
+    fields: fields as Record<FrontmatterField, string> & { owner?: string },
     bodyStart: match[0].length,
   };
 }

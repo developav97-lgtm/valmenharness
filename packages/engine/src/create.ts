@@ -31,6 +31,7 @@ import {
   TEMPLATE_TITLE_MARKER,
   TICKET_TEMPLATE,
   TICKET_TYPES,
+  appendFrontmatterField,
   assertWriteAllowed,
   atomicWrite,
   ensureSecurePath,
@@ -57,6 +58,8 @@ export interface CreateRequest {
   readonly type: string;
   readonly module: string;
   readonly request: string;
+  /** El dueño; sin él, el ticket no lleva la clave y queda de 18 campos. */
+  readonly owner?: string | undefined;
   readonly now?: (() => Date) | undefined;
 }
 
@@ -173,6 +176,10 @@ export function createTicket(request: CreateRequest): string {
   ];
   for (const [clave, valor] of campos) {
     texto = replaceFrontmatterField(texto, clave, valor);
+  }
+
+  if (request.owner !== undefined) {
+    texto = appendFrontmatterField(texto, "owner", request.owner);
   }
 
   texto = texto.replace(TEMPLATE_TITLE_MARKER, `# ${id}`);

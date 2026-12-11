@@ -72,6 +72,8 @@ export interface FeatureRow {
   readonly state: string;
   readonly created: string;
   readonly updated: string;
+  /** El dueño, si la feature lo declara; sin la clave, `undefined`. */
+  readonly owner?: string | undefined;
   readonly artifacts: FeatureArtifacts;
   /** `null` si la feature es válida; el mensaje de error si no lo es. */
   readonly invalid: string | null;
@@ -147,6 +149,7 @@ export function readFeature(root: string, slug: string): ReadFeature | null {
       state: campos["state"] as string,
       created: campos["created"] as string,
       updated: campos["updated"] as string,
+      ...(campos["owner"] === undefined ? {} : { owner: campos["owner"] }),
     };
     validateFeatureFields(feature);
     // El identificador tiene que coincidir con la carpeta: sin esta comprobación,
@@ -195,6 +198,8 @@ export interface CreateFeatureRequest {
   readonly root: string;
   readonly id: string;
   readonly title: string;
+  /** El dueño que se escribe; sin él, la feature no lleva la clave. */
+  readonly owner?: string | undefined;
   readonly now?: (() => Date) | undefined;
 }
 
@@ -211,7 +216,14 @@ export function createFeature(request: CreateFeatureRequest): string {
   const date = fechaLocal(root, request.now?.() ?? new Date());
   const title = request.title.trim();
 
-  validateFeatureFields({ id, title, state: "draft", created: date, updated: date });
+  validateFeatureFields({
+    id,
+    title,
+    state: "draft",
+    created: date,
+    updated: date,
+    owner: request.owner,
+  });
 
   const carpeta = join(featuresDir(root), id);
   if (existsSync(carpeta)) {
@@ -235,6 +247,9 @@ export function createFeature(request: CreateFeatureRequest): string {
   // El título aparece dos veces: en el frontmatter y como encabezado, que es lo
   // que lee una persona.
   texto = texto.replace("# Título de la feature", `# ${title}`);
+  if (request.owner !== undefined) {
+    texto = texto.replace(/^(updated: .*)$/m, `$1\nowner: ${request.owner}`);
+  }
 
   mkdirSync(carpeta, { recursive: true });
   atomicWrite(featurePath(root, id), texto);

@@ -37,6 +37,17 @@ export const FRONTMATTER_FIELDS = [
 export type FrontmatterField = (typeof FRONTMATTER_FIELDS)[number];
 
 /**
+ * Las claves opcionales del frontmatter: van **solo al final**, después de las 18.
+ *
+ * Un ticket sin ellas se lee y valida igual que siempre; con ellas, una versión
+ * vieja del harness no lo lee, así que solo se escriben cuando hay un valor.
+ */
+export const OPTIONAL_FRONTMATTER_FIELDS = ["owner"] as const;
+
+/** Un dueño válido: persona en minúsculas, como la que devuelve `valmen whoami`. */
+export const OWNER_RE = /^[a-z0-9][a-z0-9._-]*$/;
+
+/**
  * Versión del esquema que escribe este motor.
  *
  * La migración desde el esquema 1 (el de `ticket.py`) es una operación
