@@ -4,7 +4,7 @@ id: FEATURE-CLI-WHOAMI-ATRIBUCION-20261129
 title: valmen whoami desde git y atribución de autorizaciones a esa persona
 type: FEATURE
 module: CLI
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -76,33 +76,33 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: R-OWN-001: `valmen whoami` imprime la parte local de `user.email` en minúsculas cuando no hay `people:`
+- [x] C1: R-OWN-001: `valmen whoami` imprime la parte local de `user.email` en minúsculas cuando no hay `people:`
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "correo" -->
-- [ ] C2: R-OWN-001: `valmen whoami` imprime el slug de `people:` cuando el correo de git está en el mapa
+- [x] C2: R-OWN-001: `valmen whoami` imprime el slug de `people:` cuando el correo de git está en el mapa
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "people" -->
-- [ ] C3: R-OWN-001: `valmen whoami` imprime `user.name` normalizado cuando no hay correo
+- [x] C3: R-OWN-001: `valmen whoami` imprime `user.name` normalizado cuando no hay correo
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "nombre" -->
-- [ ] C4: R-OWN-001: `valmen whoami` sale con código distinto de 0 e indica cómo configurar git cuando no hay identidad
+- [x] C4: R-OWN-001: `valmen whoami` sale con código distinto de 0 e indica cómo configurar git cuando no hay identidad
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "sin identidad" -->
-- [ ] C5: Un `people:` que no es un mapa de textos hace fallar la lectura de la configuración con un mensaje claro
+- [x] C5: Un `people:` que no es un mapa de textos hace fallar la lectura de la configuración con un mensaje claro
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "people inválido" -->
-- [ ] C6: R-OWN-003: `valmen ratify` con `--quote` y sin `--actor` atribuye la ratificación a la persona de `whoami`
+- [x] C6: R-OWN-003: `valmen ratify` con `--quote` y sin `--actor` atribuye la ratificación a la persona de `whoami`
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "ratify" -->
-- [ ] C7: R-OWN-003: `valmen delegation grant` sin `--actor` atribuye la delegación a la persona de `whoami`
+- [x] C7: R-OWN-003: `valmen delegation grant` sin `--actor` atribuye la delegación a la persona de `whoami`
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "grant" -->
-- [ ] C8: R-OWN-003: `valmen qa-authorize create` sin `--actor` atribuye la autorización a la persona de `whoami`
+- [x] C8: R-OWN-003: `valmen qa-authorize create` sin `--actor` atribuye la autorización a la persona de `whoami`
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "qa-authorize" -->
-- [ ] C9: R-OWN-003: `valmen approval-authorize create` sin `--actor` atribuye la autorización a la persona de `whoami`
+- [x] C9: R-OWN-003: `valmen approval-authorize create` sin `--actor` atribuye la autorización a la persona de `whoami`
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "approval-authorize" -->
-- [ ] C10: Un `--actor` explícito gana sobre `whoami` en `ratify`
+- [x] C10: Un `--actor` explícito gana sobre `whoami` en `ratify`
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "actor explícito" -->
-- [ ] C11: Sin identidad, `valmen delegation grant` sigue atribuyendo a «PO» como antes
+- [x] C11: Sin identidad, `valmen delegation grant` sigue atribuyendo a «PO» como antes
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "sin identidad grant" -->
-- [ ] C12: `valmen ratify` sin `--actor` ni `--quote` sigue listando lo pendiente de ratificar
+- [x] C12: `valmen ratify` sin `--actor` ni `--quote` sigue listando lo pendiente de ratificar
       <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "ratify lista" -->
-- [ ] C13: La tabla de comandos, `USAGE` y los mensajes del CLI siguen coherentes con `whoami` declarado
+- [x] C13: La tabla de comandos, `USAGE` y los mensajes del CLI siguen coherentes con `whoami` declarado
       <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts -->
-- [ ] C14: El monorepo compila sin errores de tipos con el comando y el lector de `people:` nuevos
+- [x] C14: El monorepo compila sin errores de tipos con el comando y el lector de `people:` nuevos
       <!-- test: npx tsc -->
 
 ## Puntos
@@ -113,11 +113,18 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/adapter/src/config.ts`: `readPeople(config)`. Desvío del plan, decidido con `valmen agent-decision`: el parser de YAML no admite un correo como clave, así que `people:` se escribe `slug: correo` y el lector devuelve el mapa invertido correo → slug.
+- `packages/cli/src/identidad.ts` (nuevo): `resolverIdentidad`, `leerGitIdentidad` (`execFileSync` sin shell, git inyectable), `normalizarNombre`.
+- `packages/cli/src/commands.ts`: `whoamiCommand`. `packages/cli/src/command-table.ts` y `main.ts`: comando `whoami`, `USAGE` y `conActorDeWhoami` (ratify solo con `--quote`; `--actor` explícito gana; sin identidad no toca nada).
+- `tests/whoami-atribucion.test.ts`: 12 pruebas, observadas en rojo (9 fallaban; C10-C12 son de comportamiento ya existente) antes de implementar.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del repositorio (worktree). Ambiente: Node 24, `npm install` hecho; las pruebas fijan su propio `GIT_CONFIG_GLOBAL`.
+- `npx vitest run tests/whoami-atribucion.test.ts`: esperado 12 pruebas en verde (C1-C12).
+- `npx vitest run tests/cli-tabla-comandos.test.ts`: esperado en verde (C13).
+- `npx tsc`: esperado sin errores (C14).
+- Validación manual: `git config user.email ana.perez@empresa.com && valmen whoami` imprime `ana.perez`; con `people:\n  ana: ana.perez@empresa.com` en `.valmen/config.yaml` imprime `ana`.
 
 ## QA
 
@@ -218,6 +225,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:30:45.291Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:33:43.156Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo se escribe people: en config.yaml si el parser de YAML no admite un correo como clave?\",\"eleccion\":\"people: {<slug>: <correo>}; readPeople lo invierte a correo→slug\",\"alternativas\":[\"correo como clave entre comillas (el parser no lo admite);lista de pares\"],\"criterio\":\"El parser exige claves ^[A-Za-z_][A-Za-z0-9_-]*$; cambiarlo tocaría core y todo config.yaml\",\"fuente\":\"packages/core/src/yaml.ts:338\",\"reversion\":\"cambiar readPeople y la documentación; no hay datos escritos\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:34:22.922Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

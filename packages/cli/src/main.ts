@@ -67,6 +67,7 @@ import { worktreePruneCommand } from "./worktree-prune.js";
 import { journeyWorktreeCommand } from "./worktree.js";
 import { approveCommand, closeCommand } from "./ceremony.js";
 import { REAL_GIT, runDelegation } from "./delegation.js";
+import { type LectorGit, resolverIdentidad } from "./identidad.js";
 import { runFeature } from "./features.js";
 import { probeCodegraph } from "./codegraph.js";
 import {
@@ -170,6 +171,7 @@ import {
   learningsCommand,
   usageCommand,
   valueCommand,
+  whoamiCommand,
 } from "./commands.js";
 import {
   type Entity,
@@ -677,6 +679,9 @@ Comandos:
                             un perfil rol por rol; "elegir <id>" y "quitar" escriben
                             solo la elección en .valmen/profiles.yaml, y los corre
                             una persona (--cliente <ejecutor> para uno solo).
+  whoami                    Imprime la persona de esta máquina: people: de config.yaml o la identidad de
+                            git. Sin --actor, ratify --quote, delegation grant, qa-authorize create,
+                            approval-authorize create, plan-approve y approve-plan la usan de actor.
   doctor                    Qué le falta a esta máquina y a este proyecto, con el
                             comando exacto que lo arregla. No escribe nada: es lo
                             primero que corre un agente al que le piden configurar
@@ -1784,6 +1789,32 @@ export async function runGateFromFlags(
  * comandos son síncronos por ser puramente locales, así que se despachan sin
  * `await` y el coste es nulo.
  */
+/**
+ * Los comandos que atribuyen a una persona toman de `whoami` el actor que no se pasó (R-OWN-003).
+ *
+ * `--actor` explícito gana; sin identidad no se toca nada y queda el comportamiento de antes («PO» o el
+ * error de «falta --actor»). `ratify` solo con `--quote`: sin ella lista lo pendiente y no atribuye.
+ */
+export function conActorDeWhoami(
+  command: string | undefined,
+  rest: readonly string[],
+  flags: Readonly<Record<string, string | true>>,
+  root: string,
+  git?: LectorGit,
+): Readonly<Record<string, string | true>> {
+  const atribuye =
+    command === "plan-approve" ||
+    command === "approve-plan" ||
+    (command === "ratify" && typeof flags["quote"] === "string") ||
+    (command === "delegation" && rest[0] === "grant") ||
+    ((command === "qa-authorize" || command === "approval-authorize") && rest[0] === "create");
+  if (!atribuye) return flags;
+  const explicito = flags["actor"];
+  if (typeof explicito === "string" && explicito.trim() !== "") return flags;
+  const slug = resolverIdentidad({ root, ...(git === undefined ? {} : { git }) });
+  return slug === undefined ? flags : { ...flags, actor: slug };
+}
+
 export async function run(argv: readonly string[]): Promise<number> {
   let options: Options;
   try {
@@ -1803,6 +1834,10 @@ export async function run(argv: readonly string[]): Promise<number> {
   let result: CommandResult | undefined;
   try {
     const [command, ...rest] = options.positionals;
+    options = {
+      ...options,
+      flags: conActorDeWhoami(command, rest, options.flags, options.root),
+    };
 
     // El comando se resuelve contra la tabla antes de la cadena de `if`: uno que la
     // tabla no tiene responde lo mismo que respondía el `default` de `dispatch`.
@@ -2165,6 +2200,8 @@ export async function run(argv: readonly string[]): Promise<number> {
       result = routingCommand(resolvePaths(options), options.flags, rest[0], rest[1]);
     } else if (command === "perfiles") {
       result = perfilesCommand(resolvePaths(options), options.flags, rest[0], rest[1]);
+    } else if (command === "whoami") {
+      result = whoamiCommand(resolvePaths(options));
     } else if (command === "doctor") {
       result = await doctorCommand(resolvePaths(options));
     } else if (command === "onboarding") {

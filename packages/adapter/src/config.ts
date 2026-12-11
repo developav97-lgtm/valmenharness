@@ -99,6 +99,26 @@ export function readMap(config: ConfigMap, key: string): ConfigMap {
   return value;
 }
 
+/**
+ * Las personas del proyecto: `people:` en `config.yaml`, que `valmen whoami` cruza con el correo de git.
+ *
+ * Se escribe `slug: correo` —`ana: ana.perez@empresa.com`— porque el parser de YAML del harness no admite
+ * un correo como clave. El mapa que devuelve va al revés, correo en minúsculas → slug, que es como se
+ * consulta. Sin la clave devuelve `{}`; un valor que no es texto o un slug vacío **falla**: una identidad
+ * leída «casi bien» atribuiría una autorización a otra persona.
+ */
+export function readPeople(config: ConfigMap): Readonly<Record<string, string>> {
+  const personas = readMap(config, "people");
+  const porCorreo: Record<string, string> = {};
+  for (const [slug, correo] of Object.entries(personas)) {
+    if (typeof correo !== "string" || correo.trim() === "") {
+      fail(`config.yaml: "people.${slug}" debe ser el correo de git de la persona, en texto.`);
+    }
+    porCorreo[correo.trim().toLowerCase()] = slug;
+  }
+  return porCorreo;
+}
+
 /** Etapas semánticas que pueden recibir preguntas adicionales de Jev. */
 export const JEV_STAGES = ["analysis", "plan", "integration"] as const;
 
