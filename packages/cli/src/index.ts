@@ -15,6 +15,7 @@ export * from "./commands.js";
 export * from "./features.js";
 export * from "./delegation.js";
 export { perfilesCommand } from "./setup.js";
+export { resolverIdentidad } from "./identidad.js";
 export { executionCommand } from "./execution.js";
 export type { ExecutionCommandOptions } from "./execution.js";
 export { parseArgs, dispatch, resolvePaths, run } from "./main.js";

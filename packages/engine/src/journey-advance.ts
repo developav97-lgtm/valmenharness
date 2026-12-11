@@ -14,6 +14,7 @@ import { findTicket, zonaDelProyecto } from "./discovery.js";
 import { type EjecutorDePreparacion, despacharPreparacion } from "./journey-preparation.js";
 import { type EntregaDeAviso } from "./journey-plan.js";
 import { type Journey, readJourneys } from "./journeys.js";
+import { slugDePersona } from "./persona-id.js";
 import { type AuthorizedProject } from "./project-resolution.js";
 
 export type EstadoDeAvance =
@@ -44,6 +45,8 @@ export interface AvanzarJornadaRequest {
   /** La jornada a avanzar; sin ella, la vigente (`jornadaVigente`). */
   readonly journeyId?: string | undefined;
   readonly ahora?: (() => Date) | undefined;
+  /** Quien trabaja: su jornada del día lleva su slug (`JOR-AAAAMMDD-<persona>`). */
+  readonly persona?: string | undefined;
   /** La única fase viva es la preparación; se acepta nombrarla. */
   readonly fase?: "preparacion" | undefined;
   /** Borde del ejecutor con su entorno, y el envío del aviso de decisión. */
@@ -86,8 +89,28 @@ function avisarParada(
  * Es la única fórmula del nombre: la usan el armado, la vigencia y el avance, para que la jornada
  * que se arma a las 21:55 en Colombia sea la misma que después se busca como «la del día».
  */
-export function jornadaDelDia(fecha: Date, zona = "UTC"): string {
-  return `JOR-${fechaCompacta(fecha, zona)}`;
+export function jornadaDelDia(fecha: Date, zona = "UTC", persona?: string): string {
+  const slug = slugDePersona(persona);
+  const base = `JOR-${fechaCompacta(fecha, zona)}`;
+  return slug === "" ? base : `${base}-${slug}`;
+}
+
+/**
+ * El id del día que usa quien trabaja (R-REG-002): el de la persona si ya tiene jornada ese día; si
+ * no, la `JOR-AAAAMMDD` sin persona que ya estuviera escrita; si no, la nueva de la persona. Sin
+ * persona es siempre `JOR-AAAAMMDD`.
+ */
+export function jornadaDelDiaDe<T extends { readonly journeyId: string }>(
+  jornadas: readonly T[],
+  fecha: Date,
+  zona = "UTC",
+  persona?: string,
+): string {
+  const propia = jornadaDelDia(fecha, zona, persona);
+  const legada = jornadaDelDia(fecha, zona);
+  if (propia === legada) return legada;
+  if (jornadasDelDia(jornadas, propia).length > 0) return propia;
+  return jornadasDelDia(jornadas, legada).length > 0 ? legada : propia;
 }
 
 /**
@@ -149,10 +172,21 @@ export function ticketsPendientesDeJornada(
  * está cerrada; si no, la más reciente (por orden de creación) que todavía tenga tickets sin
  * cerrar; si no hay ninguna, `null`.
  */
-export function jornadaVigente(project: AuthorizedProject, ahora: Date): string | null {
+export function jornadaVigente(
+  project: AuthorizedProject,
+  ahora: Date,
+  persona?: string,
+): string | null {
   const jornadas = readJourneys(project);
-  const delDia = jornadaDelDia(ahora, zonaDelProyecto(project.root));
-  const ultimaDelDia = jornadasDelDia(jornadas, delDia).at(-1);
+  const zona = zonaDelProyecto(project.root);
+  const conPersona = slugDePersona(persona) !== "";
+  // Sin persona (el servidor no tiene identidad) es «del día» cualquier `JOR-AAAAMMDD[-algo]`.
+  const base = jornadaDelDia(ahora, zona);
+  const ultimaDelDia = conPersona
+    ? jornadasDelDia(jornadas, jornadaDelDiaDe(jornadas, ahora, zona, persona)).at(-1)
+    : jornadas
+        .filter((j) => j.journeyId === base || j.journeyId.startsWith(`${base}-`))
+        .at(-1);
   if (ultimaDelDia !== undefined) return ultimaDelDia.journeyId;
   // Una jornada cerrada no deja de ser la vigente hasta que haya otra (R-LIM-001).
   const ultimaCreada = jornadas.at(-1);
@@ -174,8 +208,13 @@ export async function avanzarJornada(
   // Un `journeyId` explícito se respeta tal cual, sin búsqueda.
   const journeyId =
     request.journeyId ??
-    jornadaVigente(request.project, ahora) ??
-    jornadaDelDia(ahora, zonaDelProyecto(request.project.root));
+    jornadaVigente(request.project, ahora, request.persona) ??
+    jornadaDelDiaDe(
+      readJourneys(request.project),
+      ahora,
+      zonaDelProyecto(request.project.root),
+      request.persona,
+    );
 
   if (!readJourneys(request.project).some((jornada) => jornada.journeyId === journeyId)) {
     const ultima = readJourneys(request.project).at(-1);

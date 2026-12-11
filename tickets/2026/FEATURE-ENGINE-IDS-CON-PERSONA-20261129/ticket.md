@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-IDS-CON-PERSONA-20261129
 title: Lecciones AP-persona-NNN y jornadas JOR-AAAAMMDD-persona con identidad
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -78,39 +78,39 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: R-REG-001: `saveLearning` con la persona `ana` sobre un archivo vacío guarda `AP-ana-001`
+- [x] C1: R-REG-001: `saveLearning` con la persona `ana` sobre un archivo vacío guarda `AP-ana-001`
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C1" -->
-- [ ] C2: R-REG-001: la primera lección de `luis` es `AP-luis-001` aunque ya exista `AP-ana-001`
+- [x] C2: R-REG-001: la primera lección de `luis` es `AP-luis-001` aunque ya exista `AP-ana-001`
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C2" -->
-- [ ] C3: R-REG-001: la segunda lección de `ana` es `AP-ana-002`
+- [x] C3: R-REG-001: la segunda lección de `ana` es `AP-ana-002`
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C3" -->
-- [ ] C4: R-REG-001: sin persona la lección se numera `AP-NNN` como antes
+- [x] C4: R-REG-001: sin persona la lección se numera `AP-NNN` como antes
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C4" -->
-- [ ] C5: Una `AP-001` ya escrita se lista junto a una `AP-ana-001`
+- [x] C5: Una `AP-001` ya escrita se lista junto a una `AP-ana-001`
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C5" -->
-- [ ] C6: La persona `ana.perez` guarda una lección legible con id `AP-ana-perez-001`
+- [x] C6: La persona `ana.perez` guarda una lección legible con id `AP-ana-perez-001`
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C6" -->
-- [ ] C7: R-REG-002: `jornadaDelDia` con la persona `ana` el 2026-12-01 devuelve `JOR-20261201-ana`
+- [x] C7: R-REG-002: `jornadaDelDia` con la persona `ana` el 2026-12-01 devuelve `JOR-20261201-ana`
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C7" -->
-- [ ] C8: R-REG-002: `jornadaDelDia` sin persona devuelve `JOR-20261201`
+- [x] C8: R-REG-002: `jornadaDelDia` sin persona devuelve `JOR-20261201`
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C8" -->
-- [ ] C9: R-REG-002: armar la jornada de `ana` el mismo día con la anterior cerrada crea `JOR-20261201-ana-2`
+- [x] C9: R-REG-002: armar la jornada de `ana` el mismo día con la anterior cerrada crea `JOR-20261201-ana-2`
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C9" -->
-- [ ] C10: `jornadaVigente` con persona devuelve la jornada de esa persona del día
+- [x] C10: `jornadaVigente` con persona devuelve la jornada de esa persona del día
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C10" -->
-- [ ] C11: `jornadaVigente` con persona sigue una `JOR-20261201` abierta cuando la persona no tiene jornada ese día
+- [x] C11: `jornadaVigente` con persona sigue una `JOR-20261201` abierta cuando la persona no tiene jornada ese día
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C11" -->
-- [ ] C12: `jornadaVigente` sin persona encuentra una `JOR-20261201-ana` del día
+- [x] C12: `jornadaVigente` sin persona encuentra una `JOR-20261201-ana` del día
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C12" -->
-- [ ] C13: `valmen memory save` con identidad de git `ana` guarda `AP-ana-001`
+- [x] C13: `valmen memory save` con identidad de git `ana` guarda `AP-ana-001`
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C13" -->
-- [ ] C14: `valmen journey plan` con identidad de git `ana` arma `JOR-AAAAMMDD-ana`
+- [x] C14: `valmen journey plan` con identidad de git `ana` arma `JOR-AAAAMMDD-ana`
       <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C14" -->
-- [ ] C15: Las pruebas existentes de memoria siguen en verde sin editarlas
+- [x] C15: Las pruebas existentes de memoria siguen en verde sin editarlas
       <!-- test: npx vitest run tests/memory.test.ts tests/aprendizajes.test.ts -->
-- [ ] C16: Las pruebas existentes de jornadas siguen en verde sin editarlas
+- [x] C16: Las pruebas existentes de jornadas siguen en verde sin editarlas
       <!-- test: npx vitest run tests/jornada-diaria.test.ts tests/avance-jornada.test.ts tests/jornada-preparacion.test.ts -->
-- [ ] C17: El monorepo compila sin errores de tipos
+- [x] C17: El monorepo compila sin errores de tipos
       <!-- test: npx tsc -->
 
 ## Puntos
@@ -121,11 +121,25 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Prueba primero: `tests/ids-con-persona.test.ts` (C1–C14) se observó en rojo (11 de 14 fallaban; C4, C8 y C11 ya describían el comportamiento actual) y quedó en verde.
+
+- `packages/engine/src/persona-id.ts`: `slugDePersona`, única fórmula del slug; reexportada desde el índice del motor.
+- `packages/engine/src/memory.ts`: `ENTRADA_RE` reconoce `[AP-<persona>-NNN]`; `NewLearning.persona`; `saveLearning` numera por persona. El parser conserva en minúsculas el slug de estos ids (`idDeEntrada`) para que `memory clasificar AP-ana-001` encuentre la entrada; el resto de ids sigue en mayúsculas.
+- `packages/engine/src/journey-advance.ts`: `jornadaDelDia(fecha, zona, persona?)`, `jornadaDelDiaDe`, `jornadaVigente(project, ahora, persona?)`, `AvanzarJornadaRequest.persona`. Sin persona, «del día» es cualquier `JOR-AAAAMMDD[-algo]`.
+- `journey-plan.ts` y `journey-wave.ts`: `persona` opcional.
+- CLI: `memory save`, `journey plan`, `journey advance` y `journey ola` resuelven la persona con `resolverIdentidad`; MCP `guardar_aprendizaje` igual. Textos de ayuda actualizados.
+- Decisión dentro del plan: el MCP `armar_jornada` no recibe la persona (el plan solo nombra `guardar_aprendizaje` para el MCP, y la prueba existente `jornada-diaria` espera `JOR-AAAAMMDD` sin editar); la persona entra por `valmen journey plan`.
+- `tools.ts` quedó reformateado por prettier en dos descripciones ajenas (formato previo roto).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (worktree). Requisitos: Node 24, `npm ci`; antes de `npx tsc`, `npx tsc --build tsconfig.build.json` si `dist/` está viejo. Sin validaciones manuales.
+
+- `npx vitest run tests/ids-con-persona.test.ts -t "C1"` … `-t "C14"` → 14 pruebas en verde (corridas juntas: 14/14).
+- `npx vitest run tests/memory.test.ts tests/aprendizajes.test.ts` → 39/39 en verde.
+- `npx vitest run tests/jornada-diaria.test.ts tests/avance-jornada.test.ts tests/jornada-preparacion.test.ts` → 40/40 en verde.
+- `npx tsc` → sin errores.
+- `npx prettier --check` sobre los archivos tocados → sin diferencias.
 
 ## QA
 
@@ -226,6 +240,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:45:06.095Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:49:28.034Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
