@@ -87,7 +87,7 @@ Ninguno.
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "es idempotente" -->
 - [x] C6: `valmen sync --check` no escribe `.gitignore`, `.gitattributes` ni toca el índice de git
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "check no escribe" -->
-- [x] C7: `valmen sync` en un directorio que no es repo git avisa y termina sin error
+- [x] C7: `valmen sync` en un directorio que no es repo git no avisa y termina sin error
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "fuera de git" -->
 - [x] C8: las pruebas existentes de `sync` siguen en verde
       <!-- test: npx vitest run tests/sync-respaldo.test.ts -->
@@ -325,6 +325,15 @@ Sin publicar todavía.
     "action": "point-transition",
     "actor": "cli",
     "details": "POINT-002: open -> duplicate."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:40:39.980Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"Fuera de un repo git, sync avisa (C7 original) o queda en silencio?\",\"eleccion\":\"Queda en silencio y sin fallar; C7 pasa a 'no avisa y no falla'\",\"alternativas\":[\"Mantener el aviso y editar las pruebas existentes\",\"Aviso solo con --verbose\"],\"criterio\":\"tests/agents-md-tamano.test.ts (2 casos) y tests/proyeccion-denegados.test.ts (C15) ya existían y exigen que sync no imprima Aviso; no se editan; fuera de git no hay índice que sacar\",\"fuente\":\"packages/engine/src/registro-git.ts:128; tests/agents-md-tamano.test.ts; tests/proyeccion-denegados.test.ts\",\"reversion\":\"Revertir el commit y volver a agregar el aviso en registro-git.ts, ajustando de nuevo C7 y su prueba\"}"
   }
 ]
 ```
