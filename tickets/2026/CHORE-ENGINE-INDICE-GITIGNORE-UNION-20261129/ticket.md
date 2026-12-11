@@ -135,6 +135,24 @@ Ninguno.
     "qa_cycles": [],
     "terminal_reason": "duplicado de POINT-001, que abrió la evidencia de la suite del S1",
     "related_ticket": null
+  },
+  {
+    "id": "POINT-003",
+    "title": "integrar falla cuando tickets/index.md está ignorado por git",
+    "status": "open",
+    "severity": "high",
+    "actual": "En un proyecto donde valmen sync ya sacó tickets/index.md de git, valmen journey worktree integrate falla con 'git add tickets/index.md falló: The following paths are ignored' (packages/engine/src/worktree-integrar.ts:221 y los demás git add del índice); visto en el E2E del S3 sobre un repo de prueba",
+    "expected": "Con el índice ignorado, integrar lo regenera en disco y no lo agrega a git; el commit lleva solo lo demás (o no se hace si no hay nada)",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/worktree-integrar.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
   }
 ]
 ```
@@ -422,6 +440,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:59:32.291Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-003."
   }
 ]
 ```
