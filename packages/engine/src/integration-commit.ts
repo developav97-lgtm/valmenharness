@@ -352,7 +352,7 @@ export function integrarTicket(request: IntegrarTicketRequest): ResultadoDeInteg
         textoDelEvento(entrega, "jornada"),
       );
       const delTicket = findTicket(paths, request.ticketId)?.relativePath;
-      const reagregar = ejecutarGitPermitido(
+      let reagregar = ejecutarGitPermitido(
         paths.root,
         [
           "add",
@@ -362,6 +362,15 @@ export function integrarTicket(request: IntegrarTicketRequest): ResultadoDeInteg
         ],
         request.ejecutor,
       );
+      // Con el índice ignorado por git (lo deja `valmen sync`) ese `add` falla entero: se repite
+      // con el ticket solo, que es lo que sí se commitea.
+      if (reagregar.status !== 0 && delTicket !== undefined) {
+        reagregar = ejecutarGitPermitido(
+          paths.root,
+          ["add", "--", delTicket],
+          request.ejecutor,
+        );
+      }
       if (reagregar.status !== 0) entrega = null;
     }
   } catch {
