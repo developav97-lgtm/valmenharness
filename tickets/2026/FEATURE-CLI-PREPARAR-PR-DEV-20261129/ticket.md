@@ -59,34 +59,49 @@ Ninguno.
 
 - Gate de plan y aprobación:
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/feature-pr.test.ts` con el laboratorio git de `tests/helpers/worktree-lab.ts` (remoto simulado) y verla en rojo; un caso por regla C1–C12 y C14, más la regresión C13 sobre `tests/rama-por-feature.test.ts` y `tests/informe-cierre-feature.test.ts` sin editarlos (C1–C15).
+  2. Crear `packages/engine/src/feature-pr.ts`: función pura `prepararPrDeFeature(feature, tickets)` sin ejecutor de git ni de procesos; constante `BASE_PR = "dev"` con la spec m2-ramas R-RAMA-002 como fuente; arma el comando `git push -u origin <rama>`, el `gh pr create --base dev --head <rama> --title … --body …` y la descripción; cita con comillas simples escapadas (`'` a `'\''`); lanza error con el mensaje `valmen feature branch <slug>` si falta la rama y con «la feature <slug> no existe» si no hay feature, ambos con código de salida distinto de cero (C1, C2, C3, C7, C8, C9, C10, C12).
+  3. Obtener los tickets en `packages/cli/src/features.ts` con `ordenDelGrafo` (`packages/engine/src/delegation.ts:353`) y `readTicket`/`ticketDelInforme` (`packages/engine/src/feature-report.ts:267`), «sin dato» para el no materializado (C4, C5, C6, C11).
+  4. Exportar el módulo desde `packages/engine/src/index.ts` junto a `feature-rama.js`, añadir el subcomando `pr` en el despacho de `packages/cli/src/features.ts` (junto a `report`/`branch`), en `packages/cli/src/command-table.ts` (subcomandos de `feature`), en la línea de ayuda de `packages/cli/src/main.ts:532` y en los mensajes de subcomando desconocido (C14).
+  5. Refactor con las pruebas en verde; correr `npx vitest run tests/feature-pr.test.ts tests/rama-por-feature.test.ts tests/informe-cierre-feature.test.ts` y `npx tsc --noEmit -p packages/engine` (C13, C15).
+- Decisión H1: la base es el literal `dev` de R-RAMA-002 (opción conservadora; configurable queda fuera de alcance), registrada con `valmen agent-decision`.
+- Impactos declarados: sincronización: ninguno (comando de solo lectura, no toca datos ya sincronizados ni clientes sin actualizar); migración: ninguna (sin esquema ni orden de aplicación); contenedores: ninguno (sin imagen ni publicación).
+- Tamaño previsto: unas 330 líneas (110 de producción, 220 de pruebas), 15 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit de la entrega; el comando es aditivo y solo lee, no deja datos que deshacer.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-RAMA-002: El harness DEBE preparar el PR de la rama de la feature a `dev` y NO DEBE hacer push ni crearlo solo
+- [ ] C1: `valmen feature pr <slug>` imprime `git push -u origin <rama>` con la rama de la feature (R-RAMA-002)
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C2: El comando imprime `gh pr create --base dev --head <rama>` con `--title` y `--body`
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C3: La base del PR es el literal `dev` aunque `execution.base-branch` declare otra
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C4: La descripción lista cada ticket del grafo con su id, título y estado
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C5: La descripción ordena los tickets por dependencias
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C6: Un ticket del grafo aún sin materializar se lista con «sin dato»
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C7: Una feature sin rama declarada termina con código de salida distinto de cero
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C8: El mensaje de una feature sin rama nombra `valmen feature branch <slug>`
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C9: Un slug sin feature termina con código de salida distinto de cero
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C10: El mensaje de un slug sin feature dice que la feature no existe
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C11: El comando no hace push ni crea el PR: el remoto simulado queda sin la rama y no se lanza ningún proceso `gh`
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C12: Un título de ticket con comillas simples y `$()` queda citado sin poder inyectar un comando al copiarlo
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C13: `valmen feature branch` y el informe de cierre conservan su comportamiento anterior
+      <!-- test: npx vitest run tests/rama-por-feature.test.ts tests/informe-cierre-feature.test.ts -->
+- [ ] C14: El mensaje de subcomando desconocido de `valmen feature` incluye `pr`
+      <!-- test: npx vitest run tests/feature-pr.test.ts -->
+- [ ] C15: El módulo compila sin errores de tipos
+      <!-- test: npx tsc --noEmit -p packages/engine -->
 
 ## Puntos
 
@@ -192,6 +207,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:01:53.807Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿La base del PR es el literal dev de R-RAMA-002 o configurable?\",\"eleccion\":\"Literal dev, constante BASE_PR\",\"alternativas\":[\"execution.base-branch configurable\",\"opción --base\"],\"criterio\":\"Opción conservadora: la spec fija dev y el proyecto no declara base alternativa\",\"fuente\":\".valmen/features/multi-desarrollador/spec/m2-ramas/spec.md R-RAMA-002\",\"reversion\":\"Cambiar la constante por una lectura de config en un ticket nuevo\"}"
   }
 ]
 ```
