@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-RAMA-POR-FEATURE-20261129
 title: Rama feature/persona/feature como base de los worktrees de sus tickets
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -75,21 +75,21 @@ Ninguno.
 <!-- Criterios en la sección siguiente. -->
 ## Criterios de aceptación
 
-- [ ] C1: una feature con `branch: feature/ana/ventas-pos` en su frontmatter se lee con esa rama
+- [x] C1: una feature con `branch: feature/ana/ventas-pos` en su frontmatter se lee con esa rama
       <!-- test: npx vitest run tests/rama-por-feature.test.ts -t "C1" -->
-- [ ] C2: una feature con una rama inválida (prefijo `valmen/ticket-`, `..` o espacios) se rechaza al leerla
+- [x] C2: una feature con una rama inválida (prefijo `valmen/ticket-`, `..` o espacios) se rechaza al leerla
       <!-- test: npx vitest run tests/rama-por-feature.test.ts -t "C2" -->
-- [ ] C3: el worktree de un ticket de una feature con rama nace de la rama de la feature
+- [x] C3: el worktree de un ticket de una feature con rama nace de la rama de la feature
       <!-- test: npx vitest run tests/rama-por-feature.test.ts -t "C3" -->
-- [ ] C4: integrar el worktree de ese ticket avanza la rama de la feature y no la base del proyecto
+- [x] C4: integrar el worktree de ese ticket avanza la rama de la feature y no la base del proyecto
       <!-- test: npx vitest run tests/rama-por-feature.test.ts -t "C4" -->
-- [ ] C5: quitar el worktree de ese ticket comprueba la integración contra la rama de la feature
+- [x] C5: quitar el worktree de ese ticket comprueba la integración contra la rama de la feature
       <!-- test: npx vitest run tests/rama-por-feature.test.ts -t "C5" -->
-- [ ] C6: un ticket de una feature sin rama o sin feature sigue usando la rama base del proyecto
+- [x] C6: un ticket de una feature sin rama o sin feature sigue usando la rama base del proyecto
       <!-- test: npx vitest run tests/rama-por-feature.test.ts -t "C6" -->
-- [ ] C7: `valmen feature branch <slug>` crea `feature/<persona>/<slug>` desde la base del proyecto y la anota en la feature
+- [x] C7: `valmen feature branch <slug>` crea `feature/<persona>/<slug>` desde la base del proyecto y la anota en la feature
       <!-- test: npx vitest run tests/rama-por-feature.test.ts -t "C7" -->
-- [ ] C8: las pruebas existentes de worktree y de rama base siguen en verde
+- [x] C8: las pruebas existentes de worktree y de rama base siguen en verde
       <!-- test: npx vitest run tests/worktree-rama-base.test.ts tests/worktree-integrar.test.ts tests/rama-base-restos.test.ts -->
 
 ## Puntos
@@ -100,11 +100,24 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan, prueba primero (las 8 pruebas de C1 a C7 salieron en rojo con el código de producción apartado y en verde con él):
+
+- `packages/core/src/feature.ts`: `branch` opcional en el frontmatter, `validateBranch` (reglas de `readBaseBranch`) y el campo en `FeatureFields`.
+- `packages/engine/src/features.ts`: `readFeature` expone `branch`; `anotarRamaDeFeature` escribe la clave tras `owner` o `updated` bajo el lock.
+- `packages/engine/src/rama-base.ts`: `ramaBaseDelTicket` (procedencia, feature, y si no la base del proyecto).
+- `worktree.ts` (crear y quitar) y `worktree-integrar.ts`: usan `ramaBaseDelTicket`.
+- `worktree-git.ts`: la lista cerrada admite `git branch feature/<persona>/<slug> <base>` (necesario para crear la rama; fuera del plan literal, mínimo y acotado a ese patrón).
+- `packages/engine/src/feature-rama.ts` (nuevo): `crearRamaDeFeature`; CLI `valmen feature branch|rama <slug>` y ayuda.
+- `worktree-integrar.ts` se reformateó con prettier (ya fallaba `--check` antes del cambio).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Sin requisitos de ambiente; las pruebas usan un repositorio git temporal.
+
+- `npx vitest run tests/rama-por-feature.test.ts -t "C1"` … `-t "C7"` → 14 pruebas en verde (C2 y C7 con varios casos).
+- `npx vitest run tests/worktree-rama-base.test.ts tests/worktree-integrar.test.ts tests/rama-base-restos.test.ts` → 52 en verde, sin editarlas (C8).
+- `npx tsc --build tsconfig.build.json` limpio; `npx prettier --check` limpio sobre los archivos tocados.
+- Validación manual: ninguna.
 
 ## QA
 
@@ -205,6 +218,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:54:27.446Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:57:50.703Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

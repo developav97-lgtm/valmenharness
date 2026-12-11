@@ -39,7 +39,7 @@ import {
   releaseMachineCapacity,
 } from "./machine-capacity.js";
 import { resolveAuthorizedProject, type AuthorizedProject } from "./project-resolution.js";
-import { ramaBaseDelProyecto } from "./rama-base.js";
+import { ramaBaseDelTicket } from "./rama-base.js";
 import {
   type EjecutorDeProceso,
   ejecutarGitDeWorktree,
@@ -194,7 +194,7 @@ export function crearWorktree(request: WorktreeRequest): WorktreeCreado {
   const absoluta = join(root, carpeta);
 
   exigirCheckoutPrincipal(root, git);
-  const ramaBase = ramaBaseDelProyecto(root);
+  const ramaBase = ramaBaseDelTicket(root, request.ticketId);
 
   const ticket = findTicket(paths, request.ticketId);
   if (ticket === undefined)
@@ -474,7 +474,7 @@ export function quitarWorktree(request: WorktreeRequest): WorktreeQuitado {
   const absoluta = join(root, carpeta);
 
   exigirCheckoutPrincipal(root, git);
-  const ramaBase = ramaBaseDelProyecto(root);
+  const ramaBase = ramaBaseDelTicket(root, request.ticketId);
 
   const actual = ejecutarGitDeWorktree(
     root,

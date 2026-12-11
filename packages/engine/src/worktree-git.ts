@@ -21,6 +21,8 @@ const FORMATO_DE_TICKET = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+-\d{8}$/;
 const RAMA_DE_TICKET = /^valmen\/ticket-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CARPETA_DE_TICKET =
   /^(?:[^\s]*\/)?\.claude\/worktrees\/ticket-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** La rama de integración de una feature: `feature/<persona>/<slug>`. */
+const RAMA_DE_FEATURE = /^feature\/[a-z0-9][a-z0-9._-]*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const REFERENCIA = /^[A-Za-z0-9_][A-Za-z0-9_./:^~@-]*$/;
 const BANDERAS_DE_FUERZA = [...DENIED_GIT_FLAGS, "-D"];
 
@@ -100,7 +102,15 @@ export function motivoDeGitDeWorktree(
         return null;
       if (resto.length === 2 && resto[0] === "-d" && RAMA_DE_TICKET.test(resto[1]!))
         return null;
-      return "git branch solo se admite como `--list <patrón>` o `-d <rama de ticket>`.";
+      if (
+        resto.length === 2 &&
+        RAMA_DE_FEATURE.test(resto[0]!) &&
+        !resto[0]!.includes("..") &&
+        !resto[0]!.endsWith(".lock") &&
+        resto[1] === ramaBase
+      )
+        return null;
+      return `git branch solo se admite como \`--list <patrón>\`, \`-d <rama de ticket>\` o \`<feature/persona/slug> ${ramaBase}\`.`;
     case "worktree":
       if (resto.length === 2 && resto[0] === "list" && resto[1] === "--porcelain")
         return null;

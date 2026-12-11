@@ -21,7 +21,7 @@ import {
 } from "./discovery.js";
 import { renderIndex } from "./index-file.js";
 import { estadoDelArbolDeTrabajo, ramaActual } from "./integration-commit.js";
-import { ramaBaseDelProyecto } from "./rama-base.js";
+import { ramaBaseDelTicket } from "./rama-base.js";
 import { type EjecutorDeGit, motivoDeArchivoProhibido } from "./integration-rules.js";
 import { appendEvent } from "./mutate.js";
 import { cambiosDeRuta, rutasQueCuentan } from "./rutas-tocadas.js";
@@ -88,7 +88,7 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
   const indiceRelativo = toRelative(paths, indexPath(paths));
 
   exigirCheckoutPrincipal(root, git);
-  const ramaBase = ramaBaseDelProyecto(root);
+  const ramaBase = ramaBaseDelTicket(root, request.ticketId);
 
   const listada = g(root, "branch", "--list", rama);
   if (listada.status !== 0)
@@ -289,9 +289,7 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
         const ours = leerVersion(ramaBase);
         const theirs = leerVersion(rama);
         if (ours === null || theirs === null)
-          abortar(
-            `No se puede unir ${ruta}: falta en ${ours === null ? ramaBase : rama}.`,
-          );
+          abortar(`No se puede unir ${ruta}: falta en ${ours === null ? ramaBase : rama}.`);
         const union = unirRegistro({
           ruta,
           base: leerVersion(base) ?? "",

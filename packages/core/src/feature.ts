@@ -82,7 +82,7 @@ export const FEATURE_FRONTMATTER_FIELDS = [
 ] as const;
 
 /** Las claves opcionales de una feature: van al final y solo se escriben con valor. */
-export const FEATURE_OPTIONAL_FIELDS = ["owner"] as const;
+export const FEATURE_OPTIONAL_FIELDS = ["owner", "branch"] as const;
 
 /** El bloque de frontmatter, con el cuerpo ya separado. */
 const FEATURE_FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
@@ -137,7 +137,31 @@ export function parseFeatureFrontmatter(text: string): Record<string, string> {
     fail(`A la feature le faltan campos: ${faltan.join(", ")}.`);
   }
   if (campos["owner"] !== undefined) validateOwner(campos["owner"]);
+  if (campos["branch"] !== undefined) validateBranch(campos["branch"]);
   return campos;
+}
+
+/** Los caracteres de una rama: los mismos que `execution.base-branch`. */
+const BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+
+/**
+ * La rama de integración de una feature: las reglas de `readBaseBranch`. Sin `..`, sin barra o
+ * `.lock` al final y nunca la rama de un ticket (`valmen/ticket-…`), que es de un worktree.
+ */
+export function validateBranch(rama: string): void {
+  if (
+    !BRANCH_RE.test(rama) ||
+    rama.includes("..") ||
+    rama.endsWith("/") ||
+    rama.endsWith(".lock") ||
+    rama.startsWith("valmen/ticket-")
+  ) {
+    fail(
+      `branch no es un nombre de rama válido: «${rama}». ` +
+        "Use letras, números, `.`, `_`, `-` y `/`, sin `..` ni una rama de ticket.",
+      EXIT_SCHEMA,
+    );
+  }
 }
 
 /** Un dueño debe ser un slug seguro; lo comparten el ticket y la feature. */
@@ -432,6 +456,8 @@ export interface FeatureFields {
   readonly created: string;
   readonly updated: string;
   readonly owner?: string | undefined;
+  /** La rama de integración de la feature (`feature/<persona>/<slug>`), si la declara. */
+  readonly branch?: string | undefined;
 }
 
 /**
@@ -442,6 +468,7 @@ export interface FeatureFields {
  */
 export function validateFeatureFields(fields: FeatureFields): void {
   if (fields.owner !== undefined) validateOwner(fields.owner);
+  if (fields.branch !== undefined) validateBranch(fields.branch);
   if (!FEATURE_ID_RE.test(fields.id)) {
     fail(
       `El identificador de la feature "${fields.id}" debe ser un slug en ` +

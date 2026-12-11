@@ -297,6 +297,8 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
       avanzar: { conValor: ["--to"], booleanas: ["--pendientes-del-po"] },
       report: {},
       informe: {},
+      branch: {},
+      rama: {},
       verify: { booleanas: ["--rewrite"] },
       verificar: { booleanas: ["--rewrite"] },
       asset: {
