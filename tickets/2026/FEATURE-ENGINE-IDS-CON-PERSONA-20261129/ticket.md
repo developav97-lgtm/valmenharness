@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-IDS-CON-PERSONA-20261129
 title: Lecciones AP-persona-NNN y jornadas JOR-AAAAMMDD-persona con identidad
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -60,35 +60,58 @@ Ninguno.
 
 - Gate de plan y aprobación:
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
+  1. Prueba primero: crear `tests/ids-con-persona.test.ts` con una prueba en rojo por cada criterio C1–C14 (regla pedida) y, para los comandos tocados, las regresiones de C15 y C16 que ya existen (`tests/memory.test.ts`, `tests/aprendizajes.test.ts`, `tests/jornada-diaria.test.ts`, `tests/avance-jornada.test.ts`, `tests/jornada-preparacion.test.ts`); se observan en rojo antes de implementar (C1–C16).
+  2. Módulo nuevo `packages/engine/src/persona-id.ts`: `slugDePersona(persona)` devuelve el slug apto para un id (minúsculas, todo lo que no sea `[a-z0-9]` pasa a `-`, sin guiones en los extremos; vacío si no queda nada) y se reexporta desde `packages/engine/src/index.ts`; es la única fórmula, la usan lecciones y jornadas (C6).
+  3. `packages/engine/src/memory.ts`: ampliar `ENTRADA_RE` (línea 67-68) con una alternativa para `AP-<persona>-NNN` (`AP-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*-\d{3,4}`) conservando el grupo del id y el resto de ids; `NewLearning` gana `persona?: string`; `saveLearning` (línea 394), si el slug no es vacío, cuenta solo las entradas cuyo id casa `^AP-<slug>-\d+$` y arma `AP-<slug>-NNN`; sin persona deja la fórmula de la línea 417 intacta (C1–C6).
+  4. `packages/engine/src/journey-advance.ts`: `jornadaDelDia(fecha, zona, persona?)` devuelve `JOR-AAAAMMDD-<slug>` con persona y `JOR-AAAAMMDD` sin ella (línea 89); nuevo `jornadaDelDiaDe(jornadas, fecha, zona, persona?)` elige el id del día: el de la persona si ya tiene jornada ese día, si no la legada `JOR-AAAAMMDD` si existe, si no la nueva de la persona; `jornadaVigente(project, ahora, persona?)` lo usa, y sin persona toma como «del día» cualquier `JOR-AAAAMMDD` o `JOR-AAAAMMDD-<algo>` (para el servidor, que no tiene identidad); `jornadasDelDia` y `jornadaParaPlanDelDia` quedan igual, porque el sufijo `-2`, `-3` ya sigue al id del día (C7–C12).
+  5. Pasar `persona` por los consumidores del motor: `ArmarJornadaRequest` en `packages/engine/src/journey-plan.ts` (línea 168-174, usa `jornadaDelDiaDe`), `AvanzarJornadaRequest` en journey-advance.ts (línea 172-178) y la ola en `packages/engine/src/journey-wave.ts:288`; opcional en los tres, sin persona el comportamiento es el actual (C7–C14).
+  6. `packages/cli/src/commands.ts`: `memory save` (línea 1887) y los comandos de jornada (`journey plan`, `journey advance`, línea 3250) resuelven la persona con `resolverIdentidad({ root })` (`packages/cli/src/identidad.ts`) y la pasan al motor; sin identidad no pasan nada. `packages/cli/src/index.ts` exporta `resolverIdentidad`; `packages/mcp/src/tools.ts:3260` (`guardar_aprendizaje`) la usa igual (C13, C14).
+  7. Textos de ayuda: `packages/cli/src/main.ts:243` y `packages/mcp/src/tools.ts:420, 1637` mencionan `AP-<persona>-NNN` y `JOR-<AAAAMMDD>[-<persona>]` junto a los ids antiguos (C15).
+  8. Correr los comandos de C1–C17, `npx tsc`, y documentar el contrato en `## Pruebas`.
 - Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  - sincronización: ninguno; no hay datos ya sincronizados ni clientes sin actualizar, y los ids antiguos se leen igual.
+  - migración: ninguna; `AP-NNN` y `JOR-AAAAMMDD` ya escritos no se reescriben (append-only) y no hay orden de aplicación ni reversión de datos.
+  - contenedores: ninguno; no hay imagen ni publicación, solo código del motor, CLI y MCP.
+- Tamaño previsto: unas 330 líneas (100 de producción, 230 de pruebas), 17 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket con `git revert`; no hay migración ni datos que deshacer. Las lecciones y jornadas ya creadas con persona quedan como historial: con el código anterior, `AP-ana-001` no se indexaría, por lo que un rollback con entradas nuevas exige conservar la ampliación de `ENTRADA_RE`.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-REG-001: Las lecciones nuevas DEBEN numerarse `AP-<persona>-NNN` cuando hay identidad
-- [ ] R-REG-002: Las jornadas nuevas DEBEN llamarse `JOR-AAAAMMDD-<persona>` cuando hay identidad
+- [ ] C1: R-REG-001: `saveLearning` con la persona `ana` sobre un archivo vacío guarda `AP-ana-001`
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C1" -->
+- [ ] C2: R-REG-001: la primera lección de `luis` es `AP-luis-001` aunque ya exista `AP-ana-001`
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C2" -->
+- [ ] C3: R-REG-001: la segunda lección de `ana` es `AP-ana-002`
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C3" -->
+- [ ] C4: R-REG-001: sin persona la lección se numera `AP-NNN` como antes
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C4" -->
+- [ ] C5: Una `AP-001` ya escrita se lista junto a una `AP-ana-001`
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C5" -->
+- [ ] C6: La persona `ana.perez` guarda una lección legible con id `AP-ana-perez-001`
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C6" -->
+- [ ] C7: R-REG-002: `jornadaDelDia` con la persona `ana` el 2026-12-01 devuelve `JOR-20261201-ana`
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C7" -->
+- [ ] C8: R-REG-002: `jornadaDelDia` sin persona devuelve `JOR-20261201`
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C8" -->
+- [ ] C9: R-REG-002: armar la jornada de `ana` el mismo día con la anterior cerrada crea `JOR-20261201-ana-2`
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C9" -->
+- [ ] C10: `jornadaVigente` con persona devuelve la jornada de esa persona del día
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C10" -->
+- [ ] C11: `jornadaVigente` con persona sigue una `JOR-20261201` abierta cuando la persona no tiene jornada ese día
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C11" -->
+- [ ] C12: `jornadaVigente` sin persona encuentra una `JOR-20261201-ana` del día
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C12" -->
+- [ ] C13: `valmen memory save` con identidad de git `ana` guarda `AP-ana-001`
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C13" -->
+- [ ] C14: `valmen journey plan` con identidad de git `ana` arma `JOR-AAAAMMDD-ana`
+      <!-- test: npx vitest run tests/ids-con-persona.test.ts -t "C14" -->
+- [ ] C15: Las pruebas existentes de memoria siguen en verde sin editarlas
+      <!-- test: npx vitest run tests/memory.test.ts tests/aprendizajes.test.ts -->
+- [ ] C16: Las pruebas existentes de jornadas siguen en verde sin editarlas
+      <!-- test: npx vitest run tests/jornada-diaria.test.ts tests/avance-jornada.test.ts tests/jornada-preparacion.test.ts -->
+- [ ] C17: El monorepo compila sin errores de tipos
+      <!-- test: npx tsc -->
 
 ## Puntos
 
@@ -159,6 +182,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:31.139Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
