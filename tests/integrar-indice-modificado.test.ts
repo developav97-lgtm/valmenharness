@@ -2,7 +2,7 @@
  * `integrarWorktree` no se detiene por el índice de tickets regenerado en el worktree
  * (IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210, H2).
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -14,6 +14,7 @@ import {
   indexPath,
   integrarWorktree,
   nombresDeWorktree,
+  quitarWorktree,
   renderIndex,
 } from "../packages/engine/src/index.js";
 import {
@@ -73,5 +74,25 @@ describe("el índice modificado en el worktree", () => {
     writeFileSync(join(wt, "tickets", "index.md"), "regenerado en el worktree\n");
     writeFileSync(join(wt, "otro.txt"), "sin commit\n");
     expect(() => integrar()).toThrow(/tiene cambios sin commit/);
+  });
+
+  it("C12: tras integrar con el índice modificado, el retiro quita worktree y rama", () => {
+    const { l, wt, integrar } = preparar();
+    writeFileSync(join(wt, "tickets", "index.md"), "regenerado en el worktree\n");
+    integrar();
+    quitarWorktree({ paths: defaultPaths(l.root), ticketId: TICKET_A, home: l.home });
+    expect(existsSync(wt)).toBe(false);
+    expect(l.git("branch", "--list", "valmen/*")).toBe("");
+  });
+
+  it("C13: el retiro sigue frenando por un archivo distinto sin commit", () => {
+    const { l, wt, integrar } = preparar();
+    integrar();
+    writeFileSync(join(wt, "tickets", "index.md"), "regenerado en el worktree\n");
+    writeFileSync(join(wt, "otro.txt"), "sin commit\n");
+    expect(() =>
+      quitarWorktree({ paths: defaultPaths(l.root), ticketId: TICKET_A, home: l.home }),
+    ).toThrow(/tiene cambios sin commit \(otro\.txt\)/);
+    expect(existsSync(wt)).toBe(true);
   });
 });

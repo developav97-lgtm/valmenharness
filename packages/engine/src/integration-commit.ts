@@ -90,6 +90,21 @@ export function estadoDelArbolDeTrabajo(
     .sort();
 }
 
+/**
+ * Lo sin commit del worktree sin el índice de tickets: se regenera en cualquier comando del ticket
+ * y lo regenera de nuevo la integración, así que no cuenta como trabajo sin commit. Lo usan la
+ * integración y el retiro, para que ambos traten el índice igual.
+ */
+export function estadoDelWorktreeSinElIndice(
+  worktree: string,
+  indiceRelativo: string,
+  ejecutor?: EjecutorDeGit,
+): { readonly sucios: string[]; readonly soloElIndice: boolean } {
+  const todos = estadoDelArbolDeTrabajo(worktree, ejecutor);
+  const sucios = todos.filter((ruta) => ruta !== indiceRelativo);
+  return { sucios, soloElIndice: sucios.length === 0 && todos.length > 0 };
+}
+
 /** La rama en la que está el árbol. */
 export function ramaActual(root: string, ejecutor?: EjecutorDeGit): string {
   const salida = ejecutarGitPermitido(

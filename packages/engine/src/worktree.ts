@@ -27,9 +27,9 @@ import {
   readSharedProjectPolicy,
 } from "@valmen/adapter";
 
-import { findTicket, type RegistryPaths } from "./discovery.js";
+import { findTicket, indexPath, toRelative, type RegistryPaths } from "./discovery.js";
 import { readExecutionActivity } from "./execution-activity.js";
-import { estadoDelArbolDeTrabajo } from "./integration-commit.js";
+import { estadoDelWorktreeSinElIndice } from "./integration-commit.js";
 import { type EjecutorDeGit } from "./integration-rules.js";
 import {
   INTENTO_DE_WORKTREE,
@@ -519,8 +519,10 @@ export function quitarWorktree(request: WorktreeRequest): WorktreeQuitado {
         EXIT_INVARIANT,
       );
     }
-    const sucios = estadoDelArbolDeTrabajo(absoluta, (argumentos, cwd) =>
-      ejecutarGitDeWorktree(cwd, argumentos, git),
+    const { sucios, soloElIndice } = estadoDelWorktreeSinElIndice(
+      absoluta,
+      toRelative(paths, indexPath(paths)),
+      (argumentos, cwd) => ejecutarGitDeWorktree(cwd, argumentos, git),
     );
     if (sucios.length > 0) {
       fail(
@@ -540,6 +542,16 @@ export function quitarWorktree(request: WorktreeRequest): WorktreeQuitado {
         `sesión viva: se conservan el worktree y la rama (${carpeta} tiene una sesión trabajando).`,
         EXIT_INVARIANT,
       );
+    }
+    // El índice generado modificado se descarta: es lo único sin commit que hay.
+    if (soloElIndice) {
+      const descartado = ejecutarGitDeWorktree(
+        absoluta,
+        ["restore", "--", toRelative(paths, indexPath(paths))],
+        git,
+      );
+      if (descartado.status !== 0)
+        fail(`git restore del índice falló: ${descartado.stderr.trim()}`, EXIT_INVARIANT);
     }
     const quitado = ejecutarGitDeWorktree(root, ["worktree", "remove", carpeta], git);
     if (quitado.status !== 0)
