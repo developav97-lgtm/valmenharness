@@ -101,11 +101,13 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "el retiro del worktree tras integrar se frena por tickets/index.md modificado",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "high",
     "actual": "Con tickets/index.md modificado en el worktree, integrate ya integra, pero el retiro falla: «tiene cambios sin commit (tickets/index.md): se conservan el worktree y la rama» (packages/engine/src/worktree.ts:518); reproducido en un repo de prueba",
     "expected": "El retiro tras integrar ignora o descarta el índice generado, como la integración, y quita worktree, rama y cupo",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-002"
+    ],
     "affected_files": [
       "packages/engine/src/worktree.ts"
     ],
@@ -156,6 +158,14 @@ Directorio de ejecución: raíz del repositorio (o su worktree). Sin requisitos 
     "description": "npx vitest run: 6842 en verde, 0 rojos",
     "reference": "commit:67780fd6f9dcd48c703ea182faeb8e22789b98db",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-10",
+    "kind": "test",
+    "description": "npx vitest run tests/worktree*.test.ts tests/integrar-*.test.ts: 12 archivos, 173 pruebas verdes (C12 retiro tras integrar con índice modificado, C13 otro archivo sin commit sigue frenando); tsc --build tsconfig.build.json y prettier --check limpios",
+    "reference": "commit:02d95d91212633deb071da08e4e2dd4853aae7ac",
+    "point_id": "POINT-001"
   }
 ]
 ```
@@ -292,6 +302,42 @@ Sin publicar todavía.
     "action": "point-added",
     "actor": "cli",
     "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:12:40.919Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:12:45.188Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:12:45.519Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:12:45.835Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
   }
 ]
 ```
