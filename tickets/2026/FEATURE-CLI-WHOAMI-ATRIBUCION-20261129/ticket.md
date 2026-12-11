@@ -4,7 +4,7 @@ id: FEATURE-CLI-WHOAMI-ATRIBUCION-20261129
 title: valmen whoami desde git y atribución de autorizaciones a esa persona
 type: FEATURE
 module: CLI
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -59,35 +59,51 @@ Ninguno.
 
 - Gate de plan y aprobación:
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
+  1. Prueba primero: crear `tests/whoami-atribucion.test.ts` con una prueba en rojo por criterio C1–C12 (las de C11 y C12 son de regresión del comando tocado); se observan en rojo antes de implementar (C1–C12).
+  2. `packages/adapter/src/config.ts`: añadir `readPeople(config)` que lee `people:` como mapa correo → slug con `readMap` y rechaza un valor que no sea texto; sin la clave devuelve `{}` (C2, C5).
+  3. Módulo nuevo `packages/cli/src/identidad.ts`: `resolverIdentidad({ root, git })` devuelve el slug —`people[correo]`, si no la parte local de `user.email` en minúsculas, si no `user.name` normalizado (minúsculas, sin tildes, espacios a `-`)— o `undefined`; el git se inyecta (`GitIdentidad`) y `leerGitIdentidad()` lo implementa con `execFileSync("git", ["config", "--get", ...])` sin shell (C1–C4).
+  4. `packages/cli/src/commands.ts`: `whoamiCommand(paths, deps)` imprime el slug y sale 0; sin identidad sale con `EXIT_SCHEMA` y dice cómo configurar `git config user.email` o `people:` en `.valmen/config.yaml` (C1–C4).
+  5. `packages/cli/src/command-table.ts`: declarar `whoami: { conValor: [], booleanas: [] }`; `packages/cli/src/main.ts`: añadirlo a `USAGE` y al despacho, y añadir `conActorDeWhoami(command, rest, flags)`, que antes del despacho de `qa-authorize create`, `approval-authorize create`, `plan-approve`, `approve-plan`, `delegation grant` y `ratify` (este solo con `--quote`) pone `flags.actor` desde `resolverIdentidad` cuando falta; un `--actor` explícito gana y, sin identidad, no toca nada (C6–C13).
+  6. Sin cambios en `packages/engine/src/delegation.ts:140` ni `qa-authorization.ts:300`: el CLI les pasa el actor y «PO» queda como respaldo sin identidad (C11). `agent-decision` no cambia: la decisión del agente no registra actor; «decisiones» se lee como la ratificación y la aprobación, y se registra con `valmen agent-decision`.
+  7. Correr `npx vitest run tests/whoami-atribucion.test.ts`, `npx vitest run tests/cli-tabla-comandos.test.ts` y `npx tsc`, y documentar el contrato en `## Pruebas` (C1–C14).
 - Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  - sincronización: ninguno; no hay datos ya sincronizados ni clientes sin actualizar.
+  - migración: ninguna; los registros JSONL con «PO» no se reescriben (append-only) y no hay orden de aplicación ni reversión de datos.
+  - contenedores: ninguno; no hay imagen ni publicación, solo CLI y lectura opcional de `people:`.
+- Tamaño previsto: unas 330 líneas (110 de producción, 220 de pruebas), 14 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket con `git revert`; no hay migración ni datos que deshacer. Sin `people:` en `config.yaml` el lector devuelve vacío, así que quitar el comando no deja residuos, y las atribuciones ya escritas quedan como historial.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-OWN-001: `valmen whoami` DEBE devolver la persona de esta máquina desde la configuración de git
-- [ ] R-OWN-003: Las autorizaciones, decisiones y ratificaciones DEBEN atribuirse a la persona de `whoami` en lugar de «PO»
+- [ ] C1: R-OWN-001: `valmen whoami` imprime la parte local de `user.email` en minúsculas cuando no hay `people:`
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "correo" -->
+- [ ] C2: R-OWN-001: `valmen whoami` imprime el slug de `people:` cuando el correo de git está en el mapa
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "people" -->
+- [ ] C3: R-OWN-001: `valmen whoami` imprime `user.name` normalizado cuando no hay correo
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "nombre" -->
+- [ ] C4: R-OWN-001: `valmen whoami` sale con código distinto de 0 e indica cómo configurar git cuando no hay identidad
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "sin identidad" -->
+- [ ] C5: Un `people:` que no es un mapa de textos hace fallar la lectura de la configuración con un mensaje claro
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "people inválido" -->
+- [ ] C6: R-OWN-003: `valmen ratify` con `--quote` y sin `--actor` atribuye la ratificación a la persona de `whoami`
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "ratify" -->
+- [ ] C7: R-OWN-003: `valmen delegation grant` sin `--actor` atribuye la delegación a la persona de `whoami`
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "grant" -->
+- [ ] C8: R-OWN-003: `valmen qa-authorize create` sin `--actor` atribuye la autorización a la persona de `whoami`
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "qa-authorize" -->
+- [ ] C9: R-OWN-003: `valmen approval-authorize create` sin `--actor` atribuye la autorización a la persona de `whoami`
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "approval-authorize" -->
+- [ ] C10: Un `--actor` explícito gana sobre `whoami` en `ratify`
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "actor explícito" -->
+- [ ] C11: Sin identidad, `valmen delegation grant` sigue atribuyendo a «PO» como antes
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "sin identidad grant" -->
+- [ ] C12: `valmen ratify` sin `--actor` ni `--quote` sigue listando lo pendiente de ratificar
+      <!-- test: npx vitest run tests/whoami-atribucion.test.ts -t "ratify lista" -->
+- [ ] C13: La tabla de comandos, `USAGE` y los mensajes del CLI siguen coherentes con `whoami` declarado
+      <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts -->
+- [ ] C14: El monorepo compila sin errores de tipos con el comando y el lector de `people:` nuevos
+      <!-- test: npx tsc -->
 
 ## Puntos
 
@@ -158,6 +174,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:28:19.177Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
