@@ -299,6 +299,7 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
       informe: {},
       branch: {},
       rama: {},
+      pr: {},
       verify: { booleanas: ["--rewrite"] },
       verificar: { booleanas: ["--rewrite"] },
       asset: {

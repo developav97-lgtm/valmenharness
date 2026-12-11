@@ -4,7 +4,7 @@ id: FEATURE-CLI-PREPARAR-PR-DEV-20261129
 title: Preparar comando y descripción del PR de la rama de la feature a dev
 type: FEATURE
 module: CLI
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -72,35 +72,35 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: `valmen feature pr <slug>` imprime `git push -u origin <rama>` con la rama de la feature (R-RAMA-002)
+- [x] C1: `valmen feature pr <slug>` imprime `git push -u origin <rama>` con la rama de la feature (R-RAMA-002)
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C2: El comando imprime `gh pr create --base dev --head <rama>` con `--title` y `--body`
+- [x] C2: El comando imprime `gh pr create --base dev --head <rama>` con `--title` y `--body`
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C3: La base del PR es el literal `dev` aunque `execution.base-branch` declare otra
+- [x] C3: La base del PR es el literal `dev` aunque `execution.base-branch` declare otra
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C4: La descripción lista cada ticket del grafo con su id, título y estado
+- [x] C4: La descripción lista cada ticket del grafo con su id, título y estado
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C5: La descripción ordena los tickets por dependencias
+- [x] C5: La descripción ordena los tickets por dependencias
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C6: Un ticket del grafo aún sin materializar se lista con «sin dato»
+- [x] C6: Un ticket del grafo aún sin materializar se lista con «sin dato»
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C7: Una feature sin rama declarada termina con código de salida distinto de cero
+- [x] C7: Una feature sin rama declarada termina con código de salida distinto de cero
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C8: El mensaje de una feature sin rama nombra `valmen feature branch <slug>`
+- [x] C8: El mensaje de una feature sin rama nombra `valmen feature branch <slug>`
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C9: Un slug sin feature termina con código de salida distinto de cero
+- [x] C9: Un slug sin feature termina con código de salida distinto de cero
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C10: El mensaje de un slug sin feature dice que la feature no existe
+- [x] C10: El mensaje de un slug sin feature dice que la feature no existe
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C11: El comando no hace push ni crea el PR: el remoto simulado queda sin la rama y no se lanza ningún proceso `gh`
+- [x] C11: El comando no hace push ni crea el PR: el remoto simulado queda sin la rama y no se lanza ningún proceso `gh`
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C12: Un título de ticket con comillas simples y `$()` queda citado sin poder inyectar un comando al copiarlo
+- [x] C12: Un título de ticket con comillas simples y `$()` queda citado sin poder inyectar un comando al copiarlo
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C13: `valmen feature branch` y el informe de cierre conservan su comportamiento anterior
+- [x] C13: `valmen feature branch` y el informe de cierre conservan su comportamiento anterior
       <!-- test: npx vitest run tests/rama-por-feature.test.ts tests/informe-cierre-feature.test.ts -->
-- [ ] C14: El mensaje de subcomando desconocido de `valmen feature` incluye `pr`
+- [x] C14: El mensaje de subcomando desconocido de `valmen feature` incluye `pr`
       <!-- test: npx vitest run tests/feature-pr.test.ts -->
-- [ ] C15: El módulo compila sin errores de tipos
+- [x] C15: El módulo compila sin errores de tipos
       <!-- test: npx tsc --noEmit -p packages/engine -->
 
 ## Puntos
@@ -111,11 +111,15 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho: `packages/engine/src/feature-pr.ts` (función pura `prepararPrDeFeature`, `BASE_PR = "dev"`, cita con `'\''`), exportada desde `packages/engine/src/index.ts`; subcomando `pr` en `packages/cli/src/features.ts` (`featurePr`, tickets con `ordenDelGrafo` y `readTicket`, «sin dato» si no está materializado), `command-table.ts`, ayuda de `main.ts` y mensajes de subcomando desconocido. El comando solo imprime `git push -u origin <rama>` y `gh pr create`; no lanza procesos. Pruebas: `tests/feature-pr.test.ts` (vistas en rojo antes, 11 casos).
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del repositorio. Requisitos: Node 24, `npm install`.
+- `npx vitest run tests/feature-pr.test.ts` → 11 pruebas en verde (C1–C12, C14).
+- `npx vitest run tests/rama-por-feature.test.ts tests/informe-cierre-feature.test.ts` → en verde (C13), sin editarlas.
+- `npx tsc --noEmit -p packages/engine` → sin errores (C15).
+- Manual: `valmen feature pr <slug>` en una feature con rama imprime dos comandos; no empuja ni crea el PR.
 
 ## QA
 
@@ -248,6 +252,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:09:04.694Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:11:04.305Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Qué base lleva el PR de la feature?\",\"eleccion\":\"El literal dev de R-RAMA-002\",\"alternativas\":[\"execution.base-branch\",\"configurable\"],\"criterio\":\"Opción conservadora: la spec fija dev; configurable queda fuera de alcance\",\"fuente\":\".valmen/features/multi-desarrollador/spec/m2-ramas (R-RAMA-002)\",\"reversion\":\"Cambiar BASE_PR en packages/engine/src/feature-pr.ts\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:11:20.935Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
