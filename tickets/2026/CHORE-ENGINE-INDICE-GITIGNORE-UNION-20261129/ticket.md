@@ -97,7 +97,45 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "La suite del sprint S1 quedó en rojo",
+    "status": "open",
+    "severity": "normal",
+    "actual": "La suite completa del sprint S1 falló sobre commit:117eb3584fc36b4b6100eba2d0bd1091c0f768c7",
+    "expected": "La suite completa del sprint S1 en verde",
+    "evidence": [
+      "EVIDENCE-001"
+    ],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "valmen sync avisa fuera de git y rompe dos pruebas existentes",
+    "status": "duplicate",
+    "severity": "high",
+    "actual": "Fuera de un repositorio git, sync imprime 'Aviso: no es un repositorio git…' (packages/engine/src/registro-git.ts:128); fallan tests/agents-md-tamano.test.ts (2) y tests/proyeccion-denegados.test.ts C15, que exigen sync sin 'Aviso'",
+    "expected": "Fuera de git no hay índice que sacar: sync sigue en silencio y las pruebas existentes pasan; C7 se ajusta a 'no avisa y no falla'",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/registro-git.ts",
+      "tests/registro-git-sync.test.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": "duplicado de POINT-001, que abrió la evidencia de la suite del S1",
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -125,7 +163,16 @@ Validación manual: ninguna.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de multi-desarrollador en rojo: `npx vitest run`",
+    "reference": "commit:117eb3584fc36b4b6100eba2d0bd1091c0f768c7",
+    "point_id": "POINT-001"
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -242,6 +289,42 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":293,\"borradas\":3,\"total\":296,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/registro-git.ts\",\"tests/registro-git-sync.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:38:54.982Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:38:55.095Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:38:55.414Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:39:27.663Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: open -> duplicate."
   }
 ]
 ```

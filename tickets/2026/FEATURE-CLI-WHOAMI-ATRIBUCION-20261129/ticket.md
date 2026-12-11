@@ -112,11 +112,13 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "main.ts sin formato Prettier",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "low",
     "actual": "packages/cli/src/main.ts:1813 (commit 963a89ad) no cumple Prettier; falla tests/formato-prettier.test.ts",
     "expected": "main.ts formateado con Prettier y la prueba en verde",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-002"
+    ],
     "affected_files": [
       "packages/cli/src/main.ts"
     ],
@@ -162,6 +164,14 @@ Ninguno.
     "description": "Suite del sprint S1 de multi-desarrollador en rojo: `npx vitest run`",
     "reference": "commit:117eb3584fc36b4b6100eba2d0bd1091c0f768c7",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-10",
+    "kind": "test",
+    "description": "npx vitest run tests/formato-prettier.test.ts tests/whoami-atribucion.test.ts: 27 en verde",
+    "reference": "commit:90a4d147d678cefc7300d31a2ef55962de19c653",
+    "point_id": "POINT-001"
   }
 ]
 ```
@@ -307,6 +317,42 @@ Sin publicar todavía.
     "action": "point-added",
     "actor": "cli",
     "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:39:13.158Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:39:21.112Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:39:21.435Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:39:21.759Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
   }
 ]
 ```
