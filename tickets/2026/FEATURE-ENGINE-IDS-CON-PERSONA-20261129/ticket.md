@@ -150,7 +150,24 @@ Directorio: raíz del repositorio (worktree). Requisitos: Node 24, `npm ci`; ant
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de multi-desarrollador en verde: `npx vitest run`",
+    "reference": "commit:1138aa56da576300b8943c6bd7753f71e1ad05c7",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-10",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S2 por CLI en repo git de prueba: con modules {pos: carlos} un ticket POS nace con owner carlos y uno CAJA con owner ana.perez (whoami); memory save crea AP-ana-perez-001. El id JOR con persona no se probó aquí (exige binding del proyecto en ~/.valmen/bindings.local.yaml); lo cubre tests/ids-con-persona.test.ts",
+    "reference": "commit:1138aa56da576300b8943c6bd7753f71e1ad05c7",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -267,6 +284,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":404,\"borradas\":29,\"total\":433,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/cli/src/index.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/journey-advance.ts\",\"packages/engine/src/journey-plan.ts\",\"packages/engine/src/journey-wave.ts\",\"packages/engine/src/memory.ts\",\"packages/engine/src/persona-id.ts\",\"packages/mcp/src/tools.ts\",\"tests/ids-con-persona.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:53:56.989Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:53:57.594Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
