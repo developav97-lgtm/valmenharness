@@ -75,7 +75,11 @@ export * from "./execution-status.js";
 export * from "./diff.js";
 export * from "./rutas-tocadas.js";
 export { motivoDeArbolNoVigente } from "./arbol-probado.js";
-export { criteriosE2EAmbiente, evidenciaE2EVigente, e2ePropioPendiente } from "./e2e-ticket.js";
+export {
+  criteriosE2EAmbiente,
+  evidenciaE2EVigente,
+  e2ePropioPendiente,
+} from "./e2e-ticket.js";
 export { revisionPendiente } from "./revision-exigida.js";
 export * from "./drift.js";
 export * from "./secrets.js";
@@ -168,3 +172,4 @@ export * from "./journey-usage.js";
 export * from "./review-approval.js";
 export * from "./contexto.js";
 export * from "./registro-git.js";
+export * from "./owner.js";

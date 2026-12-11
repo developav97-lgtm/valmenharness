@@ -44,6 +44,7 @@ import {
 } from "@valmen/core";
 
 import { components, createTicket, ticketPathFor } from "./create.js";
+import { ownerDeCreacion } from "./owner.js";
 import { finalizeMutation, readAndValidate } from "./mutate.js";
 import { type RegistryPaths, findTicket } from "./discovery.js";
 import {
@@ -573,6 +574,8 @@ export function materializeFeature(
     readonly now?: (() => Date) | undefined;
     /** Crear los tickets aunque la feature cite enlaces externos sin copia local. */
     readonly allowExternalLinks?: boolean;
+    /** La persona de `whoami`, ya resuelta: el dueño de un ticket sin dueño de módulo. */
+    readonly whoami?: string | undefined;
   } = {},
 ): Materialization {
   const { tickets, coverage, requirements, entries } = readDecomposition(paths, slug);
@@ -675,6 +678,11 @@ export function materializeFeature(
             .texto,
           alcance,
         ),
+        owner: ownerDeCreacion({
+          root: paths.root,
+          module: modulo as string,
+          whoami: opciones.whoami,
+        }),
         ...(opciones.now === undefined ? {} : { now: opciones.now }),
       });
       // Y sus criterios, que ya están escritos en la spec.

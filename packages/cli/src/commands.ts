@@ -2090,6 +2090,7 @@ export function materializeCommand(
     const resultado = materializeFeature(paths, slug, {
       write: !dryRun,
       allowExternalLinks: flags["allow-external-links"] === true,
+      whoami: dryRun ? undefined : resolverIdentidad({ root: paths.root }),
     });
     return ok(renderMaterialization(slug, resultado, { dryRun }));
   } catch (caught) {
@@ -4231,14 +4232,17 @@ export function ratifyCommand(
       const lineas =
         r.tickets.length === 0
           ? [`La feature ${feature} no tenía nada por ratificar.`]
-          : r.tickets.map((t) => `Ratificado en ${t.ticketId}: ${t.ratificadas.join(", ")}.`);
+          : r.tickets.map(
+              (t) => `Ratificado en ${t.ticketId}: ${t.ratificadas.join(", ")}.`,
+            );
       return { stdout: `${lineas.join("\n")}\n`, stderr: "", exitCode: EXIT_OK };
     } catch (caught) {
       const failure = toFailure(caught);
       return error(failure.message, failure.exitCode);
     }
   }
-  if (id === "") return error("ratify requiere --id <TICKET-ID> o --feature <slug>.", EXIT_SCHEMA);
+  if (id === "")
+    return error("ratify requiere --id <TICKET-ID> o --feature <slug>.", EXIT_SCHEMA);
   try {
     if (texto("actor") === "" && texto("quote") === "") {
       const ubicado = findTicket(paths, id);
@@ -4571,7 +4575,8 @@ export function journeyNextCommand(
     // Un error aquí es un aviso, no un fallo de la ola.
     let liberadas = "";
     try {
-      const n = reconcileMachineCapacity({ home: opciones.home ?? homedir() }).recovered.length;
+      const n = reconcileMachineCapacity({ home: opciones.home ?? homedir() }).recovered
+        .length;
       if (n > 0) liberadas = `Reservas de worktree liberadas: ${n}\n`;
     } catch (caught) {
       liberadas = `Aviso: no se pudo reconciliar el cupo de la máquina: ${String(caught)}\n`;

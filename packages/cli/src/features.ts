@@ -41,6 +41,7 @@ import {
 } from "@valmen/engine";
 
 import { type CommandResult, materializeCommand } from "./commands.js";
+import { ownerParaCrear } from "./identidad.js";
 
 /** Escribe en stdout y termina con éxito. */
 function ok(stdout: string): CommandResult {
@@ -336,7 +337,7 @@ export function featureNew(
   }
 
   try {
-    return ok(createFeature({ root, id: slug, title }) + "\n");
+    return ok(createFeature({ root, id: slug, title, owner: ownerParaCrear(root) }) + "\n");
   } catch (caught) {
     const failure = toFailure(caught);
     return error(failure.message, failure.exitCode);

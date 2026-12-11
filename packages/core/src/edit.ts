@@ -6,7 +6,11 @@
  * operación textual predecible, sin un parser YAML completo.
  */
 import { fail } from "./errors.js";
-import { FRONTMATTER_BLOCK_RE, FRONTMATTER_LINE_RE } from "./contract.js";
+import {
+  FRONTMATTER_BLOCK_RE,
+  FRONTMATTER_LINE_RE,
+  OPTIONAL_FRONTMATTER_FIELDS,
+} from "./contract.js";
 import type { JsonObject } from "./parser.js";
 import { isSafePlainScalar } from "./parser.js";
 import { formatJsonBlock } from "./json.js";
@@ -51,6 +55,31 @@ export function replaceFrontmatterField(text: string, key: string, value: string
 
   const body = text.slice(block[0].length);
   return `---\n${lines.join("\n")}\n---\n${body}`;
+}
+
+/**
+ * Añade una clave opcional al final del frontmatter.
+ *
+ * Solo para las claves opcionales del contrato (`owner`): una clave de las 18 se
+ * reemplaza, no se añade. Falla si la clave ya está.
+ */
+export function appendFrontmatterField(text: string, key: string, value: string): string {
+  if (!(OPTIONAL_FRONTMATTER_FIELDS as readonly string[]).includes(key)) {
+    fail(`${key} no es una clave opcional del frontmatter.`);
+  }
+  if (!isSafePlainScalar(value)) {
+    fail(`El valor de ${key} no es un escalar plain seguro.`);
+  }
+  const block = FRONTMATTER_BLOCK_RE.exec(text);
+  if (block === null) {
+    fail("No se encontró el frontmatter; el documento no es canónico.");
+  }
+  const lines = (block[1] ?? "").split("\n");
+  if (lines.some((line) => FRONTMATTER_LINE_RE.exec(line)?.[1] === key)) {
+    fail(`El frontmatter ya tiene ${key}.`);
+  }
+  const body = text.slice(block[0].length);
+  return `---\n${[...lines, `${key}: ${value}`].join("\n")}\n---\n${body}`;
 }
 
 /**

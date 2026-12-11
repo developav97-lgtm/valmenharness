@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129
 title: Campo owner en features y tickets tomado del mapa modules o de whoami
 type: FEATURE
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -82,25 +82,25 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: un ticket sin `owner` (18 claves) se lee y valida igual que antes y su dueño figura vacío
+- [x] C1: un ticket sin `owner` (18 claves) se lee y valida igual que antes y su dueño figura vacío
       <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "ticket sin owner" -->
-- [ ] C2: un ticket con `owner: luis` como 19.ª clave se lee y expone `owner` igual a `luis`
+- [x] C2: un ticket con `owner: luis` como 19.ª clave se lee y expone `owner` igual a `luis`
       <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "ticket con owner" -->
-- [ ] C3: un ticket con `owner` fuera del final del frontmatter se rechaza
+- [x] C3: un ticket con `owner` fuera del final del frontmatter se rechaza
       <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "owner fuera de orden" -->
-- [ ] C4: un `owner` que no es un slug seguro se rechaza al validar
+- [x] C4: un `owner` que no es un slug seguro se rechaza al validar
       <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "owner inválido" -->
-- [ ] C5: crear un ticket de un módulo con dueño en `modules:` escribe ese `owner`, aunque `whoami` sea otra persona
+- [x] C5: crear un ticket de un módulo con dueño en `modules:` escribe ese `owner`, aunque `whoami` sea otra persona
       <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "dueño del módulo" -->
-- [ ] C6: crear un ticket de un módulo sin dueño escribe como `owner` la persona de `whoami`, y sin identidad no escribe la línea
+- [x] C6: crear un ticket de un módulo sin dueño escribe como `owner` la persona de `whoami`, y sin identidad no escribe la línea
       <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "dueño por whoami" -->
-- [ ] C7: una feature acepta `owner`, lo expone al leerla y lo escribe al crearla con `feature new`
+- [x] C7: una feature acepta `owner`, lo expone al leerla y lo escribe al crearla con `feature new`
       <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "feature con owner" -->
-- [ ] C8: un `modules:` cuyo valor no es texto o está vacío falla con un mensaje que nombra el módulo
+- [x] C8: un `modules:` cuyo valor no es texto o está vacío falla con un mensaje que nombra el módulo
       <!-- test: npx vitest run tests/owner-ticket-feature.test.ts -t "modules inválido" -->
-- [ ] C9: los tickets y features ya registrados siguen validando y los comandos `create`, `feature new` y `materialize` sin dueño producen el mismo texto que antes
+- [x] C9: los tickets y features ya registrados siguen validando y los comandos `create`, `feature new` y `materialize` sin dueño producen el mismo texto que antes
       <!-- test: npx vitest run tests/owner-ticket-feature.test.ts tests/feature-contract.test.ts tests/equivalence-parser.test.ts tests/whoami-atribucion.test.ts -->
-- [ ] C10: la compilación de tipos del monorepo pasa sin errores
+- [x] C10: la compilación de tipos del monorepo pasa sin errores
       <!-- test: npx tsc -->
 
 ## Puntos
@@ -111,11 +111,20 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `owner` es la 19.ª clave opcional, solo al final (`OPTIONAL_FRONTMATTER_FIELDS`, `OWNER_RE` en `packages/core/src/contract.ts`); `parseFrontmatter` acepta 18 o 18+`owner`; `validateDocument` exige slug seguro; `appendFrontmatterField` en `edit.ts`.
+- Feature: `FEATURE_OPTIONAL_FIELDS`, `validateOwner`; `readFeature`/`FeatureRow` exponen `owner`; `createFeature` lo escribe.
+- `readModules` en `packages/adapter/src/config.ts`; `ownerDeCreacion` en `packages/engine/src/owner.ts`; `ownerParaCrear` en `packages/cli/src/identidad.ts` (resuelve `whoami`).
+- Llamadores: `create`, `feature new`, `crear_ticket` y `materialize` (opción `whoami`, dueño por módulo de cada ticket).
+- Decisión registrada con `valmen agent-decision`. Nota: `npx tsc` usa los `dist` de engine y cli, ignorados por git; tras cambiar sus fuentes hay que correr `npx tsc --build tsconfig.build.json`.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Requisitos: Node 24, `npm install`; antes de `npx tsc`, `npx tsc --build tsconfig.build.json`.
+
+- `npx vitest run tests/owner-ticket-feature.test.ts tests/feature-contract.test.ts tests/equivalence-parser.test.ts tests/whoami-atribucion.test.ts` — esperado: 4 archivos, 46 pruebas en verde.
+- `npx tsc` — esperado: sin errores.
+- `npx prettier --check` sobre los archivos tocados — esperado: formato correcto.
+- Manual: ninguna.
 
 ## QA
 
@@ -243,6 +252,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:48:28.117Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Dónde va la clave owner y qué forma tiene modules?\",\"eleccion\":\"owner es la 19.ª clave opcional solo al final; modules es {módulo: persona} sin distinguir mayúsculas; sin dueño de módulo ni whoami no se escribe la línea\",\"alternativas\":[\"owner obligatorio en las 18+1;owner entre las claves existentes\"],\"criterio\":\"el plan aprobado y la compatibilidad: un ticket sin owner debe leerse igual\",\"fuente\":\"tickets/2026/FEATURE-ENGINE-OWNER-FEATURE-TICKET-20261129/ticket.md:58\",\"reversion\":\"quitar la clave owner del frontmatter y el parser opcional\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:48:58.171Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

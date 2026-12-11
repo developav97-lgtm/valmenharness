@@ -12,6 +12,7 @@ import {
   BLOCKING_POINT_STATES,
   ID_RE,
   MAX_POINTS,
+  OWNER_RE,
   QA_STATES,
   RELEASE_STATES,
   RISK_LEVELS,
@@ -558,6 +559,11 @@ export function validateDocument(
 
   // R7 — título.
   validateTitle(fields.title);
+
+  // Dueño opcional: una persona en slug seguro, nunca texto libre.
+  if (fields.owner !== undefined && !OWNER_RE.test(fields.owner)) {
+    fail("owner debe ser un slug seguro: minúsculas, dígitos, punto, guion y guion bajo.");
+  }
 
   // R8 — el módulo debe ser escalar plain seguro.
   if (!isSafePlainScalar(fields.module)) {
