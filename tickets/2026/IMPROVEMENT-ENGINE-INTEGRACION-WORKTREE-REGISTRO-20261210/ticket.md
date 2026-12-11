@@ -129,7 +129,16 @@ Directorio de ejecución: raíz del repositorio (o su worktree). Sin requisitos 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "test",
+    "description": "npx vitest run: 6842 en verde, 0 rojos",
+    "reference": "commit:67780fd6f9dcd48c703ea182faeb8e22789b98db",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -246,6 +255,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":557,\"borradas\":11,\"total\":568,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/delegation.ts\",\"packages/engine/src/integration-commit.ts\",\"packages/engine/src/plan-approval-batch.ts\",\"packages/engine/src/rama-base.ts\",\"packages/engine/src/worktree-integrar.ts\",\"packages/engine/src/worktree.ts\",\"tests/approve-eligible-worktree.test.ts\",\"tests/delegacion-en-worktree.test.ts\",\"tests/integrar-indice-modificado.test.ts\",\"tests/rama-base-feature-anexada.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-11T04:09:35.087Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
