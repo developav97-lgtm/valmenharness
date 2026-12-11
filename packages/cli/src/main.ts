@@ -1810,7 +1810,8 @@ export function conActorDeWhoami(
     command === "approve-plan" ||
     (command === "ratify" && typeof flags["quote"] === "string") ||
     (command === "delegation" && rest[0] === "grant") ||
-    ((command === "qa-authorize" || command === "approval-authorize") && rest[0] === "create");
+    ((command === "qa-authorize" || command === "approval-authorize") &&
+      rest[0] === "create");
   if (!atribuye) return flags;
   const explicito = flags["actor"];
   if (typeof explicito === "string" && explicito.trim() !== "") return flags;

@@ -59,7 +59,10 @@ export function rutasUnibles(root: string): string[] {
 }
 
 /** Agrega solo las rutas sin regla; conserva lo existente. */
-export function completarGitattributes(contenido: string, rutas: readonly string[]): string {
+export function completarGitattributes(
+  contenido: string,
+  rutas: readonly string[],
+): string {
   const conRegla = new Set(
     contenido
       .split("\n")
@@ -125,7 +128,7 @@ export function prepararRegistroParaGit(
   try {
     git(root, ["rev-parse", "--is-inside-work-tree"]);
   } catch {
-    avisos.push("no es un repositorio git: no se pudo sacar el índice del control de versiones");
+    // Fuera de git no hay índice que sacar: sin aviso.
     return { cambios, avisos };
   }
   let rastreado = true;
@@ -135,7 +138,9 @@ export function prepararRegistroParaGit(
     rastreado = false;
   }
   if (rastreado) {
-    cambios.push(`${rutaIndice}: se saca del índice de git (queda en disco; lo commitea una persona)`);
+    cambios.push(
+      `${rutaIndice}: se saca del índice de git (queda en disco; lo commitea una persona)`,
+    );
     if (!check) {
       try {
         git(root, ["rm", "--cached", "-q", "--", rutaIndice]);

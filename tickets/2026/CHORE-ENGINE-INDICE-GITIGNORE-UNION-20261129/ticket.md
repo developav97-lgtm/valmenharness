@@ -87,7 +87,7 @@ Ninguno.
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "es idempotente" -->
 - [x] C6: `valmen sync --check` no escribe `.gitignore`, `.gitattributes` ni toca el índice de git
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "check no escribe" -->
-- [x] C7: `valmen sync` en un directorio que no es repo git avisa y termina sin error
+- [x] C7: `valmen sync` en un directorio que no es repo git no avisa y termina sin error
       <!-- test: npx vitest run tests/registro-git-sync.test.ts -t "fuera de git" -->
 - [x] C8: las pruebas existentes de `sync` siguen en verde
       <!-- test: npx vitest run tests/sync-respaldo.test.ts -->
@@ -97,7 +97,46 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "La suite del sprint S1 quedó en rojo",
+    "status": "awaiting_retest",
+    "severity": "normal",
+    "actual": "La suite completa del sprint S1 falló sobre commit:117eb3584fc36b4b6100eba2d0bd1091c0f768c7",
+    "expected": "La suite completa del sprint S1 en verde",
+    "evidence": [
+      "EVIDENCE-001",
+      "EVIDENCE-002"
+    ],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  },
+  {
+    "id": "POINT-002",
+    "title": "valmen sync avisa fuera de git y rompe dos pruebas existentes",
+    "status": "duplicate",
+    "severity": "high",
+    "actual": "Fuera de un repositorio git, sync imprime 'Aviso: no es un repositorio git…' (packages/engine/src/registro-git.ts:128); fallan tests/agents-md-tamano.test.ts (2) y tests/proyeccion-denegados.test.ts C15, que exigen sync sin 'Aviso'",
+    "expected": "Fuera de git no hay índice que sacar: sync sigue en silencio y las pruebas existentes pasan; C7 se ajusta a 'no avisa y no falla'",
+    "evidence": [],
+    "affected_files": [
+      "packages/engine/src/registro-git.ts",
+      "tests/registro-git-sync.test.ts"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": "duplicado de POINT-001, que abrió la evidencia de la suite del S1",
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -125,7 +164,24 @@ Validación manual: ninguna.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-10",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de multi-desarrollador en rojo: `npx vitest run`",
+    "reference": "commit:117eb3584fc36b4b6100eba2d0bd1091c0f768c7",
+    "point_id": "POINT-001"
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-10",
+    "kind": "test",
+    "description": "npx vitest run tests/registro-git-sync.test.ts tests/agents-md-tamano.test.ts tests/proyeccion-denegados.test.ts tests/sync-respaldo.test.ts: 4 archivos, 98 pruebas en verde; tsc --noEmit y prettier --check limpios",
+    "reference": "commit:0d425037da88b69cf71a9ea909b82afc94747e23",
+    "point_id": "POINT-001"
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -242,6 +298,96 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":293,\"borradas\":3,\"total\":296,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/index.ts\",\"packages/engine/src/registro-git.ts\",\"tests/registro-git-sync.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:38:54.982Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:38:55.095Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:38:55.414Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:39:27.663Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-002: open -> duplicate."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:40:39.980Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"Fuera de un repo git, sync avisa (C7 original) o queda en silencio?\",\"eleccion\":\"Queda en silencio y sin fallar; C7 pasa a 'no avisa y no falla'\",\"alternativas\":[\"Mantener el aviso y editar las pruebas existentes\",\"Aviso solo con --verbose\"],\"criterio\":\"tests/agents-md-tamano.test.ts (2 casos) y tests/proyeccion-denegados.test.ts (C15) ya existían y exigen que sync no imprima Aviso; no se editan; fuera de git no hay índice que sacar\",\"fuente\":\"packages/engine/src/registro-git.ts:128; tests/agents-md-tamano.test.ts; tests/proyeccion-denegados.test.ts\",\"reversion\":\"Revertir el commit y volver a agregar el aviso en registro-git.ts, ajustando de nuevo C7 y su prueba\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:22.394Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:34.343Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:34.703Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:35.034Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-10",
+    "at": "2026-12-11T02:41:47.978Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":18,\"borradas\":6,\"total\":24,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/registro-git.ts\",\"tests/registro-git-sync.test.ts\"]}"
   }
 ]
 ```
