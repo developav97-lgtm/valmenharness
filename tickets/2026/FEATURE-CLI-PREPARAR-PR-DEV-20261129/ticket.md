@@ -4,7 +4,7 @@ id: FEATURE-CLI-PREPARAR-PR-DEV-20261129
 title: Preparar comando y descripción del PR de la rama de la feature a dev
 type: FEATURE
 module: CLI
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -136,6 +136,11 @@ Pendiente de ejecución.
   - motivo: REVIEW aprobado por la política POLITICA-POR-DEFECTO: proposiciones en la banda de revisión: causa_especifica (0,86), nombra_archivos_reales (0,9); ninguna con veredicto bajo 0,5, sin supuestos pendientes ni REVIEW repetido (todas las proposiciones con veredicto están en 0.5 o más, sin supuestos pendientes ni repetición)
   - en duda: causa_especifica (0,86), nombra_archivos_reales (0,9)
   - autorización: POLITICA-POR-DEFECTO
+- 2026-12-10 · compuerta plan · etapa plan · recibo GR-20261210-FEATURE-CLI-PREPARAR-PR-DEV-20261129-plan-3 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_09 (0,86), criterio_13 (0,9), cubre_todos_los_criterios (0,9)
+  - autorización: POLITICA-POR-DEFECTO
 
 ## Retests
 
@@ -216,6 +221,33 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-001\",\"pregunta\":\"¿La base del PR es el literal dev de R-RAMA-002 o configurable?\",\"eleccion\":\"Literal dev, constante BASE_PR\",\"alternativas\":[\"execution.base-branch configurable\",\"opción --base\"],\"criterio\":\"Opción conservadora: la spec fija dev y el proyecto no declara base alternativa\",\"fuente\":\".valmen/features/multi-desarrollador/spec/m2-ramas/spec.md R-RAMA-002\",\"reversion\":\"Cambiar la constante por una lectura de config en un ticket nuevo\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:08:49.134Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:0a8b01f7ebcb3aa292390a35c1000d2e4de12745eb09256127490fbc1a1ab2db\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261210-FEATURE-CLI-PREPARAR-PR-DEV-20261129-plan-3\",\"receiptStateHash\":\"sha256:73f2d5d5050e964d45e905bc57ea6f344946930564fc6ccdc658742b3c804a41\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:08:49.545Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f), plan sha256:0a8b01f7ebcb3aa292390a35c1000d2e4de12745eb09256127490fbc1a1ab2db."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:08:49.545Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
