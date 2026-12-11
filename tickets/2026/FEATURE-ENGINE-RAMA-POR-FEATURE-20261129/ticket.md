@@ -136,6 +136,14 @@ Directorio: raíz del repositorio. Sin requisitos de ambiente; las pruebas usan 
     "description": "Suite del sprint S3 de multi-desarrollador en verde: `npx vitest run`",
     "reference": "commit:25963d6673765f9b50f0dc2b67ea2b3361718d01",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-10",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S3 por CLI en repo git de prueba: valmen feature branch caja-rapida crea feature/ana.perez/caja-rapida y la anota (branch:); el worktree del ticket nace de esa rama; con el checkout en ella, integrate hace merge a la rama de la feature (no a main) con tickets/index.md ignorado (tras POINT-003 del CHORE). Nota: el ticket anexado después de crear la rama exige merge de main a la rama para que su registro lo vea",
+    "reference": "commit:6f0aa8eb141270b239148370e14936b5d97a2819",
+    "point_id": null
   }
 ]
 ```
@@ -263,6 +271,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:05:07.695Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```

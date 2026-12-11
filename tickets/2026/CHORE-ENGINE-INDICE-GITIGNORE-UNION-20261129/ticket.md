@@ -144,7 +144,8 @@ Ninguno.
     "actual": "En un proyecto donde valmen sync ya sacó tickets/index.md de git, valmen journey worktree integrate falla con 'git add tickets/index.md falló: The following paths are ignored' (packages/engine/src/worktree-integrar.ts:221 y los demás git add del índice); visto en el E2E del S3 sobre un repo de prueba",
     "expected": "Con el índice ignorado, integrar lo regenera en disco y no lo agrega a git; el commit lleva solo lo demás (o no se hace si no hay nada)",
     "evidence": [
-      "EVIDENCE-005"
+      "EVIDENCE-005",
+      "EVIDENCE-006"
     ],
     "affected_files": [
       "packages/engine/src/worktree-integrar.ts"
@@ -223,6 +224,14 @@ Validación manual: ninguna.
     "kind": "test",
     "description": "npx vitest run tests/integrar-indice-ignorado.test.ts tests/worktree-integrar.test.ts tests/worktree-rama-base.test.ts tests/registro-git-sync.test.ts: 49 pasan (la nueva estaba en rojo antes del arreglo); tsc --build y prettier --check en verde",
     "reference": "commit:1eccbaad46fce666f48978a70ab43fca95b98ab2",
+    "point_id": "POINT-003"
+  },
+  {
+    "id": "EVIDENCE-006",
+    "date": "2026-12-10",
+    "kind": "test",
+    "description": "E2E S3: integrar con tickets/index.md ignorado ya no falla (repo de prueba)",
+    "reference": "commit:6f0aa8eb141270b239148370e14936b5d97a2819",
     "point_id": "POINT-003"
   }
 ]
@@ -504,6 +513,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":131,\"borradas\":6,\"total\":137,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/integration-commit.ts\",\"packages/engine/src/worktree-integracion-git.ts\",\"packages/engine/src/worktree-integrar.ts\",\"tests/integrar-indice-ignorado.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-12-10",
+    "at": "2026-12-11T03:05:08.057Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-006."
   }
 ]
 ```
