@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215
 title: Fila de pruebas livianas con prefijos y cupos propios en el carril
 type: FEATURE
 module: ENGINE
-workflow_status: intake
+workflow_status: analyzed
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -50,19 +50,21 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el carril de pruebas de la máquina (`packages/engine/src/test-lane.ts`), el bloque `pruebas` del binding (`packages/adapter/src/machine-bindings.ts`) y la clave `test-lane-light` de `.valmen/config.yaml`. R-LIV-004 (campo `laneRow` del recibo) ya está en main por IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215; este ticket solo lo llena con `light`.
+- Usuario o rol afectado: quien corre los gates de pruebas en una máquina con varios proyectos (caso real: TORRE-LAB con `pruebas: { destino: local, cupos: 1 }` y SaiOpenCloud con `test-lane` solo para los pesados) y los subagentes de una corrida que lanzan pruebas livianas a la vez.
+- Comportamiento actual: el carril tiene una sola fila. `envolverConCarril` solo conoce `test-lane` (`test-lane.ts:238-239`) y marca todo con `laneRow: "heavy"` (`:248,:262,:270`). Un comando liviano no está en `test-lane`, así que corre sin tope: con tres livianas a la vez en TORRE-LAB no hay forma de limitarlas a 3 sin mezclarlas con los pesados (cupos: 1).
+- Comportamiento esperado: una segunda fila. `test-lane-light` lista los prefijos livianos; `cupos-livianos` (entero >= 1) en `pruebas` fija cuántos caben a la vez; candados propios (`test-lane-light.lock`, `test-lane-light.<n>.lock`), sin esperarse con los pesados; el recibo guarda `laneRow: "light"`. Sin `test-lane-light` o sin `cupos-livianos`, todo queda como hoy.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): no es un defecto sino una capacidad que falta, por diseño de una sola fila. (1) `testLanePath(home, cupo)` solo produce `test-lane.lock` / `test-lane.<n>.lock` (`packages/engine/src/test-lane.ts:36-38`); no hay parámetro de fila. (2) `TestLaneRequest` y `withTestLane` toman `cupos` pero no fila (`:83-91`, `:128-137`), y `withTestLane` abre los candados con `testLanePath(request.home, cupo)` (`:143`). (3) `envolverConCarril` lee solo `configList(root, "test-lane")` y devuelve `undefined` si está vacío (`:238-239`), clasifica con `isLaneCommand(prefijos, invocation)` (`:243`) y pasa `cupos: pruebas.cupos` (`:249`). (4) `ResolvedMachineTests`/`MachineTestsBlock` no tienen `cuposLivianos` (`packages/adapter/src/machine-bindings.ts:24-37`); `resolveMachineTests` (`:167-174`), `parseTestsBlock` con `assertOnlyKeys(map, ["destino","cupos","paralelo"], ...)` (`:278`) y la serialización (`:152-158`) rechazarían `cupos-livianos` hoy. (5) `laneRow?: "heavy" | "light"` ya existe en `packages/gate/src/receipt.ts:141` y `packages/gate-command/src/command.ts:136`; solo se escribe `"heavy"`.
+- Decisión de diseño ya tomada (design.md D1, opción B): clave nueva `test-lane-light` y `cupos-livianos`, sin tocar `test-lane` ni `cupos`; candados en archivos propios con el mismo mecanismo de N cupos. Interpretación de R-LIV-003: la fila de livianas solo actúa si están declarados `test-lane-light` Y `cupos-livianos`; si falta cualquiera, los livianos corren sin fila (como hoy) y `envolverConCarril` sigue devolviendo `undefined` si tampoco hay `test-lane`. Si un prefijo coincide con ambas listas, gana la pesada (la conservadora: no relaja un tope existente). En destino torre el cupo lo gobierna la torre: no se toma candado local, y el recibo lleva la fila que corresponda.
+- Hipótesis pendientes: (a) `variablesDePruebas` exporta `VALMEN_PRUEBAS_CUPOS`; no se sabe si los scripts livianos necesitan `VALMEN_PRUEBAS_CUPOS_LIVIANOS`; no se agrega (no lo pide ninguna R-LIV) y se anota como decisión por defecto conservadora. (b) `valmen test-lane run --` toma siempre el carril pesado (D-003, `commands.ts:4937-4960`); no se le agrega opción de fila, porque ningún R-LIV lo pide. (c) El caso de TORRE-LAB no tiene datos reales reproducibles aquí: se cubre con una prueba determinista de 4 livianos y 2 pesados con candados reales en un `home` temporal.
+- Consumidores afectados: `envolverConCarril` lo usan `evaluators.ts:295` (gate qa-mechanical/command) y `test-setup.ts:62` (preparación del ambiente); `pruebasDeLaMaquina`/`variablesDePruebas` los usa `qa-agent.ts:29`; `testLaneRunCommand` (`packages/cli/src/commands.ts:4944`) llama a `withTestLane` con la firma actual (debe seguir compilando y comportándose igual, fila pesada). Pruebas existentes que no deben cambiar: `tests/carril-pruebas.test.ts`, `tests/carril-cupos-destino.test.ts`, `tests/machine-bindings.test.ts`. Documentación: `docs/08-ADOPCION.md` §8 describe `pruebas`.
+- Archivos y flujo investigados: `packages/engine/src/test-lane.ts` completo (270 líneas); `packages/adapter/src/machine-bindings.ts:20-37,145-175,270-295`; `packages/cli/src/commands.ts:4935-4983`; `packages/engine/src/evaluators.ts:285-300`; `packages/engine/src/test-setup.ts:50-80`; `packages/gate/src/receipt.ts:141`; spec m1 y design.md D1; memoria: FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215 y FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215 (mismo diseño de N cupos y bloque `pruebas`).
+- Riesgos y compatibilidad: `withTestLane` y `testLanePath` son exportados por `@valmen/engine`; la fila nueva entra como parámetro opcional con defecto pesada para no romper llamadores. `cupos-livianos` debe validarse como entero >= 1 con el mismo `optionalPositiveInteger`; un binding existente sin la clave no cambia. Riesgo de cruce: los nombres `test-lane-light*.lock` no deben colisionar con `test-lane.<n>.lock` (no colisionan). Un cambio en `config.yaml` del proyecto requiere reiniciar nada: se lee en cada corrida.
+- Impactos de sync, migración, Docker o despliegue: ninguno
+- Supuestos: sin decisiones pendientes que requieran al PO; lo decidido arriba (D1, precedencia pesada, torre) se registra con `valmen agent-decision` al planificar.
 
 ## Plan
 
@@ -160,6 +162,15 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:05:07.253Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
   }
 ]
 ```
