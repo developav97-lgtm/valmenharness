@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215
 title: qa-agent reutiliza el árbol probado por qa-mechanical aprobado
 type: IMPROVEMENT
 module: GATE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -126,26 +126,18 @@ Ninguno.
 ## Plan
 
 - Gate de plan y aprobación:
+- Alcance: `correrQaAgent` y el recibo de `qa-agent`. Exclusiones: `qa-mechanical`, la elegibilidad, el cierre de la QA, reutilizar recibos de otros tickets. Decisiones del agente: D-001 (si el recibo trae `reuseKey`, los comandos de los criterios también deben coincidir), D-002 (nunca se reutiliza el recibo de otro ticket), D-003 (si falla el cálculo del árbol, se corre todo).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas en rojo primero, en `tests/qa-agent-reuso.test.ts` (nuevo), una por regla: mismo árbol (no corre los criterios, cita el recibo y corre la regresión), árbol distinto (corre todo), BUGFIX (corre su prueba contra la base aunque reutilice) y recibo de otro ticket (no se reutiliza); más una de D-001 y una de D-003. Regresión: se corre `tests/qa-agent.test.ts` sin editarlo (C1-C7).
+  2. `packages/engine/src/qa-agent-receipt.ts`, `ReciboQaAgent`: campo opcional `criteriosReutilizados?: { receiptId, ticketId, treeHash, reuseKey? }`; `reproducirReciboQaAgent` añade el paso «criterios: reutilizados de <recibo>» (C1).
+  3. `packages/engine/src/qa-agent.ts`, nueva función `buscarReciboParaReuso`: con `readReceipts` y `currentReceipts` (`receipts.ts`) toma el más reciente del mismo ticket con `gate === "qa-mechanical"`, `outcome === "approve"`, `humanDecision === null`, sin `noAplica` y `testedTree.hash` igual; con `reuseKey` compara también `huellaDeReuso` (D-001); recibos de otro ticket se descartan (D-002) (C1-C4).
+  4. `packages/engine/src/qa-agent.ts`, `correrQaAgent`: tras `crearWorktree("entregado", ...)` y antes de `imponerBase`, `calcularArbolProbado` (`arbol-probado.ts`) sobre el worktree; si coincide, se salta el `for (const check of checks)` y se guarda `criteriosReutilizados`; si lanza, se corre todo y la razón queda en el recibo (D-003). La regresión y la prueba del BUGFIX contra la base no se saltan nunca (C3, C6).
+  5. `packages/cli/src/commands.ts`, `qaAgentCommand`: imprime la frase de reuso en la salida cuando el recibo trae el campo (C1).
+  6. Correr los archivos de prueba del ticket y `valmen secrets`; entregar con el contrato en `## Pruebas`.
+- Impactos declarados: sincronización: ninguno, no hay datos sincronizados ni clientes que actualizar; migración: ninguna, el campo del recibo es opcional y los recibos anteriores se leen igual; contenedores: ninguno, sin imagen ni publicación.
+- Tamaño previsto: unas 330 líneas (110 de producción, 220 de pruebas), 7 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket; el campo `criteriosReutilizados` es aditivo, así que sin él `qa-agent` vuelve a correr todo como hoy y los recibos ya escritos siguen leyéndose.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -154,8 +146,20 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-QRU-001: Si el árbol del commit entregado es igual al `testedTree` de un `qa-mechanical` aprobado del ticket, `qa-agent` NO DEBE volver a correr esos criterios
-- [ ] R-QRU-002: Con un árbol distinto, `qa-agent` DEBE correr todo como hoy
+- [ ] C1 (R-QRU-001): con el mismo árbol que un `qa-mechanical` aprobado del ticket, `qa-agent` no corre los comandos de los criterios y cita el recibo
+      <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "mismo árbol" -->
+- [ ] C2 (R-QRU-002): con un árbol distinto, `qa-agent` corre todo como hoy
+      <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "árbol distinto" -->
+- [ ] C3: en un BUGFIX con reutilización, su prueba nueva corre contra la base
+      <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "BUGFIX" -->
+- [ ] C4 (D-002): el recibo de otro ticket con el mismo árbol no se reutiliza
+      <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "otro ticket" -->
+- [ ] C5 (D-001 y D-003): con `reuseKey` y comandos distintos, o si falla el cálculo del árbol, se corre todo
+      <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "corre todo" -->
+- [ ] C6: la regresión de `qa-agent.regression-commands` corre aunque se reutilice el árbol
+      <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "regresión" -->
+- [ ] C7: el comportamiento anterior de `qa-agent` se mantiene sin recibo de `qa-mechanical`
+      <!-- test: npx vitest run tests/qa-agent.test.ts -->
 
 ## Puntos
 
@@ -226,6 +230,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:05:51.809Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Se exige que los comandos de los criterios coincidan con los del recibo de origen?\",\"eleccion\":\"Si el recibo trae reuseKey, deben coincidir (huellaDeReuso); sin reuseKey basta el árbol\",\"alternativas\":[\"Solo el árbol\",\"Siempre exigir comandos\"],\"criterio\":\"Opción conservadora: no reutilizar si no se puede comprobar\",\"fuente\":\"packages/engine/src/reuso-arbol.ts:34-61; spec m6-qa-reuso\",\"reversion\":\"Quitar la comparación de reuseKey en correrQaAgent\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:05:52.187Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Cuenta el recibo qa-mechanical de otro ticket con el mismo árbol?\",\"eleccion\":\"No: nunca se reutiliza el recibo de otro ticket\",\"alternativas\":[\"Buscar en todos los tickets como buscarReciboReutilizable\"],\"criterio\":\"La spec dice «del ticket»; conservador\",\"fuente\":\"packages/engine/src/receipts.ts:44-55; spec m6-qa-reuso\",\"reversion\":\"Ampliar la búsqueda a otros tickets en un ticket posterior\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:05:52.523Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Qué hacer si falla el cálculo del árbol entregado?\",\"eleccion\":\"Correr todo y dejar la razón en el recibo\",\"alternativas\":[\"Abortar qa-agent\",\"Reutilizar sin comprobar\"],\"criterio\":\"Nunca aprobar por reutilización ante un fallo (R-QRU-002)\",\"fuente\":\"packages/engine/src/arbol-probado.ts:133-205\",\"reversion\":\"Cambiar la rama de fallo en correrQaAgent\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:06:07.149Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
