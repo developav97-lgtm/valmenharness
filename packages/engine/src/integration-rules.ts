@@ -55,6 +55,32 @@ export function motivoDeArchivoProhibido(archivo: string): string | null {
   return null;
 }
 
+/** Las dos únicas rutas que una persona puede aprobar integrar con `--aprueba-config`. */
+export const RUTAS_DE_CONFIG_APROBABLE: readonly string[] = Object.freeze([
+  ".valmen/config.yaml",
+  ".valmen/routing.yaml",
+]);
+
+/**
+ * Como `motivoDeArchivoProhibido`, pero al integrar una rama: con la aprobación de una persona
+ * se exentan exactamente `RUTAS_DE_CONFIG_APROBABLE`. Fuera del proyecto, credenciales y
+ * `.valmen/delegations/` se rechazan siempre, con o sin la aprobación.
+ */
+export function motivoDeArchivoProhibidoAlIntegrar(
+  archivo: string,
+  apruebaConfig: boolean,
+): string | null {
+  if (apruebaConfig && RUTAS_DE_CONFIG_APROBABLE.includes(archivo)) {
+    const siempre =
+      archivo.startsWith("/") ||
+      archivo.split("/").includes("..") ||
+      SENSITIVE_PATH_PATTERNS.some((patron) => patron.test(archivo)) ||
+      /^\.valmen\/delegations\//.test(archivo);
+    return siempre ? motivoDeArchivoProhibido(archivo) : null;
+  }
+  return motivoDeArchivoProhibido(archivo);
+}
+
 /** Decide si un ticket terminado se puede commitear; lista cada violación. */
 export function reglasDeIntegracion(estado: IntegrationState): IntegrationVerdict {
   const violaciones: string[] = [];

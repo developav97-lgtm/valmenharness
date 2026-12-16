@@ -22,6 +22,8 @@ export interface OpcionesDeWorktree {
   readonly proceso?: EjecutorDeProceso;
   /** `integrate --conservar`: integra y deja el worktree, la rama y el cupo (por defecto se retiran). */
   readonly conservar?: boolean;
+  /** `integrate --aprueba-config --actor --quote`: la aprobación de una persona para config y routing. */
+  readonly apruebaConfig?: { readonly actor: string; readonly quote: string };
   /** ¿Existe un proceso con este PID? Se inyecta en las pruebas de la «sesión viva». */
   readonly procesoVivo?: (pid: number) => boolean;
 }
@@ -47,6 +49,7 @@ const motor = (paths: RegistryPaths, ticketId: string, opciones: OpcionesDeWorkt
   ...(opciones.git === undefined ? {} : { git: opciones.git }),
   ...(opciones.proceso === undefined ? {} : { proceso: opciones.proceso }),
   ...(opciones.procesoVivo === undefined ? {} : { procesoVivo: opciones.procesoVivo }),
+  ...(opciones.apruebaConfig === undefined ? {} : { apruebaConfig: opciones.apruebaConfig }),
 });
 
 export const SUBCOMANDOS_DE_WORKTREE: Readonly<Record<string, Subcomando>> = Object.freeze({
@@ -78,6 +81,11 @@ export const SUBCOMANDOS_DE_WORKTREE: Readonly<Record<string, Subcomando>> = Obj
               ? []
               : [
                   `Tamaño de la entrega: ${r.entrega.total} líneas (+${r.entrega.añadidas} −${r.entrega.borradas}), tope ${r.entrega.tope}.`,
+                ]),
+            ...(r.configAprobada === null
+              ? []
+              : [
+                  `Configuración aprobada por ${r.configAprobada.actor}: ${r.configAprobada.archivos.join(", ")}.`,
                 ]),
             ...r.avisos.map((a) => `Aviso: ${a}`),
           ].join("\n");
@@ -122,10 +130,32 @@ export function journeyWorktreeCommand(
       exitCode: EXIT_SCHEMA,
     };
   }
+  const apruebaConfig = flags["aprueba-config"] === true;
+  const actor = flags["actor"];
+  const quote = flags["quote"];
+  const textoDe = (v: string | true | undefined): string => (typeof v === "string" ? v.trim() : "");
+  const usaAprobacion = apruebaConfig || actor !== undefined || quote !== undefined;
+  if (usaAprobacion && nombre !== "integrate") {
+    return {
+      stdout: "",
+      stderr: `--aprueba-config, --actor y --quote solo se admiten en journey worktree integrate.\n`,
+      exitCode: EXIT_SCHEMA,
+    };
+  }
+  if (usaAprobacion && (!apruebaConfig || textoDe(actor) === "" || textoDe(quote) === "")) {
+    return {
+      stdout: "",
+      stderr: `--aprueba-config se usa con --actor <persona> y --quote "<frase>" no vacíos, y ninguna de las dos va sin ella.\n`,
+      exitCode: EXIT_SCHEMA,
+    };
+  }
   try {
     const resultado = subcomando(paths, id, {
       ...opciones,
       conservar: flags["conservar"] === true,
+      ...(usaAprobacion
+        ? { apruebaConfig: { actor: textoDe(actor), quote: textoDe(quote) } }
+        : {}),
     });
     return typeof resultado === "string"
       ? { stdout: `${resultado}\n`, stderr: "", exitCode: EXIT_OK }

@@ -4,7 +4,7 @@ id: SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215
 title: Integrar cambios de config.yaml y routing.yaml con aprobación de una persona
 type: SECURITY
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -107,45 +107,45 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: Con la opción completa en sesión atendida, `integrarWorktree` integra una rama que cambia `.valmen/config.yaml`.
+- [x] C1: Con la opción completa en sesión atendida, `integrarWorktree` integra una rama que cambia `.valmen/config.yaml`.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C2: Con la opción, `integrarWorktree` integra una rama que cambia `.valmen/routing.yaml`.
+- [x] C2: Con la opción, `integrarWorktree` integra una rama que cambia `.valmen/routing.yaml`.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C3: Sin `--aprueba-config`, una rama que cambia `.valmen/config.yaml` se sigue rechazando con salida 3.
+- [x] C3: Sin `--aprueba-config`, una rama que cambia `.valmen/config.yaml` se sigue rechazando con salida 3.
       <!-- test: npx vitest run tests/worktree-integrar.test.ts -->
-- [ ] C4: Con la opción, una rama con `.valmen/config.yaml` más un `.env` se rechaza sin mover la rama base.
+- [x] C4: Con la opción, una rama con `.valmen/config.yaml` más un `.env` se rechaza sin mover la rama base.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C5: Con la opción, una rama con `.valmen/config.yaml` más un archivo de `.valmen/delegations/` se rechaza sin mover la rama base.
+- [x] C5: Con la opción, una rama con `.valmen/config.yaml` más un archivo de `.valmen/delegations/` se rechaza sin mover la rama base.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C6: Con la opción, una rama con `.valmen/config.yaml` más un archivo `.pem` se rechaza sin mover la rama base.
+- [x] C6: Con la opción, una rama con `.valmen/config.yaml` más un archivo `.pem` se rechaza sin mover la rama base.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C7: Con `VALMEN_UNATTENDED` no vacío, la opción falla con salida 3 antes de leer la rama.
+- [x] C7: Con `VALMEN_UNATTENDED` no vacío, la opción falla con salida 3 antes de leer la rama.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C8: Tras integrar con la opción, el ticket tiene un evento `config-approved` que cita al actor con su frase.
+- [x] C8: Tras integrar con la opción, el ticket tiene un evento `config-approved` que cita al actor con su frase.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C9: Tras un merge, el mensaje del commit de integración cita al actor con su frase.
+- [x] C9: Tras un merge, el mensaje del commit de integración cita al actor con su frase.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C10: Tras un avance directo, el commit que sigue al avance cita al actor con su frase.
+- [x] C10: Tras un avance directo, el commit que sigue al avance cita al actor con su frase.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C11: Con la opción, un secreto en la versión de la rama de `.valmen/config.yaml` rechaza la integración sin mover la rama base.
+- [x] C11: Con la opción, un secreto en la versión de la rama de `.valmen/config.yaml` rechaza la integración sin mover la rama base.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C12: Con la opción sobre una rama sin cambios en los dos archivos exentos, se integra sin evento `config-approved` con el aviso «--aprueba-config no se usó».
+- [x] C12: Con la opción sobre una rama sin cambios en los dos archivos exentos, se integra sin evento `config-approved` con el aviso «--aprueba-config no se usó».
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C13: Con `--actor` sin `--aprueba-config`, `journey worktree integrate` sale con 2.
+- [x] C13: Con `--actor` sin `--aprueba-config`, `journey worktree integrate` sale con 2.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C14: Con `--aprueba-config` sin `--quote`, `journey worktree integrate` sale con 2.
+- [x] C14: Con `--aprueba-config` sin `--quote`, `journey worktree integrate` sale con 2.
       <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
-- [ ] C15: La ayuda de `journey worktree` cuadra con la tabla de comandos.
+- [x] C15: La ayuda de `journey worktree` cuadra con la tabla de comandos.
       <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts -->
-- [ ] C16: La validación previa de `journey worktree` se mantiene.
+- [x] C16: La validación previa de `journey worktree` se mantiene.
       <!-- test: npx vitest run tests/worktree-cli.test.ts -->
-- [ ] C17: `motivoDeArchivoProhibido` sigue rechazando `.valmen/config.yaml` para el commit de la jornada.
+- [x] C17: `motivoDeArchivoProhibido` sigue rechazando `.valmen/config.yaml` para el commit de la jornada.
       <!-- test: npx vitest run tests/reglas-integracion.test.ts -->
-- [ ] C18: El monorepo compila sin errores de tipos.
+- [x] C18: El monorepo compila sin errores de tipos.
       <!-- test: npx tsc --build tsconfig.build.json -->
-- [ ] C19: La skill `corrida-orquestada` sigue dentro de `skill-budget`.
+- [x] C19: La skill `corrida-orquestada` sigue dentro de `skill-budget`.
       <!-- test: npx vitest run tests/skills-catalogo-tope.test.ts -->
-- [ ] C20: La referencia `decisiones-e-ids.md` de `corrida-orquestada` pide mostrar al PO el diff de la configuración antes de pedirle la frase.
+- [x] C20: La referencia `decisiones-e-ids.md` de `corrida-orquestada` pide mostrar al PO el diff de la configuración antes de pedirle la frase.
       <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -t "diff de la configuración" -->
 
 ## Puntos
@@ -156,11 +156,19 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/integration-rules.ts`: `RUTAS_DE_CONFIG_APROBABLE` y `motivoDeArchivoProhibidoAlIntegrar` (fuera del proyecto, `SENSITIVE_PATH_PATTERNS` y `.valmen/delegations/` se rechazan siempre; `motivoDeArchivoProhibido` sin cambio).
+- `packages/engine/src/worktree-integrar.ts`: `apruebaConfig` y `env`; `assertSesionAtendida` antes de leer la rama; aviso H1; `scanSecrets` sobre `git show <rama>:<ruta>`; evento `config-approved`; cita en el commit de merge y en el de avance directo; `configAprobada` en el resultado.
+- `packages/cli/src/worktree.ts`, `command-table.ts`, `main.ts`: `--aprueba-config`, `--actor`, `--quote` (salida 2 si faltan o sobran).
+- Documentación: `skills/corrida-orquestada/` (SKILL.md y `referencias/decisiones-e-ids.md`) y su copia en `.valmen/skills/`; `valmen sync` avisa que la skill queda 72 B sobre el `skill-budget` de 6500 B (la prueba `skills-catalogo-tope` pasa).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: la raíz del repositorio. Sin requisitos de ambiente (laboratorios git temporales).
+
+- `npx vitest run tests/worktree-integrar-config-aprobada.test.ts tests/skill-corrida-orquestada.test.ts` — esperado: todo verde.
+- Regresión: `npx vitest run tests/worktree-integrar.test.ts tests/reglas-integracion.test.ts tests/cli-tabla-comandos.test.ts tests/worktree-cli.test.ts tests/skills-catalogo-tope.test.ts` — esperado: verde.
+- `npx tsc --build tsconfig.build.json` — esperado: sin salida.
+- Validación manual: ninguna.
 
 ## QA
 
@@ -307,6 +315,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:12:21.550Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:18:28.730Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
