@@ -4,8 +4,8 @@ id: SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215
 title: Integrar cambios de config.yaml y routing.yaml con aprobación de una persona
 type: SECURITY
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -13,7 +13,7 @@ migration_impact: false
 docker_impact: false
 risk_level: normal
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 related_ticket: null
 target_release: null
 released_in: null
@@ -155,11 +155,13 @@ Ninguno.
   {
     "id": "POINT-001",
     "title": "La skill corrida-orquestada pasa del tope de bytes",
-    "status": "awaiting_retest",
+    "status": "closed",
     "severity": "normal",
     "actual": "Suite S1 en 581f8c9e: tests/solapa-suite-sprint.test.ts C13 (SKILL.md 6405 > 6335 bytes) y tests/skill-corrida-relevo-retomar.test.ts C17 (valmen sync avisa 6572 > skill-budget 6500)",
     "expected": "La skill queda bajo 6335 bytes y sync no avisa; el procedimiento vive en referencias/decisiones-e-ids.md",
-    "evidence": [],
+    "evidence": [
+      "EVIDENCE-005"
+    ],
     "affected_files": [
       "skills/corrida-orquestada/SKILL.md",
       ".valmen/skills/corrida-orquestada/SKILL.md"
@@ -167,7 +169,9 @@ Ninguno.
     "diagnosis": null,
     "solution": null,
     "tests": [],
-    "qa_cycles": [],
+    "qa_cycles": [
+      "QA-001"
+    ],
     "terminal_reason": null,
     "related_ticket": null
   }
@@ -189,11 +193,34 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (laboratorios g
 - Regresión: `npx vitest run tests/worktree-integrar.test.ts tests/reglas-integracion.test.ts tests/cli-tabla-comandos.test.ts tests/worktree-cli.test.ts tests/skills-catalogo-tope.test.ts` — esperado: verde.
 - `npx tsc --build tsconfig.build.json` — esperado: sin salida.
 - Validación manual: ninguna.
+- Resultado del PO: paso correcto
 
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-16",
+    "build_reference": "commit:2c28f0e321b6df848c3c82478e1cdd01845a109f",
+    "environment": "Mac del PO, Node 24",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-16",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "comfirmo",
+    "not_covered": []
+  }
+]
 ```
 
 ## Evidencia
@@ -231,6 +258,14 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (laboratorios g
     "description": "E2E de la feature mejoras-corrida-pruebas, con uso real en DEL-20261215-002: revisor alterno sobre el plan SECURITY (rechazo con hueco real y luego aprobación), REVIEW de plan aprobado por la regla de la delegación, doctor sin falta por el rol opcional, recheck en vivo sobre un ticket entregado sin mover el estado; integrate --aprueba-config, reúso en qa-agent y fila de livianas en sus pruebas de integración. Suites completas de S1 (179d621b) y S2 (840a224c) en verde.",
     "reference": "commit:0520fe0e05db95a5a84862291e027ee1d7f1e8e8",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-12-16",
+    "kind": "automated-test",
+    "description": "worktree-integrar-config-aprobada y regresión 284/284; suites S1 y S2 en verde",
+    "reference": "worktree:sha256:acb5db22e1a68b42433f52d90ab3c390436c44850edd0cb2f67c71ee89e4d94f",
+    "point_id": "POINT-001"
   }
 ]
 ```
@@ -238,19 +273,101 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (laboratorios g
 ## Retests
 
 ```json
-[]
+[
+  {
+    "id": "RETEST-001",
+    "date": "2026-12-16",
+    "point_id": "POINT-001",
+    "result": "approved",
+    "evidence": [],
+    "po_confirmation": "<tu frase>"
+  }
+]
 ```
 
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-16",
+    "technical_summary": "journey worktree integrate --aprueba-config con actor y frase; escaneo de secretos; rutas sensibles y delegations/ siguen rechazadas",
+    "functional_summary": "Un cambio de config.yaml aprobado por una persona se integra sin merge a mano",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": "confirmo",
+    "release_impact": "ninguno"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-16",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:sesión de Claude Code por delegación DEL-20261215-002",
+    "confidence": "medium",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-16",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a211eb04efab31387",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a211eb04efab31387, leído de su transcripción. claude-opus-5-5: entrada 68, escritura de caché 105251, lectura de caché 2435822, salida 16925. El total incluye la caché leída.",
+    "input_tokens": 105319,
+    "output_tokens": 16925,
+    "total_tokens": 2558066,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a211eb04efab31387",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-16",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-af96df04a17b5087d",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-af96df04a17b5087d, leído de su transcripción. claude-sonnet-5-5: entrada 54, escritura de caché 119876, lectura de caché 2452513, salida 23891. El total incluye la caché leída.",
+    "input_tokens": 119930,
+    "output_tokens": 23891,
+    "total_tokens": 2596334,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-af96df04a17b5087d",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-16",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-ae18f76ec29742367",
+    "model": "anthropic/claude-opus-5-5",
+    "reasoning_effort": null,
+    "notes": "Agente claude-code. 9 intervención(es) sobre el registro, 0 con fallo. 9 de 33 mensajes tocaron el registro. Subagente de la sesión 9f4e5244-19e1-4cab-a735-96870b1b5949; su gasto no está en la madre. Duró 5 min. La entrada incluye la creación de caché y la salida incluye el razonamiento. El total incluye la caché leída. Caché leída 2552425 tokens. Sesión \"Sesión de Claude Code\". Costo: suscripción; no es cero, el origen no declara un costo por token. Se registran los tokens.",
+    "input_tokens": 98795,
+    "output_tokens": 22472,
+    "total_tokens": 2673692,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-ae18f76ec29742367",
+    "confidence": "high",
+    "id": "CONSUMO-004"
+  }
+]
 ```
 
 ## Release
@@ -476,6 +593,123 @@ Sin publicar todavía.
     "action": "agent-decisions-ratified",
     "actor": "cli",
     "details": "{\"actor\":\"develop.av97\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"D-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:48:09.792Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:49:35.576Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:50:21.327Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:50:24.628Z",
+    "action": "retest-added",
+    "actor": "cli",
+    "details": "Se agregó RETEST-001 para POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:50:38.809Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-030",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:50:45.829Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-031",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:50:54.681Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-032",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:50:54.833Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-033",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:50:56.054Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-034",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:52:04.855Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-035",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:52:15.046Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-036",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:55:26.931Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: verified -> closed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-037",
+    "date": "2026-12-16",
+    "at": "2026-12-16T06:55:29.769Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
