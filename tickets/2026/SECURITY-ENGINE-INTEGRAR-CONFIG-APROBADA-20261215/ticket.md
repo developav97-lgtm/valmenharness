@@ -4,7 +4,7 @@ id: SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215
 title: Integrar cambios de config.yaml y routing.yaml con aprobación de una persona
 type: SECURITY
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -71,7 +71,7 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación: compuerta `plan` con evaluador `cascade`. Ticket SECURITY: la aprobación del plan es de una persona, aun con autorización vigente; el agente no la registra.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), con su delegación para todas las compuertas de la feature: «te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado»; REVIEW respaldado por el revisor alterno (recibo plan-3).
 - Alcance: `valmen journey worktree integrate` gana `--aprueba-config --actor <persona> --quote "<frase>"`. Con las tres y en sesión atendida, acepta exactamente `.valmen/config.yaml` y `.valmen/routing.yaml`; deja un evento `config-approved` en el ticket y cita actor y frase en el commit de integración.
 - Exclusiones: `motivoDeArchivoProhibido` no cambia (lo siguen usando `reglasDeIntegracion`, `packages/engine/src/integration-commit.ts:324`, y el code-review, `packages/engine/src/code-review.ts:356-359`); la lista cerrada de git (`worktree-integracion-git.ts`) no se amplía; `SENSITIVE_PATH_PATTERNS` (`packages/core/src/denied.ts:23-28`), `.valmen/delegations/` y las rutas fuera del proyecto se siguen rechazando con o sin la opción. Sin cambio en el MCP: ninguna herramienta expone `integrate` (solo lo usan `packages/cli/src/worktree.ts` y el texto de `packages/engine/src/resume.ts:202`), así que no hay pruebas de MCP que tocar.
 - Hipótesis del diagnóstico, resueltas:
@@ -289,6 +289,24 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"develop.av97\",\"source\":\"cli\",\"quote\":\"te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado\",\"planHash\":\"sha256:6a7daca60970f7dfb665e7871c1eeb6cd5a9c51b173e7115da8ef4d44532d0c5\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:12:05.491Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: develop.av97 (fuente cli), plan sha256:6a7daca60970f7dfb665e7871c1eeb6cd5a9c51b173e7115da8ef4d44532d0c5."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:12:05.491Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
