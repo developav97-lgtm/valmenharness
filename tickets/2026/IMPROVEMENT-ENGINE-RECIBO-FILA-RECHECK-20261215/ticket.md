@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215
 title: Recibo con la fila de cada comando y la marca de recheck tras la entrega
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -65,36 +65,34 @@ Ninguno.
 ## Plan
 
 - Gate de plan y aprobación:
+- Alcance: solo el recibo. Dos campos aditivos y opcionales, con los nombres de D-001: `laneRow` (`"heavy" | "light"`) en el resultado de cada comando del carril y `recheckAfterDelivery: true` en el recibo. Exclusiones: la fila de livianas y sus cupos (FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215), el `--recheck` del CLI, la guarda de estado y el POINT del recheck en rojo (FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215), la línea de texto de `gate.ts:1423-1432`, y `receiptVersion` (no sube).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero en `tests/recibo-fila-recheck.test.ts` (nuevo), vistas en rojo antes de tocar producción: fila en comando del carril local y en torre (patrón de `tests/recibo-destino-cupo.test.ts`), sin `laneRow` fuera del carril, recibo con `recheckAfterDelivery`, y recibo sin la marca idéntico al actual (C1 a C5).
+  2. `packages/gate-command/src/command.ts`, interfaz `CommandCheckResult` (:127-134): añadir `readonly laneRow?: "heavy" | "light"` con su comentario (C1, C2).
+  3. `packages/gate/src/receipt.ts`, interfaz `CommandResultRecord` (:132-139): añadir el mismo `laneRow?` para que el recibo lo conserve (C1, C2).
+  4. `packages/engine/src/test-lane.ts`, `envolverConCarril` (:236, :256-257, :262-264): añadir `laneRow: "heavy"` en las tres ramas (torre, espera agotada, ejecución local); `test-lane` solo declara pesados, así que `light` queda en el tipo sin producirse (C1, C2, C3).
+  5. `packages/gate/src/receipt.ts`: añadir `recheckAfterDelivery?: true` a `GateReceipt` (~:267), a `ReceiptInput` (~:501) y a `buildReceipt` (~:558) escrito solo si es `true`, con el patrón de `reuseKey` (C4, C5).
+  6. `packages/engine/src/gate.ts`: añadir `recheckAfterDelivery?: boolean` a `GateRunOptions` (:202) y pasarlo al `buildReceipt` (:1238-1290) solo cuando es `true` (C4, C5).
+  7. Regresión de lo tocado: correr `tests/carril-pruebas.test.ts`, `tests/carril-cupos-destino.test.ts`, `tests/recibo-destino-cupo.test.ts`, `tests/receipts-compat.test.ts` y `tests/receipt-identity.test.ts` sin editarlas (C6); `npx tsc` queda como control de la entrega.
+- Impactos declarados: sincronización, migración y contenedores: ninguno. No hay datos sincronizados ni clientes por actualizar, no hay migración (campos opcionales; los recibos viejos se leen igual) y no hay imagen ni publicación. `gateHash` y `stateHash` no cambian porque los campos no entran en la política ni en el estado.
+- Tamaño previsto: unas 190 líneas (40 de producción, 150 de pruebas), 6 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket (`git revert`); los campos son opcionales y ningún recibo anterior los tiene, así que los recibos emitidos con ellos siguen leyéndose porque los lectores ignoran campos desconocidos. Sin migración ni datos que deshacer.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-LIV-004: El recibo DEBE decir en qué fila corrió cada comando (solo la parte de «Recibo con la fila de cada comando y la marca de recheck tras la entrega»; el resto lo cubre FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215)
-- [ ] R-CTE-002: Un recheck en rojo NO DEBE dejar el ticket como entregado sin aviso (solo la parte de «Recibo con la fila de cada comando y la marca de recheck tras la entrega»; el resto lo cubre FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215)
+- [ ] El resultado de un comando del carril ejecutado en esta máquina lleva `laneRow: "heavy"` en `commandResults` del recibo
+      <!-- test: npx vitest run tests/recibo-fila-recheck.test.ts -t "fila local" -->
+- [ ] El resultado de un comando del carril ejecutado en la torre, o con la espera agotada, lleva `laneRow: "heavy"`
+      <!-- test: npx vitest run tests/recibo-fila-recheck.test.ts -t "fila torre y espera" -->
+- [ ] Un comando fuera del carril no lleva `laneRow`
+      <!-- test: npx vitest run tests/recibo-fila-recheck.test.ts -t "sin fila fuera del carril" -->
+- [ ] Un recibo emitido con la marca de recheck guarda `recheckAfterDelivery: true`
+      <!-- test: npx vitest run tests/recibo-fila-recheck.test.ts -t "marca de recheck" -->
+- [ ] Un recibo emitido sin la marca queda idéntico al de hoy: sin `recheckAfterDelivery` y con el mismo `receiptVersion`
+      <!-- test: npx vitest run tests/recibo-fila-recheck.test.ts -t "sin marca" -->
+- [ ] Las pruebas existentes del carril y del recibo siguen en verde
+      <!-- test: npx vitest run tests/carril-pruebas.test.ts tests/carril-cupos-destino.test.ts tests/recibo-destino-cupo.test.ts tests/receipts-compat.test.ts tests/receipt-identity.test.ts -->
 
 ## Puntos
 
@@ -174,6 +172,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo se llaman la fila del carril y la marca de verificación posterior a la entrega en el recibo?\",\"eleccion\":\"laneRow (heavy | light) en el resultado de cada comando del carril, y recheckAfterDelivery: true en GateReceipt, opcional y solo presente cuando vale true\",\"alternativas\":[\"laneClass\",\"postDelivery\"],\"criterio\":\"Sigue el prefijo lane* de laneDestination, laneSlot y laneWaitMs; el nombre de la marca dice qué es sin ambigüedad. Lo usa también FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215\",\"fuente\":\"packages/gate-command/src/command.ts:127-134; .valmen/features/mejoras-corrida-pruebas/design.md D5\",\"reversion\":\"renombrar los campos opcionales; ningún recibo anterior los tiene\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:56:05.021Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
