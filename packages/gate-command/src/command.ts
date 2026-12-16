@@ -132,6 +132,8 @@ export interface CommandCheckResult {
   readonly laneDestination?: "local" | "torre";
   /** El cupo local cuyo candado tomó el comando; ausente en la torre y con la espera agotada. */
   readonly laneSlot?: number;
+  /** La fila del carril por la que pasó el comando: pesada o liviana. Ausente fuera del carril. */
+  readonly laneRow?: "heavy" | "light";
 }
 
 /**

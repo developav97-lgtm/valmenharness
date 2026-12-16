@@ -204,6 +204,8 @@ export interface GateRunOptions {
   readonly ticketId: string;
   /** Solo evalúa e informa; no escribe el recibo. */
   readonly dryRun?: boolean;
+  /** Marca el recibo como un recheck tras la entrega; solo se escribe si es `true`. */
+  readonly recheckAfterDelivery?: boolean;
   /** La casa de la máquina, donde vive el carril de pruebas (R-CAR-001). Por defecto, la del usuario. */
   readonly home?: string;
   /** Evaluador a usar. `auto` elige por las capacidades del gate. */
@@ -1269,6 +1271,7 @@ export async function runGate(
     ...(preparacion === null ? {} : { setup: preparacion }),
     ...(arbolAntes?.arbol == null ? {} : { testedTree: arbolAntes.arbol.registro }),
     ...(huella === undefined || !arbolEstable ? {} : { reuseKey: huella }),
+    ...(options.recheckAfterDelivery === true ? { recheckAfterDelivery: true } : {}),
     ...(reusadoDe === undefined ? {} : { reusedFrom: reusadoDe }),
     evaluator: evaluation.evaluator,
     notApplicable: noAplican,
