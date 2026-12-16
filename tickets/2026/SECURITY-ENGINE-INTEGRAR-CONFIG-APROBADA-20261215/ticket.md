@@ -181,6 +181,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:04:32.996Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por develop.av97 (recibo GR-20261215-SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215-analysis-1, canal cli, decidida 2026-12-16T04:04:32.993Z): Aprobado con la delegación explícita del PO para todas las compuertas de esta feature, SECURITY incluido: «te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado». Proposición en banda: diagnostico_explica_el_sintoma=0,895; las demás entre 0,93 y 0,94; ninguna bajo 0,5."
   }
 ]
 ```
