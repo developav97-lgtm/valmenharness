@@ -1,0 +1,69 @@
+feature: pruebas-por-equipo
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "El binding de la máquina admite el bloque pruebas por proyecto, validado y con valores por defecto local y un cupo"
+    tickets:
+      - id: FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215
+        title: "Bloque pruebas en el binding con destino, cupos y paralelo validados"
+        depends_on: []
+        estimated_lines: 380
+        estimated_criteria: 10
+  - id: S2
+    goal: "El carril local tiene N cupos, el destino torre no toma el candado local, el motor pasa las variables a los scripts y el harness entrega la referencia de la torre y la plantilla del ERP"
+    tickets:
+      - id: FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215
+        title: "Carril de pruebas con N cupos, salto en torre y variables VALMEN_PRUEBAS"
+        depends_on:
+          - FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215
+        estimated_lines: 680
+        estimated_criteria: 15
+      - id: FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215
+        title: Script de referencia del candado de la torre y plantilla de pruebas del ERP
+        depends_on:
+          - FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215
+        estimated_lines: 420
+        estimated_criteria: 11
+  - id: S3
+    goal: "El recibo guarda el destino, el cupo usado y la espera, y los recibos anteriores se siguen leyendo"
+    tickets:
+      - id: FEATURE-ENGINE-RECIBO-DESTINO-CUPO-ESPERA-20261215
+        title: "Recibo con destino, cupo usado y espera del carril de pruebas"
+        depends_on:
+          - FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215
+        estimated_lines: 360
+        estimated_criteria: 9
+coverage:
+  - requirement: R-EQP-001
+    covered_by:
+      - FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215
+  - requirement: R-EQP-002
+    covered_by:
+      - FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215
+  - requirement: R-EQP-003
+    covered_by:
+      - FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215
+  - requirement: R-CUP-001
+    covered_by:
+      - FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215
+  - requirement: R-CUP-002
+    covered_by:
+      - FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215
+  - requirement: R-CUP-003
+    covered_by:
+      - FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215
+  - requirement: R-CUP-004
+    covered_by:
+      - FEATURE-ENGINE-RECIBO-DESTINO-CUPO-ESPERA-20261215
+  - requirement: R-TOR-001
+    covered_by:
+      - FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215
+  - requirement: R-TOR-002
+    covered_by:
+      - FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215
+  - requirement: R-ERP-001
+    covered_by:
+      - FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215
+gaps: []
