@@ -21,14 +21,15 @@ con_cupo() {
     case "$n" in '' | 0*) n=2 ;; esac
   fi
 
-  local inicio="$SECONDS" i rc
+  local inicio="$SECONDS" i rc espero=0
   while :; do
     i=1
     while [ "$i" -le "$n" ]; do
       exec 9> "$base/carril.$i.lock" || return 70
       if flock -n 9; then
-        local espera=$((SECONDS - inicio))
-        [ "$espera" -gt 0 ] && echo "[pruebas-torre] esperó ${espera}s por un cupo" >&2
+        # Solo se informa la espera si hubo que dormir: $SECONDS es entero y cruzar un segundo
+        # sin esperar no es una espera.
+        [ "$espero" = 1 ] && echo "[pruebas-torre] esperó $((SECONDS - inicio))s por un cupo" >&2
         "$@"
         rc=$?
         exec 9>&-
@@ -37,6 +38,7 @@ con_cupo() {
       exec 9>&-
       i=$((i + 1))
     done
+    espero=1
     sleep 1
   done
 }
