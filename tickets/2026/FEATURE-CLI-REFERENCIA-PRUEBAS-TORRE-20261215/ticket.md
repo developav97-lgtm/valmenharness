@@ -167,6 +167,14 @@ Directorio: raíz del worktree. Sin requisitos de ambiente más que `bash` y `fl
     "description": "Suite del sprint S2 en eb8825df: 1 rojo nuevo, C1 de tests/pruebas-torre-referencia.test.ts (el candado avisaba 'esperó 1s' sin esperar: $SECONDS es entero). Corregido en 8383bb4a; la prueba sola pasa 3 de 3 y la suite repetida en 9da8641a queda verde.",
     "reference": "commit:8383bb4a228d34788509bfb903a5032f6e8ea79e",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-12-15",
+    "kind": "x-test",
+    "description": "Al revisar para cerrar: npx tsc fallaba en main por tests/plantilla-pruebas-erp.test.ts:64 (Blueprint no tiene id) y esa aserción no podía fallar. Corregido a name: rojo con un blueprint.yaml válido en templates/pruebas-erp, verde sin él; npx tsc sale 0.",
+    "reference": "commit:7da38117ddc118580a4e0402b352f9036d4d979f",
+    "point_id": null
   }
 ]
 ```
@@ -362,6 +370,15 @@ Sin publicar todavía.
     "action": "agent-decisions-ratified",
     "actor": "cli",
     "details": "{\"actor\":\"develop.av97\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-003\",\"EVENT-004\",\"EVENT-006\",\"D-001\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:40:27.548Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
   }
 ]
 ```
