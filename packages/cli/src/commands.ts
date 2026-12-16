@@ -3945,10 +3945,23 @@ function lineasDeRevision(
       : "source" in preparacion.revisor
         ? `${preparacion.revisor.provider} ${preparacion.revisor.model} (esfuerzo ${preparacion.revisor.effort}, origen ${preparacion.revisor.source})`
         : `${preparacion.revisor.provider} ${preparacion.revisor.model} (esfuerzo ${preparacion.revisor.effort}, versión ${preparacion.revisor.resolvedVersion})`;
+  const elegido = preparacion.revisor as {
+    readonly model: string;
+    readonly rol?: string;
+    readonly motivoDeEleccion?: string;
+  } | null;
+  const reemplazo =
+    elegido !== null && elegido.rol !== undefined
+      ? [
+          `Reemplazo:    rol ${elegido.rol} (${elegido.model})` +
+            `${elegido.motivoDeEleccion === undefined ? "" : ` — ${elegido.motivoDeEleccion}`}`,
+        ]
+      : [];
   return [
     `Recibo:       ${preparacion.reciboId ?? "ninguno"}`,
     `Productores:  ${productores}`,
     `Revisor:      ${revisor}`,
+    ...reemplazo,
     `Proposiciones en banda media: ${preparacion.proposiciones.length}`,
     ...preparacion.proposiciones.map(
       (p) =>
@@ -3966,7 +3979,9 @@ function lineasDeRevision(
  * artefacto—, le pasa el artefacto y las proposiciones en banda media, e imprime su decisión.
  * No la guarda ni mueve el ticket, salvo con `--record` (SECURITY-ENGINE-APROBACION-POR-REVISOR), que
  * la registra como decisión del revisor tras las barreras del motor. Con `--dry-run` muestra productor, revisor y proposiciones
- * sin llamar al modelo. Sale con 3 si la revisión no procede (el recibo no está en `review`,
+ * sin llamar al modelo. Si el rol `reviewer` es el mismo modelo que el productor, prueba
+ * `reviewer-alterno`, `agent-plan` y `agent-analysis`, en ese orden (R-RVD-001); un proyecto todo en
+ * Sonnet, sin `reviewer-alterno` declarado, sigue en NO PROCEDE. Sale con 3 si la revisión no procede (el recibo no está en `review`,
  * el productor se desconoce o coincide con el revisor) o si el modelo no contesta en el esquema.
  */
 export async function reviewAgentCommand(

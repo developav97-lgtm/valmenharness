@@ -142,6 +142,8 @@ describe("el catálogo de roles", () => {
       // El rol que revisa un `review` de análisis o plan (R-APRO-003) con un modelo
       // distinto del que lo produjo: su consumidor es `valmen review-agent`.
       "reviewer",
+      // El revisor de reemplazo (R-RVD-001): opcional, solo `claude-code-completo` lo declara.
+      "reviewer-alterno",
       // El rol que escribe los specs de interfaz. Su modelo no sale de un preset
       // fijo sino de la sección `playwright:` del proyecto, y entró acá para que
       // esa declaración llegue al enrutado con su origen `proyecto`.
@@ -178,7 +180,8 @@ describe("el catálogo de roles", () => {
       "suscripcion",
     ]);
     for (const preset of PRESETS) {
-      for (const rol of ROLES) {
+      // Un rol `optional` (reviewer-alterno) no obliga a un preset a declararlo (E-001).
+      for (const rol of ROLES.filter((r) => r.optional !== true)) {
         const ruta = preset.roles[rol.id];
         expect(ruta, `${preset.id}/${rol.id}`).toBeDefined();
         expect(EFFORTS).toContain(ruta?.effort);
@@ -238,7 +241,8 @@ describe("cada rol que el harness ejecuta tiene modelo", () => {
     for (const preset of PRESETS.map((p) => p.id)) {
       const sinModelo = resolveRouting({ preset, roles: {} })
         .filter((ruta) => ruta.model === "")
-        .map((ruta) => ruta.role);
+        .map((ruta) => ruta.role)
+        .filter((rol) => ROLES.find((spec) => spec.id === rol)?.optional !== true);
       expect(sinModelo, `el preset ${preset} deja roles sin modelo`).toEqual([]);
     }
   });
@@ -851,7 +855,8 @@ describe("los perfiles de modelos", () => {
 
   it("R-PERF-001 incorporados completos", () => {
     for (const perfil of PERFILES_INCORPORADOS) {
-      for (const rol of ROLES) {
+      // El rol opcional no está en todos los perfiles (plan, paso 7d).
+      for (const rol of ROLES.filter((r) => r.optional !== true)) {
         const ruta = perfil.roles[rol.id];
         expect(ruta, `${perfil.id}/${rol.id}`).toBeDefined();
         expect(ruta?.provider.length).toBeGreaterThan(0);
@@ -1735,5 +1740,34 @@ describe("la API de modelos por fase", () => {
   it("C8: una fase sin registros responde usado null", async () => {
     const { cuerpo } = await pedir();
     expect(cuerpo.fases.every((f) => f.usado === null)).toBe(true);
+  });
+});
+
+// ── El revisor alterno (FEATURE-ADAPTER-REVISOR-ALTERNO-20261215) ─────────────
+
+describe("el rol reviewer-alterno", () => {
+  it("C5: claude-code-completo lo declara con claude-opus-5-5", () => {
+    const ruta = perfilIncorporado("claude-code-completo").roles["reviewer-alterno"];
+    expect(ruta?.model).toBe("claude-opus-5-5");
+    expect(EFFORTS).toContain(ruta?.effort);
+    expect(ROLES.find((r) => r.id === "reviewer-alterno")?.optional).toBe(true);
+  });
+
+  it("C6: un perfil que no lo declara sigue completo y su routing lo resuelve sin-asignar", () => {
+    const perfil = perfilIncorporado("codex-completo");
+    expect(perfil.roles["reviewer-alterno"]).toBeUndefined();
+    expect(comprobarCompleto(perfil)).toEqual([]);
+    const rutas = resolveRouting({ preset: "balanced", roles: {} });
+    expect(rutas.find((r) => r.role === "reviewer-alterno")?.source).toBe("sin-asignar");
+  });
+
+  it("C7: parseRouting acepta la clave reviewer-alterno y rechaza una desconocida", () => {
+    const ok = parseRouting(
+      "preset: balanced\nroles:\n  reviewer-alterno:\n    model: claude-opus-5-5\n    effort: high\n",
+    );
+    expect(ok.roles["reviewer-alterno"]?.model).toBe("claude-opus-5-5");
+    expect(() =>
+      parseRouting("preset: balanced\nroles:\n  reviewer-alterna:\n    model: x\n"),
+    ).toThrow(/no es un rol del harness/);
   });
 });

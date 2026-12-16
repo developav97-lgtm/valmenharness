@@ -4,7 +4,7 @@ id: FEATURE-ADAPTER-REVISOR-ALTERNO-20261215
 title: Revisor alterno cuando el modelo reviewer es el productor del artefacto
 type: FEATURE
 module: ADAPTER
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -74,23 +74,37 @@ Ninguno.
 - Si excede el tope: no excede el tope (`delivery-budget` 900).
 - Rollback (obligatorio): revertir el commit del ticket; para un proyecto, quitar `reviewer-alterno` de su routing.yaml o del perfil (D-001). El recibo viejo sigue leyéndose.
 
+### Enmienda E-001 (2026-12-15)
+
+- Motivo: La implementación encontró 5 pruebas existentes más que describen el comportamiento que R-RVD-001 cambia a propósito; se declaran antes de tocarlas (regla de pruebas existentes en rojo)
+
+Cinco pruebas existentes más cambian a propósito, porque describen el comportamiento que R-RVD-001 reemplaza o porque recorren todos los roles de `ROLES`. Se suman al paso 7 (C7), una por una:
+
+1. `tests/agente-revisor.test.ts:392`. Sin rol `reviewer` y con productor Opus, R-RVD-001 elige ahora el primer rol distinto del productor (`agent-plan`). Para seguir probando «no hay revisor posible», el caso usa un routing sin ningún rol que difiera del productor, y espera el motivo nuevo.
+2. `tests/agente-revisor.test.ts:491` (C10 del ticket anterior). Productor y `reviewer` en Opus: ahora procede con el reemplazo de `agent-plan`. La prueba pasa a afirmar ese reemplazo y su motivo, y se agrega el caso sin reemplazo posible, que sigue en NO PROCEDE (R-RVD-002).
+3. `tests/agente-revisor.test.ts:1781` (`--producer`). Con un productor declarado igual al revisor, ahora procede con el reemplazo, sale con 0 y el recibo nombra el modelo. El código 3 queda para el caso sin reemplazo, en la misma prueba.
+4. `tests/routing.test.ts:183`. El recorrido de roles de los presets excluye los roles `optional` (`reviewer-alterno`): un preset no está obligado a declararlos.
+5. `tests/routing.test.ts:242`. «Los tres presets sin configurar nada» excluye los roles `optional`, igual que el punto 4.
+
+No cambia ningún otro paso. Los criterios siguen siendo los mismos comandos (`npx vitest run tests/agente-revisor.test.ts`, `npx vitest run tests/routing.test.ts`, `npx tsc`).
+
 ## Criterios de aceptación
 
-- [ ] C1: con `reviewer` igual al productor, `modeloDelRevisor` elige `reviewer-alterno` si existe y es distinto (R-RVD-001)
+- [x] C1: con `reviewer` igual al productor, `modeloDelRevisor` elige `reviewer-alterno` si existe y es distinto (R-RVD-001)
       <!-- test: npx vitest run tests/agente-revisor.test.ts -->
-- [ ] C2: sin `reviewer-alterno` válido, elige `agent-plan` y luego `agent-analysis`, en ese orden, el primero distinto del productor
+- [x] C2: sin `reviewer-alterno` válido, elige `agent-plan` y luego `agent-analysis`, en ese orden, el primero distinto del productor
       <!-- test: npx vitest run tests/agente-revisor.test.ts -->
-- [ ] C3: nunca devuelve un modelo que coincida con un productor, aun con otro prefijo de proveedor (R-RVD-002)
+- [x] C3: nunca devuelve un modelo que coincida con un productor, aun con otro prefijo de proveedor (R-RVD-002)
       <!-- test: npx vitest run tests/agente-revisor.test.ts -->
-- [ ] C4: si ningún rol sirve, `review-agent` imprime NO PROCEDE con los roles probados y no llama a ningún modelo
+- [x] C4: si ningún rol sirve, `review-agent` imprime NO PROCEDE con los roles probados y no llama a ningún modelo
       <!-- test: npx vitest run tests/agente-revisor.test.ts -->
-- [ ] C5: el perfil `claude-code-completo` declara `reviewer-alterno` con `claude-opus-5-5`
+- [x] C5: el perfil `claude-code-completo` declara `reviewer-alterno` con `claude-opus-5-5`
       <!-- test: npx vitest run tests/routing.test.ts -->
-- [ ] C6: un perfil que no declara `reviewer-alterno` sigue siendo completo y su routing resuelve el rol como `sin-asignar`
+- [x] C6: un perfil que no declara `reviewer-alterno` sigue siendo completo y su routing resuelve el rol como `sin-asignar`
       <!-- test: npx vitest run tests/routing.test.ts -->
-- [ ] C7: `readRouting` acepta la clave `reviewer-alterno` y sigue rechazando una clave desconocida
+- [x] C7: `readRouting` acepta la clave `reviewer-alterno` y sigue rechazando una clave desconocida
       <!-- test: npx vitest run tests/routing.test.ts -->
-- [ ] C8: con reemplazo, la salida de `review-agent` y el recibo nombran el modelo, el rol y el motivo; un recibo sin ese campo se lee igual
+- [x] C8: con reemplazo, la salida de `review-agent` y el recibo nombran el modelo, el rol y el motivo; un recibo sin ese campo se lee igual
       <!-- test: npx vitest run tests/agente-revisor.test.ts -->
 
 ## Puntos
@@ -101,11 +115,18 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/adapter/src/routing.ts`: `RoleSpec.optional`, rol opcional `reviewer-alterno`, `comprobarPerfilCompleto` no lo exige, `claude-code-completo` lo declara en `claude-opus-5-5`, y `modeloDelRevisor` recorre `reviewer`, `reviewer-alterno`, `agent-plan`, `agent-analysis` (primero distinto del productor, con `normalizarModelo`) y devuelve `rol`, `reemplazo` y `motivoDeEleccion`.
+- `packages/engine/src/reviewer.ts`: `RevisorElegido` y el resultado llevan `rol` y `motivoDeEleccion` opcionales, solo con reemplazo; un recibo viejo sin ellos se lee igual.
+- `packages/cli/src/commands.ts` y `main.ts`: línea `Reemplazo:` en la salida y ayuda de `review-agent`.
+- Pruebas existentes cambiadas como declaran el paso 7 y la Enmienda E-001: `agente-revisor.test.ts` (los casos C4 de los dos modelos, `modeloDelRevisor`, C10, `--producer`) y `routing.test.ts` (lista de `ROLES`, perfiles completos, presets y «tres presets»). Ninguna otra.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del repositorio (el worktree). Sin requisitos de ambiente.
+- `npx vitest run tests/agente-revisor.test.ts` -> 47 pruebas en verde.
+- `npx vitest run tests/routing.test.ts` -> 105 pruebas en verde.
+- `npx tsc` -> sin errores.
+- Validaciones manuales: ninguna.
 
 ## QA
 
@@ -125,6 +146,11 @@ Pendiente de ejecución.
   - aprobó: autorización POLITICA-POR-DEFECTO
   - motivo: compuerta APPROVE con proposiciones en banda media toleradas
   - en duda: corresponde_a_la_investigacion (0,79), compatibilidad_hacia_atras (0,8)
+  - autorización: POLITICA-POR-DEFECTO
+- 2026-12-15 · compuerta plan · etapa plan · recibo GR-20261215-FEATURE-ADAPTER-REVISOR-ALTERNO-20261215-plan-2 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: cubre_todos_los_criterios (0,85), corresponde_a_la_investigacion (0,84), compatibilidad_hacia_atras (0,64)
   - autorización: POLITICA-POR-DEFECTO
 
 ## Retests
@@ -215,6 +241,42 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:58:21.642Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:59:33.628Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"La implementación encontró 5 pruebas existentes más que describen el comportamiento que R-RVD-001 cambia a propósito; se declaran antes de tocarlas (regla de pruebas existentes en rojo)\",\"fecha\":\"2026-12-15\",\"planHashAnterior\":\"sha256:4cf1aba93c1d276271f94984f9de4968a4db86938f337f17ebe31ffefa3d14bc\",\"planHash\":\"sha256:54cd0431844308c4057928bd7526773bf39e597e650ca31aa51993a261dad43d\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:59:43.863Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:54cd0431844308c4057928bd7526773bf39e597e650ca31aa51993a261dad43d\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261215-FEATURE-ADAPTER-REVISOR-ALTERNO-20261215-plan-2\",\"receiptStateHash\":\"sha256:123a2e5fefe6028eb6b9c3378854aace6bdf582f5902171cf127297788a308b7\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:03:40.692Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
