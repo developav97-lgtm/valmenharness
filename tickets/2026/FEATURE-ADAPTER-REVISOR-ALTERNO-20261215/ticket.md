@@ -159,6 +159,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:56:01.714Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿De dónde sale el revisor alterno si los roles agent-plan y agent-analysis también son el modelo productor?\",\"eleccion\":\"Rol opcional reviewer-alterno en ROLES; el perfil claude-code-completo lo declara con claude-opus-5-5 (el modelo al que ya escala la cascada). Orden: reviewer, reviewer-alterno, agent-plan, agent-analysis; gana el primero distinto del productor\",\"alternativas\":[\"reviewer-alterno sin valor por defecto en ningún perfil\",\"Elegir un modelo fijo en código\"],\"criterio\":\"Sin valor por defecto, con el perfil actual (todo Sonnet) la mejora no cambiaría nada; Opus ya es el modelo de escalamiento de las compuertas, así que no agrega un proveedor ni un costo nuevo\",\"fuente\":\"packages/adapter/src/routing.ts:1548-1580; .valmen/features/mejoras-corrida-pruebas/design.md D2\",\"reversion\":\"quitar reviewer-alterno del perfil\"}"
   }
 ]
 ```
