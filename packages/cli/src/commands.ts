@@ -4480,6 +4480,11 @@ export function qaAgentCommand(
         ? []
         : [
             `Contra el código base: ${r.recibo.resultadoContraBase}. Comandos: ${r.recibo.commands.length}.`,
+            ...(r.recibo.criteriosReutilizados === undefined
+              ? []
+              : [
+                  `Criterios reutilizados de ${r.recibo.criteriosReutilizados.receiptId} (mismo árbol ${r.recibo.criteriosReutilizados.treeHash}); la regresión corrió.`,
+                ]),
           ]),
       ...(r.reciboPath === null ? [] : [`Recibo anexado en ${r.reciboPath}`]),
     ];
