@@ -4,8 +4,8 @@ id: BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215
 title: Delegación pide escribir el plan en vez de correr la compuerta y anotar stop
 type: BUGFIX
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -118,10 +118,33 @@ Directorio: raíz del worktree. Requisitos: Node 24, `npx tsc --build tsconfig.b
 - `npx tsc` → sin errores.
 - Validación manual: ninguna.
 
+- Resultado del PO: te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: delegation-plan-sin-escribir y regresión de delegación y ceremonia: 103/103; npx tsc 0
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-15",
+    "build_reference": "commit:503c11668180d20baceb895595bd6f20079adf9b",
+    "environment": "Mac del PO, Node 24; suites completas de S1 (179d621b) y S2 (840a224c) en verde",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-15",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado"
+  }
+]
 ```
 
 ## Evidencia
@@ -159,6 +182,18 @@ Directorio: raíz del worktree. Requisitos: Node 24, `npx tsc --build tsconfig.b
     "description": "E2E de la feature mejoras-corrida-pruebas, con uso real en DEL-20261215-002: revisor alterno sobre el plan SECURITY (rechazo con hueco real y luego aprobación), REVIEW de plan aprobado por la regla de la delegación, doctor sin falta por el rol opcional, recheck en vivo sobre un ticket entregado sin mover el estado; integrate --aprueba-config, reúso en qa-agent y fila de livianas en sus pruebas de integración. Suites completas de S1 (179d621b) y S2 (840a224c) en verde.",
     "reference": "commit:0520fe0e05db95a5a84862291e027ee1d7f1e8e8",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-12-15",
+    "kind": "automated-test",
+    "description": "delegation-plan-sin-escribir y regresión de delegación y ceremonia: 103/103; npx tsc 0",
+    "reference": "worktree:sha256:c240134ddbe7dc79ae5ec89ecc52b461f2f50a4e89100b401d2389c386724319",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/delegation.ts",
+      "tests/delegation-plan-sin-escribir.test.ts"
+    ]
   }
 ]
 ```
@@ -185,13 +220,71 @@ Directorio: raíz del worktree. Requisitos: Node 24, `npx tsc --build tsconfig.b
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-15",
+    "technical_summary": "Si la compuerta plan no deja recibo en la misma llamada que aprobó el análisis, delegation advance anota note y no stop",
+    "functional_summary": "La delegación ya no se da por detenida cuando el plan todavía no está escrito",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: harness local hasta el push"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a075827f3131d2565",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a075827f3131d2565, leído de su transcripción. claude-sonnet-5-5: entrada 32, escritura de caché 73958, lectura de caché 830788, salida 7701. El total incluye la caché leída.",
+    "input_tokens": 73990,
+    "output_tokens": 7701,
+    "total_tokens": 912479,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a075827f3131d2565",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a3016daeb32e606da",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a3016daeb32e606da, leído de su transcripción. claude-sonnet-5-5: entrada 20, escritura de caché 53391, lectura de caché 412225, salida 3994. El total incluye la caché leída.",
+    "input_tokens": 53411,
+    "output_tokens": 3994,
+    "total_tokens": 469630,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a3016daeb32e606da",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a1e6d655cc998c666",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a1e6d655cc998c666, leído de su transcripción. claude-sonnet-5-5: entrada 40, escritura de caché 69608, lectura de caché 1176649, salida 11946. El total incluye la caché leída.",
+    "input_tokens": 69648,
+    "output_tokens": 11946,
+    "total_tokens": 1258243,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a1e6d655cc998c666",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  }
+]
 ```
 
 ## Release
@@ -372,6 +465,96 @@ Sin publicar todavía.
     "action": "agent-decisions-ratified",
     "actor": "cli",
     "details": "{\"actor\":\"develop.av97\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"EVENT-005\",\"D-002\",\"EVENT-011\",\"D-003\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:42.184Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:42.332Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:42.484Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:42.608Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:42.761Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:42.987Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:43.112Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:43.231Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-028",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:43.351Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-029",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:43.476Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

@@ -4,8 +4,8 @@ id: FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215
 title: Recheck de qa-mechanical sobre un ticket en awaiting_user_tests
 type: FEATURE
 module: GATE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -136,10 +136,33 @@ Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente ni vali
 - `npx vitest run tests/gate-mecanico.test.ts tests/recibo-fila-recheck.test.ts` — hoy `recibo-fila-recheck` («marca de recheck») queda en rojo por el choque descrito en Implementación.
 - `npx tsc` — los 3 errores de `packages/cli/src/worktree.ts` (`configAprobada`) ya existían en la rama antes del cambio.
 
+- Resultado del PO: te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: gate, next-step, recibo y tabla de comandos: 494/494; recheck en vivo sobre FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-15",
+    "build_reference": "commit:503c11668180d20baceb895595bd6f20079adf9b",
+    "environment": "Mac del PO, Node 24; suites completas de S1 (179d621b) y S2 (840a224c) en verde",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-15",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado"
+  }
+]
 ```
 
 ## Evidencia
@@ -169,6 +192,26 @@ Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente ni vali
     "description": "E2E de la feature mejoras-corrida-pruebas, con uso real en DEL-20261215-002: revisor alterno sobre el plan SECURITY (rechazo con hueco real y luego aprobación), REVIEW de plan aprobado por la regla de la delegación, doctor sin falta por el rol opcional, recheck en vivo sobre un ticket entregado sin mover el estado; integrate --aprueba-config, reúso en qa-agent y fila de livianas en sus pruebas de integración. Suites completas de S1 (179d621b) y S2 (840a224c) en verde.",
     "reference": "commit:0520fe0e05db95a5a84862291e027ee1d7f1e8e8",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-12-15",
+    "kind": "automated-test",
+    "description": "gate, next-step, recibo y tabla de comandos: 494/494; recheck en vivo sobre FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215",
+    "reference": "worktree:sha256:2802698c33ca3077853a8789168ca763c112c5fa2f962c306c0baf9b4fd2a83e",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/gate.ts",
+      "packages/engine/src/recheck-punto.ts",
+      "packages/engine/src/next-step.ts",
+      "packages/cli/src/command-table.ts",
+      "packages/cli/src/main.ts",
+      "README.md",
+      "tests/gate-recheck.test.ts",
+      "tests/next-step.test.ts",
+      "tests/cli-tabla-comandos.test.ts",
+      "tests/recibo-fila-recheck.test.ts"
+    ]
   }
 ]
 ```
@@ -195,13 +238,71 @@ Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente ni vali
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-15",
+    "technical_summary": "valmen gate qa-mechanical --recheck corre en awaiting_user_tests sin mover el estado; un rojo abre un POINT high sin duplicarlo",
+    "functional_summary": "Una corrección hecha después de entregar vuelve a pasar la compuerta de pruebas",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: harness local hasta el push"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a880f5ca1dd8b5aa3",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a880f5ca1dd8b5aa3, leído de su transcripción. claude-sonnet-5-5: entrada 42, escritura de caché 75765, lectura de caché 1214315, salida 8765. El total incluye la caché leída.",
+    "input_tokens": 75807,
+    "output_tokens": 8765,
+    "total_tokens": 1298887,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a880f5ca1dd8b5aa3",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a53b51b06e4d82bc8",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a53b51b06e4d82bc8, leído de su transcripción. claude-sonnet-5-5: entrada 34, escritura de caché 76296, lectura de caché 1053954, salida 10763. El total incluye la caché leída.",
+    "input_tokens": 76330,
+    "output_tokens": 10763,
+    "total_tokens": 1141047,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a53b51b06e4d82bc8",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a5c1c98ef4cc5d112",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a5c1c98ef4cc5d112, leído de su transcripción. claude-sonnet-5-5: entrada 74, escritura de caché 105763, lectura de caché 3033118, salida 21915. El total incluye la caché leída.",
+    "input_tokens": 105837,
+    "output_tokens": 21915,
+    "total_tokens": 3160870,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a5c1c98ef4cc5d112",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  }
+]
 ```
 
 ## Release
@@ -364,6 +465,96 @@ Sin publicar todavía.
     "action": "agent-decisions-ratified",
     "actor": "cli",
     "details": "{\"actor\":\"develop.av97\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"EVENT-006\",\"EVENT-011\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:48.091Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:48.226Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:48.361Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:48.483Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:48.756Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:49.226Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:49.338Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:49.453Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:49.569Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:49.690Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

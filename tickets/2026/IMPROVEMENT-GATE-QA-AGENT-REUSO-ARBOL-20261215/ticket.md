@@ -4,8 +4,8 @@ id: IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215
 title: qa-agent reutiliza el árbol probado por qa-mechanical aprobado
 type: IMPROVEMENT
 module: GATE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -150,15 +150,15 @@ Ninguno.
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "mismo árbol" -->
 - [x] C2 (R-QRU-002): con un árbol distinto, `qa-agent` corre todo como hoy
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "árbol distinto" -->
-- [ ] C3: en un BUGFIX con reutilización, su prueba nueva corre contra la base
+- [x] C3: en un BUGFIX con reutilización, su prueba nueva corre contra la base
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "BUGFIX" -->
 - [x] C4 (D-002): el recibo de otro ticket con el mismo árbol no se reutiliza
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "otro ticket" -->
 - [x] C5 (D-001 y D-003): con `reuseKey` y comandos distintos, o si falla el cálculo del árbol, se corre todo
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "corre todo" -->
-- [ ] C6: la regresión de `qa-agent.regression-commands` corre aunque se reutilice el árbol
+- [x] C6: la regresión de `qa-agent.regression-commands` corre aunque se reutilice el árbol
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "regresión" -->
-- [ ] C7: el comportamiento anterior de `qa-agent` se mantiene sin recibo de `qa-mechanical`
+- [x] C7: el comportamiento anterior de `qa-agent` se mantiene sin recibo de `qa-mechanical`
       <!-- test: npx vitest run tests/qa-agent.test.ts -->
 
 ## Puntos
@@ -186,10 +186,33 @@ Directorio de ejecución: la raíz del worktree/repositorio. Requisitos: Node 24
 
 Resultado del implementador: las anteriores, 92 pruebas en 6 archivos en verde y tsc sin errores.
 
+- Resultado del PO: te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: qa-agent-reuso 8/8 y regresión de qa-agent, autorización, árbol y reúso: 92/92; npx tsc 0
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-15",
+    "build_reference": "commit:503c11668180d20baceb895595bd6f20079adf9b",
+    "environment": "Mac del PO, Node 24; suites completas de S1 (179d621b) y S2 (840a224c) en verde",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-15",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado"
+  }
+]
 ```
 
 ## Evidencia
@@ -227,6 +250,20 @@ Resultado del implementador: las anteriores, 92 pruebas en 6 archivos en verde y
     "description": "E2E de la feature mejoras-corrida-pruebas, con uso real en DEL-20261215-002: revisor alterno sobre el plan SECURITY (rechazo con hueco real y luego aprobación), REVIEW de plan aprobado por la regla de la delegación, doctor sin falta por el rol opcional, recheck en vivo sobre un ticket entregado sin mover el estado; integrate --aprueba-config, reúso en qa-agent y fila de livianas en sus pruebas de integración. Suites completas de S1 (179d621b) y S2 (840a224c) en verde.",
     "reference": "commit:0520fe0e05db95a5a84862291e027ee1d7f1e8e8",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-005",
+    "date": "2026-12-15",
+    "kind": "automated-test",
+    "description": "qa-agent-reuso 8/8 y regresión de qa-agent, autorización, árbol y reúso: 92/92; npx tsc 0",
+    "reference": "worktree:sha256:601dc475972a0be8daa07349d7b8260942ddca68fcb5ad6c6e7aa55958eb8572",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/qa-agent.ts",
+      "packages/engine/src/qa-agent-receipt.ts",
+      "packages/cli/src/commands.ts",
+      "tests/qa-agent-reuso.test.ts"
+    ]
   }
 ]
 ```
@@ -248,13 +285,71 @@ Resultado del implementador: las anteriores, 92 pruebas en 6 archivos en verde y
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-15",
+    "technical_summary": "qa-agent omite los criterios cuando el árbol entregado es el testedTree de un qa-mechanical aprobado del mismo ticket y cita el recibo; regresión y prueba del BUGFIX corren siempre",
+    "functional_summary": "La QA por agente deja de repetir pruebas ya aprobadas sobre el mismo código",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: harness local hasta el push"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a4ede023252d3b2cc",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a4ede023252d3b2cc, leído de su transcripción. claude-sonnet-5-5: entrada 38, escritura de caché 83120, lectura de caché 1203504, salida 11816. El total incluye la caché leída.",
+    "input_tokens": 83158,
+    "output_tokens": 11816,
+    "total_tokens": 1298478,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a4ede023252d3b2cc",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a874896228b0ee218",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a874896228b0ee218, leído de su transcripción. claude-sonnet-5-5: entrada 24, escritura de caché 55540, lectura de caché 537589, salida 5705. El total incluye la caché leída.",
+    "input_tokens": 55564,
+    "output_tokens": 5705,
+    "total_tokens": 598858,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a874896228b0ee218",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a3add1d6061ec1c2c",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a3add1d6061ec1c2c, leído de su transcripción. claude-sonnet-5-5: entrada 42, escritura de caché 90819, lectura de caché 1566281, salida 17634. El total incluye la caché leída.",
+    "input_tokens": 90861,
+    "output_tokens": 17634,
+    "total_tokens": 1674776,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a3add1d6061ec1c2c",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  }
+]
 ```
 
 ## Release
@@ -417,6 +512,96 @@ Sin publicar todavía.
     "action": "agent-decisions-ratified",
     "actor": "cli",
     "details": "{\"actor\":\"develop.av97\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-007\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:44.310Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:44.447Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:44.579Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:44.700Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:44.880Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-005."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:45.151Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:45.266Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:45.386Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-026",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:45.503Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001. Criterios marcados desde el recibo GR-20261215-IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215-qa-mechanical-2 de qa-mechanical: C3, C6, C7."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-027",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:42:45.623Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
