@@ -4,7 +4,7 @@ id: BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215
 title: Delegación pide escribir el plan en vez de correr la compuerta y anotar stop
 type: BUGFIX
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -58,37 +58,30 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente (política por defecto de la delegación; un REVIEW lo decide la regla).
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: crear `tests/delegation-plan-sin-escribir.test.ts` con el montaje de `tests/advance-review-vigente.test.ts` (laboratorio, delegación, ticket en `analyzed` con plan en plantilla como en DEL-20261215-001) y verla en rojo antes del arreglo (C1, C2, C3, C4).
+  2. En `advanceDelegated` (`packages/cli/src/delegation.ts`), rama `analyzed`: tras `mover("planned")` con éxito, salir de la función en esa misma llamada con `ok(...)` que dice «<id>: planned (pasó por …). Siguiente paso: escribir el plan; luego vuelve a llamar a `delegation advance`», anotando un `note` en la delegación (nunca `stop`) y sin llamar a `resolverPorDelegacion(... "plan" ...)` (C1, C2).
+  3. Dejar intacta la rama `planned` para una llamada posterior: corre la compuerta, anota `stop` si falla y aprueba y avanza si pasa (C3, C4).
+  4. Actualizar el docstring de `advanceDelegated` (`delegation.ts:183-188`) con el comportamiento nuevo; sin cambio de formato de eventos ni de recibos.
+  5. Correr `npx vitest run tests/delegation-plan-sin-escribir.test.ts tests/delegation.test.ts tests/advance-review-vigente.test.ts tests/autoaprobar-review-corrida.test.ts` y `npx tsc` (C5).
+- Impactos declarados: ninguno de sincronización, migración ni contenedores; solo el flujo de `valmen delegation advance` (CLI y MCP, que usa `advanceDelegated`).
+- Tamaño previsto: unas 150 líneas (20 de producción, 130 de pruebas), 5 criterios.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit; equivale a volver a encadenar la compuerta plan tras aprobar el análisis (D-001), sin datos ni formatos que deshacer.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-PAR-001: Al aprobar un análisis, la delegación NO DEBE correr la compuerta plan si el plan no está escrito
-- [ ] R-PAR-002: Un `stop` DEBE seguir anotándose cuando la parada es real
+- [ ] C1: con el ticket en `analyzed` y el plan sin escribir, `delegation advance` aprueba el análisis, deja el ticket en `planned` y no corre la compuerta plan (no hay recibo `plan`), como en DEL-20261215-001
+<!-- test: npx vitest run tests/delegation-plan-sin-escribir.test.ts -t "no corre la compuerta plan" -->
+- [ ] C2: esa llamada no anexa ningún `stop` a la delegación y su salida indica «escribir el plan» como siguiente paso
+<!-- test: npx vitest run tests/delegation-plan-sin-escribir.test.ts -t "sin stop" -->
+- [ ] C3: en una llamada posterior con el ticket en `planned`, una compuerta plan que falla sigue anotando `stop`
+<!-- test: npx vitest run tests/delegation-plan-sin-escribir.test.ts -t "stop real" -->
+- [ ] C4: en una llamada posterior con el plan escrito y la compuerta aprobada, el ticket llega a `in_progress` como antes
+<!-- test: npx vitest run tests/delegation-plan-sin-escribir.test.ts -t "plan escrito" -->
+- [ ] C5: las pruebas vecinas de la delegación siguen en verde
+<!-- test: npx vitest run tests/delegation.test.ts tests/advance-review-vigente.test.ts tests/autoaprobar-review-corrida.test.ts -->
 
 ## Puntos
 
@@ -168,6 +161,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cuándo no se corre la compuerta plan en delegation advance?\",\"eleccion\":\"Cuando la misma llamada acaba de aprobar el análisis y pasar el ticket a planned: el plan todavía no lo escribió nadie, así que la llamada termina con el siguiente paso «escribir el plan» y no pide la compuerta ni anota stop. En una llamada posterior, con el ticket ya en planned, la compuerta corre como hoy y una falla real sigue anotando stop\",\"alternativas\":[\"Detectar solo la plantilla pura (pasos y rollback vacíos, sin criterios)\"],\"criterio\":\"El caso real de DEL-20261215-001 tenía criterios de la materialización sin anotar, no la plantilla pura: el criterio de plantilla no lo habría evitado. Saber que la fase de plan no ocurrió es un hecho del flujo, no una heurística sobre el texto\",\"fuente\":\"packages/cli/src/delegation.ts:225-228; .valmen/delegations/DEL-20261215-001.jsonl\",\"reversion\":\"volver a encadenar la compuerta plan tras aprobar el análisis\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:56:33.992Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
