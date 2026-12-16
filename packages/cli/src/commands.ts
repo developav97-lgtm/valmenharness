@@ -4944,7 +4944,7 @@ export function testLaneRunCommand(
   // En la torre el cupo lo gobierna la torre: no se toma el candado local.
   const salida: ReturnType<typeof withTestLane<ReturnType<typeof spawnSync>>> =
     pruebas.destino === "torre"
-      ? { timedOut: false, value: correr(), laneWaitMs: 0 }
+      ? { timedOut: false, value: correr(), laneWaitMs: 0, slot: 0 }
       : withTestLane(
           {
             home,

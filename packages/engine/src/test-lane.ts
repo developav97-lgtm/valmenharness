@@ -93,6 +93,8 @@ export type TestLaneOutcome<T> =
       readonly timedOut: false;
       readonly value: T;
       readonly laneWaitMs: number;
+      /** El cupo cuyo candado se tomó. */
+      readonly slot: number;
       readonly orphanPid?: number;
     }
   | {
@@ -141,6 +143,7 @@ export function withTestLane<T>(
   const inicio = Date.now();
   let huerfano: number | undefined;
   let ruta: string | null = null;
+  let cupoTomado = 0;
   let fd: number | null = null;
   let ultimoDueno: number | null = null;
 
@@ -159,6 +162,7 @@ export function withTestLane<T>(
           }),
         );
         ruta = candidata;
+        cupoTomado = cupo;
       } catch (error) {
         if (fd !== null) {
           // Se creó pero no se pudo escribir: no se deja un candado sin dueño.
@@ -197,8 +201,8 @@ export function withTestLane<T>(
   try {
     const value = correr();
     return huerfano === undefined
-      ? { timedOut: false, value, laneWaitMs }
-      : { timedOut: false, value, laneWaitMs, orphanPid: huerfano };
+      ? { timedOut: false, value, laneWaitMs, slot: cupoTomado }
+      : { timedOut: false, value, laneWaitMs, slot: cupoTomado, orphanPid: huerfano };
   } finally {
     closeSync(fd as number);
     // Solo se borra si el candado sigue siendo nuestro.
@@ -229,7 +233,7 @@ export function envolverConCarril(root: string, home: string): EnvolverCheck | u
     const pruebas = pruebasDeLaMaquina(root, home);
     const entorno = variablesDePruebas(pruebas);
     // En la torre el cupo lo gobierna la torre: no se toma el candado local.
-    if (pruebas.destino === "torre") return { ...correr(entorno), laneWaitMs: 0 };
+    if (pruebas.destino === "torre") return { ...correr(entorno), laneWaitMs: 0, laneDestination: "torre" };
     const salida = withTestLane(
       { home, root, invocation, maxWaitMs, cupos: pruebas.cupos },
       () => correr(entorno),
@@ -250,11 +254,14 @@ export function envolverConCarril(root: string, home: string): EnvolverCheck | u
         environmentFailure: motivo,
         durationMs: 0,
         laneWaitMs: salida.laneWaitMs,
+        laneDestination: "local",
       };
     }
     return {
       ...salida.value,
       laneWaitMs: salida.laneWaitMs,
+      laneDestination: "local",
+      laneSlot: salida.slot,
       ...(salida.orphanPid === undefined ? {} : { laneOrphanPid: salida.orphanPid }),
     };
   };
