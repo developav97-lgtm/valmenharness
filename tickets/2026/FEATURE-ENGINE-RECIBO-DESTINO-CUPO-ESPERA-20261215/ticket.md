@@ -123,7 +123,24 @@ Validaciones manuales: ninguna.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S3 de pruebas-por-equipo en verde: `npx vitest run`",
+    "reference": "commit:d6b7cc8fa9c66b1d1c86f7e1f81c90e7e6265cd2",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-15",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S3: tests/recibo-destino-cupo.test.ts ejerce ejecutarCheck con el envoltorio real del carril (local con cupo, torre sin candado) y el recibo guarda laneDestination, laneSlot y laneWaitMs; valmen precision lee los 413 recibos qa-mechanical anteriores sin error. Sin qa-mechanical real con carril: ValmenHarness no declara test-lane; la primera corrida en SaiOpenCloud lo mostrará.",
+    "reference": "commit:d6b7cc8fa9c66b1d1c86f7e1f81c90e7e6265cd2",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -258,6 +275,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":178,\"borradas\":4,\"total\":182,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/engine/src/test-lane.ts\",\"packages/gate-command/src/command.ts\",\"packages/gate/src/receipt.ts\",\"tests/recibo-destino-cupo.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:31:49.942Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:31:50.266Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
