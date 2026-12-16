@@ -4,7 +4,7 @@ id: FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215
 title: Recheck de qa-mechanical sobre un ticket en awaiting_user_tests
 type: FEATURE
 module: GATE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -68,37 +68,43 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: política por defecto (la compuerta `plan` decide; el REVIEW lo aprueba el agente dentro de la delegación y se ratifica antes de cerrar). Sin SECURITY ni despliegue.
+- Alcance: solo `qa-mechanical` en `awaiting_user_tests` y solo con `--recheck`. Exclusiones: el recibo con la fila de cada comando (lo cubre IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215); mover el ticket de estado; marcar criterios; `appliesTo` de la definición del gate; `delegation advance`, que no pasa la bandera.
+- Decisiones del agente (`valmen agent-decision`): D-001 severidad del punto `high`, válida en `RISK_LEVELS` (`packages/core/src/contract.ts:131`, `packages/engine/src/append.ts:171-173`); D-002 un recheck repetido sobre el mismo árbol en rojo no abre un punto doble: `esReutilizable` solo admite recibos `approve` (`packages/gate/src/receipt.ts:700-709`) y la repetición del mismo estado excluye al evaluador `command` (`packages/engine/src/gate.ts:643-650`), así que un rojo repetido vuelve a correr y escribe otro recibo, pero el punto se deduplica por título.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/gate-recheck.test.ts` (C1-C7) y ampliar `tests/next-step.test.ts` (C8) y `tests/cli-tabla-comandos.test.ts` (C9); observarlas fallar antes de tocar código de producción.
+  2. `packages/engine/src/gate.ts`, `runGate`: calcular `esRecheck = options.recheckAfterDelivery === true && definition.id === "qa-mechanical" && workflow === "awaiting_user_tests"` junto a `esEnmiendaPendiente` y dejarlo pasar la guarda de `definition.appliesTo` (sin tocarla); si `recheckAfterDelivery` llega en otra compuerta u otro estado, rechazar con `EXIT_INVARIANT` y un mensaje que nombre el estado y la compuerta válidos (C1, C5, C6).
+  3. `packages/engine/src/gate.ts`, `runGate`, tras `appendReceipt` y solo si `esRecheck`, no `dryRun` y `decision.outcome !== "approve"`: llamar al nuevo `abrirPuntoDeRecheck` y añadir a `stdout` el id del punto; el código de salida sigue siendo 3 y el estado del ticket no cambia (C2, C3).
+  4. `packages/engine/src/recheck-punto.ts` (archivo nuevo), `abrirPuntoDeRecheck(paths, ticketId, receipt)`: título `Recheck de qa-mechanical en rojo: árbol <12 hex del testedTree.hash, o del stateHash si no hay árbol>`; `actual` con el comando, el código de salida y la cola de stdout/stderr de cada `commandResults` que no pasó (recortada); `expected` «cada criterio con comando sale con su código esperado»; severidad `high`; `affected_files` vacío porque el recibo ya cita los criterios; llama a `addPoint` (`packages/engine/src/append.ts:165`) salvo que ya exista un punto abierto con ese mismo título (deduplicación); si `addPoint` falla (por ejemplo el máximo de puntos) el aviso se imprime y el recibo ya escrito no se pierde (C2, C3).
+  5. `packages/engine/src/next-step.ts`, `siguientePaso`, caso `awaiting_user_tests`: si `PUNTOS_ABIERTOS` contiene algún punto, el paso se llama «corrección tras la entrega», nombra los puntos, manda corregir y repetir `valmen gate qa-mechanical --id <ID> --recheck`, y declara el alto (devolver el ticket o seguir es de una persona); sin puntos abiertos el paso es el de hoy, palabra por palabra (C8).
+  6. `packages/cli/src/command-table.ts`, entrada `gate`: añadir `"--recheck"` a `booleanas` solo ahí, no a `DE_LA_COMPUERTA`, para que `approve` y `delegation advance` sigan rechazándola (C9); `packages/cli/src/main.ts`: `runGateFromFlags` pasa `recheckAfterDelivery: flags["recheck"] === true` (omitido si falso) y el `USAGE` de `gate` gana la línea de `--recheck` (C9).
+  7. Documentar la bandera en la tabla de comandos del README (`README.md`, junto a `valmen gate plan --id <TICKET> --dry-run`) y llevar el contrato de `## Pruebas` al ticket.
+  8. Correr solo los archivos de prueba del ticket, `npx tsc`, `valmen gate qa-mechanical --id FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215 --evaluator command` y `valmen secrets`; commit WIP con `git add` explícito.
+- Impactos declarados: sincronización: ninguno (no toca datos ya sincronizados ni clientes); migración: ninguna (no hay orden de aplicación ni reversión: el recibo y el punto usan campos que ya existen); contenedores: ninguno (sin imagen ni publicación). Compatibilidad: la bandera es aditiva y sin `--recheck` la guarda de estado de hoy no cambia (C5).
+- Tamaño previsto: unas 330 líneas (80 de producción, 250 de pruebas), 9 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket (`git revert <hash>`); no hay migración ni datos que deshacer. Los recibos y los puntos ya escritos son append-only y quedan como evidencia; un punto de recheck abierto por error se cierra como `not_reproducible` con motivo.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-CTE-001: Un ticket en `awaiting_user_tests` DEBE poder volver a correr `qa-mechanical` sobre su árbol corregido
-- [ ] R-CTE-002: Un recheck en rojo NO DEBE dejar el ticket como entregado sin aviso (solo la parte de «Recheck de qa-mechanical sobre un ticket en awaiting_user_tests»; el resto lo cubre IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215)
+- [ ] C1: `valmen gate qa-mechanical --id <ID> --recheck` sobre un ticket en `awaiting_user_tests` escribe un recibo nuevo con `recheckAfterDelivery` y el ticket sigue en `awaiting_user_tests` (R-CTE-001)
+      <!-- test: npx vitest run tests/gate-recheck.test.ts -t "C1" -->
+- [ ] C2: un recheck en rojo abre un `POINT` con estado `open`, severidad `high` y la salida del comando que falló, y la compuerta sale con 3 (R-CTE-002)
+      <!-- test: npx vitest run tests/gate-recheck.test.ts -t "C2" -->
+- [ ] C3: un segundo recheck en rojo sobre el mismo árbol escribe su recibo pero no abre un punto doble
+      <!-- test: npx vitest run tests/gate-recheck.test.ts -t "C3" -->
+- [ ] C4: un recheck en verde no abre ningún punto
+      <!-- test: npx vitest run tests/gate-recheck.test.ts -t "C4" -->
+- [ ] C5: sin `--recheck`, `qa-mechanical` sobre un ticket en `awaiting_user_tests` se rechaza con el mensaje de hoy y el comportamiento en `in_progress` no cambia (regresión de `valmen gate`)
+      <!-- test: npx vitest run tests/gate-recheck.test.ts tests/gate-mecanico.test.ts -t "C5|mecánic" -->
+- [ ] C6: `--recheck` con otra compuerta o con un ticket fuera de `awaiting_user_tests` se rechaza con un mensaje que nombra el estado y la compuerta válidos
+      <!-- test: npx vitest run tests/gate-recheck.test.ts -t "C6" -->
+- [ ] C7: `valmen resume` de un ticket en `awaiting_user_tests` con un punto abierto de recheck lo nombra y manda repetir `--recheck` (R-CTE-002)
+      <!-- test: npx vitest run tests/next-step.test.ts -t "recheck" -->
+- [ ] C8: `valmen resume` de un ticket en `awaiting_user_tests` sin puntos abiertos devuelve el mismo paso de hoy (regresión de `valmen resume`)
+      <!-- test: npx vitest run tests/next-step.test.ts -->
+- [ ] C9: la tabla de comandos declara `--recheck` solo en `gate`, `approve` la sigue rechazando con código 2 y la ayuda de `gate` la lista
+      <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts -->
 
 ## Puntos
 
@@ -169,6 +175,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:15:17.368Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Qué severidad lleva el POINT que abre un recheck en rojo?\",\"eleccion\":\"high\",\"alternativas\":[\"low\",\"normal\",\"critical\"],\"criterio\":\"RISK_LEVELS admite low, normal, high, critical; un criterio roto tras entregar es serio pero no bloquea a la persona (critical se reserva a seguridad/datos); high es reversible y editable\",\"fuente\":\"packages/core/src/contract.ts:131; packages/engine/src/append.ts:171-173\",\"reversion\":\"Cambiar la constante de severidad en el helper del recheck; los puntos ya abiertos no se reescriben\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:15:17.713Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿Un recheck repetido sobre el mismo árbol en rojo abre un segundo POINT?\",\"eleccion\":\"No: antes de addPoint se busca un punto abierto con el mismo título (lleva el hash del árbol probado) y no se duplica; el recibo rojo nuevo sí se anexa\",\"alternativas\":[\"Abrir un punto por cada recibo rojo\",\"Impedir el segundo recheck sobre el mismo árbol\"],\"criterio\":\"La opción conservadora: no duplica avisos y no oculta evidencia. Comprobado en el código que esReutilizable solo admite recibos approve (packages/gate/src/receipt.ts:700-709) y esRepeticion excluye al evaluador command (gate.ts:~646), así que un rojo repetido vuelve a correr y generaría un punto doble sin esta guarda\",\"fuente\":\"packages/engine/src/gate.ts:643-650; packages/gate/src/receipt.ts:700-709; packages/engine/src/append.ts:165\",\"reversion\":\"Quitar la comprobación de punto abierto en el helper; vuelve a un punto por recibo rojo\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:15:56.963Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
