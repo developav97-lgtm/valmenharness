@@ -20,6 +20,14 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
+import {
+  machineBindingsPath,
+  parseConfig,
+  parseMachineBindings,
+  readString,
+  resolveMachineTests,
+  type ResolvedMachineTests,
+} from "@valmen/adapter";
 import type { EnvolverCheck } from "@valmen/gate-command";
 import { partirComando } from "@valmen/gate";
 
@@ -28,9 +36,36 @@ import { configList, testTimeout } from "./discovery.js";
 /** Cada cuánto se vuelve a mirar el carril ocupado. */
 const INTERVALO_MS = 200;
 
-/** El archivo del candado, en la máquina y no en el worktree. */
-export function testLanePath(home: string): string {
-  return join(home, ".valmen", "test-lane.lock");
+/** El archivo del candado del cupo, en la máquina y no en el worktree. El cupo 1 conserva el nombre de siempre. */
+export function testLanePath(home: string, cupo = 1): string {
+  return join(home, ".valmen", cupo === 1 ? "test-lane.lock" : `test-lane.${cupo}.lock`);
+}
+
+/**
+ * Dónde corren las pruebas de este proyecto en esta máquina: el bloque `pruebas` de su binding en
+ * `<home>/.valmen/bindings.local.yaml`. Sin archivo, sin proyecto, sin bloque o ilegible devuelve
+ * los defectos (local, un cupo, sin paralelo) sin lanzar.
+ */
+export function pruebasDeLaMaquina(root: string, home: string): ResolvedMachineTests {
+  try {
+    const config = parseConfig(readFileSync(join(root, ".valmen", "config.yaml"), "utf8"));
+    const proyecto = readString(config, "project-id", "");
+    const bindings = parseMachineBindings(readFileSync(machineBindingsPath(home), "utf8"));
+    return resolveMachineTests(bindings.projects[proyecto]);
+  } catch {
+    return resolveMachineTests(undefined);
+  }
+}
+
+/** Las variables VALMEN_PRUEBAS que reciben los comandos del carril. */
+export function variablesDePruebas(pruebas: ResolvedMachineTests): Record<string, string> {
+  return {
+    VALMEN_PRUEBAS_DESTINO: pruebas.destino,
+    VALMEN_PRUEBAS_CUPOS: String(pruebas.cupos),
+    ...(pruebas.paralelo === undefined
+      ? {}
+      : { VALMEN_PRUEBAS_PARALELO: String(pruebas.paralelo) }),
+  };
 }
 
 /** ¿La invocación empieza con alguno de los prefijos del carril? Por palabra completa. */
@@ -49,6 +84,8 @@ export interface TestLaneRequest {
   readonly invocation: string;
   /** Cuánto se espera al dueño del carril antes de rendirse. */
   readonly maxWaitMs: number;
+  /** Cuántos comandos del carril pueden correr a la vez; por defecto, uno. */
+  readonly cupos?: number;
 }
 
 export type TestLaneOutcome<T> =
@@ -99,53 +136,61 @@ export function withTestLane<T>(
   request: TestLaneRequest,
   correr: () => T,
 ): TestLaneOutcome<T> {
-  const ruta = testLanePath(request.home);
+  const cupos = Math.max(1, request.cupos ?? 1);
   mkdirSync(join(request.home, ".valmen"), { recursive: true });
   const inicio = Date.now();
   let huerfano: number | undefined;
+  let ruta: string | null = null;
   let fd: number | null = null;
+  let ultimoDueno: number | null = null;
 
-  for (;;) {
-    try {
-      fd = openSync(ruta, "wx");
-      writeSync(
-        fd,
-        JSON.stringify({
-          pid: process.pid,
-          root: request.root,
-          invocation: request.invocation,
-          since: new Date().toISOString(),
-        }),
-      );
-      break;
-    } catch (error) {
-      if (fd !== null) {
-        // Se creó pero no se pudo escribir: no se deja un candado sin dueño.
-        closeSync(fd);
-        fd = null;
-        try {
-          unlinkSync(ruta);
-        } catch {
-          /* ya no está */
+  while (ruta === null) {
+    for (let cupo = 1; cupo <= cupos && ruta === null; cupo += 1) {
+      const candidata = testLanePath(request.home, cupo);
+      try {
+        fd = openSync(candidata, "wx");
+        writeSync(
+          fd,
+          JSON.stringify({
+            pid: process.pid,
+            root: request.root,
+            invocation: request.invocation,
+            since: new Date().toISOString(),
+          }),
+        );
+        ruta = candidata;
+      } catch (error) {
+        if (fd !== null) {
+          // Se creó pero no se pudo escribir: no se deja un candado sin dueño.
+          closeSync(fd);
+          fd = null;
+          try {
+            unlinkSync(candidata);
+          } catch {
+            /* ya no está */
+          }
         }
-      }
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-      const dueno = duenoDelCarril(ruta);
-      if (dueno !== null && !procesoExiste(dueno)) {
-        try {
-          unlinkSync(ruta);
-        } catch {
-          /* otro lo tomó antes */
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        const dueno = duenoDelCarril(candidata);
+        if (dueno !== null && !procesoExiste(dueno)) {
+          try {
+            unlinkSync(candidata);
+          } catch {
+            /* otro lo tomó antes */
+          }
+          huerfano = dueno;
+          cupo -= 1; // se reintenta el mismo cupo, ya libre
+          continue;
         }
-        huerfano = dueno;
-        continue;
+        ultimoDueno = dueno;
       }
-      const esperado = Date.now() - inicio;
-      if (esperado >= request.maxWaitMs) {
-        return { timedOut: true, laneWaitMs: esperado, ownerPid: dueno };
-      }
-      dormir(Math.min(INTERVALO_MS, Math.max(1, request.maxWaitMs - esperado)));
     }
+    if (ruta !== null) break;
+    const esperado = Date.now() - inicio;
+    if (esperado >= request.maxWaitMs) {
+      return { timedOut: true, laneWaitMs: esperado, ownerPid: ultimoDueno };
+    }
+    dormir(Math.min(INTERVALO_MS, Math.max(1, request.maxWaitMs - esperado)));
   }
 
   const laneWaitMs = Date.now() - inicio;
@@ -155,7 +200,7 @@ export function withTestLane<T>(
       ? { timedOut: false, value, laneWaitMs }
       : { timedOut: false, value, laneWaitMs, orphanPid: huerfano };
   } finally {
-    closeSync(fd);
+    closeSync(fd as number);
     // Solo se borra si el candado sigue siendo nuestro.
     if (duenoDelCarril(ruta) === process.pid) {
       try {
@@ -181,7 +226,14 @@ export function envolverConCarril(root: string, home: string): EnvolverCheck | u
   return (check, correr) => {
     const invocation = [check.command, ...(check.args ?? [])].join(" ");
     if (!isLaneCommand(prefijos, invocation)) return correr();
-    const salida = withTestLane({ home, root, invocation, maxWaitMs }, correr);
+    const pruebas = pruebasDeLaMaquina(root, home);
+    const entorno = variablesDePruebas(pruebas);
+    // En la torre el cupo lo gobierna la torre: no se toma el candado local.
+    if (pruebas.destino === "torre") return { ...correr(entorno), laneWaitMs: 0 };
+    const salida = withTestLane(
+      { home, root, invocation, maxWaitMs, cupos: pruebas.cupos },
+      () => correr(entorno),
+    );
     if (salida.timedOut) {
       const motivo =
         `carril de pruebas ocupado: otro proceso${salida.ownerPid === null ? "" : ` (pid ${salida.ownerPid})`} ` +

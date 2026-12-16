@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215
 title: Carril de pruebas con N cupos, salto en torre y variables VALMEN_PRUEBAS
 type: FEATURE
 module: ENGINE
-workflow_status: intake
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -44,54 +44,62 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el carril de pruebas del motor (`packages/engine/src/test-lane.ts`) y la forma en que el gate `qa-mechanical`, la preparación del ambiente, `valmen test-lane run` y `qa-agent` lo usan. Los cupos, el destino y el paralelo salen del bloque `pruebas` del binding local de la máquina (`resolveMachineTests`, ya en main). El recibo con destino, cupo usado y espera (R-CUP-004) es del ticket FEATURE-ENGINE-RECIBO-DESTINO-CUPO-ESPERA-20261215 y queda fuera.
+- Usuario o rol afectado: quien corre el motor en una máquina —el PO con subagentes en paralelo y sus compañeros en el ERP—.
+- Comportamiento actual: un solo candado por máquina (`<home>/.valmen/test-lane.lock`), así que una sola ejecución del carril a la vez, también cuando las pruebas pesadas corren en la torre. El motor no pasa a los comandos ningún dato de destino, cupos ni paralelo; `qa-agent` corre con un entorno mínimo que tampoco los lleva.
+- Comportamiento esperado: con destino `local` y `cupos: N` corren hasta N comandos del carril a la vez y el siguiente espera, acotado por `test-timeout`; con destino `torre` el motor no toma ningún candado local y `laneWaitMs` es 0; los comandos del carril reciben `VALMEN_PRUEBAS_DESTINO`, `VALMEN_PRUEBAS_CUPOS` y, si el binding fija paralelo, `VALMEN_PRUEBAS_PARALELO`, también bajo `qa-agent`. Sin bloque `pruebas`: local, 1 cupo, mismo archivo de candado que hoy.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): el carril es de un único cupo por construcción. `withTestLane` (`packages/engine/src/test-lane.ts:98`) toma un solo archivo con `openSync(ruta, "wx")` (`:107-111`) y `testLanePath` devuelve un nombre fijo (`:28`). `envolverConCarril` (`:177`) no consulta el binding: envuelve todo comando que empiece con un prefijo de `test-lane` sin importar dónde correrá. `ejecutarCheck` (`packages/gate-command/src/command.ts:360-370`) invoca `spawnSync` sin `env`, y el tipo `EnvolverCheck` (`:139-142`) solo recibe `correr()` sin parámetros, así que el motor no tiene por dónde pasar variables. `qa-agent` arma su entorno en `entornoDeQaAgent` (`packages/engine/src/qa-agent.ts:56-69`) y lo usa en `:203` y `:241` sin variables de pruebas ni carril.
+- Hipótesis pendientes: (1) cómo se obtiene el binding desde la raíz: el `project-id` está en `.valmen/config.yaml` (se compara en `packages/engine/src/project-resolution.ts:63`) y `parseMachineBindings` ya valida el bloque `pruebas`; la hipótesis es leer ambos en una función nueva del motor y, si falta el archivo, el proyecto o el bloque, usar los defectos (local, 1, sin paralelo) sin fallar. (2) `qa-agent` hoy no usa el carril; se asume que solo debe recibir las variables, no ordenar por candado, y se verifica en el plan con el escenario de la spec. (3) El tipo `CommandCheckResult` y el recibo (`packages/gate/src/receipt.ts:133`) no se tocan aquí.
+- Consumidores afectados: `packages/engine/src/evaluators.ts:295` (gate de comandos), `packages/engine/src/test-setup.ts:62` (preparación del ambiente), `packages/cli/src/commands.ts:4937` (`testLaneRunCommand`, usa `withTestLane` directo), `packages/engine/src/qa-agent.ts` y la prueba existente `tests/carril-pruebas.test.ts`, que fija el comportamiento de un cupo y debe seguir en verde sin editarse.
+- Archivos y flujo investigados: `packages/engine/src/test-lane.ts` (completo), `packages/gate-command/src/command.ts:100-146,355-385`, `packages/engine/src/qa-agent.ts:40-90,195-245`, `packages/engine/src/evaluators.ts:285-305`, `packages/engine/src/test-setup.ts:55-75`, `packages/cli/src/commands.ts:4925-4956`, `packages/adapter/src/machine-bindings.ts:21-50,165-175`, `packages/engine/src/project-resolution.ts:55-70`, spec `.valmen/features/pruebas-por-equipo/spec/e2-carril/spec.md`. Memoria: sin aprendizajes previos del carril con cupos que citar.
+- Riesgos y compatibilidad: el cupo 1 conserva el nombre `test-lane.lock` (los cupos extra usan `test-lane.2.lock`, etc.), para que un proceso de una versión anterior y uno nuevo se excluyan mutuamente; un candado huérfano sigue tomándose sin esperar, por cupo; la espera con N cupos revisa todos los cupos en cada ciclo y no puede dejar un cupo tomado si `correr` lanza. Con binding ilegible el motor no debe romper el gate: cae al defecto. Con destino `torre` no se crea archivo alguno. Las variables solo se agregan a comandos del carril, para no cambiar el entorno de los demás. `@valmen/core` no se toca y no hay red.
+- Impactos de sync, migración, Docker o despliegue: ninguno; cambio de código del motor y de pruebas, sin migraciones, sin datos sincronizados, sin imagen ni despliegue.
 
 ## Plan
 
 - Gate de plan y aprobación:
+- Alcance y exclusiones: carril del motor (`packages/engine/src/test-lane.ts`), el tipo `EnvolverCheck` y `ejecutarCheck` de `packages/gate-command/src/command.ts`, y `qa-agent`. Fuera: el recibo con destino, cupo y espera (R-CUP-004, otro ticket), el bloque `pruebas` del binding (ya en main), `@valmen/core` y el tipo `CommandCheckResult`.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo: crear `tests/carril-cupos-destino.test.ts` con un caso por regla (cupos 2 con tres sesiones, torre sin candado, variables al comando y a `qa-agent`) y uno de regresión por cada superficie tocada (sin bloque `pruebas`: un cupo y `test-lane.lock`; `testLaneRunCommand`; `entornoDeQaAgent` sin variables). `tests/carril-pruebas.test.ts` no se edita. (C1-C10)
+  2. `packages/engine/src/test-lane.ts`: nueva `pruebasDeLaMaquina(root, home)` que lee `project-id` de `<root>/.valmen/config.yaml`, parsea `<home>/.valmen/bindings.local.yaml` con `parseMachineBindings` y devuelve `resolveMachineTests(binding)`; sin archivo, sin proyecto, sin bloque o ilegible devuelve los defectos (local, 1, sin paralelo) sin lanzar. (C3, C9)
+  3. `packages/engine/src/test-lane.ts`: `testLanePath(home, cupo = 1)` devuelve `test-lane.lock` para el cupo 1 y `test-lane.<n>.lock` para los demás; `TestLaneRequest` gana `cupos?` (defecto 1) y `withTestLane` recorre los cupos en cada ciclo, toma el primero libre o huérfano, espera hasta `maxWaitMs` y libera solo su cupo aunque `correr` lance. (C1, C2, C3)
+  4. `packages/engine/src/test-lane.ts`: `envolverConCarril` llama a `pruebasDeLaMaquina`; con destino `torre` corre el comando sin `withTestLane` (sin archivo, `laneWaitMs` 0); con local pasa `cupos`; en ambos casos pasa a `correr` las variables `VALMEN_PRUEBAS_DESTINO`, `VALMEN_PRUEBAS_CUPOS` y, si hay, `VALMEN_PRUEBAS_PARALELO`, solo en comandos del carril. (C4, C5, C6)
+  5. `packages/gate-command/src/command.ts`: `EnvolverCheck` recibe `correr: (entorno?: Readonly<Record<string, string>>) => CommandCheckResult` y `ejecutarCheck` pasa `env: {...process.env, ...entorno}` a `spawnSync`; sin argumento el entorno es el de hoy. (C6, C7, C11)
+  6. `packages/engine/src/qa-agent.ts`: `entornoDeQaAgent` acepta las variables de pruebas de la máquina y las suma al entorno mínimo; el llamador las obtiene con `pruebasDeLaMaquina(paths.root, home)`. (C8)
+  7. `packages/cli/src/commands.ts` `testLaneRunCommand`: usa `pruebasDeLaMaquina` para cupos y destino (torre: sin candado) y pasa las variables al `spawnSync`. (C2, C4, C5)
+  8. Correr `npx vitest run tests/carril-cupos-destino.test.ts tests/carril-pruebas.test.ts`, `npx tsc` y `valmen secrets`; documentar el contrato en `## Pruebas`.
+- Impactos declarados: sincronización: ninguno, no hay datos sincronizados ni clientes por actualizar; migración: ninguna, sin cambios de esquema ni de datos; contenedores: ninguno, sin imagen ni publicación. Compatibilidad: el cupo 1 conserva el nombre `test-lane.lock`, así un proceso de una versión anterior y uno nuevo se excluyen mutuamente.
+- Tamaño previsto: unas 420 líneas (130 de producción, 290 de pruebas), 11 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit de la rama; no hay datos ni migraciones. Sin bloque `pruebas` el comportamiento vuelve al de hoy, y los archivos `test-lane.<n>.lock` son temporales y se borran solos al liberar.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-CUP-001: El carril local DEBE admitir tantos comandos a la vez como cupos declare la máquina
-- [ ] R-CUP-002: Con destino torre, el motor NO DEBE tomar el candado local
-- [ ] R-CUP-003: El motor DEBE pasar el destino, los cupos y el paralelo a los comandos de prueba
+- [x] C1: Con `cupos: 2` y tres comandos del carril a la vez, dos corren simultáneos y el tercero espera a que se libere un cupo.
+      <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "dos cupos" -->
+- [x] C2: Con destino `torre`, ningún comando del carril crea ni espera el candado local y `laneWaitMs` es 0.
+      <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "torre" -->
+- [x] C3: Sin bloque `pruebas` en el binding, el carril admite un solo comando a la vez con el archivo `test-lane.lock`.
+      <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "sin bloque" -->
+- [x] C4: Un candado huérfano de cualquier cupo se toma sin esperar.
+      <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "huérfano" -->
+- [x] C5: El comando del carril recibe `VALMEN_PRUEBAS_DESTINO` y `VALMEN_PRUEBAS_CUPOS` con los valores del binding.
+      <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "variables" -->
+- [x] C6: `VALMEN_PRUEBAS_PARALELO` llega al comando del carril cuando el binding fija paralelo.
+      <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "paralelo" -->
+- [x] C7: Un comando fuera del carril no recibe ninguna variable `VALMEN_PRUEBAS`.
+      <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "fuera del carril" -->
+- [x] C8: `qa-agent` entrega `VALMEN_PRUEBAS_DESTINO` y `VALMEN_PRUEBAS_PARALELO` a un criterio del carril.
+      <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "qa-agent" -->
+- [x] C9: Con un binding ilegible el carril cae al defecto de un cupo local sin fallar.
+      <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "ilegible" -->
+- [x] C10: Las pruebas existentes del carril de un cupo siguen en verde sin editarse.
+      <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
+- [x] C11: El código compila sin errores de tipos.
+      <!-- test: npx tsc -->
 
 ## Puntos
 
@@ -101,11 +109,22 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/test-lane.ts`: `pruebasDeLaMaquina(root, home)` y `variablesDePruebas`; `testLanePath(home, cupo = 1)` (cupo 1 = `test-lane.lock`, los demás `test-lane.<n>.lock`); `withTestLane` con `cupos?` recorre los cupos por ciclo, toma el primero libre o huérfano y libera solo el suyo; `envolverConCarril` salta el candado con destino `torre` (`laneWaitMs` 0) y pasa las variables `VALMEN_PRUEBAS_*` al comando del carril.
+- `packages/gate-command/src/command.ts`: `EnvolverCheck` recibe `correr(entorno?)`; `ejecutarCheck` pasa `env: {...process.env, ...entorno}` solo si hay entorno.
+- `packages/engine/src/qa-agent.ts`: `entornoDeQaAgent` acepta las variables de pruebas (tercer argumento); `QaAgentRequest` gana `home?` (defecto `homedir()`), añadido para poder probar sin tocar el home real.
+- `packages/cli/src/commands.ts`: `testLaneRunCommand` usa cupos, destino y variables de la máquina.
+- Desviación menor: las variables de `qa-agent` se suman al entorno de todos los comandos de la verificación, no solo a los del carril (el entorno de `qa-agent` es único); C8 se verifica sobre `entornoDeQaAgent`, no de punta a punta con `correrQaAgent`.
+- Prueba primero: con `packages/` revertido, 9 de las 11 pruebas nuevas fallan (las 2 que pasan son huérfano y fuera del carril, regresiones de comportamiento que ya existía).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (el worktree). Sin requisitos de ambiente (usa `node` y directorios temporales; no toca `~/.valmen`).
+
+- `npx vitest run tests/carril-cupos-destino.test.ts` — esperado: 11 pruebas en verde (C1-C9).
+- `npx vitest run tests/carril-pruebas.test.ts` — esperado: 9 pruebas en verde, sin editar (C10).
+- `npx tsc` — esperado: sin errores (C11; requiere `npx tsc --build tsconfig.build.json` previo porque el CLI resuelve `@valmen/engine` por `dist`).
+- También en verde: `tests/qa-agent.test.ts` y las pruebas que importan `gate-command` o `test-lane` (148 pruebas en 10 archivos).
+- Validación manual: ninguna.
 
 ## QA
 
@@ -118,6 +137,14 @@ Pendiente de ejecución.
 ```json
 []
 ```
+
+### Aprobaciones del agente
+
+- 2026-12-15 · compuerta plan · etapa plan · recibo GR-20261215-FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215-plan-1 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_04 (0,86), criterio_07 (0,86)
+  - autorización: POLITICA-POR-DEFECTO
 
 ## Retests
 
@@ -153,6 +180,78 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-15",
+    "at": "2026-12-16T00:59:42.010Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:01:39.187Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:02:58.081Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:7ff8a57d834ce9a67c25970ebc468cc73e169b0527421cbc65411084d6c286c2\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261215-FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215-plan-1\",\"receiptStateHash\":\"sha256:af3a09773d845010b24f6c0cb049590cdf8b824704e5bbae6bee520eba854556\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:02:58.081Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f), plan sha256:7ff8a57d834ce9a67c25970ebc468cc73e169b0527421cbc65411084d6c286c2."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:02:58.081Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:05:25.560Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:06:11.344Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:06:26.829Z",
+    "action": "delivery-size",
+    "actor": "cli",
+    "details": "{\"añadidas\":346,\"borradas\":56,\"total\":402,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/engine/src/qa-agent.ts\",\"packages/engine/src/test-lane.ts\",\"packages/gate-command/src/command.ts\",\"tests/carril-cupos-destino.test.ts\"]}"
   }
 ]
 ```

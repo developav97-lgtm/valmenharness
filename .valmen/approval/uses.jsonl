@@ -113,3 +113,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CLI-PREPARAR-PR-DEV-20261129","stage":"plan","usedAt":"2026-12-11T03:08:49.134Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-ENGINE-INTEGRACION-WORKTREE-REGISTRO-20261210","stage":"plan","usedAt":"2026-12-11T04:00:08.245Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215","stage":"plan","usedAt":"2026-12-16T00:56:09.693Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215","stage":"plan","usedAt":"2026-12-16T01:02:58.081Z"}

@@ -272,6 +272,8 @@ import {
   renderSiguientePasoDeJornada,
   siguientePasoDeJornada,
   testTimeout,
+  pruebasDeLaMaquina,
+  variablesDePruebas,
   withTestLane,
 } from "@valmen/engine";
 
@@ -4934,15 +4936,25 @@ export function testLaneRunCommand(
     );
   }
   const invocation = comando.join(" ");
-  const salida = withTestLane(
-    {
-      home: opciones.home ?? homedir(),
-      root: opciones.root,
-      invocation,
-      maxWaitMs: testTimeout(opciones.root),
-    },
-    () => spawnSync(programa, args, { cwd: opciones.root, stdio: "inherit" }),
-  );
+  const home = opciones.home ?? homedir();
+  const pruebas = pruebasDeLaMaquina(opciones.root, home);
+  const env = { ...process.env, ...variablesDePruebas(pruebas) };
+  const correr = (): ReturnType<typeof spawnSync> =>
+    spawnSync(programa, args, { cwd: opciones.root, stdio: "inherit", env });
+  // En la torre el cupo lo gobierna la torre: no se toma el candado local.
+  const salida: ReturnType<typeof withTestLane<ReturnType<typeof spawnSync>>> =
+    pruebas.destino === "torre"
+      ? { timedOut: false, value: correr(), laneWaitMs: 0 }
+      : withTestLane(
+          {
+            home,
+            root: opciones.root,
+            invocation,
+            maxWaitMs: testTimeout(opciones.root),
+            cupos: pruebas.cupos,
+          },
+          correr,
+        );
   if (salida.timedOut) {
     return error(
       `El carril de pruebas sigue ocupado tras ${salida.laneWaitMs} ms` +

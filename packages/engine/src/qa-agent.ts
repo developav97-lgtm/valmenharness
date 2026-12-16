@@ -10,7 +10,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { parseConfig, readList, readQaAgentConfig, readString } from "@valmen/adapter";
@@ -26,6 +26,7 @@ import {
   type ResultadoContraBase,
   registrarReciboQaAgent,
 } from "./qa-agent-receipt.js";
+import { pruebasDeLaMaquina, variablesDePruebas } from "./test-lane.js";
 import { elegibilidadQa, scriptsDeComandos } from "./qa-eligibility.js";
 import { cambiosDeRuta, rutasQueCuentan } from "./rutas-tocadas.js";
 
@@ -56,6 +57,7 @@ export type EjecutorDeComando = (
 export function entornoDeQaAgent(
   passthrough: readonly string[],
   origen: NodeJS.ProcessEnv = process.env,
+  pruebas: Readonly<Record<string, string>> = {},
 ): Record<string, string> {
   const env: Record<string, string> = {};
   for (const nombre of passthrough) {
@@ -66,6 +68,7 @@ export function entornoDeQaAgent(
   env["HOME"] = origen["HOME"] ?? "";
   env["LANG"] = "C.UTF-8";
   env["CI"] = "1";
+  for (const [nombre, valor] of Object.entries(pruebas)) env[nombre] = valor;
   return env;
 }
 
@@ -94,6 +97,8 @@ export interface QaAgentRequest {
   readonly ejecutar?: EjecutorDeComando;
   /** El entorno del que se toman las variables declaradas; por defecto, el del proceso. */
   readonly entorno?: NodeJS.ProcessEnv;
+  /** El home de la máquina donde está el binding; por defecto, el del usuario. */
+  readonly home?: string;
 }
 
 export interface ResultadoQaAgent {
@@ -200,7 +205,11 @@ export function correrQaAgent(request: QaAgentRequest): ResultadoQaAgent {
   // Las variables que pasan salen de la configuración de la raíz, no del base: nombran cosas de la
   // máquina (el agente SSH, la dirección de la torre), no autorizan comandos, y un ticket cuyo base
   // es anterior a la clave también tiene que poder correr donde corren las pruebas.
-  const env = entornoDeQaAgent(envPassthroughDeLaRaiz(paths.root), request.entorno);
+  const env = entornoDeQaAgent(
+    envPassthroughDeLaRaiz(paths.root),
+    request.entorno,
+    variablesDePruebas(pruebasDeLaMaquina(paths.root, request.home ?? homedir())),
+  );
 
   const criterios = extractCriteriaSpecs(ticket.sections["Criterios de aceptación"] ?? "");
   const { checks, refused } = commandChecksFor(criterios, permitidos, timeoutMs, null);
