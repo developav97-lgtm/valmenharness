@@ -4,7 +4,7 @@ id: SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215
 title: Integrar cambios de config.yaml y routing.yaml con aprobación de una persona
 type: SECURITY
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -71,37 +71,82 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
-- Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+- Gate de plan y aprobación: compuerta `plan` con evaluador `cascade`. Ticket SECURITY: la aprobación del plan es de una persona, aun con autorización vigente; el agente no la registra.
+- Alcance: `valmen journey worktree integrate` gana `--aprueba-config --actor <persona> --quote "<frase>"`. Con las tres y en sesión atendida, acepta exactamente `.valmen/config.yaml` y `.valmen/routing.yaml`; deja un evento `config-approved` en el ticket y cita actor y frase en el commit de integración.
+- Exclusiones: `motivoDeArchivoProhibido` no cambia (lo siguen usando `reglasDeIntegracion`, `packages/engine/src/integration-commit.ts:324`, y el code-review, `packages/engine/src/code-review.ts:356-359`); la lista cerrada de git (`worktree-integracion-git.ts`) no se amplía; `SENSITIVE_PATH_PATTERNS` (`packages/core/src/denied.ts:23-28`), `.valmen/delegations/` y las rutas fuera del proyecto se siguen rechazando con o sin la opción. Sin cambio en el MCP: ninguna herramienta expone `integrate` (solo lo usan `packages/cli/src/worktree.ts` y el texto de `packages/engine/src/resume.ts:202`), así que no hay pruebas de MCP que tocar.
+- Hipótesis del diagnóstico, resueltas:
+  - H1 (D-002): con `--aprueba-config` y una rama que no cambia ninguno de los dos archivos, se integra igual, sin evento ni cita en el commit, con el aviso «--aprueba-config no se usó: la rama no cambia .valmen/config.yaml ni .valmen/routing.yaml». Cubre C12.
+  - H2 (D-003): `--actor` o `--quote` sin `--aprueba-config`, `--aprueba-config` sin `--actor` o sin `--quote` (vacíos tras `trim`), o cualquiera de las tres en `create` o `remove`, salen con 2 (`EXIT_SCHEMA`) antes de tocar git. Cubre C13, C14.
+  - H3 (riesgo residual, de proceso): el orquestador escribe `--actor` y `--quote`; como en `approve-plan` (`packages/engine/src/plan-approval.ts:164-170`) la barrera no es criptográfica. Mitigación documental en el paso 6: antes de integrar, el orquestador muestra al PO `git diff <base>...<rama> -- .valmen/config.yaml .valmen/routing.yaml` y le pide la decisión con AskUserQuestion; la frase es su respuesta literal. Cubre C20.
+  - H4 (D-004): con la opción, `scanSecrets` (`packages/engine/src/secrets.ts:174`) se corre sobre la versión de la rama de cada archivo exento presente (`git show <rama>:<ruta>`, admitido por `motivoDeGitDeIntegracion`, `worktree-integracion-git.ts:38-43`); un hallazgo rechaza con salida 3 sin tocar la rama base. Un archivo borrado en la rama no se escanea. Cubre C11.
+- Pseudocódigo del orden en `integrarWorktree`:
+  ```
+  si aprobacion: assertSesionAtendida("integrar con --aprueba-config")   // antes de leer la rama
+  exigirCheckoutPrincipal; ramaBase; rama existe; ...                    // igual que hoy
+  archivosDeLaRama = rutasQueCuentan(...)                                // incluye origen de renombres
+  prohibidos = archivos.map(a => motivoAlIntegrar(a, aprobacion !== null))
+  si prohibidos: fail(EXIT_INVARIANT)                                    // .env o delegations siguen aquí
+  exentos = archivos ∩ RUTAS_DE_CONFIG_APROBABLE
+  si aprobacion y exentos vacío: aviso H1; aprobacion = null
+  si aprobacion: findTicket(paths, id) o fail; scanSecrets(git show rama:ruta) o fail
+  merge / avance directo; tras el merge: appendEvent("config-approved") y git add del ticket
+  commit con el cuerpo «Configuración aprobada por <actor>: «<frase>» (<archivos>)»
+  ```
+- Pasos ordenados (prueba primero: los pasos 1 y 2 se escriben y se observan en rojo antes de los 3-6):
+  1. Pruebas nuevas en rojo, `tests/worktree-integrar-config-aprobada.test.ts`, con el laboratorio de `tests/helpers/worktree-lab.ts` (mismo `preparar` que `tests/worktree-integrar.test.ts:66-113`): una prueba por regla, con `integrarWorktree({ ..., apruebaConfig: { actor, quote }, env })`. Integra config.yaml (C1) y routing.yaml (C2) con la opción; sin la opción config.yaml se sigue rechazando (C3); con la opción se rechaza por `.env` (C4), por `.valmen/delegations/x.json` (C5) y por un `.pem` (C6), y en todos el `HEAD` de la rama base no se mueve; `VALMEN_UNATTENDED=1` falla antes de leer la rama (C7); el evento `config-approved` del ticket lleva actor y frase (C8); el mensaje del commit de merge los cita (C9); en avance directo, el commit siguiente los cita (C10); un secreto en config.yaml de la rama rechaza (C11); sin archivos exentos integra con el aviso de H1 y sin evento (C12).
+  2. Pruebas de CLI en rojo en el mismo archivo, contra `journeyWorktreeCommand` (`packages/cli/src/worktree.ts:101`): `--actor` (y aparte `--quote`) sin `--aprueba-config` sale con 2 (C13); `--aprueba-config` sin `--quote` (y aparte sin `--actor`) sale con 2 (C14); `parseArgs` acepta las tres banderas en `journey worktree integrate` (C15).
+  3. `packages/engine/src/integration-rules.ts`: exportar `RUTAS_DE_CONFIG_APROBABLE` (las dos rutas exactas) y `motivoDeArchivoProhibidoAlIntegrar(archivo, apruebaConfig)`: primero fuera del proyecto, luego `SENSITIVE_PATH_PATTERNS` y `.valmen/delegations/` (rechazo siempre), después la exención exacta si `apruebaConfig`, y por último `motivoDeArchivoProhibido` sin tocar. (C3–C6, C17)
+  4. `packages/engine/src/worktree-integrar.ts`: `IntegrarRequest` gana `apruebaConfig?: { actor: string; quote: string }` y `env?`; `WorktreeIntegrado` gana `configAprobada: { actor, quote, archivos } | null`. En `integrarWorktree`: `assertSesionAtendida` (`plan-approval.ts:244`) antes de leer la rama; la comprobación de prohibidos (`worktree-integrar.ts:166-173`) usa la función del paso 3; aviso de H1; `findTicket` y `scanSecrets` antes de tocar la rama base; tras el merge, `appendEvent(paths, id, "config-approved", JSON{actor, quote, archivos})` como `anotarEntrega` (`worktree-integrar.ts:206-223`) y `git add` del ticket; mensaje de commit con el cuerpo de la aprobación en el merge (`worktree-integrar.ts:330`) y en el commit tras el avance directo (`worktree-integrar.ts:244-249`). Un fallo de `appendEvent` en merge aborta con `merge --abort`; en avance directo falla con salida 3 nombrando el registro pendiente. (C1, C2, C7–C12)
+  5. CLI: `packages/cli/src/worktree.ts` — `OpcionesDeWorktree` gana `apruebaConfig`; `journeyWorktreeCommand` valida H2 y lo pasa al motor; `integrate` imprime «Configuración aprobada por <actor>: <archivos>.». `packages/cli/src/command-table.ts:394` declara `--actor` y `--quote` con valor y `--aprueba-config` booleana. `packages/cli/src/main.ts:423-429`: la ayuda documenta `[--aprueba-config --actor <persona> --quote "<frase>"]` conservando el prefijo `journey worktree create|integrate|remove --id <ID>`. (C13–C16)
+  6. Documentación: `.valmen/skills/corrida-orquestada/referencias/decisiones-e-ids.md` gana el procedimiento (mostrar el diff, AskUserQuestion, frase literal, `integrate --aprueba-config`); `.valmen/skills/corrida-orquestada/SKILL.md:43` lo cita en una frase corta (la skill pesa 6331 bytes de 6500); `valmen sync` regenera las proyecciones. (C19, C20)
+  7. Regresión, sin editar pruebas existentes: `tests/worktree-integrar.test.ts` (C11 y C14 de ese archivo: routing.yaml y renombre de config.yaml rechazados sin opción) (C3), `tests/reglas-integracion.test.ts:103-108` (C17), `tests/cli-tabla-comandos.test.ts` y `tests/worktree-cli.test.ts` (C15, C16), `tests/skills-catalogo-tope.test.ts` (C19) y `npx tsc --build tsconfig.build.json` (C18).
+- Impactos declarados: ninguno de sincronización, migración ni contenedores (`sync_impact`, `migration_impact` y `docker_impact` en `false`); el impacto es de seguridad: la vía nueva abre a `main` dos archivos que gobiernan `test-commands` y `qa-agent.env-passthrough`, contenido por la aprobación humana, el escaneo de secretos y la exclusión de credenciales.
+- Tamaño previsto: unas 400 líneas (110 de producción, 270 de pruebas, 20 de documentación), 20 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget: 900`).
+- Rollback (obligatorio): revertir el commit de integración del ticket con `git revert`; sin la opción el comportamiento ya es el de hoy, así que no hay datos ni registros que migrar. Un cambio de config.yaml integrado con la opción se revierte con su propio `git revert`, y el evento `config-approved` queda en el ticket como historial (append-only).
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-CFG-001: La integración DEBE aceptar un cambio de `.valmen/config.yaml` o `.valmen/routing.yaml` solo con la aprobación de una persona
-- [ ] R-CFG-002: El camino de aprobación NO DEBE abrirse a credenciales ni al registro de delegaciones
+- [ ] C1: Con la opción completa en sesión atendida, `integrarWorktree` integra una rama que cambia `.valmen/config.yaml`.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C2: Con la opción, `integrarWorktree` integra una rama que cambia `.valmen/routing.yaml`.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C3: Sin `--aprueba-config`, una rama que cambia `.valmen/config.yaml` se sigue rechazando con salida 3.
+      <!-- test: npx vitest run tests/worktree-integrar.test.ts -->
+- [ ] C4: Con la opción, una rama con `.valmen/config.yaml` más un `.env` se rechaza sin mover la rama base.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C5: Con la opción, una rama con `.valmen/config.yaml` más un archivo de `.valmen/delegations/` se rechaza sin mover la rama base.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C6: Con la opción, una rama con `.valmen/config.yaml` más un archivo `.pem` se rechaza sin mover la rama base.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C7: Con `VALMEN_UNATTENDED` no vacío, la opción falla con salida 3 antes de leer la rama.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C8: Tras integrar con la opción, el ticket tiene un evento `config-approved` que cita al actor con su frase.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C9: Tras un merge, el mensaje del commit de integración cita al actor con su frase.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C10: Tras un avance directo, el commit que sigue al avance cita al actor con su frase.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C11: Con la opción, un secreto en la versión de la rama de `.valmen/config.yaml` rechaza la integración sin mover la rama base.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C12: Con la opción sobre una rama sin cambios en los dos archivos exentos, se integra sin evento `config-approved` con el aviso «--aprueba-config no se usó».
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C13: Con `--actor` sin `--aprueba-config`, `journey worktree integrate` sale con 2.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C14: Con `--aprueba-config` sin `--quote`, `journey worktree integrate` sale con 2.
+      <!-- test: npx vitest run tests/worktree-integrar-config-aprobada.test.ts -->
+- [ ] C15: La ayuda de `journey worktree` cuadra con la tabla de comandos.
+      <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts -->
+- [ ] C16: La validación previa de `journey worktree` se mantiene.
+      <!-- test: npx vitest run tests/worktree-cli.test.ts -->
+- [ ] C17: `motivoDeArchivoProhibido` sigue rechazando `.valmen/config.yaml` para el commit de la jornada.
+      <!-- test: npx vitest run tests/reglas-integracion.test.ts -->
+- [ ] C18: El monorepo compila sin errores de tipos.
+      <!-- test: npx tsc --build tsconfig.build.json -->
+- [ ] C19: La skill `corrida-orquestada` sigue dentro de `skill-budget`.
+      <!-- test: npx vitest run tests/skills-catalogo-tope.test.ts -->
+- [ ] C20: La referencia `decisiones-e-ids.md` de `corrida-orquestada` pide mostrar al PO el diff de la configuración antes de pedirle la frase.
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -190,6 +235,42 @@ Sin publicar todavía.
     "action": "gate-approved",
     "actor": "cli",
     "details": "Gate analysis aprobado por develop.av97 (recibo GR-20261215-SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215-analysis-1, canal cli, decidida 2026-12-16T04:04:32.993Z): Aprobado con la delegación explícita del PO para todas las compuertas de esta feature, SECURITY incluido: «te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado». Proposición en banda: diagnostico_explica_el_sintoma=0,895; las demás entre 0,93 y 0,94; ninguna bajo 0,5."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:05:57.252Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"H1: ¿qué hace integrate si llega --aprueba-config y la rama no cambia .valmen/config.yaml ni .valmen/routing.yaml?\",\"eleccion\":\"Integra igual, sin registrar evento de aprobación ni citarla en el commit, y devuelve el aviso «--aprueba-config no se usó»\",\"alternativas\":[\"Rechazar con salida 2\"],\"criterio\":\"La opción no concede nada si no hay archivo exento; registrar una aprobación de algo que no ocurrió ensuciaría la auditoría, y rechazar obligaría a repetir una integración legítima\",\"fuente\":\"packages/engine/src/worktree-integrar.ts:166\",\"reversion\":\"Cambiar el aviso por fail(EXIT_SCHEMA) en integrarWorktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:05:57.630Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"H2: ¿qué pasa con --actor o --quote sin --aprueba-config, o con --aprueba-config sin alguno de los dos, o en create/remove?\",\"eleccion\":\"Se rechaza con salida 2 (EXIT_SCHEMA) antes de tocar git\",\"alternativas\":[\"Ignorar las banderas sobrantes\"],\"criterio\":\"Que no parezca aprobado algo que no lo está; mismo patrón que approve-plan, que exige actor y frase con EXIT_SCHEMA\",\"fuente\":\"packages/engine/src/plan-approval.ts:181\",\"reversion\":\"Quitar la validación de journeyWorktreeCommand\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:05:57.972Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"H4: ¿se escanean secretos en los archivos exentos al integrar con --aprueba-config?\",\"eleccion\":\"Sí: scanSecrets sobre la versión de la rama (git show <rama>:<ruta>) de cada archivo exento presente; con hallazgos se rechaza con salida 3 sin tocar la rama base\",\"alternativas\":[\"No escanear y confiar en valmen secrets del subagente\"],\"criterio\":\"R-CFG-002 pide que la vía no se abra a credenciales; un secreto escrito en config.yaml es una credencial que entraría a main; git show ya está en la lista cerrada\",\"fuente\":\"packages/engine/src/worktree-integracion-git.ts:38\",\"reversion\":\"Quitar el escaneo de integrarWorktree\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:07:41.884Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
