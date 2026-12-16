@@ -39,6 +39,17 @@ describe("plantilla de pruebas del ERP", () => {
     expect(carril).toContain("docker compose run --rm");
   });
 
+  it("C9: declara test-lane-light con las pruebas puntuales, autorizadas y fuera de la fila pesada", () => {
+    const livianos = readList(config, "test-lane-light", []);
+    const permitidos = readList(config, "test-commands", []);
+    const pesados = readList(config, "test-lane", []);
+    expect(livianos).toEqual(["python BackEnd/manage.py test"]);
+    for (const comando of livianos) {
+      expect(permitidos.some((prefijo) => comando.startsWith(prefijo))).toBe(true);
+      expect(pesados.some((prefijo) => comando.startsWith(prefijo))).toBe(false);
+    }
+  });
+
   it("C7: env-passthrough no contiene nombres con forma de secreto", () => {
     const nombres = readQaAgentConfig(config).envPassthrough;
     expect(nombres.length).toBeGreaterThan(0);

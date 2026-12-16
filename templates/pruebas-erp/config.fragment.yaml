@@ -16,6 +16,11 @@ test-lane:
   - docker compose run --rm
   - bash BackEnd/scripts/verify-change.sh
   - bash FrontEnd/scripts/verify-change.sh
+# Prefijos de las pruebas puntuales: van a una fila propia y no esperan a las pesadas. Solo
+# hacen fila en la máquina que declara `cupos-livianos` en su bloque `pruebas`; sin él, no
+# esperan a nadie.
+test-lane-light:
+  - python BackEnd/manage.py test
 qa-agent:
   # Variables que llegan a los comandos de prueba: el agente SSH y la dirección de la torre,
   # nunca un secreto. `VALMEN_PRUEBAS_DESTINO` lo pone el motor desde el binding.
