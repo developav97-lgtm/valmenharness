@@ -4,7 +4,7 @@ id: FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215
 title: Bloque pruebas en el binding con destino, cupos y paralelo validados
 type: FEATURE
 module: CORE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -59,27 +59,20 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: pendiente de la compuerta `plan` (evaluador cascade) y de la política por defecto.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
+  1. Prueba primero en rojo, `tests/machine-bindings.test.ts`: un caso por regla pedida (R-EQP-001 a R-EQP-003) y uno de regresión de `parseMachineBindings` sin bloque `pruebas`; la salida en rojo queda en `## Implementación` (C1 a C11).
+  2. `packages/adapter/src/machine-bindings.ts`, tipo `MachineProjectBinding`: campo opcional `pruebas` con `destino`, `cupos` y `paralelo`, exportado (C1, C2, C3).
+  3. Mismo archivo, `parseMachineBindings`: `assertOnlyKeys` admite `pruebas`; función nueva `parseTestsBlock` acepta mapa en línea o indentado, rechaza claves desconocidas, valida `destino` y valida `cupos` y `paralelo` con `^[1-9][0-9]*$` mediante un `optionalPositiveInteger` nuevo, sin tocar `positiveInteger` (C5, C6, C7, C8, C9).
+  4. Mismo archivo, `renderMachineBindings`: emite el bloque `pruebas` para que `prepareMachineProjectBinding` no lo pierda (C4).
+  5. Mismo archivo, función pura exportada `resolveMachineTests`: defecto `local`, 1 cupo y paralelo sin fijar (C10, C11).
+  6. Correr `npx vitest run tests/machine-bindings.test.ts` y `npx tsc`; `valmen secrets` antes del WIP (C12).
 - Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  sincronización: ninguno, no hay datos sincronizados ni clientes por actualizar; migración: ninguna, el archivo local es opcional y sin versionar, sin orden de aplicación; contenedores: ninguno, sin imagen ni publicación.
+- Tamaño previsto: unas 260 líneas (80 de producción, 180 de pruebas), 12 criterios.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Alcance y exclusiones: solo `@valmen/adapter`; no se toca `packages/engine`, ni se consume el bloque (candado, carril y torre son e2 a e4), ni se valida `cupos` contra `managed-execution-capacity`.
+- Rollback (obligatorio): revertir el commit de la rama `valmen/ticket-binding-bloque-pruebas`; el cambio es aditivo, un binding sin `pruebas` parsea igual y el archivo local del usuario no se migra.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -88,9 +81,30 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-EQP-001: El binding de un proyecto DEBE poder declarar el destino, los cupos y el paralelo de sus pruebas
-- [ ] R-EQP-002: Sin declaración, las pruebas DEBEN correr en local con un cupo
-- [ ] R-EQP-003: El binding NO DEBE aceptar un valor inválido en el bloque de pruebas
+- [ ] C1: El parser expone el destino declarado en `pruebas`
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C2: El parser expone los cupos declarados en `pruebas`
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C3: El parser expone el paralelo declarado en `pruebas`
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C4: El render del binding conserva el bloque `pruebas`
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C5: Un destino fuera de `local` o `torre` falla nombrando `pruebas.destino`
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C6: Un cupo de 0 falla nombrando `pruebas.cupos`
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C7: Un paralelo no entero falla nombrando `pruebas.paralelo`
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C8: Una clave desconocida dentro de `pruebas` falla
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C9: Un binding sin `pruebas` parsea como antes
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C10: Sin bloque, `resolveMachineTests` da destino `local` con 1 cupo
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C11: Sin binding, `resolveMachineTests` da los valores por defecto
+      <!-- test: npx vitest run tests/machine-bindings.test.ts -->
+- [ ] C12: El monorepo compila con `npx tsc`
+      <!-- test: npx tsc -->
 
 ## Puntos
 
@@ -161,6 +175,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-15",
+    "at": "2026-12-16T00:54:47.874Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
