@@ -4,7 +4,7 @@ id: FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215
 title: Recheck de qa-mechanical sobre un ticket en awaiting_user_tests
 type: FEATURE
 module: GATE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -99,23 +99,23 @@ Desviación del texto del plan: el título del punto es `Recheck de qa-mechanica
 
 ## Criterios de aceptación
 
-- [ ] C1: `valmen gate qa-mechanical --id <ID> --recheck` sobre un ticket en `awaiting_user_tests` escribe un recibo nuevo con `recheckAfterDelivery` y el ticket sigue en `awaiting_user_tests` (R-CTE-001)
+- [x] C1: `valmen gate qa-mechanical --id <ID> --recheck` sobre un ticket en `awaiting_user_tests` escribe un recibo nuevo con `recheckAfterDelivery` y el ticket sigue en `awaiting_user_tests` (R-CTE-001)
       <!-- test: npx vitest run tests/gate-recheck.test.ts -t "C1" -->
-- [ ] C2: un recheck en rojo abre un `POINT` con estado `open`, severidad `high` y la salida del comando que falló, y la compuerta sale con 3 (R-CTE-002)
+- [x] C2: un recheck en rojo abre un `POINT` con estado `open`, severidad `high` y la salida del comando que falló, y la compuerta sale con 3 (R-CTE-002)
       <!-- test: npx vitest run tests/gate-recheck.test.ts -t "C2" -->
-- [ ] C3: un segundo recheck en rojo sobre el mismo árbol escribe su recibo pero no abre un punto doble
+- [x] C3: un segundo recheck en rojo sobre el mismo árbol escribe su recibo pero no abre un punto doble
       <!-- test: npx vitest run tests/gate-recheck.test.ts -t "C3" -->
-- [ ] C4: un recheck en verde no abre ningún punto
+- [x] C4: un recheck en verde no abre ningún punto
       <!-- test: npx vitest run tests/gate-recheck.test.ts -t "C4" -->
-- [ ] C5: sin `--recheck`, `qa-mechanical` sobre un ticket en `awaiting_user_tests` se rechaza con el mensaje de hoy y el comportamiento en `in_progress` no cambia (regresión de `valmen gate`)
+- [x] C5: sin `--recheck`, `qa-mechanical` sobre un ticket en `awaiting_user_tests` se rechaza con el mensaje de hoy y el comportamiento en `in_progress` no cambia (regresión de `valmen gate`)
       <!-- test: npx vitest run tests/gate-recheck.test.ts tests/gate-mecanico.test.ts -t "C5|mecánic" -->
-- [ ] C6: `--recheck` con otra compuerta o con un ticket fuera de `awaiting_user_tests` se rechaza con un mensaje que nombra el estado y la compuerta válidos
+- [x] C6: `--recheck` con otra compuerta o con un ticket fuera de `awaiting_user_tests` se rechaza con un mensaje que nombra el estado y la compuerta válidos
       <!-- test: npx vitest run tests/gate-recheck.test.ts -t "C6" -->
-- [ ] C7: `valmen resume` de un ticket en `awaiting_user_tests` con un punto abierto de recheck lo nombra y manda repetir `--recheck` (R-CTE-002)
+- [x] C7: `valmen resume` de un ticket en `awaiting_user_tests` con un punto abierto de recheck lo nombra y manda repetir `--recheck` (R-CTE-002)
       <!-- test: npx vitest run tests/next-step.test.ts -t "recheck" -->
-- [ ] C8: `valmen resume` de un ticket en `awaiting_user_tests` sin puntos abiertos devuelve el mismo paso de hoy (regresión de `valmen resume`)
+- [x] C8: `valmen resume` de un ticket en `awaiting_user_tests` sin puntos abiertos devuelve el mismo paso de hoy (regresión de `valmen resume`)
       <!-- test: npx vitest run tests/next-step.test.ts -->
-- [ ] C9: la tabla de comandos declara `--recheck` solo en `gate`, `approve` la sigue rechazando con código 2 y la ayuda de `gate` la lista
+- [x] C9: la tabla de comandos declara `--recheck` solo en `gate`, `approve` la sigue rechazando con código 2 y la ayuda de `gate` la lista
       <!-- test: npx vitest run tests/cli-tabla-comandos.test.ts -->
 
 ## Puntos
@@ -285,6 +285,15 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:fa3b2c70bfd656a552b872a1ae802c055e7f6568f23eb5f036591ab3204cea28\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261215-FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215-plan-2\",\"receiptStateHash\":\"sha256:1892d7e4235467053843a3193ca3d4ed02f4c55dd97ac54c7cbb41f7a74cb432\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:34:12.146Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

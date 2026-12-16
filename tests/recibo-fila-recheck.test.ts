@@ -124,6 +124,12 @@ describe("el recibo guarda la fila y la marca de recheck", () => {
 
   it("marca de recheck: el recibo emitido con la marca guarda recheckAfterDelivery true", async () => {
     proyecto(pasa);
+    // La enmienda del plan de FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215: el recheck solo aplica a un ticket entregado.
+    writeFixtureTicket(lab, {
+      id: TICKET,
+      workflowStatus: "awaiting_user_tests",
+      criterios: `- [ ] El comando corre.\n      <!-- test: ${pasa} -->`,
+    });
     binding();
     await correr({ recheckAfterDelivery: true });
     expect(ultimo()?.recheckAfterDelivery).toBe(true);
