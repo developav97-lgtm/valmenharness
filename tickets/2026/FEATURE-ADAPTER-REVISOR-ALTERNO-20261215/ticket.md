@@ -114,7 +114,7 @@ No cambia ningún otro paso. Los criterios siguen siendo los mismos comandos (`n
   {
     "id": "POINT-001",
     "title": "La suite del sprint S1 quedó en rojo",
-    "status": "open",
+    "status": "awaiting_retest",
     "severity": "normal",
     "actual": "La suite completa del sprint S1 falló sobre commit:581f8c9ee06651065b8d80de3714b13f95085b2f",
     "expected": "La suite completa del sprint S1 en verde",
@@ -164,6 +164,14 @@ No cambia ningún otro paso. Los criterios siguen siendo los mismos comandos (`n
     "description": "Suite del sprint S1 de mejoras-corrida-pruebas en rojo: `npx vitest run`",
     "reference": "commit:581f8c9ee06651065b8d80de3714b13f95085b2f",
     "point_id": "POINT-001"
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de mejoras-corrida-pruebas en verde: `npx vitest run`",
+    "reference": "commit:179d621bce7e42aa6bbaffb06d63fcaf52279771",
+    "point_id": null
   }
 ]
 ```
@@ -332,6 +340,42 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:28:38.254Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:28:54.814Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: open -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:28:55.237Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: analyzed -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:28:55.567Z",
+    "action": "point-transition",
+    "actor": "cli",
+    "details": "POINT-001: in_progress -> awaiting_retest."
   }
 ]
 ```

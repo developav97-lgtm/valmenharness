@@ -134,6 +134,14 @@ Validaciones manuales: ninguna.
     "description": "Suite del sprint S1 de mejoras-corrida-pruebas en rojo: `npx vitest run`",
     "reference": "commit:581f8c9ee06651065b8d80de3714b13f95085b2f",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de mejoras-corrida-pruebas en verde: `npx vitest run`",
+    "reference": "commit:179d621bce7e42aa6bbaffb06d63fcaf52279771",
+    "point_id": null
   }
 ]
 ```
@@ -270,6 +278,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:28:38.118Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
