@@ -4,7 +4,7 @@ id: FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215
 title: Script de referencia del candado de la torre y plantilla de pruebas del ERP
 type: FEATURE
 module: CLI
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -119,6 +119,14 @@ Pendiente de ejecución.
 []
 ```
 
+### Aprobaciones del agente
+
+- 2026-12-15 · compuerta analysis · etapa análisis · recibo GR-20261215-FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215-analysis-1 · veredicto review
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: REVIEW aprobado por la política POLITICA-POR-DEFECTO: proposiciones en la banda de revisión: causa_especifica (0,9), nombra_archivos_reales (0,9); ninguna con veredicto bajo 0,5, sin supuestos pendientes ni REVIEW repetido (todas las proposiciones con veredicto están en 0.5 o más, sin supuestos pendientes ni repetición)
+  - en duda: causa_especifica (0,9), nombra_archivos_reales (0,9)
+  - autorización: POLITICA-POR-DEFECTO
+
 ## Retests
 
 ```json
@@ -162,6 +170,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:01:53.168Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por Claude Code por delegación del PO (recibo GR-20261215-FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215-analysis-1, canal delegation, decidida 2026-12-16T01:01:53.166Z): por delegación DEL-20261215-001 del PO develop.av97: REVIEW aprobado por la política POLITICA-POR-DEFECTO: proposiciones en la banda de revisión: causa_especifica (0,9), nombra_archivos_reales (0,9); ninguna con veredicto bajo 0,5, sin supuestos pendientes ni REVIEW repetido (todas las proposiciones con veredicto están en 0.5 o más, sin supuestos pendientes ni repetición) — palabras del PO: «Crear y ejecutar la feature»"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:01:53.392Z",
+    "action": "review-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"politica\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"stage\":\"analysis\",\"receiptId\":\"GR-20261215-FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215-analysis-1\",\"receiptStateHash\":\"sha256:3f889d52c96941b63ab95ae3c2f8c7e8bf85f974ad1d897bec6de142940467c3\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:01:53.576Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
