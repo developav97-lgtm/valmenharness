@@ -185,6 +185,11 @@ export interface AdvanceOptions {
  *
  * Se llama con el análisis y el plan **ya escritos** en el ticket. Retoma donde
  * esté el ticket: `intake`, `analyzed`, `planned` o `approved`.
+ *
+ * Si en la misma llamada que aprueba el análisis la compuerta plan no deja recibo (la revisión
+ * previa rechazó el plan: sin escribir o con criterios sin anotar), la llamada termina con un
+ * `note` y el siguiente paso «escribir o corregir el plan», sin `stop`. Con el ticket ya en
+ * `planned` al empezar, la misma falla anota `stop` (R-PAR-002).
  */
 export async function advanceDelegated(
   paths: RegistryPaths,
@@ -206,6 +211,7 @@ export async function advanceDelegated(
     return null;
   };
   const estado = (): string => parseTicket(leer(paths, ticketId)).fields.workflow_status;
+  const empezoEnPlanned = estado() === "planned";
 
   try {
     if (estado() === "intake") {
@@ -234,7 +240,22 @@ export async function advanceDelegated(
         options.reason,
         deps,
       );
-      if (stop !== null) return parada(paths, delegation, ticketId, stop);
+      if (stop !== null) {
+        // Plan aún sin escribir o corregir, recién llegado a `planned`: no es una parada.
+        if (!empezoEnPlanned && stop.startsWith("la compuerta plan no dejó recibo")) {
+          appendDelegationEvent(paths.root, delegation.id, {
+            kind: "note",
+            ticketId,
+            detail: `avanzó a planned (${pasos.join(" → ")}); falta escribir o corregir el plan: ${stop}`,
+          });
+          return ok(
+            `${ticketId}: planned (pasó por ${pasos.join(" → ")}). ` +
+              "Siguiente paso: escribir o corregir el plan; luego vuelve a llamar a " +
+              `\`delegation advance\`.\n${stop}\n`,
+          );
+        }
+        return parada(paths, delegation, ticketId, stop);
+      }
       // La aprobación del plan se atribuye a la política humana —la delegación— y
       // cita sus palabras: nunca al modelo. El motor exige la aprobación registrada para
       // entrar a `approved` (R-CTRL-001).
