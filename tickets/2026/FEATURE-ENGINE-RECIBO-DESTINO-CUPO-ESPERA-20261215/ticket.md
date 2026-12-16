@@ -158,6 +158,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:22:52.389Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate analysis aprobado por develop.av97 (recibo GR-20261215-FEATURE-ENGINE-RECIBO-DESTINO-CUPO-ESPERA-20261215-analysis-1, canal cli, decidida 2026-12-16T01:22:52.384Z): Aprobado por el PO con AskUserQuestion: «Aprobar el análisis (Recomendado)». Proposición en banda: diagnostico_ubica_el_cambio=0,895; ninguna bajo 0,5. La regla de la delegación no aplicó porque un stop de otro ticket da por terminada DEL-20261215-001 (packages/engine/src/delegation.ts:271)."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:23:00.104Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo se llama el campo del cupo en el resultado de un comando del carril?\",\"eleccion\":\"laneSlot, junto a laneDestination\",\"alternativas\":[\"laneCupo\",\"slot\"],\"criterio\":\"simetría con laneWaitMs y laneOrphanPid, que ya están en el recibo en inglés\",\"fuente\":\"packages/gate-command/src/command.ts:128\",\"reversion\":\"renombrar el campo opcional; los recibos anteriores no lo tienen\"}"
   }
 ]
 ```
