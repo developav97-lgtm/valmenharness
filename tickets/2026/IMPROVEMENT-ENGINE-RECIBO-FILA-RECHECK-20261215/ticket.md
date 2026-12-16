@@ -165,6 +165,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:55:26.854Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo se llaman la fila del carril y la marca de verificación posterior a la entrega en el recibo?\",\"eleccion\":\"laneRow (heavy | light) en el resultado de cada comando del carril, y recheckAfterDelivery: true en GateReceipt, opcional y solo presente cuando vale true\",\"alternativas\":[\"laneClass\",\"postDelivery\"],\"criterio\":\"Sigue el prefijo lane* de laneDestination, laneSlot y laneWaitMs; el nombre de la marca dice qué es sin ambigüedad. Lo usa también FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215\",\"fuente\":\"packages/gate-command/src/command.ts:127-134; .valmen/features/mejoras-corrida-pruebas/design.md D5\",\"reversion\":\"renombrar los campos opcionales; ningún recibo anterior los tiene\"}"
   }
 ]
 ```
