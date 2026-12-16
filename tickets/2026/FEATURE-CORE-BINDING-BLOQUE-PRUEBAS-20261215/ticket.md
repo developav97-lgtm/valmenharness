@@ -136,7 +136,24 @@ Verde: `Tests 19 passed (19)` en machine-bindings; `npx tsc` sin errores.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de pruebas-por-equipo en verde: `npx vitest run`",
+    "reference": "commit:26f17d12071d12753184fe79265c224da9534d4b",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-15",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S1 por CLI: HOME temporal con bindings.local.yaml real; pruebas {destino: torre, cupos: 2, paralelo: 6} → valmen journey next --wave sale 0; destino: nube → falla con 'projects.valmen-harness.pruebas.destino debe ser local o torre'",
+    "reference": "commit:26f17d12071d12753184fe79265c224da9534d4b",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -253,6 +270,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":164,\"borradas\":1,\"total\":165,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/adapter/src/machine-bindings.ts\",\"tests/machine-bindings.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:01:05.157Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:01:16.450Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
