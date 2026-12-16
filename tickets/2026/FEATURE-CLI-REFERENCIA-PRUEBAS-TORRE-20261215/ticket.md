@@ -135,7 +135,16 @@ Directorio: raíz del worktree. Sin requisitos de ambiente más que `bash` y `fl
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-15",
+    "kind": "x-test",
+    "description": "Corrección del orquestador tras qa-mechanical: test-lane en templates/pruebas-erp/config.fragment.yaml (R-ERP-001). npx vitest run tests/plantilla-pruebas-erp.test.ts: rojo sin la clave (1 falla de 6, C6) y verde con ella (6/6). El recibo qa-mechanical-1 es del árbol anterior.",
+    "reference": "commit:b8f197228c9de96063876398b3999ecc8507b1c5",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -266,6 +275,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:08:27.504Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:08:36.763Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo se valida la corrección de test-lane hecha después de qa-mechanical, con el ticket ya en awaiting_user_tests?\",\"eleccion\":\"Evidencia x-test con la prueba en rojo y en verde sobre el commit corregido, sin mover el estado; la QA del PO prueba el árbol final\",\"alternativas\":[\"Abrir ciclo de QA con un punto y retest\",\"Dejar la plantilla sin test-lane\"],\"criterio\":\"awaiting_user_tests solo avanza con el resultado del responsable; abrir un ciclo de QA sería decidir por él. Lo conservador es no mover el estado y dejar la diferencia a la vista\",\"fuente\":\"tests/plantilla-pruebas-erp.test.ts; packages/engine/src/test-lane.ts:223; spec/e4-erp/spec.md R-ERP-001\",\"reversion\":\"revertir b8f19722 y la evidencia queda como historial\"}"
   }
 ]
 ```
