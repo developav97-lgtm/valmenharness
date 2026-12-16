@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215
 title: Carril de pruebas con N cupos, salto en torre y variables VALMEN_PRUEBAS
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -127,6 +127,14 @@ Pendiente de ejecución.
 []
 ```
 
+### Aprobaciones del agente
+
+- 2026-12-15 · compuerta plan · etapa plan · recibo GR-20261215-FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215-plan-1 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_04 (0,86), criterio_07 (0,86)
+  - autorización: POLITICA-POR-DEFECTO
+
 ## Retests
 
 ```json
@@ -179,6 +187,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:02:58.081Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:7ff8a57d834ce9a67c25970ebc468cc73e169b0527421cbc65411084d6c286c2\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261215-FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215-plan-1\",\"receiptStateHash\":\"sha256:af3a09773d845010b24f6c0cb049590cdf8b824704e5bbae6bee520eba854556\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:02:58.081Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f), plan sha256:7ff8a57d834ce9a67c25970ebc468cc73e169b0527421cbc65411084d6c286c2."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:02:58.081Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
