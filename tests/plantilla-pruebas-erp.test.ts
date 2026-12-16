@@ -61,7 +61,7 @@ describe("plantilla de pruebas del ERP", () => {
   });
 
   it("las carpetas de plantillas sin blueprint.yaml no entran al listado de blueprints", () => {
-    const ids = listBlueprints(join(process.cwd(), "templates")).map((b) => b.id);
+    const ids = listBlueprints(join(process.cwd(), "templates")).map((b) => b.name);
     expect(ids).not.toContain("pruebas-erp");
     expect(ids).not.toContain("pruebas-torre");
   });
