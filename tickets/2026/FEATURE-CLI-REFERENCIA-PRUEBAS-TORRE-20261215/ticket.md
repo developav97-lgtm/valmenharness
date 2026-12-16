@@ -143,6 +143,14 @@ Directorio: raíz del worktree. Sin requisitos de ambiente más que `bash` y `fl
     "description": "Corrección del orquestador tras qa-mechanical: test-lane en templates/pruebas-erp/config.fragment.yaml (R-ERP-001). npx vitest run tests/plantilla-pruebas-erp.test.ts: rojo sin la clave (1 falla de 6, C6) y verde con ella (6/6). El recibo qa-mechanical-1 es del árbol anterior.",
     "reference": "commit:b8f197228c9de96063876398b3999ecc8507b1c5",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-15",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S2 por CLI con HOME temporal y bindings.local.yaml real, 3 'valmen test-lane run -- sleep 3' a la vez: sin bloque pruebas 10 s (en serie, VALMEN_PRUEBAS_DESTINO=local, CUPOS=1); destino local cupos 2 → 6 s (local/2/2); destino torre → 4 s, sin candado local (torre/2/6). El candado de la torre (templates/pruebas-torre/candado-cupos.sh) no se probó con flock real: el Mac no lo trae; queda para la prueba del PO en TORRE-LAB.",
+    "reference": "commit:eb8825dffdc40b00134bd861255b91c3f2f84d7a",
+    "point_id": null
   }
 ]
 ```
@@ -302,6 +310,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":394,\"borradas\":1,\"total\":395,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"docs/08-ADOPCION.md\",\"skills/pruebas-unitarias/SKILL.md\",\"templates/pruebas-erp/binding-local.yaml\",\"templates/pruebas-erp/binding-torre.yaml\",\"templates/pruebas-erp/config.fragment.yaml\",\"templates/pruebas-torre/README.md\",\"templates/pruebas-torre/candado-cupos.sh\",\"tests/plantilla-pruebas-erp.test.ts\",\"tests/pruebas-torre-contrato.test.ts\",\"tests/pruebas-torre-referencia.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:10:10.905Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
