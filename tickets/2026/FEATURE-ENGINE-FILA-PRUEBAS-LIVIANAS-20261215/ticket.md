@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215
 title: Fila de pruebas livianas con prefijos y cupos propios en el carril
 type: FEATURE
 module: ENGINE
-workflow_status: planned
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -72,7 +72,7 @@ Alcance: segunda fila de pruebas livianas en el carril (`packages/engine/src/tes
 
 Exclusiones: R-LIV-004 salvo llenar `laneRow: "light"` (el campo ya existe); `commands.ts` no se toca (`withTestLane` conserva su firma con fila opcional); `variablesDePruebas` no cambia. Las pruebas existentes `tests/carril-pruebas.test.ts`, `tests/carril-cupos-destino.test.ts` y `tests/machine-bindings.test.ts` no se editan y ninguna cambia a propósito su comportamiento; las nuevas van en archivos nuevos.
 
-- Gate de plan y aprobación: pendiente de la compuerta `plan`.
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261215-002 del 2026-12-15 («te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado»); compuerta `plan` decidida y registrada en su recibo.
 - Pasos ordenados:
   1. Pruebas primero, en rojo: crear `tests/carril-fila-liviana.test.ts` (candados con `home` temporal: 4 livianos y 2 pesados con cupos 1 y 3; sin `cupos-livianos` o sin `test-lane-light` todo igual que hoy; prefijo en ambas listas va a pesada; destino torre sin candado y con `laneRow: "light"`) y `tests/machine-bindings-livianos.test.ts` (parseo, validación entero >= 1, resolución y serialización de `cupos-livianos`). (C1 a C9; C8 también cubre el pesado con `laneRow: "heavy"`, C2 los 2 pesados con cupo 1)
   2. `packages/adapter/src/machine-bindings.ts`: agregar `cuposLivianos` a `MachineTestsBlock` y `ResolvedMachineTests` (opcional, sin defecto), `"cupos-livianos"` en `assertOnlyKeys` de `parseTestsBlock` con `optionalPositiveInteger`, y propagarlo en `resolveMachineTests` y en la serialización. (C3, C4, C5)
@@ -135,6 +135,14 @@ Pendiente de ejecución.
 ```json
 []
 ```
+
+### Aprobaciones del agente
+
+- 2026-12-15 · compuerta plan · etapa plan · recibo GR-20261215-FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215-plan-1 · veredicto review
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: REVIEW aprobado por la política POLITICA-POR-DEFECTO: proposiciones en la banda de revisión: criterio_10 (0,79); ninguna con veredicto bajo 0,5, sin supuestos pendientes ni REVIEW repetido (todas las proposiciones con veredicto están en 0.5 o más, sin supuestos pendientes ni repetición)
+  - en duda: criterio_10 (0,79)
+  - autorización: POLITICA-POR-DEFECTO
 
 ## Retests
 
@@ -224,6 +232,60 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:08:54.393Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por Claude Code por delegación del PO (recibo GR-20261215-FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215-plan-1, canal delegation, decidida 2026-12-16T04:08:54.391Z): por delegación DEL-20261215-002 del PO develop.av97: REVIEW aprobado por la política POLITICA-POR-DEFECTO: proposiciones en la banda de revisión: criterio_10 (0,79); ninguna con veredicto bajo 0,5, sin supuestos pendientes ni REVIEW repetido (todas las proposiciones con veredicto están en 0.5 o más, sin supuestos pendientes ni repetición) — palabras del PO: «te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado»"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:08:54.604Z",
+    "action": "review-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"politica\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"stage\":\"plan\",\"receiptId\":\"GR-20261215-FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215-plan-1\",\"receiptStateHash\":\"sha256:0a8515863eba7d3c5d21f522584c12b16595ee2ccc875f34c4e8f17dd2f5da4c\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:08:54.765Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"develop.av97\",\"source\":\"delegacion\",\"quote\":\"te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado\",\"planHash\":\"sha256:b126aa3ba4cf422749e5dab17e5069fd1c8deb415050b4c62049ceed397f4c24\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:08:54.898Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: develop.av97 (fuente delegacion), plan sha256:b126aa3ba4cf422749e5dab17e5069fd1c8deb415050b4c62049ceed397f4c24."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:08:54.898Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:08:55.026Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
