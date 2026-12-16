@@ -85,6 +85,18 @@ Ninguno.
 - Si excede el tope: no excede el tope (`delivery-budget` 900).
 - Rollback (obligatorio): revertir el commit del ticket (`git revert <hash>`); no hay migración ni datos que deshacer. Los recibos y los puntos ya escritos son append-only y quedan como evidencia; un punto de recheck abierto por error se cierra como `not_reproducible` con motivo.
 
+### Enmienda E-001 (2026-12-15)
+
+- Motivo: La guarda de --recheck (C6) choca a propósito con una prueba del ticket del recibo escrita antes de la guarda; se declara antes de tocarla
+
+Una prueba existente cambia a propósito: `tests/recibo-fila-recheck.test.ts`, en el caso «marca de recheck».
+
+- **Por qué cambia.** IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215 la escribió antes de que existiera la guarda de este ticket. Por eso pasa `recheckAfterDelivery: true` a `runGate` sobre un ticket en `in_progress`. Este ticket decide (C6, paso 2) que la marca solo vale en `awaiting_user_tests`.
+- **Cómo cambia.** La prueba arma el ticket en `awaiting_user_tests` y sigue afirmando lo mismo que antes: el recibo lleva `recheckAfterDelivery: true`. No se quita ni se debilita ninguna aserción.
+- **Pasos.** Se suma al paso de las pruebas de regresión (C6). Los demás pasos y criterios no cambian.
+
+Desviación del texto del plan: el título del punto es `Recheck de qa-mechanical en rojo (árbol <12 hex>)`, sin los dos puntos, porque `validateTitle` rechaza `: `.
+
 ## Criterios de aceptación
 
 - [ ] C1: `valmen gate qa-mechanical --id <ID> --recheck` sobre un ticket en `awaiting_user_tests` escribe un recibo nuevo con `recheckAfterDelivery` y el ticket sigue en `awaiting_user_tests` (R-CTE-001)
@@ -142,6 +154,11 @@ Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente ni vali
   - aprobó: autorización POLITICA-POR-DEFECTO
   - motivo: compuerta APPROVE con proposiciones en banda media toleradas
   - en duda: criterio_04 (0,9), criterio_07 (0,87), criterio_08 (0,9), cubre_todos_los_criterios (0,9), corresponde_a_la_investigacion (0,72)
+  - autorización: POLITICA-POR-DEFECTO
+- 2026-12-15 · compuerta plan · etapa plan · recibo GR-20261215-FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215-plan-2 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_05 (0,86), cubre_todos_los_criterios (0,79), corresponde_a_la_investigacion (0,59), compatibilidad_hacia_atras (0,86)
   - autorización: POLITICA-POR-DEFECTO
 
 ## Retests
@@ -250,6 +267,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:32:56.941Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"La guarda de --recheck (C6) choca a propósito con una prueba del ticket del recibo escrita antes de la guarda; se declara antes de tocarla\",\"fecha\":\"2026-12-15\",\"planHashAnterior\":\"sha256:0281611ae60a95bdcdafb19d1973bb3accd08a8fa7c40d5c88b24674bcc42459\",\"planHash\":\"sha256:fa3b2c70bfd656a552b872a1ae802c055e7f6568f23eb5f036591ab3204cea28\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:32:58.433Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:fa3b2c70bfd656a552b872a1ae802c055e7f6568f23eb5f036591ab3204cea28\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261215-FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215-plan-2\",\"receiptStateHash\":\"sha256:1892d7e4235467053843a3193ca3d4ed02f4c55dd97ac54c7cbb41f7a74cb432\"}"
   }
 ]
 ```
