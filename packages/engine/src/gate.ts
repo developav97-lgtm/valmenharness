@@ -89,6 +89,7 @@ import {
 import { runCodeReview } from "./code-review.js";
 import { enmiendaPendiente } from "./plan-amendment.js";
 import { buildGateState, runMechanicalChecks } from "./state.js";
+import { abrirPuntoDeRecheck } from "./recheck-punto.js";
 import { appendReceipt, currentReceipts, readReceipts } from "./receipts.js";
 import { interfazDelTicket } from "./interfaz.js";
 import { resolveGateMode } from "./gate-promotion.js";
@@ -585,7 +586,24 @@ export async function runGate(
     definition.id === "plan" &&
     workflow === "in_progress" &&
     enmiendaPendiente(parseTicket(ticket.text));
-  if (!esEnmiendaPendiente && !definition.appliesTo.includes(workflow)) {
+  // Excepción: el recheck tras la entrega (`--recheck`) evalúa `qa-mechanical` en
+  // `awaiting_user_tests` sin mover el ticket. `appliesTo` no cambia; la bandera en otra
+  // compuerta u otro estado se rechaza con un mensaje que nombra lo válido.
+  if (
+    options.recheckAfterDelivery === true &&
+    !(definition.id === "qa-mechanical" && workflow === "awaiting_user_tests")
+  ) {
+    return {
+      stdout: "",
+      stderr:
+        "`--recheck` solo aplica a la compuerta `qa-mechanical` sobre un ticket en " +
+        `\`awaiting_user_tests\`. Se pidió la compuerta ${definition.id} y el ticket ` +
+        `${options.ticketId} está en \`${workflow}\`.`,
+      exitCode: EXIT_INVARIANT,
+    };
+  }
+  const esRecheck = options.recheckAfterDelivery === true;
+  if (!esEnmiendaPendiente && !esRecheck && !definition.appliesTo.includes(workflow)) {
     return {
       stdout: "",
       stderr:
@@ -1536,6 +1554,11 @@ export async function runGate(
     }
   } else {
     lines.push("", "  (simulación: el recibo no se escribió)");
+  }
+
+  // Un recheck en rojo deja el hallazgo en el ticket como un punto abierto, sin mover su estado.
+  if (esRecheck && options.dryRun !== true && decision.outcome !== "approve") {
+    lines.push("", `  ${abrirPuntoDeRecheck(paths, options.ticketId, receipt)}`);
   }
 
   // El código de salida refleja la decisión, para que un script pueda ramificar:

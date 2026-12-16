@@ -292,6 +292,7 @@ verificables** y el código decide con umbrales.
 
 ```bash
 valmen gate plan --id <TICKET> --dry-run   # evalúa sin escribir el recibo
+valmen gate qa-mechanical --id <TICKET> --recheck   # repite la verificación tras la entrega (awaiting_user_tests); en rojo abre un punto
 ```
 
 `approve` sale con 0; `block` y `review` con 3. Cada evaluación deja un recibo

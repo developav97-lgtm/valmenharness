@@ -453,6 +453,8 @@ Comandos:
       --force-reason <m>    Repite una compuerta ya evaluada sobre el mismo estado y con el
                             mismo evaluador: sin motivo se rechaza; con él queda en el recibo.
       --evaluator <id>      auto (por defecto) · command · jev · llm-judge · cascade
+      --recheck             qa-mechanical sobre un ticket en awaiting_user_tests, sin moverlo: en
+                            rojo abre un punto con la salida; en verde no abre nada.
       --base <ref>          code-review: la base del diff (por defecto la rama base del proyecto,
                             o HEAD si no existe).
                             code-review revisa el diff entregado según su riesgo y no admite --evaluator.
@@ -1778,6 +1780,7 @@ export async function runGateFromFlags(
     gateId,
     ticketId,
     dryRun: flags["dry-run"] === true,
+    ...(flags["recheck"] === true ? { recheckAfterDelivery: true } : {}),
     ...(apiKey === undefined ? {} : { apiKey }),
     ...(credentialResolver === undefined
       ? {}

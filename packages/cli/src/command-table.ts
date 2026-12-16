@@ -566,7 +566,8 @@ export const COMANDOS: Readonly<Record<string, EspecComando>> = {
   run: { conValor: ["--ticket"], booleanas: ["--queue"] },
   gate: {
     conValor: ["--id", "--base", ...DE_LA_COMPUERTA.conValor],
-    booleanas: DE_LA_COMPUERTA.booleanas,
+    // `--recheck` es solo de `gate`: `approve` y `delegation advance` no la pasan.
+    booleanas: [...DE_LA_COMPUERTA.booleanas, "--recheck"],
   },
   cascada: { conValor: ["--tarea", "--solicitud", "--pregunta"], booleanas: [] },
 };
