@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-RECIBO-DESTINO-CUPO-ESPERA-20261215
 title: Recibo con destino, cupo usado y espera del carril de pruebas
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -60,34 +60,36 @@ Ninguno.
 
 - Gate de plan y aprobación:
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas en rojo primero, en `tests/recibo-destino-cupo.test.ts` (archivo nuevo; no se editan `tests/carril-cupos-destino.test.ts` ni `tests/carril-pruebas.test.ts`): corren `runGate` de `qa-mechanical` sobre un laboratorio como el de `carril-cupos-destino.test.ts` y leen `commandResults` del recibo con `readReceipts` (C1, C2, C3, C4, C5, C6). Se ven fallar antes de implementar.
+  2. `packages/gate-command/src/command.ts`, interfaz `CommandCheckResult` (junto a `laneWaitMs`, línea ~128): añadir `laneDestination?: "local" | "torre"` y `laneSlot?: number`, ambos opcionales (C1, C2, C3).
+  3. `packages/gate/src/receipt.ts`, interfaz `CommandResultRecord` (junto a `laneWaitMs`, línea ~133): los mismos dos campos opcionales; el recibo guarda el resultado sin mapear (`receipt.ts:549-551`), así que no se toca más (C1, C2, C3, C5).
+  4. `packages/engine/src/test-lane.ts`, `withTestLane` y el tipo `TestLaneOutcome`: en el caso `timedOut: false` añadir `slot: number` con el `cupo` cuyo candado se tomó (C1).
+  5. `packages/engine/src/test-lane.ts`, `envolverConCarril`: con destino torre devolver `{ ...correr(entorno), laneWaitMs: 0, laneDestination: "torre" }` sin `laneSlot` (C2); con cupo tomado, añadir `laneDestination: "local"` y `laneSlot: salida.slot` (C1); con la espera agotada, añadir `laneDestination: "local"` sin `laneSlot` (C3); un comando fuera del carril sigue devolviendo `correr()` tal cual (C4).
+  6. `packages/cli/src/commands.ts`, `testLaneRunCommand` (~4947): el literal de torre `{ timedOut: false, value, laneWaitMs: 0 }` añade `slot: 0` o `slot` opcional para seguir compilando; `valmen test-lane run` no escribe recibo y su comportamiento no cambia (C7).
+  7. Verificar con los comandos de los criterios: `npx vitest run tests/recibo-destino-cupo.test.ts`, las dos pruebas existentes del carril y `npx tsc` (C1–C8). Una prueba existente en rojo se detiene y se reporta, no se edita.
+- Impactos declarados: sincronización: ninguno (no hay datos sincronizados ni clientes que dependan de los campos; son opcionales y un recibo anterior sin ellos se sigue leyendo igual); migración: ninguna (no hay esquema ni datos que migrar); contenedores: ninguno (sin imagen ni publicación).
+- Tamaño previsto: unas 190 líneas (40 de producción, 150 de pruebas), 8 criterios.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit del ticket con `git revert`; los campos son opcionales y aditivos, así que los recibos ya escritos con ellos siguen siendo legibles y los lectores existentes los ignoran. No hay datos que deshacer.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-CUP-004: El recibo DEBE guardar el destino, el cupo usado y la espera
+- [ ] C1: con destino local y un cupo tomado, el resultado del comando en el recibo lleva `laneDestination: "local"` y `laneSlot` igual al cupo cuyo candado tomó
+  <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
+- [ ] C2: con destino torre, el resultado lleva `laneDestination: "torre"` y `laneWaitMs: 0`, sin `laneSlot`
+  <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
+- [ ] C3: con la espera agotada, el resultado lleva `laneDestination: "local"` y su `laneWaitMs`, sin `laneSlot`
+  <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
+- [ ] C4: un comando que no es del carril no recibe ninguno de los campos nuevos
+  <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
+- [ ] C5: un recibo anterior sin los campos nuevos se sigue leyendo con `readReceipts`
+  <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
+- [ ] C6: con dos cupos y el primero ocupado, el segundo comando queda con `laneSlot: 2`
+  <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
+- [ ] C7: `valmen test-lane run` mantiene su comportamiento anterior en torre y en local
+  <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -->
+- [ ] C8: el comportamiento anterior del carril único (espera, huérfano y espera agotada) se mantiene
+  <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
 
 ## Puntos
 
@@ -176,6 +178,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cómo se llama el campo del cupo en el resultado de un comando del carril?\",\"eleccion\":\"laneSlot, junto a laneDestination\",\"alternativas\":[\"laneCupo\",\"slot\"],\"criterio\":\"simetría con laneWaitMs y laneOrphanPid, que ya están en el recibo en inglés\",\"fuente\":\"packages/gate-command/src/command.ts:128\",\"reversion\":\"renombrar el campo opcional; los recibos anteriores no lo tienen\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:23:30.509Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
