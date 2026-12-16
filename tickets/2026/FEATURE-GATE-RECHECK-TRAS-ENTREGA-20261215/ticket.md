@@ -145,7 +145,16 @@ Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente ni vali
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de mejoras-corrida-pruebas en verde: `npx vitest run`",
+    "reference": "commit:840a224ce7a86a025c9f7258cfda9e5b04925ed1",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -303,6 +312,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":298,\"borradas\":201,\"total\":499,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"README.md\",\"packages/cli/src/command-table.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/gate.ts\",\"packages/engine/src/next-step.ts\",\"packages/engine/src/recheck-punto.ts\",\"tests/cli-tabla-comandos.test.ts\",\"tests/gate-recheck.test.ts\",\"tests/next-step.test.ts\",\"tests/recibo-fila-recheck.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:39:38.983Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

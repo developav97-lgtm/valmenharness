@@ -152,6 +152,14 @@ Directorio: raíz del worktree. Sin requisitos de ambiente. Resultado esperado: 
     "description": "C11 verificado por el orquestador leyendo docs/08-ADOPCION.md §8: documenta test-lane-light, cupos-livianos, los candados test-lane-light[.<n>].lock, la regla de las dos claves, la prioridad de la fila pesada, el destino torre y laneRow.",
     "reference": "commit:7aa01c60f9356d3dafa2fe7ca481790ed415aac7",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de mejoras-corrida-pruebas en verde: `npx vitest run`",
+    "reference": "commit:840a224ce7a86a025c9f7258cfda9e5b04925ed1",
+    "point_id": null
   }
 ]
 ```
@@ -333,6 +341,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":307,\"borradas\":11,\"total\":318,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"docs/08-ADOPCION.md\",\"packages/adapter/src/machine-bindings.ts\",\"packages/engine/src/test-lane.ts\",\"tests/carril-fila-liviana.test.ts\",\"tests/machine-bindings-livianos.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:39:38.836Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
