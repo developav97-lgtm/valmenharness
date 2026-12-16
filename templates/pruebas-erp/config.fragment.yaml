@@ -1,0 +1,24 @@
+# Configuración de pruebas para un monorepo con backend Django (BackEnd/) y frontend Angular
+# (FrontEnd/), pensado para varias personas. Se fusiona en `.valmen/config.yaml`.
+# Cada comando de `full-suite-commands` empieza por un prefijo de `test-commands`.
+test-commands:
+  - python BackEnd/manage.py test
+  - bash BackEnd/scripts/verify-change.sh
+  - bash FrontEnd/scripts/verify-change.sh
+  - npx vitest run
+# La suite completa: la corre el orquestador al cerrar el sprint, no cada ticket.
+full-suite-commands:
+  - bash BackEnd/scripts/verify-change.sh
+  - bash FrontEnd/scripts/verify-change.sh
+# Prefijos de los comandos pesados que pasan por el carril de la máquina; los cupos y el destino
+# salen del binding de cada máquina, no de aquí.
+test-lane:
+  - docker compose run --rm
+  - bash BackEnd/scripts/verify-change.sh
+  - bash FrontEnd/scripts/verify-change.sh
+qa-agent:
+  # Variables que llegan a los comandos de prueba: el agente SSH y la dirección de la torre,
+  # nunca un secreto. `VALMEN_PRUEBAS_DESTINO` lo pone el motor desde el binding.
+  env-passthrough:
+    - SSH_AUTH_SOCK
+    - TORRE_HOST

@@ -1,7 +1,7 @@
 ---
 name: pruebas-unitarias
 description: Usar al cambiar comportamiento de backend o frontend, corregir una regresión o preparar las pruebas de un ticket, y al armar la entrega verificable para el responsable.
-version: 1.3.0
+version: 1.4.0
 origen: valmen
 ---
 
@@ -31,6 +31,10 @@ Una prueba que ya existía y se pone en rojo durante el cambio **no se edita, no
 ## Qué se corre
 
 Solo las pruebas puntuales del ticket: los comandos de sus criterios, no un módulo ni una app entera ni la suite completa, que es del sprint. No se repite un comando sin haber editado archivos desde su última corrida: no prueba nada nuevo.
+
+## Dónde corren las pruebas
+
+Un script de prueba con destino remoto lee `VALMEN_PRUEBAS_DESTINO` y envía a la torre solo cuando vale `torre`; **sin la variable corre en local**, nunca se elige por el sistema operativo. El contrato, el candado de cupos y los perfiles torre y local están en `docs/08-ADOPCION.md`, sección «Pruebas por equipo».
 
 ## Diseño de pruebas
 
