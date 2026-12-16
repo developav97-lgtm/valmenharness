@@ -2,7 +2,7 @@
 schema_version: 2
 id: pruebas-por-equipo
 title: Pruebas por equipo: cada máquina declara dónde corre las pruebas y con cuántos cupos
-state: decomposed
+state: complete
 created: 2026-12-15
 updated: 2026-12-15
 owner: develop.av97

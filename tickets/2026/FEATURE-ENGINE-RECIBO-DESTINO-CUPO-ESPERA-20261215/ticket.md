@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-RECIBO-DESTINO-CUPO-ESPERA-20261215
 title: Recibo con destino, cupo usado y espera del carril de pruebas
 type: FEATURE
 module: ENGINE
-workflow_status: awaiting_user_tests
-qa_status: pending
+workflow_status: closed
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -114,10 +114,33 @@ Directorio: raíz del repositorio (o del worktree). Ambiente: Node 24, sin servi
 - `npx tsc` — esperado: sin errores.
 Validaciones manuales: ninguna.
 
+- Resultado del PO: corre tú los comandos de prueba de cada ticket que puedas correr, incluido el candado de la torre con el flock real en TORRE-LAB, y ciérralos si pasan. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/recibo-destino-cupo.test.ts (6/6), carril-cupos-destino (11/11), carril-pruebas (9/9); npx tsc (0)
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-15",
+    "build_reference": "commit:725ea7c25671e029d346b406bf7a8611f63bc29b",
+    "environment": "Mac del PO (Node 24) y TORRE-LAB WSL Ubuntu para el E2E de la feature",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-15",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "corre tú los comandos de prueba de cada ticket que puedas correr, incluido el candado de la torre con el flock real en TORRE-LAB, y ciérralos si pasan"
+  }
+]
 ```
 
 ## Evidencia
@@ -139,6 +162,29 @@ Validaciones manuales: ninguna.
     "description": "E2E S3: tests/recibo-destino-cupo.test.ts ejerce ejecutarCheck con el envoltorio real del carril (local con cupo, torre sin candado) y el recibo guarda laneDestination, laneSlot y laneWaitMs; valmen precision lee los 413 recibos qa-mechanical anteriores sin error. Sin qa-mechanical real con carril: ValmenHarness no declara test-lane; la primera corrida en SaiOpenCloud lo mostrará.",
     "reference": "commit:d6b7cc8fa9c66b1d1c86f7e1f81c90e7e6265cd2",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-12-15",
+    "kind": "x-e2e",
+    "description": "E2E de la feature (2026-12-15): (1) CLI con HOME temporal y bindings.local.yaml real: sin bloque pruebas en serie, destino local con 2 cupos y destino torre sin candado local, con VALMEN_PRUEBAS_* en el comando; (2) TORRE-LAB, WSL Ubuntu, flock de util-linux 2.41.3, templates/pruebas-torre/candado-cupos.sh en /tmp: 3 corridas de 3 s con 2 cupos en 6 s con aviso 'esperó 3s'; sin archivo cupos, N=2 (2 corridas en 2 s); con kill -9 del dueño, el cupo se libera en 0 s; rc del comando conservado (7). npx tsc sale 0 y las 7 pruebas de los tickets 59/59 en main.",
+    "reference": "commit:725ea7c25671e029d346b406bf7a8611f63bc29b",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-12-15",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/recibo-destino-cupo.test.ts (6/6), carril-cupos-destino (11/11), carril-pruebas (9/9); npx tsc (0)",
+    "reference": "worktree:sha256:ca0df0e6a5d678ea6e27e7d466bc3d7257836c4a90d47646714a35e5572e7642",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/test-lane.ts",
+      "packages/gate-command/src/command.ts",
+      "packages/gate/src/receipt.ts",
+      "packages/cli/src/commands.ts",
+      "tests/recibo-destino-cupo.test.ts"
+    ]
   }
 ]
 ```
@@ -160,13 +206,71 @@ Validaciones manuales: ninguna.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-15",
+    "technical_summary": "laneDestination y laneSlot opcionales en el resultado de cada comando del carril y en el recibo",
+    "functional_summary": "El recibo dice dónde corrió cada prueba, qué cupo usó y cuánto esperó, para medir la holgura",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "ninguno: sin push; harness local"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a91a583fee8ba1e06",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a91a583fee8ba1e06, leído de su transcripción. claude-sonnet-5-5: entrada 44, escritura de caché 68706, lectura de caché 1156091, salida 7861. El total incluye la caché leída.",
+    "input_tokens": 68750,
+    "output_tokens": 7861,
+    "total_tokens": 1232702,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a91a583fee8ba1e06",
+    "confidence": "high",
+    "id": "CONSUMO-001"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a908ea389b910be0b",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a908ea389b910be0b, leído de su transcripción. claude-sonnet-5-5: entrada 22, escritura de caché 64033, lectura de caché 496292, salida 4841. El total incluye la caché leída.",
+    "input_tokens": 64055,
+    "output_tokens": 4841,
+    "total_tokens": 565188,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-a908ea389b910be0b",
+    "confidence": "high",
+    "id": "CONSUMO-002"
+  },
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-15",
+    "session_reference": "9f4e5244-19e1-4cab-a735-96870b1b5949/agent-ae71bdb43646dd214",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reasoning_effort": null,
+    "notes": "Subagente 9f4e5244-19e1-4cab-a735-96870b1b5949/agent-ae71bdb43646dd214, leído de su transcripción. claude-sonnet-5-5: entrada 26, escritura de caché 64027, lectura de caché 709265, salida 9279. El total incluye la caché leída.",
+    "input_tokens": 64053,
+    "output_tokens": 9279,
+    "total_tokens": 782597,
+    "estimated_cost_usd": null,
+    "source": "claude:9f4e5244-19e1-4cab-a735-96870b1b5949/agent-ae71bdb43646dd214",
+    "confidence": "high",
+    "id": "CONSUMO-003"
+  }
+]
 ```
 
 ## Release
@@ -302,6 +406,105 @@ Sin publicar todavía.
     "action": "agent-decisions-ratified",
     "actor": "cli",
     "details": "{\"actor\":\"develop.av97\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"EVENT-006\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:41:40.471Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:42:03.664Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:42:03.799Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:42:03.940Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:42:04.062Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:42:04.267Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:42:04.597Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:42:04.713Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:42:04.831Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:42:04.962Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:42:05.082Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
