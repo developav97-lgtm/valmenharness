@@ -1,0 +1,94 @@
+feature: mejoras-corrida-pruebas
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "Recibo con fila y marca de recheck, revisor distinto del productor, sin paradas falsas por plan vacío, integración de config aprobada por una persona y reúso del árbol probado en qa-agent"
+    tickets:
+      - id: IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215
+        title: Recibo con la fila de cada comando y la marca de recheck tras la entrega
+        depends_on: []
+        estimated_lines: 250
+        estimated_criteria: 8
+      - id: FEATURE-ADAPTER-REVISOR-ALTERNO-20261215
+        title: Revisor alterno cuando el modelo reviewer es el productor del artefacto
+        depends_on: []
+        estimated_lines: 320
+        estimated_criteria: 8
+      - id: BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215
+        title: Delegación pide escribir el plan en vez de correr la compuerta y anotar stop
+        depends_on: []
+        estimated_lines: 260
+        estimated_criteria: 7
+      - id: SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215
+        title: Integrar cambios de config.yaml y routing.yaml con aprobación de una persona
+        depends_on: []
+        estimated_lines: 420
+        estimated_criteria: 12
+      - id: IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215
+        title: qa-agent reutiliza el árbol probado por qa-mechanical aprobado
+        depends_on: []
+        estimated_lines: 360
+        estimated_criteria: 8
+  - id: S2
+    goal: Segunda fila de pruebas livianas con cupos propios y recheck de qa-mechanical sobre un ticket entregado
+    tickets:
+      - id: FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215
+        title: Fila de pruebas livianas con prefijos y cupos propios en el carril
+        depends_on:
+          - IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215
+        estimated_lines: 620
+        estimated_criteria: 14
+      - id: FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215
+        title: Recheck de qa-mechanical sobre un ticket en awaiting_user_tests
+        depends_on:
+          - IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215
+        estimated_lines: 450
+        estimated_criteria: 10
+coverage:
+  - requirement: R-LIV-001
+    covered_by:
+      - FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215
+  - requirement: R-LIV-002
+    covered_by:
+      - FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215
+  - requirement: R-LIV-003
+    covered_by:
+      - FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215
+  - requirement: R-LIV-004
+    covered_by:
+      - IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215
+      - FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215
+  - requirement: R-RVD-001
+    covered_by:
+      - FEATURE-ADAPTER-REVISOR-ALTERNO-20261215
+  - requirement: R-RVD-002
+    covered_by:
+      - FEATURE-ADAPTER-REVISOR-ALTERNO-20261215
+  - requirement: R-PAR-001
+    covered_by:
+      - BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215
+  - requirement: R-PAR-002
+    covered_by:
+      - BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215
+  - requirement: R-CFG-001
+    covered_by:
+      - SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215
+  - requirement: R-CFG-002
+    covered_by:
+      - SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215
+  - requirement: R-CTE-001
+    covered_by:
+      - FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215
+  - requirement: R-CTE-002
+    covered_by:
+      - FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215
+      - IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215
+  - requirement: R-QRU-001
+    covered_by:
+      - IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215
+  - requirement: R-QRU-002
+    covered_by:
+      - IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215
+gaps: []
