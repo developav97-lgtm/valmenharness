@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215
 title: qa-agent reutiliza el árbol probado por qa-mechanical aprobado
 type: IMPROVEMENT
 module: GATE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -187,6 +187,14 @@ Pendiente de ejecución.
 []
 ```
 
+### Aprobaciones del agente
+
+- 2026-12-15 · compuerta plan · etapa plan · recibo GR-20261215-IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215-plan-1 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_07 (0,86)
+  - autorización: POLITICA-POR-DEFECTO
+
 ## Retests
 
 ```json
@@ -266,6 +274,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:07:19.570Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:32e597c415ceb5fe119b21f1c73efdbe3006aaf1a06a01fe37311f8c5d3c2c6c\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261215-IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215-plan-1\",\"receiptStateHash\":\"sha256:a59a4b132406b849e110c86abd96717a0ba66d4c1c387d41ea67f89eafd5133c\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:07:19.570Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f), plan sha256:32e597c415ceb5fe119b21f1c73efdbe3006aaf1a06a01fe37311f8c5d3c2c6c."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:07:19.570Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
