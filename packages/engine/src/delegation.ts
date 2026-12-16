@@ -275,9 +275,14 @@ export function delegationCierre(
 }
 
 /**
- * La delegación viva (ni terminada ni detenida) que cubre al ticket, o `null`. Es la condición para
+ * La delegación viva para la regla de REVIEW que cubre al ticket, o `null`. Es la condición para
  * que la regla de aprobación de REVIEW apruebe sin una persona (E-002); si varias lo cubren,
  * la primera por orden de id.
+ *
+ * Para esta regla la delegación termina con su `finish` (o un registro ilegible), y un `stop` solo
+ * cuenta para su propio ticket: la parada de un ticket deja ese ticket a una persona, no a los
+ * demás. La autorización de QA de la corrida sigue usando `delegationCierre`, que vence con
+ * cualquier `stop` (SECURITY-ENGINE-QA-AUTORIZACION-CORRIDA-20261129, POINT-003).
  */
 export function delegacionVivaQueCubre(
   paths: RegistryPaths,
@@ -290,7 +295,7 @@ export function delegacionVivaQueCubre(
     .sort()) {
     const id = archivo.replace(/\.jsonl$/, "");
     try {
-      if (delegationCierre(paths.root, id).estado !== "viva") continue;
+      if (!vivaParaLaReglaDeReview(paths.root, id, ticketId)) continue;
       const d = readDelegation(paths.root, id);
       if (d === null) continue;
       if (delegatedTickets(paths, d).some((t) => t.id === ticketId)) return d;
@@ -301,7 +306,17 @@ export function delegacionVivaQueCubre(
   return null;
 }
 
-/** Si el ticket está en el alcance de alguna delegación viva. */
+/** Sin `finish`, legible y sin un `stop` del mismo ticket. */
+function vivaParaLaReglaDeReview(root: string, id: string, ticketId: string): boolean {
+  const cierre = delegationCierre(root, id);
+  if (cierre.estado === "viva") return true;
+  if (cierre.estado !== "terminada") return false;
+  const eventos = delegationEvents(root, id);
+  if (eventos.some((e) => e.kind === "finish")) return false;
+  return !eventos.some((e) => e.kind === "stop" && e.ticketId === ticketId);
+}
+
+/** Si el ticket está en el alcance de alguna delegación viva para la regla de REVIEW. */
 export function ticketEnDelegacionViva(paths: RegistryPaths, ticketId: string): boolean {
   return delegacionVivaQueCubre(paths, ticketId) !== null;
 }
