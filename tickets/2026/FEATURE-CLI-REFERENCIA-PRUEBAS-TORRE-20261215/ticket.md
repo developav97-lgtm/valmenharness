@@ -113,7 +113,7 @@ Hecho según el plan aprobado, con las pruebas en rojo primero (referencia: 5 de
 - `templates/pruebas-torre/candado-cupos.sh`: `con_cupo -- <comando>`; N de `$BASE/cupos` (2 por defecto); `flock -n` sobre `$BASE/carril.<n>.lock` con el descriptor 9 (portable a bash 3.2); espera rotando cada segundo e imprime `[pruebas-torre] esperó <s>s por un cupo`; el descriptor lo cierra el kernel al morir el proceso. `templates/pruebas-torre/README.md` con el enchufe en el `case` de `pruebas-torre-remoto.sh`.
 - `skills/pruebas-unitarias/SKILL.md` (fuente del catálogo, versión 1.3.0 a 1.4.0, 5,6 KB bajo el tope de 6500): párrafo «Dónde corren las pruebas»; la copia `.valmen/skills/` se propagó con `sync` (el contrato completo está en `docs/08-ADOPCION.md` sección 8, «Pruebas por equipo»).
 - `templates/pruebas-erp/{config.fragment.yaml,binding-torre.yaml,binding-local.yaml}`.
-- Desvío del plan, menor: la spec cita `test-lane` en la plantilla, pero no es una clave de `config.yaml` (es un comando); la plantilla no la declara.
+- Corrección: antes anoté que `test-lane` no era clave de `config.yaml`; sí lo es (`packages/engine/src/test-lane.ts:178`) y R-ERP-001 la exige. La plantilla la declara con los prefijos pesados del ERP y la prueba C6 lo comprueba.
 - Nota de entorno: esta máquina no trae `flock`; las pruebas usan el sustituto con `perl` que el plan prevé. `valmen sync` desde un worktree usa el catálogo del checkout principal; se corrió con `node packages/cli/dist/main.js sync` desde el worktree para que tomara su `skills/`. `sync` también reescribe `.gitignore`, `.gitattributes` y `tickets/index.md`: se revirtieron, no son del ticket.
 
 ## Pruebas

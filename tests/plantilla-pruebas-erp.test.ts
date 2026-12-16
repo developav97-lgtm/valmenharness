@@ -33,6 +33,12 @@ describe("plantilla de pruebas del ERP", () => {
     expect(readQaAgentConfig(config).mode).toBe("shadow");
   });
 
+  it("C6: declara test-lane con prefijos pesados que el gate puede correr", () => {
+    const carril = readList(config, "test-lane", []);
+    expect(carril.length).toBeGreaterThan(0);
+    expect(carril).toContain("docker compose run --rm");
+  });
+
   it("C7: env-passthrough no contiene nombres con forma de secreto", () => {
     const nombres = readQaAgentConfig(config).envPassthrough;
     expect(nombres.length).toBeGreaterThan(0);

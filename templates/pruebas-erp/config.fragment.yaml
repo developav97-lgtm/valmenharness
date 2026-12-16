@@ -10,6 +10,12 @@ test-commands:
 full-suite-commands:
   - bash BackEnd/scripts/verify-change.sh
   - bash FrontEnd/scripts/verify-change.sh
+# Prefijos de los comandos pesados que pasan por el carril de la máquina; los cupos y el destino
+# salen del binding de cada máquina, no de aquí.
+test-lane:
+  - docker compose run --rm
+  - bash BackEnd/scripts/verify-change.sh
+  - bash FrontEnd/scripts/verify-change.sh
 qa-agent:
   # Variables que llegan a los comandos de prueba: el agente SSH y la dirección de la torre,
   # nunca un secreto. `VALMEN_PRUEBAS_DESTINO` lo pone el motor desde el binding.
