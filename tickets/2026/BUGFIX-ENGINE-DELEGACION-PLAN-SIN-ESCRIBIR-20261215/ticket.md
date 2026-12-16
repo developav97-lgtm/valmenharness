@@ -159,6 +159,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:55:51.896Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cuándo no se corre la compuerta plan en delegation advance?\",\"eleccion\":\"Cuando la misma llamada acaba de aprobar el análisis y pasar el ticket a planned: el plan todavía no lo escribió nadie, así que la llamada termina con el siguiente paso «escribir el plan» y no pide la compuerta ni anota stop. En una llamada posterior, con el ticket ya en planned, la compuerta corre como hoy y una falla real sigue anotando stop\",\"alternativas\":[\"Detectar solo la plantilla pura (pasos y rollback vacíos, sin criterios)\"],\"criterio\":\"El caso real de DEL-20261215-001 tenía criterios de la materialización sin anotar, no la plantilla pura: el criterio de plantilla no lo habría evitado. Saber que la fase de plan no ocurrió es un hecho del flujo, no una heurística sobre el texto\",\"fuente\":\"packages/cli/src/delegation.ts:225-228; .valmen/delegations/DEL-20261215-001.jsonl\",\"reversion\":\"volver a encadenar la compuerta plan tras aprobar el análisis\"}"
   }
 ]
 ```
