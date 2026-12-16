@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215
 title: Recibo con la fila de cada comando y la marca de recheck tras la entrega
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -81,17 +81,17 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] El resultado de un comando del carril ejecutado en esta máquina lleva `laneRow: "heavy"` en `commandResults` del recibo
+- [x] El resultado de un comando del carril ejecutado en esta máquina lleva `laneRow: "heavy"` en `commandResults` del recibo
       <!-- test: npx vitest run tests/recibo-fila-recheck.test.ts -t "fila local" -->
-- [ ] El resultado de un comando del carril ejecutado en la torre, o con la espera agotada, lleva `laneRow: "heavy"`
+- [x] El resultado de un comando del carril ejecutado en la torre, o con la espera agotada, lleva `laneRow: "heavy"`
       <!-- test: npx vitest run tests/recibo-fila-recheck.test.ts -t "fila torre y espera" -->
-- [ ] Un comando fuera del carril no lleva `laneRow`
+- [x] Un comando fuera del carril no lleva `laneRow`
       <!-- test: npx vitest run tests/recibo-fila-recheck.test.ts -t "sin fila fuera del carril" -->
-- [ ] Un recibo emitido con la marca de recheck guarda `recheckAfterDelivery: true`
+- [x] Un recibo emitido con la marca de recheck guarda `recheckAfterDelivery: true`
       <!-- test: npx vitest run tests/recibo-fila-recheck.test.ts -t "marca de recheck" -->
-- [ ] Un recibo emitido sin la marca queda idéntico al de hoy: sin `recheckAfterDelivery` y con el mismo `receiptVersion`
+- [x] Un recibo emitido sin la marca queda idéntico al de hoy: sin `recheckAfterDelivery` y con el mismo `receiptVersion`
       <!-- test: npx vitest run tests/recibo-fila-recheck.test.ts -t "sin marca" -->
-- [ ] Las pruebas existentes del carril y del recibo siguen en verde
+- [x] Las pruebas existentes del carril y del recibo siguen en verde
       <!-- test: npx vitest run tests/carril-pruebas.test.ts tests/carril-cupos-destino.test.ts tests/recibo-destino-cupo.test.ts tests/receipts-compat.test.ts tests/receipt-identity.test.ts -->
 
 ## Puntos
@@ -102,11 +102,20 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Pruebas primero: `tests/recibo-fila-recheck.test.ts` (nuevo, 5 pruebas), vistas en rojo (3 fallaban: fila local, fila torre y espera, marca de recheck; las otras dos son de control y ya pasaban). Luego:
+- `packages/gate-command/src/command.ts` y `packages/gate/src/receipt.ts`: `laneRow?: "heavy" | "light"` en `CommandCheckResult` y `CommandResultRecord`.
+- `packages/engine/src/test-lane.ts`: `laneRow: "heavy"` en las tres ramas de `envolverConCarril`.
+- `packages/gate/src/receipt.ts`: `recheckAfterDelivery?: true` en `GateReceipt`, `ReceiptInput` y `buildReceipt` (solo si es `true`).
+- `packages/engine/src/gate.ts`: `recheckAfterDelivery?` en `GateRunOptions`, pasado al recibo solo si es `true`.
+`receiptVersion` no sube.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio. Ambiente: Node 24, `npx tsc --build tsconfig.build.json` previo si el CLI resuelve por `dist`.
+- `npx vitest run tests/recibo-fila-recheck.test.ts` → 5 de 5 en verde (cada criterio con `-t` por su nombre).
+- `npx vitest run tests/carril-pruebas.test.ts tests/carril-cupos-destino.test.ts tests/recibo-destino-cupo.test.ts tests/receipts-compat.test.ts tests/receipt-identity.test.ts` → 36 de 36 en verde, sin editarlas.
+- `npx tsc` → sin errores.
+Validaciones manuales: ninguna.
 
 ## QA
 
@@ -216,6 +225,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:57:42.555Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:59:12.077Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

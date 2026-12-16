@@ -233,7 +233,7 @@ export function envolverConCarril(root: string, home: string): EnvolverCheck | u
     const pruebas = pruebasDeLaMaquina(root, home);
     const entorno = variablesDePruebas(pruebas);
     // En la torre el cupo lo gobierna la torre: no se toma el candado local.
-    if (pruebas.destino === "torre") return { ...correr(entorno), laneWaitMs: 0, laneDestination: "torre" };
+    if (pruebas.destino === "torre") return { ...correr(entorno), laneWaitMs: 0, laneDestination: "torre", laneRow: "heavy" };
     const salida = withTestLane(
       { home, root, invocation, maxWaitMs, cupos: pruebas.cupos },
       () => correr(entorno),
@@ -255,12 +255,14 @@ export function envolverConCarril(root: string, home: string): EnvolverCheck | u
         durationMs: 0,
         laneWaitMs: salida.laneWaitMs,
         laneDestination: "local",
+        laneRow: "heavy",
       };
     }
     return {
       ...salida.value,
       laneWaitMs: salida.laneWaitMs,
       laneDestination: "local",
+      laneRow: "heavy",
       laneSlot: salida.slot,
       ...(salida.orphanPid === undefined ? {} : { laneOrphanPid: salida.orphanPid }),
     };

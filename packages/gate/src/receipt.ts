@@ -137,6 +137,8 @@ export interface CommandResultRecord {
   readonly laneDestination?: "local" | "torre";
   /** El cupo local cuyo candado tomó el comando; ausente en la torre y con la espera agotada. */
   readonly laneSlot?: number;
+  /** La fila del carril por la que pasó el comando: pesada o liviana. Ausente fuera del carril. */
+  readonly laneRow?: "heavy" | "light";
 }
 
 /**
@@ -265,6 +267,8 @@ export interface GateReceipt {
    * aditivo, como `testedTree`: no sube `receiptVersion`; un recibo sin ella no se reutiliza.
    */
   readonly reuseKey?: string;
+  /** Marca del recheck tras la entrega: solo existe en `true`. Opcional y aditivo: no sube `receiptVersion`. */
+  readonly recheckAfterDelivery?: true;
   /** De qué recibo se reutilizó este resultado, si no se corrieron los comandos. Opcional y aditivo. */
   readonly reusedFrom?: ReusedFromRecord;
   /** Lo que la revisión del diff vio y respondió (compuerta `code-review`). Opcional y aditivo. */
@@ -499,6 +503,8 @@ export interface ReceiptInput {
   readonly testedTree?: TestedTreeRecord;
   /** Huella de reutilización (R-QAG-003). Aditivo: no sube `receiptVersion`. */
   readonly reuseKey?: string;
+  /** Marca del recheck tras la entrega; se escribe solo si es `true`. Aditivo. */
+  readonly recheckAfterDelivery?: boolean;
   /** De qué recibo se reutilizó este resultado, si no se corrieron los comandos. Opcional y aditivo. */
   readonly reusedFrom?: ReusedFromRecord;
   readonly codeReview?: CodeReviewRecord;
@@ -556,6 +562,7 @@ export function buildReceipt(input: ReceiptInput): GateReceipt {
     ...(input.setup === undefined ? {} : { setup: input.setup }),
     ...(input.testedTree === undefined ? {} : { testedTree: input.testedTree }),
     ...(input.reuseKey === undefined ? {} : { reuseKey: input.reuseKey }),
+    ...(input.recheckAfterDelivery === true ? { recheckAfterDelivery: true as const } : {}),
     ...(input.reusedFrom === undefined ? {} : { reusedFrom: input.reusedFrom }),
     ...(input.codeReview === undefined ? {} : { codeReview: input.codeReview }),
     ...(input.evaluator === undefined ? {} : { evaluator: input.evaluator }),
