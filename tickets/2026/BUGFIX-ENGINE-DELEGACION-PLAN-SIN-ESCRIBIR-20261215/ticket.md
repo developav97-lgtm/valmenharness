@@ -276,6 +276,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:02:03.797Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"C1 y C2 conservan el texto de D-001 («no corre la compuerta plan»). ¿Cómo se leen después de la enmienda E-001 (D-002)?\",\"eleccion\":\"Se leen con D-002: la compuerta se pide, pero la revisión previa la rechaza sin evaluador ni recibo, así que no corre una evaluación; la llamada termina en note sin stop. Las pruebas de C1 y C2 verifican eso (fallan sin el arreglo). No se reescribe el texto tras entregar, para no cambiar el ticket después de qa-mechanical\",\"alternativas\":[\"Reescribir C1 y C2 y repetir qa-mechanical\"],\"criterio\":\"El efecto observable que piden C1 y C2 (sin stop, siguiente paso escribir/corregir el plan) es el mismo; la diferencia es interna\",\"fuente\":\"tickets/2026/BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215/ticket.md (## Plan, Enmienda E-001)\",\"reversion\":\"reescribir C1 y C2 con el texto de D-002\"}"
   }
 ]
 ```
