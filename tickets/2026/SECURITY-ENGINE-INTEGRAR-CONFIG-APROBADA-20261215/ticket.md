@@ -98,7 +98,7 @@ Ninguno.
   3. `packages/engine/src/integration-rules.ts`: exportar `RUTAS_DE_CONFIG_APROBABLE` (las dos rutas exactas) y `motivoDeArchivoProhibidoAlIntegrar(archivo, apruebaConfig)`: primero fuera del proyecto, luego `SENSITIVE_PATH_PATTERNS` y `.valmen/delegations/` (rechazo siempre), después la exención exacta si `apruebaConfig`, y por último `motivoDeArchivoProhibido` sin tocar. (C3–C6, C17)
   4. `packages/engine/src/worktree-integrar.ts`: `IntegrarRequest` gana `apruebaConfig?: { actor: string; quote: string }` y `env?`; `WorktreeIntegrado` gana `configAprobada: { actor, quote, archivos } | null`. En `integrarWorktree`: `assertSesionAtendida` (`plan-approval.ts:244`) antes de leer la rama; la comprobación de prohibidos (`worktree-integrar.ts:166-173`) usa la función del paso 3; aviso de H1; `findTicket` y `scanSecrets` antes de tocar la rama base; tras el merge, `appendEvent(paths, id, "config-approved", JSON{actor, quote, archivos})` como `anotarEntrega` (`worktree-integrar.ts:206-223`) y `git add` del ticket; mensaje de commit con el cuerpo de la aprobación en el merge (`worktree-integrar.ts:330`) y en el commit tras el avance directo (`worktree-integrar.ts:244-249`). Un fallo de `appendEvent` en merge aborta con `merge --abort`; en avance directo falla con salida 3 nombrando el registro pendiente. (C1, C2, C7–C12)
   5. CLI: `packages/cli/src/worktree.ts` — `OpcionesDeWorktree` gana `apruebaConfig`; `journeyWorktreeCommand` valida H2 y lo pasa al motor; `integrate` imprime «Configuración aprobada por <actor>: <archivos>.». `packages/cli/src/command-table.ts:394` declara `--actor` y `--quote` con valor y `--aprueba-config` booleana. `packages/cli/src/main.ts:423-429`: la ayuda documenta `[--aprueba-config --actor <persona> --quote "<frase>"]` conservando el prefijo `journey worktree create|integrate|remove --id <ID>`. (C13–C16)
-  6. Documentación: `.valmen/skills/corrida-orquestada/referencias/decisiones-e-ids.md` gana el procedimiento (mostrar el diff, AskUserQuestion, frase literal, `integrate --aprueba-config`); `.valmen/skills/corrida-orquestada/SKILL.md:43` lo cita en una frase corta (la skill pesa 6331 bytes de 6500); `valmen sync` regenera las proyecciones. (C19, C20)
+  6. Documentación: `.valmen/skills/corrida-orquestada/referencias/decisiones-e-ids.md` gana el procedimiento (mostrar el diff, AskUserQuestion, frase literal, `integrate --aprueba-config`); `.valmen/skills/corrida-orquestada/SKILL.md:43` lo cita en una frase corta (la skill pesa 6331 bytes de 6500); `valmen sync` regenera las proyecciones. (C19, C20) Antes de escribir la documentación, se agrega en rojo a `tests/skill-corrida-orquestada.test.ts` el caso «diff de la configuración»: la referencia `decisiones-e-ids.md` nombra mostrar al PO el diff de `.valmen/config.yaml` o `.valmen/routing.yaml` antes de pedirle la frase, y `integrate --aprueba-config` (C20).
   7. Regresión, sin editar pruebas existentes: `tests/worktree-integrar.test.ts` (C11 y C14 de ese archivo: routing.yaml y renombre de config.yaml rechazados sin opción) (C3), `tests/reglas-integracion.test.ts:103-108` (C17), `tests/cli-tabla-comandos.test.ts` y `tests/worktree-cli.test.ts` (C15, C16), `tests/skills-catalogo-tope.test.ts` (C19) y `npx tsc --build tsconfig.build.json` (C18).
 - Impactos declarados: ninguno de sincronización, migración ni contenedores (`sync_impact`, `migration_impact` y `docker_impact` en `false`); el impacto es de seguridad: la vía nueva abre a `main` dos archivos que gobiernan `test-commands` y `qa-agent.env-passthrough`, contenido por la aprobación humana, el escaneo de secretos y la exclusión de credenciales.
 - Tamaño previsto: unas 400 líneas (110 de producción, 270 de pruebas, 20 de documentación), 20 criterios.
@@ -146,7 +146,7 @@ Ninguno.
 - [ ] C19: La skill `corrida-orquestada` sigue dentro de `skill-budget`.
       <!-- test: npx vitest run tests/skills-catalogo-tope.test.ts -->
 - [ ] C20: La referencia `decisiones-e-ids.md` de `corrida-orquestada` pide mostrar al PO el diff de la configuración antes de pedirle la frase.
-      <!-- verify: manual -->
+      <!-- test: npx vitest run tests/skill-corrida-orquestada.test.ts -t "diff de la configuración" -->
 
 ## Puntos
 
@@ -271,6 +271,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:11:50.476Z",
+    "action": "gate-approved",
+    "actor": "cli",
+    "details": "Gate plan aprobado por develop.av97 (recibo GR-20261215-SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215-plan-3, canal cli, decidida 2026-12-16T04:11:50.471Z): Delegación explícita del PO para todas las compuertas de la feature, SECURITY incluido: «te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado». En banda: criterio_16 0,82; criterio_17 0,89; criterio_19 0,73; cubre_todos_los_criterios 0,83; corresponde_a_la_investigacion 0,50; compatibilidad_hacia_atras 0,85. El revisor alterno (Sonnet, distinto del productor Opus) las respaldó todas y aprobó."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:11:50.860Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"develop.av97\",\"source\":\"cli\",\"quote\":\"te doy permiso para aprobar el grafo, empezar la feature con delegacion para todo gate, delegacion qa y que cierres todo probado\",\"planHash\":\"sha256:6a7daca60970f7dfb665e7871c1eeb6cd5a9c51b173e7115da8ef4d44532d0c5\"}"
   }
 ]
 ```
