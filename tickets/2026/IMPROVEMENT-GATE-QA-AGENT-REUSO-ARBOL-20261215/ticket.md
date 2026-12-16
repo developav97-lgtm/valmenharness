@@ -4,7 +4,7 @@ id: IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215
 title: qa-agent reutiliza el árbol probado por qa-mechanical aprobado
 type: IMPROVEMENT
 module: GATE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -146,15 +146,15 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1 (R-QRU-001): con el mismo árbol que un `qa-mechanical` aprobado del ticket, `qa-agent` no corre los comandos de los criterios y cita el recibo
+- [x] C1 (R-QRU-001): con el mismo árbol que un `qa-mechanical` aprobado del ticket, `qa-agent` no corre los comandos de los criterios y cita el recibo
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "mismo árbol" -->
-- [ ] C2 (R-QRU-002): con un árbol distinto, `qa-agent` corre todo como hoy
+- [x] C2 (R-QRU-002): con un árbol distinto, `qa-agent` corre todo como hoy
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "árbol distinto" -->
 - [ ] C3: en un BUGFIX con reutilización, su prueba nueva corre contra la base
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "BUGFIX" -->
-- [ ] C4 (D-002): el recibo de otro ticket con el mismo árbol no se reutiliza
+- [x] C4 (D-002): el recibo de otro ticket con el mismo árbol no se reutiliza
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "otro ticket" -->
-- [ ] C5 (D-001 y D-003): con `reuseKey` y comandos distintos, o si falla el cálculo del árbol, se corre todo
+- [x] C5 (D-001 y D-003): con `reuseKey` y comandos distintos, o si falla el cálculo del árbol, se corre todo
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "corre todo" -->
 - [ ] C6: la regresión de `qa-agent.regression-commands` corre aunque se reutilice el árbol
       <!-- test: npx vitest run tests/qa-agent-reuso.test.ts -t "regresión" -->
@@ -169,11 +169,22 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/qa-agent-receipt.ts`: campos opcionales `criteriosReutilizados` y `reusoOmitido` en `ReciboQaAgent`; `reproducirReciboQaAgent` añade «criterios: reutilizados de <recibo>».
+- `packages/engine/src/qa-agent.ts`: `buscarReciboParaReuso` (solo recibos del mismo ticket, D-002; con `reuseKey` compara también la huella, D-001) y, en `correrQaAgent`, `calcularArbolProbado` sobre el worktree entregado antes de `imponerBase`; con coincidencia se salta el bucle de criterios. La regresión y la prueba del BUGFIX contra la base corren siempre. Si el cálculo lanza, se corre todo y la razón queda en `reusoOmitido` (D-003). El árbol solo se calcula si hay un `qa-mechanical` aprobado del ticket.
+- `packages/cli/src/commands.ts`: `qaAgentCommand` imprime la frase de reuso.
+- `tests/qa-agent-reuso.test.ts` (nuevo, 8 pruebas, vistas en rojo antes de implementar).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio de ejecución: la raíz del worktree/repositorio. Requisitos: Node 24, git, `npm install` hecho.
+
+- `npx vitest run tests/qa-agent-reuso.test.ts` — esperado: 8 pruebas en verde (C1-C6).
+- `npx vitest run tests/qa-agent.test.ts` — esperado: en verde, sin editar (C7).
+- Regresión relacionada: `npx vitest run tests/autorizacion-qa-corrida.test.ts tests/arbol-probado.test.ts tests/gate-reuso-arbol.test.ts tests/recibo-reuso-esquema.test.ts` — esperado: en verde.
+- `npx tsc --build tsconfig.build.json && npx tsc --noEmit -p tsconfig.json` — esperado: sin errores.
+- Validaciones manuales: ninguna.
+
+Resultado del implementador: las anteriores, 92 pruebas en 6 archivos en verde y tsc sin errores.
 
 ## QA
 
@@ -301,6 +312,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:07:31.187Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:10:56.985Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

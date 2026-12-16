@@ -15,9 +15,16 @@ import { dirname, join } from "node:path";
 
 import { parseConfig, readList, readQaAgentConfig, readString } from "@valmen/adapter";
 import { parseTicket } from "@valmen/core";
-import { commandChecksFor, extractCriteriaSpecs, partirComando } from "@valmen/gate";
+import {
+  type CommandCheckSpec,
+  type GateReceipt,
+  commandChecksFor,
+  extractCriteriaSpecs,
+  partirComando,
+} from "@valmen/gate";
 
-import { type RegistryPaths, findTicket } from "./discovery.js";
+import { calcularArbolProbado } from "./arbol-probado.js";
+import { type RegistryPaths, findTicket, testSetupConfig } from "./discovery.js";
 import { esArchivoDePrueba } from "./path-categories.js";
 import { ejecutarGitDeQaAgent, type EjecutorGitQa } from "./qa-agent-git.js";
 import {
@@ -26,6 +33,8 @@ import {
   type ResultadoContraBase,
   registrarReciboQaAgent,
 } from "./qa-agent-receipt.js";
+import { currentReceipts, readReceipts } from "./receipts.js";
+import { huellaDeReuso } from "./reuso-arbol.js";
 import { pruebasDeLaMaquina, variablesDePruebas } from "./test-lane.js";
 import { elegibilidadQa, scriptsDeComandos } from "./qa-eligibility.js";
 import { cambiosDeRuta, rutasQueCuentan } from "./rutas-tocadas.js";
@@ -125,6 +134,38 @@ function envPassthroughDeLaRaiz(root: string): readonly string[] {
   return readQaAgentConfig(parseConfig(texto)).envPassthrough;
 }
 
+/**
+ * El `qa-mechanical` aprobado más reciente del **mismo ticket** sobre ese árbol (R-QRU-001).
+ *
+ * Solo lee los recibos del ticket: el de otro ticket nunca se reutiliza (D-002). Si el recibo
+ * guarda `reuseKey`, los comandos de los criterios y la preparación también deben coincidir
+ * (D-001); un recibo sin ella se acepta por el árbol, como los de antes de ese campo.
+ */
+export function buscarReciboParaReuso(
+  paths: RegistryPaths,
+  ticketId: string,
+  arbol: string,
+  comandos: readonly CommandCheckSpec[],
+  preparacion: readonly string[],
+): GateReceipt | undefined {
+  let mejor: GateReceipt | undefined;
+  for (const recibo of currentReceipts(readReceipts(paths, ticketId))) {
+    if (
+      recibo.gate !== "qa-mechanical" ||
+      recibo.outcome !== "approve" ||
+      recibo.humanDecision !== null ||
+      recibo.noAplica !== undefined ||
+      recibo.testedTree?.hash !== arbol ||
+      (recibo.subject !== undefined && recibo.subject !== null && recibo.subject.id !== ticketId)
+    )
+      continue;
+    if (recibo.reuseKey !== undefined && recibo.reuseKey !== huellaDeReuso(arbol, comandos, preparacion))
+      continue;
+    if (mejor === undefined || recibo.decidedAt > mejor.decidedAt) mejor = recibo;
+  }
+  return mejor;
+}
+
 /** Corre la compuerta. Siempre elimina los worktrees que creó. */
 export function correrQaAgent(request: QaAgentRequest): ResultadoQaAgent {
   const { paths, ticketId } = request;
@@ -150,6 +191,8 @@ export function correrQaAgent(request: QaAgentRequest): ResultadoQaAgent {
   const cambiosDelDiff = cambiosDeRuta(git, `${base}..${delivered}`);
   const archivosDelDiff = rutasQueCuentan(cambiosDelDiff);
 
+  let reutilizados: ReciboQaAgent["criteriosReutilizados"];
+  let reusoOmitido: string | undefined;
   const cerrar = (
     verdict: "approve" | "block",
     comandos: readonly ComandoDeRecibo[],
@@ -167,6 +210,8 @@ export function correrQaAgent(request: QaAgentRequest): ResultadoQaAgent {
       commands: comandos,
       resultadoContraBase: contraBase,
       authorization: autorizacion,
+      ...(reutilizados === undefined ? {} : { criteriosReutilizados: reutilizados }),
+      ...(reusoOmitido === undefined ? {} : { reusoOmitido }),
       at: ahora.toISOString(),
     };
     return {
@@ -288,8 +333,40 @@ export function correrQaAgent(request: QaAgentRequest): ResultadoQaAgent {
     };
 
     const entregado = crearWorktree("entregado", delivered);
+    // Con el mismo árbol que un `qa-mechanical` aprobado del ticket, los criterios no se repiten;
+    // la regresión y la prueba del BUGFIX contra la base corren siempre. Si el árbol no se puede
+    // calcular, se corre todo y la razón queda en el recibo (D-003).
+    let origen: GateReceipt | undefined;
+    let arbolReutilizado = "";
+    try {
+      const hayCandidatos = currentReceipts(readReceipts(paths, ticketId)).some(
+        (r) => r.gate === "qa-mechanical" && r.outcome === "approve",
+      );
+      const arbol = hayCandidatos
+        ? calcularArbolProbado({ root: entregado, ticketsDir: paths.ticketsDir })
+        : null;
+      if (arbol !== null) {
+        arbolReutilizado = arbol.registro.hash;
+        origen = buscarReciboParaReuso(
+          paths,
+          ticketId,
+          arbolReutilizado,
+          checks,
+          testSetupConfig(paths.root)?.commands ?? [],
+        );
+      }
+    } catch (caught) {
+      reusoOmitido = caught instanceof Error ? caught.message : String(caught);
+    }
+    if (origen !== undefined)
+      reutilizados = {
+        receiptId: origen.id,
+        ticketId,
+        treeHash: arbolReutilizado,
+        ...(origen.reuseKey === undefined ? {} : { reuseKey: origen.reuseKey }),
+      };
     imponerBase(entregado);
-    for (const check of checks) {
+    for (const check of origen === undefined ? checks : []) {
       const codigo = correr("entregado", entregado, check.command, check.args ?? []);
       if (codigo !== (check.expectExitCode ?? 0))
         razones.push(

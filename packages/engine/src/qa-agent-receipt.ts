@@ -33,6 +33,18 @@ export interface ReciboQaAgent {
   readonly commands: readonly ComandoDeRecibo[];
   readonly resultadoContraBase: ResultadoContraBase;
   readonly authorization: { readonly id: string; readonly hash: string } | null;
+  /**
+   * El `qa-mechanical` aprobado del mismo ticket cuyo árbol coincide y de donde se tomaron los
+   * criterios sin volver a correrlos (R-QRU-001). Aditivo: un recibo sin él corrió todo.
+   */
+  readonly criteriosReutilizados?: {
+    readonly receiptId: string;
+    readonly ticketId: string;
+    readonly treeHash: string;
+    readonly reuseKey?: string;
+  };
+  /** Por qué no se pudo comprobar el reúso y se corrió todo (D-003); no cambia el veredicto. */
+  readonly reusoOmitido?: string;
   readonly at: string;
 }
 
@@ -77,6 +89,10 @@ export function reproducirReciboQaAgent(recibo: ReciboQaAgent): string[] {
   pasos.push(
     `restaurar .valmen/config.yaml y los scripts de pruebas desde el commit base ${recibo.base}`,
   );
+  if (recibo.criteriosReutilizados !== undefined)
+    pasos.push(
+      `criterios: reutilizados de ${recibo.criteriosReutilizados.receiptId} (mismo árbol ${recibo.criteriosReutilizados.treeHash})`,
+    );
   for (const c of recibo.commands) {
     const donde =
       c.fase === "base" ? `worktree del commit base ${recibo.base}` : "worktree entregado";
