@@ -26,7 +26,13 @@ import {
   ramaActual,
 } from "./integration-commit.js";
 import { ramaBaseDelTicket } from "./rama-base.js";
-import { type EjecutorDeGit, motivoDeArchivoProhibido } from "./integration-rules.js";
+import {
+  type EjecutorDeGit,
+  RUTAS_DE_CONFIG_APROBABLE,
+  motivoDeArchivoProhibidoAlIntegrar,
+} from "./integration-rules.js";
+import { assertSesionAtendida } from "./plan-approval.js";
+import { scanSecrets } from "./secrets.js";
 import { appendEvent } from "./mutate.js";
 import { cambiosDeRuta, rutasQueCuentan } from "./rutas-tocadas.js";
 import {
@@ -51,6 +57,13 @@ export interface IntegrarRequest {
   readonly home?: string | undefined;
   readonly git?: EjecutorDeGit | undefined;
   readonly proceso?: EjecutorDeProceso | undefined;
+  /**
+   * La aprobación de una persona para que la rama cambie `.valmen/config.yaml` o
+   * `.valmen/routing.yaml`: solo esas dos rutas, y nunca desde una sesión desatendida.
+   */
+  readonly apruebaConfig?: { readonly actor: string; readonly quote: string } | undefined;
+  /** El entorno con que se decide si la sesión es desatendida (`process.env` por defecto). */
+  readonly env?: Readonly<Record<string, string | undefined>> | undefined;
 }
 
 export interface WorktreeIntegrado {
@@ -68,6 +81,12 @@ export interface WorktreeIntegrado {
   readonly entrega: EntregaRegistrada | null;
   /** Lo que la integración dejó pasar sin detenerse: el tope superado, una medición fallida. */
   readonly avisos: readonly string[];
+  /** Quién aprobó el cambio de configuración y los archivos que cubrió, o `null` si no hubo. */
+  readonly configAprobada: {
+    readonly actor: string;
+    readonly quote: string;
+    readonly archivos: readonly string[];
+  } | null;
 }
 
 /** Las rutas del `status --porcelain` crudo: sin quitar el estado del harness. */
@@ -82,6 +101,13 @@ function rutasConCambios(salida: string): string[] {
 
 export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
   const { paths, git } = request;
+  let aprobacion = request.apruebaConfig ?? null;
+  // Antes de leer nada de la rama: una sesión desatendida no usa la opción.
+  if (aprobacion !== null) {
+    assertSesionAtendida("integrar con --aprueba-config", request.env);
+    if (aprobacion.actor.trim() === "" || aprobacion.quote.trim() === "")
+      fail("--aprueba-config exige el actor y la frase de la persona.", EXIT_INVARIANT);
+  }
   const root = paths.root;
   const { carpeta, rama } = nombresDeWorktree(request.ticketId);
   const absoluta = join(root, carpeta);
@@ -126,6 +152,7 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
       recompilado: false,
       entrega: null,
       avisos: Object.freeze([]),
+      configAprobada: null,
     });
   }
 
@@ -164,13 +191,47 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
     );
   }
   const prohibidos = archivosDeLaRama
-    .map(motivoDeArchivoProhibido)
+    .map((archivo) => motivoDeArchivoProhibidoAlIntegrar(archivo, aprobacion !== null))
     .filter((m): m is string => m !== null);
   if (prohibidos.length > 0)
     fail(
       `La rama ${rama} cambia archivos que no se integran: ${prohibidos.join("; ")}.`,
       EXIT_INVARIANT,
     );
+  const exentos = archivosDeLaRama.filter((a) => RUTAS_DE_CONFIG_APROBABLE.includes(a));
+  if (aprobacion !== null && exentos.length === 0) {
+    avisos.push(
+      "--aprueba-config no se usó: la rama no cambia .valmen/config.yaml ni .valmen/routing.yaml.",
+    );
+    aprobacion = null;
+  }
+  if (aprobacion !== null) {
+    if (findTicket(paths, request.ticketId) === undefined)
+      fail(
+        `No se encuentra el ticket ${request.ticketId}: no hay dónde registrar la aprobación de la configuración.`,
+        EXIT_INVARIANT,
+      );
+    for (const ruta of exentos) {
+      const version = g(root, "show", `${rama}:${ruta}`);
+      // Un archivo borrado en la rama no existe en ella: no hay nada que escanear.
+      if (version.status !== 0) continue;
+      const hallazgos = scanSecrets(version.stdout);
+      if (hallazgos.length > 0)
+        fail(
+          `${ruta} de la rama ${rama} contiene ${hallazgos.length} posible(s) secreto(s): no se integra con --aprueba-config.`,
+          EXIT_INVARIANT,
+        );
+    }
+  }
+  const configAprobada =
+    aprobacion === null
+      ? null
+      : { actor: aprobacion.actor.trim(), quote: aprobacion.quote.trim(), archivos: exentos };
+  /** El cuerpo del mensaje de commit que cita la aprobación, o vacío. */
+  const citaDeAprobacion =
+    configAprobada === null
+      ? ""
+      : `\n\nConfiguración aprobada por ${configAprobada.actor}: «${configAprobada.quote}» (${configAprobada.archivos.join(", ")})`;
 
   const sucioElPrincipal = estadoDelArbolDeTrabajo(root, ejecutor);
   if (sucioElPrincipal.length > 0) {
@@ -222,6 +283,21 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
     return findTicket(paths, request.ticketId)?.relativePath ?? null;
   };
 
+  /** Anota `config-approved` en el ticket; un fallo se propaga para que quien llama lo trate. */
+  const anotarAprobacion = (): void => {
+    if (configAprobada === null) return;
+    appendEvent(
+      paths,
+      request.ticketId,
+      "config-approved",
+      JSON.stringify({
+        actor: configAprobada.actor,
+        quote: configAprobada.quote,
+        archivos: configAprobada.archivos,
+      }),
+    );
+  };
+
   let modo: "avance-directo" | "merge";
   const registrosUnidos: string[] = [];
   let indiceRegenerado = false;
@@ -231,7 +307,17 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
     const ff = g(root, "merge", "--ff-only", rama);
     if (ff.status !== 0) fail(`merge --ff-only falló: ${ff.stderr.trim()}`, EXIT_INVARIANT);
     const regenerado = regenerarIndice();
-    const rutaDelTicket = anotarEntrega();
+    try {
+      anotarAprobacion();
+    } catch (error) {
+      fail(
+        `La rama ${rama} quedó integrada en ${ramaBase}, pero no se pudo registrar config-approved en ${request.ticketId} (${(error as Error).message}): registra la aprobación a mano y commitea el ticket.`,
+        EXIT_INVARIANT,
+      );
+    }
+    const rutaDelTicket =
+      anotarEntrega() ??
+      (configAprobada === null ? null : (findTicket(paths, request.ticketId)?.relativePath ?? null));
     const ignorado = indiceIgnorado();
     const porCommitear = rutaDelTicket !== null || (regenerado && !ignorado);
     if (porCommitear) {
@@ -248,7 +334,7 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
         root,
         "commit",
         "-m",
-        `Regenera tickets/index.md tras integrar ${request.ticketId}${rutaDelTicket === null ? "" : " y registra el tamaño de la entrega"}`,
+        `Regenera tickets/index.md tras integrar ${request.ticketId}${rutaDelTicket === null ? "" : configAprobada === null ? " y registra el tamaño de la entrega" : " y registra la entrega"}${citaDeAprobacion}`,
       );
       if (c.status !== 0) fail(`git commit falló: ${c.stderr.trim()}`, EXIT_INVARIANT);
     }
@@ -320,7 +406,16 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
           registrosUnidos.push(ruta);
         }
       }
-      const rutaDelTicket = anotarEntrega();
+      try {
+        anotarAprobacion();
+      } catch (error) {
+        abortar(`No se pudo registrar config-approved (${(error as Error).message}).`);
+      }
+      const rutaDelTicket =
+        anotarEntrega() ??
+        (configAprobada === null
+          ? null
+          : (findTicket(paths, request.ticketId)?.relativePath ?? null));
       if (rutaDelTicket !== null) {
         const a = g(root, "add", "--", rutaDelTicket);
         if (a.status !== 0) abortar(`git add ${rutaDelTicket} falló: ${a.stderr.trim()}`);
@@ -334,7 +429,12 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
         const a = g(root, "add", "--", indiceRelativo);
         if (a.status !== 0) abortar(`git add ${indiceRelativo} falló: ${a.stderr.trim()}`);
       }
-      const c = g(root, "commit", "-m", `Integra ${request.ticketId} desde su worktree`);
+      const c = g(
+        root,
+        "commit",
+        "-m",
+        `Integra ${request.ticketId} desde su worktree${citaDeAprobacion}`,
+      );
       if (c.status !== 0)
         abortar(`git commit falló: ${c.stderr.trim() || c.stdout.trim()}`);
     } catch (caught) {
@@ -371,5 +471,6 @@ export function integrarWorktree(request: IntegrarRequest): WorktreeIntegrado {
     recompilado: receta.length > 0,
     entrega,
     avisos: Object.freeze(avisos),
+    configAprobada,
   });
 }

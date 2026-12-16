@@ -274,4 +274,11 @@ describe("el recorrido completo por defecto", () => {
     expect(r).toMatch(/orquestador, no el subagente, asigna los ids `AP-…` y `ADR-…`/);
     expect(r).toMatch(/no escribe `aprendizajes\.md` ni `decisions\.md`/);
   });
+
+  it("C20: diff de la configuración: se muestra al PO antes de pedir la frase y se usa `integrate --aprueba-config`", () => {
+    expect(r).toMatch(
+      /diff de `\.valmen\/config\.yaml` o `\.valmen\/routing\.yaml`[^.]*antes de pedirle la frase/,
+    );
+    expect(r).toContain("`valmen journey worktree integrate --id <ID> --aprueba-config");
+  });
 });

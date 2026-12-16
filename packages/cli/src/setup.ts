@@ -622,7 +622,10 @@ export async function doctorCommand(
   const estadoRouting = readRouting(paths.root);
   const declaradoRouting = readProjectRouting(paths.root);
   const rutas = estadoRouting.roles;
-  const sinModelo = rutas.filter((r) => r.model === "");
+  // Un rol opcional (`reviewer-alterno`) sin modelo no es una falta: solo se usa si está declarado.
+  const sinModelo = rutas.filter(
+    (r) => r.model === "" && ROLES.find((spec) => spec.id === r.role)?.optional !== true,
+  );
   const proveedoresConocidos = new Set(proveedores.map((p) => p.id));
   const conProveedorRaro = rutas.filter(
     (r) => r.provider !== "" && !proveedoresConocidos.has(r.provider),
