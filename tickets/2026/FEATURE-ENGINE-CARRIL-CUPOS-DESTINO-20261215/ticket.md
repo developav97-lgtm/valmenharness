@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215
 title: Carril de pruebas con N cupos, salto en torre y variables VALMEN_PRUEBAS
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -78,27 +78,27 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: Con `cupos: 2` y tres comandos del carril a la vez, dos corren simultáneos y el tercero espera a que se libere un cupo.
+- [x] C1: Con `cupos: 2` y tres comandos del carril a la vez, dos corren simultáneos y el tercero espera a que se libere un cupo.
       <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "dos cupos" -->
-- [ ] C2: Con destino `torre`, ningún comando del carril crea ni espera el candado local y `laneWaitMs` es 0.
+- [x] C2: Con destino `torre`, ningún comando del carril crea ni espera el candado local y `laneWaitMs` es 0.
       <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "torre" -->
-- [ ] C3: Sin bloque `pruebas` en el binding, el carril admite un solo comando a la vez con el archivo `test-lane.lock`.
+- [x] C3: Sin bloque `pruebas` en el binding, el carril admite un solo comando a la vez con el archivo `test-lane.lock`.
       <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "sin bloque" -->
-- [ ] C4: Un candado huérfano de cualquier cupo se toma sin esperar.
+- [x] C4: Un candado huérfano de cualquier cupo se toma sin esperar.
       <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "huérfano" -->
-- [ ] C5: El comando del carril recibe `VALMEN_PRUEBAS_DESTINO` y `VALMEN_PRUEBAS_CUPOS` con los valores del binding.
+- [x] C5: El comando del carril recibe `VALMEN_PRUEBAS_DESTINO` y `VALMEN_PRUEBAS_CUPOS` con los valores del binding.
       <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "variables" -->
-- [ ] C6: `VALMEN_PRUEBAS_PARALELO` llega al comando del carril cuando el binding fija paralelo.
+- [x] C6: `VALMEN_PRUEBAS_PARALELO` llega al comando del carril cuando el binding fija paralelo.
       <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "paralelo" -->
-- [ ] C7: Un comando fuera del carril no recibe ninguna variable `VALMEN_PRUEBAS`.
+- [x] C7: Un comando fuera del carril no recibe ninguna variable `VALMEN_PRUEBAS`.
       <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "fuera del carril" -->
-- [ ] C8: `qa-agent` entrega `VALMEN_PRUEBAS_DESTINO` y `VALMEN_PRUEBAS_PARALELO` a un criterio del carril.
+- [x] C8: `qa-agent` entrega `VALMEN_PRUEBAS_DESTINO` y `VALMEN_PRUEBAS_PARALELO` a un criterio del carril.
       <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "qa-agent" -->
-- [ ] C9: Con un binding ilegible el carril cae al defecto de un cupo local sin fallar.
+- [x] C9: Con un binding ilegible el carril cae al defecto de un cupo local sin fallar.
       <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -t "ilegible" -->
-- [ ] C10: Las pruebas existentes del carril de un cupo siguen en verde sin editarse.
+- [x] C10: Las pruebas existentes del carril de un cupo siguen en verde sin editarse.
       <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
-- [ ] C11: El código compila sin errores de tipos.
+- [x] C11: El código compila sin errores de tipos.
       <!-- test: npx tsc -->
 
 ## Puntos
@@ -109,11 +109,22 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/test-lane.ts`: `pruebasDeLaMaquina(root, home)` y `variablesDePruebas`; `testLanePath(home, cupo = 1)` (cupo 1 = `test-lane.lock`, los demás `test-lane.<n>.lock`); `withTestLane` con `cupos?` recorre los cupos por ciclo, toma el primero libre o huérfano y libera solo el suyo; `envolverConCarril` salta el candado con destino `torre` (`laneWaitMs` 0) y pasa las variables `VALMEN_PRUEBAS_*` al comando del carril.
+- `packages/gate-command/src/command.ts`: `EnvolverCheck` recibe `correr(entorno?)`; `ejecutarCheck` pasa `env: {...process.env, ...entorno}` solo si hay entorno.
+- `packages/engine/src/qa-agent.ts`: `entornoDeQaAgent` acepta las variables de pruebas (tercer argumento); `QaAgentRequest` gana `home?` (defecto `homedir()`), añadido para poder probar sin tocar el home real.
+- `packages/cli/src/commands.ts`: `testLaneRunCommand` usa cupos, destino y variables de la máquina.
+- Desviación menor: las variables de `qa-agent` se suman al entorno de todos los comandos de la verificación, no solo a los del carril (el entorno de `qa-agent` es único); C8 se verifica sobre `entornoDeQaAgent`, no de punta a punta con `correrQaAgent`.
+- Prueba primero: con `packages/` revertido, 9 de las 11 pruebas nuevas fallan (las 2 que pasan son huérfano y fuera del carril, regresiones de comportamiento que ya existía).
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (el worktree). Sin requisitos de ambiente (usa `node` y directorios temporales; no toca `~/.valmen`).
+
+- `npx vitest run tests/carril-cupos-destino.test.ts` — esperado: 11 pruebas en verde (C1-C9).
+- `npx vitest run tests/carril-pruebas.test.ts` — esperado: 9 pruebas en verde, sin editar (C10).
+- `npx tsc` — esperado: sin errores (C11; requiere `npx tsc --build tsconfig.build.json` previo porque el CLI resuelve `@valmen/engine` por `dist`).
+- También en verde: `tests/qa-agent.test.ts` y las pruebas que importan `gate-command` o `test-lane` (148 pruebas en 10 archivos).
+- Validación manual: ninguna.
 
 ## QA
 
@@ -214,6 +225,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:05:25.560Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:06:11.344Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

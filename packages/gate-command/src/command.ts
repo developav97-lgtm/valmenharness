@@ -137,7 +137,7 @@ export interface CommandCheckResult {
  */
 export type EnvolverCheck = (
   check: CommandCheck,
-  correr: () => CommandCheckResult,
+  correr: (entorno?: Readonly<Record<string, string>>) => CommandCheckResult,
 ) => CommandCheckResult;
 
 /** Opciones de ejecución de los checks. */
@@ -353,12 +353,13 @@ export function runCommandCheck(
   options: CommandRunOptions,
 ): CommandCheckResult {
   if (options.envolver === undefined) return ejecutarCheck(check, options);
-  return options.envolver(check, () => ejecutarCheck(check, options));
+  return options.envolver(check, (entorno) => ejecutarCheck(check, options, entorno));
 }
 
 function ejecutarCheck(
   check: CommandCheck,
   options: { readonly root: string },
+  entorno?: Readonly<Record<string, string>>,
 ): CommandCheckResult {
   const expected = check.expectExitCode ?? 0;
   const started = Date.now();
@@ -371,6 +372,7 @@ function ejecutarCheck(
     // La salida puede ser grande: se acota lo que se guarda.
     maxBuffer: 4 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
+    ...(entorno === undefined ? {} : { env: { ...process.env, ...entorno } }),
   });
   const spawnError = result.error as (Error & { code?: string }) | undefined;
 
