@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215
 title: Carril de pruebas con N cupos, salto en torre y variables VALMEN_PRUEBAS
 type: FEATURE
 module: ENGINE
-workflow_status: intake
+workflow_status: analyzed
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -44,19 +44,19 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el carril de pruebas del motor (`packages/engine/src/test-lane.ts`) y la forma en que el gate `qa-mechanical`, la preparación del ambiente, `valmen test-lane run` y `qa-agent` lo usan. Los cupos, el destino y el paralelo salen del bloque `pruebas` del binding local de la máquina (`resolveMachineTests`, ya en main). El recibo con destino, cupo usado y espera (R-CUP-004) es del ticket FEATURE-ENGINE-RECIBO-DESTINO-CUPO-ESPERA-20261215 y queda fuera.
+- Usuario o rol afectado: quien corre el motor en una máquina —el PO con subagentes en paralelo y sus compañeros en el ERP—.
+- Comportamiento actual: un solo candado por máquina (`<home>/.valmen/test-lane.lock`), así que una sola ejecución del carril a la vez, también cuando las pruebas pesadas corren en la torre. El motor no pasa a los comandos ningún dato de destino, cupos ni paralelo; `qa-agent` corre con un entorno mínimo que tampoco los lleva.
+- Comportamiento esperado: con destino `local` y `cupos: N` corren hasta N comandos del carril a la vez y el siguiente espera, acotado por `test-timeout`; con destino `torre` el motor no toma ningún candado local y `laneWaitMs` es 0; los comandos del carril reciben `VALMEN_PRUEBAS_DESTINO`, `VALMEN_PRUEBAS_CUPOS` y, si el binding fija paralelo, `VALMEN_PRUEBAS_PARALELO`, también bajo `qa-agent`. Sin bloque `pruebas`: local, 1 cupo, mismo archivo de candado que hoy.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): el carril es de un único cupo por construcción. `withTestLane` (`packages/engine/src/test-lane.ts:98`) toma un solo archivo con `openSync(ruta, "wx")` (`:107-111`) y `testLanePath` devuelve un nombre fijo (`:28`). `envolverConCarril` (`:177`) no consulta el binding: envuelve todo comando que empiece con un prefijo de `test-lane` sin importar dónde correrá. `ejecutarCheck` (`packages/gate-command/src/command.ts:360-370`) invoca `spawnSync` sin `env`, y el tipo `EnvolverCheck` (`:139-142`) solo recibe `correr()` sin parámetros, así que el motor no tiene por dónde pasar variables. `qa-agent` arma su entorno en `entornoDeQaAgent` (`packages/engine/src/qa-agent.ts:56-69`) y lo usa en `:203` y `:241` sin variables de pruebas ni carril.
+- Hipótesis pendientes: (1) cómo se obtiene el binding desde la raíz: el `project-id` está en `.valmen/config.yaml` (se compara en `packages/engine/src/project-resolution.ts:63`) y `parseMachineBindings` ya valida el bloque `pruebas`; la hipótesis es leer ambos en una función nueva del motor y, si falta el archivo, el proyecto o el bloque, usar los defectos (local, 1, sin paralelo) sin fallar. (2) `qa-agent` hoy no usa el carril; se asume que solo debe recibir las variables, no ordenar por candado, y se verifica en el plan con el escenario de la spec. (3) El tipo `CommandCheckResult` y el recibo (`packages/gate/src/receipt.ts:133`) no se tocan aquí.
+- Consumidores afectados: `packages/engine/src/evaluators.ts:295` (gate de comandos), `packages/engine/src/test-setup.ts:62` (preparación del ambiente), `packages/cli/src/commands.ts:4937` (`testLaneRunCommand`, usa `withTestLane` directo), `packages/engine/src/qa-agent.ts` y la prueba existente `tests/carril-pruebas.test.ts`, que fija el comportamiento de un cupo y debe seguir en verde sin editarse.
+- Archivos y flujo investigados: `packages/engine/src/test-lane.ts` (completo), `packages/gate-command/src/command.ts:100-146,355-385`, `packages/engine/src/qa-agent.ts:40-90,195-245`, `packages/engine/src/evaluators.ts:285-305`, `packages/engine/src/test-setup.ts:55-75`, `packages/cli/src/commands.ts:4925-4956`, `packages/adapter/src/machine-bindings.ts:21-50,165-175`, `packages/engine/src/project-resolution.ts:55-70`, spec `.valmen/features/pruebas-por-equipo/spec/e2-carril/spec.md`. Memoria: sin aprendizajes previos del carril con cupos que citar.
+- Riesgos y compatibilidad: el cupo 1 conserva el nombre `test-lane.lock` (los cupos extra usan `test-lane.2.lock`, etc.), para que un proceso de una versión anterior y uno nuevo se excluyan mutuamente; un candado huérfano sigue tomándose sin esperar, por cupo; la espera con N cupos revisa todos los cupos en cada ciclo y no puede dejar un cupo tomado si `correr` lanza. Con binding ilegible el motor no debe romper el gate: cae al defecto. Con destino `torre` no se crea archivo alguno. Las variables solo se agregan a comandos del carril, para no cambiar el entorno de los demás. `@valmen/core` no se toca y no hay red.
+- Impactos de sync, migración, Docker o despliegue: ninguno; cambio de código del motor y de pruebas, sin migraciones, sin datos sincronizados, sin imagen ni despliegue.
 
 ## Plan
 
@@ -153,6 +153,15 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-15",
+    "at": "2026-12-16T00:59:42.010Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
   }
 ]
 ```
