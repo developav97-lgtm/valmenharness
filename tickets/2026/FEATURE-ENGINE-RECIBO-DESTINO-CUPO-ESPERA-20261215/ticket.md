@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-RECIBO-DESTINO-CUPO-ESPERA-20261215
 title: Recibo con destino, cupo usado y espera del carril de pruebas
 type: FEATURE
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -74,21 +74,21 @@ Ninguno.
 
 ## Criterios de aceptación
 
-- [ ] C1: con destino local y un cupo tomado, el resultado del comando en el recibo lleva `laneDestination: "local"` y `laneSlot` igual al cupo cuyo candado tomó
+- [x] C1: con destino local y un cupo tomado, el resultado del comando en el recibo lleva `laneDestination: "local"` y `laneSlot` igual al cupo cuyo candado tomó
   <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
-- [ ] C2: con destino torre, el resultado lleva `laneDestination: "torre"` y `laneWaitMs: 0`, sin `laneSlot`
+- [x] C2: con destino torre, el resultado lleva `laneDestination: "torre"` y `laneWaitMs: 0`, sin `laneSlot`
   <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
-- [ ] C3: con la espera agotada, el resultado lleva `laneDestination: "local"` y su `laneWaitMs`, sin `laneSlot`
+- [x] C3: con la espera agotada, el resultado lleva `laneDestination: "local"` y su `laneWaitMs`, sin `laneSlot`
   <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
-- [ ] C4: un comando que no es del carril no recibe ninguno de los campos nuevos
+- [x] C4: un comando que no es del carril no recibe ninguno de los campos nuevos
   <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
-- [ ] C5: un recibo anterior sin los campos nuevos se sigue leyendo con `readReceipts`
+- [x] C5: un recibo anterior sin los campos nuevos se sigue leyendo con `readReceipts`
   <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
-- [ ] C6: con dos cupos y el primero ocupado, el segundo comando queda con `laneSlot: 2`
+- [x] C6: con dos cupos y el primero ocupado, el segundo comando queda con `laneSlot: 2`
   <!-- test: npx vitest run tests/recibo-destino-cupo.test.ts -->
-- [ ] C7: `valmen test-lane run` mantiene su comportamiento anterior en torre y en local
+- [x] C7: `valmen test-lane run` mantiene su comportamiento anterior en torre y en local
   <!-- test: npx vitest run tests/carril-cupos-destino.test.ts -->
-- [ ] C8: el comportamiento anterior del carril único (espera, huérfano y espera agotada) se mantiene
+- [x] C8: el comportamiento anterior del carril único (espera, huérfano y espera agotada) se mantiene
   <!-- test: npx vitest run tests/carril-pruebas.test.ts -->
 
 ## Puntos
@@ -99,11 +99,20 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado:
+- `tests/recibo-destino-cupo.test.ts` (nuevo, 6 pruebas): vistas en rojo C1, C2, C3 y C6 antes de implementar; C4 y C5 son de regresión y pasaron desde el inicio.
+- `packages/gate-command/src/command.ts` y `packages/gate/src/receipt.ts`: `laneDestination?` y `laneSlot?` opcionales.
+- `packages/engine/src/test-lane.ts`: `withTestLane` devuelve `slot` (el cupo tomado); `envolverConCarril` anota destino y cupo (torre sin cupo, espera agotada sin cupo, fuera del carril sin cambios).
+- `packages/cli/src/commands.ts`: el literal de torre de `testLaneRunCommand` añade `slot: 0`; sin cambio de comportamiento.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (o del worktree). Ambiente: Node 24, sin servicios externos.
+- `npx vitest run tests/recibo-destino-cupo.test.ts` — esperado: 6 pruebas en verde (C1-C6).
+- `npx vitest run tests/carril-cupos-destino.test.ts` — esperado: 11 en verde (C7).
+- `npx vitest run tests/carril-pruebas.test.ts` — esperado: 9 en verde (C8).
+- `npx tsc` — esperado: sin errores.
+Validaciones manuales: ninguna.
 
 ## QA
 
@@ -222,6 +231,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:27:41.425Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:28:13.539Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

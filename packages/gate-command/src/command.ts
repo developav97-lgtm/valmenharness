@@ -128,6 +128,10 @@ export interface CommandCheckResult {
   readonly laneWaitMs?: number;
   /** El pid del dueño muerto cuyo carril se tomó, si fue el caso. */
   readonly laneOrphanPid?: number;
+  /** Dónde corrió (o iba a correr) el comando del carril: en esta máquina o en la torre. */
+  readonly laneDestination?: "local" | "torre";
+  /** El cupo local cuyo candado tomó el comando; ausente en la torre y con la espera agotada. */
+  readonly laneSlot?: number;
 }
 
 /**
