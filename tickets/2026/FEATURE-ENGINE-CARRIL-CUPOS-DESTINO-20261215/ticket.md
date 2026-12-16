@@ -143,6 +143,14 @@ Directorio: raíz del repositorio (el worktree). Sin requisitos de ambiente (usa
     "description": "E2E S2 por CLI con HOME temporal y bindings.local.yaml real, 3 'valmen test-lane run -- sleep 3' a la vez: sin bloque pruebas 10 s (en serie, VALMEN_PRUEBAS_DESTINO=local, CUPOS=1); destino local cupos 2 → 6 s (local/2/2); destino torre → 4 s, sin candado local (torre/2/6). El candado de la torre (templates/pruebas-torre/candado-cupos.sh) no se probó con flock real: el Mac no lo trae; queda para la prueba del PO en TORRE-LAB.",
     "reference": "commit:eb8825dffdc40b00134bd861255b91c3f2f84d7a",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S2 de pruebas-por-equipo en verde: `npx vitest run`",
+    "reference": "commit:9da8641ad9eb2d770a6a7818fb0b670406c6a05b",
+    "point_id": null
   }
 ]
 ```
@@ -270,6 +278,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:26:19.317Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
   }
 ]
 ```
