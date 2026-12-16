@@ -160,6 +160,22 @@ Directorio: raíz del worktree. Sin requisitos de ambiente. Resultado esperado: 
     "description": "Suite del sprint S2 de mejoras-corrida-pruebas en verde: `npx vitest run`",
     "reference": "commit:840a224ce7a86a025c9f7258cfda9e5b04925ed1",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-12-15",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S2: valmen gate qa-mechanical --id FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215 --recheck sobre el ticket en awaiting_user_tests dio approve (GR-…-qa-mechanical-2) con recheckAfterDelivery: true y el ticket siguió en awaiting_user_tests; la fila de livianas se ejerce en tests/carril-fila-liviana.test.ts (10) y machine-bindings-livianos (6). Suite completa verde en 840a224c.",
+    "reference": "commit:0520fe0e05db95a5a84862291e027ee1d7f1e8e8",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-12-15",
+    "kind": "x-e2e",
+    "description": "E2E de la feature mejoras-corrida-pruebas, con uso real en DEL-20261215-002: revisor alterno sobre el plan SECURITY (rechazo con hueco real y luego aprobación), REVIEW de plan aprobado por la regla de la delegación, doctor sin falta por el rol opcional, recheck en vivo sobre un ticket entregado sin mover el estado; integrate --aprueba-config, reúso en qa-agent y fila de livianas en sus pruebas de integración. Suites completas de S1 (179d621b) y S2 (840a224c) en verde.",
+    "reference": "commit:0520fe0e05db95a5a84862291e027ee1d7f1e8e8",
+    "point_id": null
   }
 ]
 ```
@@ -350,6 +366,24 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:40:09.382Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:40:11.842Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
   }
 ]
 ```
