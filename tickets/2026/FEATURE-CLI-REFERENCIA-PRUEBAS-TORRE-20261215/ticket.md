@@ -62,25 +62,17 @@ Ninguno.
 
 - Gate de plan y aprobación:
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba en rojo `tests/pruebas-torre-referencia.test.ts`: ejecuta `templates/pruebas-torre/candado-cupos.sh` con `$BASE` temporal y un `flock` de sustituto en el PATH de la prueba (shim `perl -e 'use Fcntl ":flock"; ...'`, generado en un directorio temporal) cuando `which flock` no lo encuentra; si tampoco hay `perl`, `describe.skipIf` con motivo explícito. Casos: cupo libre, todos ocupados, sin y con `$BASE/cupos`, liberación al morir (C1, C2, C3, C4).
+  2. Crear `templates/pruebas-torre/candado-cupos.sh` (función `con_cupo -- <comando>`: lee N de `$BASE/cupos`, 2 por defecto; prueba `flock -n` sobre `$BASE/carril.<n>.lock` en orden y, si todos están ocupados, espera rotando e imprime a stderr `[pruebas-torre] esperó <s>s por un cupo`; el descriptor se cierra al terminar o morir el proceso) y `templates/pruebas-torre/README.md` con el ejemplo de enchufe en el `case` de pruebas-torre-remoto.sh (C1, C2, C3, C4).
+  3. Prueba en rojo `tests/pruebas-torre-contrato.test.ts`: lee `.valmen/skills/pruebas-unitarias/SKILL.md` y `docs/08-ADOPCION.md` y busca `VALMEN_PRUEBAS_DESTINO`, la regla «sin la variable corre en local» y la sección de pruebas por equipo (C5, C9).
+  4. Editar `.valmen/skills/pruebas-unitarias/SKILL.md` con un párrafo del contrato de `VALMEN_PRUEBAS_DESTINO` (si pasa `skill-budget`, el contrato va en `docs/08-ADOPCION.md` y la skill solo lo referencia) y correr `valmen sync` para regenerar `skills/` y `AGENTS.md`; editar `docs/08-ADOPCION.md` con la sección «Pruebas por equipo» (C5, C9).
+  5. Prueba en rojo `tests/plantilla-pruebas-erp.test.ts`: carga `templates/pruebas-erp/config.fragment.yaml` con `readQaAgentConfig` y el lector de `config.ts`, comprueba que cada prefijo de `full-suite-commands` está en `test-commands`, que `env-passthrough` no tiene nombres con forma de secreto, y que `binding-torre.yaml` y `binding-local.yaml` usan las claves `destino`, `cupos`, `paralelo` del binding (C6, C7, C8).
+  6. Crear `templates/pruebas-erp/{config.fragment.yaml,binding-torre.yaml,binding-local.yaml}` (backend Django y frontend Angular de SaiopenERP) y verificar que `listBlueprints` sigue ignorando las carpetas nuevas por no tener `blueprint.yaml` (C6, C7, C8).
+  7. Correr solo los tres archivos de prueba del ticket más `tests/skills-catalogo-tope.test.ts` y `tests/skill-referencias.test.ts`, y `valmen secrets`.
+- Impactos declarados: sincronización: ninguno, no hay datos ya sincronizados ni clientes sin actualizar, son plantillas y documentación; migración: ninguno, sin orden de aplicación ni reversión de datos; contenedores: ninguno, sin imagen ni publicación.
+- Tamaño previsto: unas 480 líneas (130 de producción entre script, plantillas, skill y docs; 350 de pruebas), 9 criterios.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit del ticket; son archivos nuevos en `templates/`, tres archivos de prueba y párrafos añadidos a la skill y a `docs/08-ADOPCION.md`; sin datos ni motor tocados, y `valmen sync` regenera la proyección.
 
 <!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
      —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
@@ -89,9 +81,24 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-TOR-001: El harness DEBE ofrecer un script de referencia del candado de N cupos para la máquina remota
-- [ ] R-TOR-002: Los scripts de prueba DEBERÍAN elegir el destino por `VALMEN_PRUEBAS_DESTINO` y no por el sistema operativo
-- [ ] R-ERP-001: El harness DEBE entregar una plantilla de configuración de pruebas para un proyecto multi-desarrollador
+- [ ] R-TOR-001 (C1): el script de referencia toma un cupo libre con `flock` sobre `$BASE/carril.<n>.lock` y corre el comando
+      <!-- test: npx vitest run tests/pruebas-torre-referencia.test.ts -->
+- [ ] R-TOR-001 (C2): con todos los cupos ocupados el script espera e informa «esperó» con los segundos
+      <!-- test: npx vitest run tests/pruebas-torre-referencia.test.ts -->
+- [ ] R-TOR-001 (C3): el script usa 2 cupos sin `$BASE/cupos` y los N que declara el archivo cuando existe
+      <!-- test: npx vitest run tests/pruebas-torre-referencia.test.ts -->
+- [ ] R-TOR-001 (C4): el cupo queda libre cuando el proceso del comando muere
+      <!-- test: npx vitest run tests/pruebas-torre-referencia.test.ts -->
+- [ ] R-TOR-002 (C5): la skill `pruebas-unitarias` documenta que un script con destino remoto lee `VALMEN_PRUEBAS_DESTINO` y que sin ella corre en local
+      <!-- test: npx vitest run tests/pruebas-torre-contrato.test.ts -->
+- [ ] R-ERP-001 (C6): la plantilla de configuración carga con el lector de configuración y cada prefijo de `full-suite-commands` está en `test-commands`
+      <!-- test: npx vitest run tests/plantilla-pruebas-erp.test.ts -->
+- [ ] R-ERP-001 (C7): `qa-agent.env-passthrough` de la plantilla no contiene nombres con forma de secreto
+      <!-- test: npx vitest run tests/plantilla-pruebas-erp.test.ts -->
+- [ ] R-ERP-001 (C8): los ejemplos de binding por perfil usan las claves `destino`, `cupos` y `paralelo` del bloque `pruebas`
+      <!-- test: npx vitest run tests/plantilla-pruebas-erp.test.ts -->
+- [ ] R-ERP-001 (C9): `docs/08-ADOPCION.md` trae la sección de pruebas por equipo con los perfiles torre y local
+      <!-- test: npx vitest run tests/pruebas-torre-contrato.test.ts -->
 
 ## Puntos
 
