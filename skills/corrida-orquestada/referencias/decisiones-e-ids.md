@@ -14,6 +14,10 @@ SECURITY, despliegue, migración sobre una base compartida, `sync_impact`, `dock
 
 Lo que la política no cubre va en lote al PO. Además de `valmen approve-plan --id <ID>` por ticket, el PO puede aprobar por código con `valmen plan-approve --code <código> --actor <nombre> --quote "<su frase>"`. Sin frase literal no hay aprobación.
 
+## Integrar un cambio de la configuración
+
+Si la rama cambia `.valmen/config.yaml` o `.valmen/routing.yaml`, `integrate` la rechaza. Solo una persona lo aprueba: muestra al PO el diff de `.valmen/config.yaml` o `.valmen/routing.yaml` antes de pedirle la frase (`git diff <base>...<rama> -- .valmen/config.yaml .valmen/routing.yaml`) y pídele la decisión con AskUserQuestion; su respuesta literal es la frase. Después, desde el checkout principal y en sesión atendida: `valmen journey worktree integrate --id <ID> --aprueba-config --actor <nombre> --quote "<su frase>"`. Deja el evento `config-approved` en el ticket y cita actor y frase en el commit. Credenciales y `.valmen/delegations/` se rechazan siempre; una sesión desatendida no puede usarla.
+
 ## Antes de lanzar
 
 El modelo y el esfuerzo son los que el brief declara para la fase. Análisis y plan pueden ir a `sonnet` solo en BUGFIX, CHORE o IMPROVEMENT de riesgo bajo, sin impactos ni tocar motor, compuertas o permisos. Trae `main` a la rama del subagente y comprueba que no hay conflicto; no lo lances en paralelo al merge. Si el ticket cambia el propio harness, el subagente corre compuertas y entrega con `node packages/cli/dist/main.js` de su worktree, no con el `valmen` del PATH.

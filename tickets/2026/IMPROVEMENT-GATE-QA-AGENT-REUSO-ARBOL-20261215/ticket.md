@@ -195,7 +195,32 @@ Resultado del implementador: las anteriores, 92 pruebas en 6 archivos en verde y
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de mejoras-corrida-pruebas en rojo: `npx vitest run`",
+    "reference": "commit:581f8c9ee06651065b8d80de3714b13f95085b2f",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-002",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de mejoras-corrida-pruebas en verde: `npx vitest run`",
+    "reference": "commit:179d621bce7e42aa6bbaffb06d63fcaf52279771",
+    "point_id": null
+  },
+  {
+    "id": "EVIDENCE-003",
+    "date": "2026-12-15",
+    "kind": "x-e2e-sprint",
+    "description": "E2E S1 con uso real en esta corrida (DEL-20261215-002): (1) valmen review-agent sobre el plan de SECURITY-ENGINE-INTEGRAR-CONFIG-APROBADA-20261215 con productor Opus eligió otro modelo (revisor alterno), primero rechazó con un hueco real (C20 sin paso) y tras corregirlo aprobó; (2) valmen delegation advance aprobó por la regla el REVIEW del plan de FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215; (3) valmen doctor sin «sin modelo: reviewer-alterno»; (4) suite completa verde en 179d621b. integrate --aprueba-config y el reúso de qa-agent se ejercen en sus pruebas de integración con repositorios git temporales.",
+    "reference": "commit:81e36c249add26a819fe153d1138b3a74bc2ee74",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -339,6 +364,33 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":367,\"borradas\":3,\"total\":370,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/engine/src/qa-agent-receipt.ts\",\"packages/engine/src/qa-agent.ts\",\"tests/qa-agent-reuso.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:23:40.733Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:28:38.638Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-002."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:29:14.745Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-003."
   }
 ]
 ```

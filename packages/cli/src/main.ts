@@ -422,13 +422,15 @@ Comandos:
                             espacio; sin --confirm no quita nada. Conserva el de árbol sucio, el de
                             sesión viva y el de commits sin integrar. --confirm lo hace la persona:
                             se niega en una sesión de agente (CLAUDECODE o VALMEN_UNATTENDED).
-  journey worktree create|integrate|remove --id <ID> [--conservar]
+  journey worktree create|integrate|remove --id <ID> [--conservar] [--aprueba-config --actor <persona> --quote "<frase>"]
                             Crea, integra a la rama base o quita el worktree .claude/worktrees/ticket-<slug>
                             (rama valmen/ticket-<slug>) del ticket, solo desde el checkout principal.
                             La rama base es execution.base-branch de .valmen/config.yaml (main si falta).
                             integrate retira por defecto el worktree, la rama y el cupo tras integrar
                             (o si no había nada), como remove; --conservar lo deja. --retirar sigue
                             admitido y no cambia nada. Un worktree con sesión viva se conserva.
+                            --aprueba-config (solo integrate, sesión atendida) acepta que la rama cambie
+                            .valmen/config.yaml y .valmen/routing.yaml, con la frase literal de la persona.
   journey install-trigger --project <id>
                             RETIRADO: ya no hay disparador periódico. Responde con el aviso, sale
                             con 2 y no escribe nada. Usa journey next --wave y journey brief --id.
