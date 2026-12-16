@@ -4,7 +4,7 @@ id: BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215
 title: Delegación pide escribir el plan en vez de correr la compuerta y anotar stop
 type: BUGFIX
 module: ENGINE
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -109,6 +109,14 @@ Pendiente de ejecución.
 []
 ```
 
+### Aprobaciones del agente
+
+- 2026-12-15 · compuerta plan · etapa plan · recibo GR-20261215-BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215-plan-1 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_01 (0,9), criterio_02 (0,9), criterio_03 (0,86), criterio_04 (0,86), cubre_todos_los_criterios (0,9), corresponde_a_la_investigacion (0,86), compatibilidad_hacia_atras (0,13)
+  - autorización: POLITICA-POR-DEFECTO
+
 ## Retests
 
 ```json
@@ -170,6 +178,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:57:58.819Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:c86ccdcde1f3a3217c29378018bbdfb6091e24284459099e39c0a1957071e392\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261215-BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215-plan-1\",\"receiptStateHash\":\"sha256:e2d75725c11b30244eb95a955de16cbb79d0df0d62903981a24f39139aab7fbf\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:57:58.819Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f), plan sha256:c86ccdcde1f3a3217c29378018bbdfb6091e24284459099e39c0a1957071e392."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:57:58.819Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```

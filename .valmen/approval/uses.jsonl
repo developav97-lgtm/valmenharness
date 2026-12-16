@@ -116,3 +116,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-CARRIL-CUPOS-DESTINO-20261215","stage":"plan","usedAt":"2026-12-16T01:02:58.081Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215","stage":"plan","usedAt":"2026-12-16T01:03:41.412Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-RECIBO-DESTINO-CUPO-ESPERA-20261215","stage":"plan","usedAt":"2026-12-16T01:25:03.799Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215","stage":"plan","usedAt":"2026-12-16T03:57:58.819Z"}
