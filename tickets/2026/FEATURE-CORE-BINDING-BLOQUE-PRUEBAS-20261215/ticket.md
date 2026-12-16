@@ -4,7 +4,7 @@ id: FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215
 title: Bloque pruebas en el binding con destino, cupos y paralelo validados
 type: FEATURE
 module: CORE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -81,29 +81,29 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] C1: El parser expone el destino declarado en `pruebas`
+- [x] C1: El parser expone el destino declarado en `pruebas`
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C2: El parser expone los cupos declarados en `pruebas`
+- [x] C2: El parser expone los cupos declarados en `pruebas`
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C3: El parser expone el paralelo declarado en `pruebas`
+- [x] C3: El parser expone el paralelo declarado en `pruebas`
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C4: El render del binding conserva el bloque `pruebas`
+- [x] C4: El render del binding conserva el bloque `pruebas`
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C5: Un destino fuera de `local` o `torre` falla nombrando `pruebas.destino`
+- [x] C5: Un destino fuera de `local` o `torre` falla nombrando `pruebas.destino`
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C6: Un cupo de 0 falla nombrando `pruebas.cupos`
+- [x] C6: Un cupo de 0 falla nombrando `pruebas.cupos`
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C7: Un paralelo no entero falla nombrando `pruebas.paralelo`
+- [x] C7: Un paralelo no entero falla nombrando `pruebas.paralelo`
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C8: Una clave desconocida dentro de `pruebas` falla
+- [x] C8: Una clave desconocida dentro de `pruebas` falla
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C9: Un binding sin `pruebas` parsea como antes
+- [x] C9: Un binding sin `pruebas` parsea como antes
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C10: Sin bloque, `resolveMachineTests` da destino `local` con 1 cupo
+- [x] C10: Sin bloque, `resolveMachineTests` da destino `local` con 1 cupo
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C11: Sin binding, `resolveMachineTests` da los valores por defecto
+- [x] C11: Sin binding, `resolveMachineTests` da los valores por defecto
       <!-- test: npx vitest run tests/machine-bindings.test.ts -->
-- [ ] C12: El monorepo compila con `npx tsc`
+- [x] C12: El monorepo compila con `npx tsc`
       <!-- test: npx tsc -->
 
 ## Puntos
@@ -114,11 +114,18 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Prueba primero: se añadieron 8 casos a `tests/machine-bindings.test.ts` (R-EQP-001 a R-EQP-003 y la regresión sin `pruebas`); en rojo antes de implementar: `Tests 8 failed | 11 passed (19)` (p. ej. «"projects.valmen-harness" no admite la clave "pruebas"» y `resolveMachineTests` inexistente).
+
+Producción, solo `packages/adapter/src/machine-bindings.ts`: tipos exportados `MachineTestsBlock`, `ResolvedMachineTests` y campo opcional `pruebas` en `MachineProjectBinding`; `parseTestsBlock` (mapa en línea o indentado, claves cerradas, destino `local|torre`); `optionalPositiveInteger` nuevo con `^[1-9][0-9]*$` sin tocar `positiveInteger`; `renderMachineBindings` emite `pruebas: { ... }` en línea; `resolveMachineTests` exportada (defecto local, 1 cupo, paralelo sin fijar). Mensajes con el estilo vigente: `"projects.<id>.pruebas.destino" debe ser local o torre`.
+
+Verde: `Tests 19 passed (19)` en machine-bindings; `npx tsc` sin errores.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- Directorio: raíz del worktree. `npx vitest run tests/machine-bindings.test.ts` → 19 pruebas pasan (C1 a C11).
+- `npx tsc` → sin errores (C12).
+- Regresión de lectores del binding: `npx vitest run tests/machine-capacity.test.ts tests/project-resolution.test.ts` → 12 y 3 pasan.
+- Validaciones manuales: ninguna. Requisitos de ambiente: Node 24, dependencias instaladas.
 
 ## QA
 
@@ -219,6 +226,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-15",
+    "at": "2026-12-16T00:56:28.485Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-15",
+    "at": "2026-12-16T00:57:24.041Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

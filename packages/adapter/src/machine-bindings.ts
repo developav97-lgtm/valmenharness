@@ -18,10 +18,29 @@ export const MACHINE_BINDINGS_SCHEMA_VERSION = "1";
 const MACHINE_ID_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const PROFILE_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 
+/** Dónde corren las pruebas de un proyecto en esta máquina. */
+export type MachineTestsDestination = "local" | "torre";
+
+/** Bloque `pruebas` de un binding: todo es opcional y se declara solo lo que cambia. */
+export interface MachineTestsBlock {
+  readonly destino?: MachineTestsDestination | undefined;
+  readonly cupos?: number | undefined;
+  readonly paralelo?: number | undefined;
+}
+
+/** Valores efectivos de las pruebas, con los defectos aplicados. */
+export interface ResolvedMachineTests {
+  readonly destino: MachineTestsDestination;
+  readonly cupos: number;
+  /** Sin fijar, rige el paralelo del script del proyecto. */
+  readonly paralelo: number | undefined;
+}
+
 /** Referencias locales autorizadas de un proyecto en una máquina. */
 export interface MachineProjectBinding {
   readonly root: string;
   readonly hermesProfile?: string | undefined;
+  readonly pruebas?: MachineTestsBlock | undefined;
 }
 
 /** Archivo local completo, sin secretos ni política compartible. */
@@ -130,8 +149,29 @@ export function renderMachineBindings(bindings: MachineBindings): string {
     if (binding.hermesProfile !== undefined) {
       lines.push(`    hermes-profile: ${binding.hermesProfile}`);
     }
+    const pruebas = binding.pruebas;
+    if (pruebas !== undefined) {
+      const entries = [
+        pruebas.destino === undefined ? null : `destino: ${pruebas.destino}`,
+        pruebas.cupos === undefined ? null : `cupos: ${pruebas.cupos}`,
+        pruebas.paralelo === undefined ? null : `paralelo: ${pruebas.paralelo}`,
+      ].filter((entry): entry is string => entry !== null);
+      if (entries.length > 0) lines.push(`    pruebas: { ${entries.join(", ")} }`);
+    }
   }
   return `${lines.join("\n")}\n`;
+}
+
+/** Valores efectivos de las pruebas: sin bloque o sin binding, local con un cupo. */
+export function resolveMachineTests(
+  binding: MachineProjectBinding | undefined,
+): ResolvedMachineTests {
+  const pruebas = binding?.pruebas;
+  return {
+    destino: pruebas?.destino ?? "local",
+    cupos: pruebas?.cupos ?? 1,
+    paralelo: pruebas?.paralelo,
+  };
 }
 
 /** Analiza el esquema cerrado de `~/.valmen/bindings.local.yaml`. */
@@ -180,7 +220,7 @@ export function parseMachineBindings(text: string): MachineBindings {
       rawBinding,
       `${MACHINE_BINDINGS_FILE}: "projects.${projectId}" debe ser un mapa.`,
     );
-    assertOnlyKeys(binding, ["root", "hermes-profile"], `projects.${projectId}`);
+    assertOnlyKeys(binding, ["root", "hermes-profile", "pruebas"], `projects.${projectId}`);
 
     const bindingRoot = requiredString(binding, "root", `projects.${projectId}`);
     if (!isAbsolute(bindingRoot)) {
@@ -199,9 +239,11 @@ export function parseMachineBindings(text: string): MachineBindings {
         `${MACHINE_BINDINGS_FILE}: "projects.${projectId}.hermes-profile" debe ser una referencia local válida, sin rutas ni espacios.`,
       );
     }
+    const pruebas = parseTestsBlock(binding.pruebas, `projects.${projectId}`);
     parsed[projectId] = Object.freeze({
       root: bindingRoot,
       ...(hermesProfile === undefined ? {} : { hermesProfile }),
+      ...(pruebas === undefined ? {} : { pruebas }),
     });
   }
 
@@ -221,6 +263,44 @@ function positiveInteger(
   if (value === undefined || value === "") return fallback;
   const parsed = typeof value === "string" ? Number(value) : Number.NaN;
   if (!Number.isSafeInteger(parsed) || parsed < 1) {
+    fail(`${MACHINE_BINDINGS_FILE}: "${key}" debe ser un entero positivo.`);
+  }
+  return parsed;
+}
+
+function parseTestsBlock(
+  value: YamlValue | undefined,
+  context: string,
+): MachineTestsBlock | undefined {
+  if (value === undefined) return undefined;
+  const where = `${context}.pruebas`;
+  const map = asMap(value, `${MACHINE_BINDINGS_FILE}: "${where}" debe ser un mapa.`);
+  assertOnlyKeys(map, ["destino", "cupos", "paralelo"], where);
+
+  const destino = optionalString(map, "destino", where);
+  if (destino !== undefined && destino !== "local" && destino !== "torre") {
+    fail(`${MACHINE_BINDINGS_FILE}: "${where}.destino" debe ser local o torre.`);
+  }
+  const cupos = optionalPositiveInteger(map.cupos, `${where}.cupos`);
+  const paralelo = optionalPositiveInteger(map.paralelo, `${where}.paralelo`);
+  return Object.freeze({
+    ...(destino === undefined ? {} : { destino }),
+    ...(cupos === undefined ? {} : { cupos }),
+    ...(paralelo === undefined ? {} : { paralelo }),
+  });
+}
+
+/** Entero positivo declarado, o `undefined` si no se declaró: sin valor de respaldo. */
+function optionalPositiveInteger(
+  value: YamlValue | undefined,
+  key: string,
+): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || !/^[1-9][0-9]*$/.test(value)) {
+    fail(`${MACHINE_BINDINGS_FILE}: "${key}" debe ser un entero positivo.`);
+  }
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed)) {
     fail(`${MACHINE_BINDINGS_FILE}: "${key}" debe ser un entero positivo.`);
   }
   return parsed;
