@@ -64,6 +64,7 @@ import { writeFixtureTicket } from "./helpers/fixtures.js";
 const ID = "FEATURE-ENGINE-PRUEBA-REVISOR-20261007";
 /** El modelo que el rol `reviewer` resuelve por defecto (preset `balanced`). */
 const REVISOR_POR_DEFECTO = "openai/gpt-5.6-luna-pro";
+const ROLES_REVISOR = ["reviewer", "reviewer-alterno", "agent-plan", "agent-analysis"];
 
 let lab: string;
 const PATHS = (): { root: string; ticketsDir: string } => ({
@@ -207,6 +208,29 @@ function revisorDelProyecto(provider: string, model: string): void {
     "utf8",
   );
 }
+
+/** Un routing.yaml de proyecto con estos roles en el proveedor claude-code y esfuerzo alto. */
+function rolesDelProyecto(roles: Readonly<Record<string, string>>): void {
+  const cuerpo = Object.entries(roles)
+    .map(
+      ([rol, modelo]) =>
+        `  ${rol}:\n    provider: claude-code\n    model: ${modelo}\n    effort: high\n`,
+    )
+    .join("");
+  writeFileSync(
+    join(lab, ".valmen", "routing.yaml"),
+    `preset: balanced\n\nroles:\n${cuerpo}`,
+    "utf8",
+  );
+}
+
+/** Los cuatro roles del revisor, todos en el mismo modelo: no hay reemplazo posible. */
+const TODOS_EN_OPUS = {
+  reviewer: "claude-opus-5-5",
+  "reviewer-alterno": "claude-opus-5-5",
+  "agent-plan": "claude-opus-5-5",
+  "agent-analysis": "claude-opus-5-5",
+};
 
 beforeEach(() => {
   lab = mkdtempSync(join(tmpdir(), "valmen-revisor-"));
@@ -388,7 +412,13 @@ describe("el rol reviewer en el enrutado", () => {
   it("C4/C5: modeloDelRevisor elige solo si hay productor conocido y es otro modelo", () => {
     const rutas = resolveRouting({ preset: "balanced", roles: {} });
 
-    const mismo = modeloDelRevisor(rutas, ["claude-opus-5-5", "gpt-5.6-luna-pro"]);
+    // E-001: con un productor por cada rol del revisor no hay reemplazo y se rechaza.
+    const mismo = modeloDelRevisor(rutas, [
+      "claude-opus-5-5",
+      "gpt-5.6-luna-pro",
+      "gpt-6-sol",
+      "gpt-6-luna",
+    ]);
     expect(mismo.ok).toBe(false);
     if (!mismo.ok)
       expect(mismo.motivo).toMatch(
@@ -405,12 +435,19 @@ describe("el rol reviewer en el enrutado", () => {
     expect(otro.ok).toBe(true);
     if (otro.ok) expect(otro.route.model).toBe(REVISOR_POR_DEFECTO);
 
-    const sinRol = modeloDelRevisor(
+    // Sin el rol reviewer, R-RVD-001 sigue con el primero distinto del productor.
+    const sinReviewer = modeloDelRevisor(
       rutas.filter((r) => r.role !== "reviewer"),
       ["claude-opus-5-5"],
     );
+    expect(sinReviewer.ok).toBe(true);
+    // Sin ninguno de los cuatro roles no hay revisor posible (E-001).
+    const sinRol = modeloDelRevisor(
+      rutas.filter((r) => !ROLES_REVISOR.includes(r.role)),
+      ["claude-opus-5-5"],
+    );
     expect(sinRol.ok).toBe(false);
-    if (!sinRol.ok) expect(sinRol.motivo).toMatch(/reviewer no tiene modelo/);
+    if (!sinRol.ok) expect(sinRol.motivo).toMatch(/ningún rol del revisor tiene modelo/);
   });
 });
 
@@ -423,11 +460,27 @@ describe("el revisor es otro modelo", () => {
     productor("plan", "claude-opus-5-5");
     const cli = vi.fn();
 
+    // E-001: el preset balanced tiene agent-plan en otro modelo, y ese es el reemplazo.
+    const preparacion = prepararRevision({ paths: PATHS(), ticketId: ID, etapa: "plan" });
+    expect(preparacion.ok).toBe(true);
+    if (preparacion.ok) {
+      expect(preparacion.revisor.rol).toBe("agent-plan");
+      expect(preparacion.revisor.model).not.toBe("claude-opus-5-5");
+    }
+    expect(cli).not.toHaveBeenCalled();
+  });
+
+  it("C4: sin ningún rol que sirva no llama al modelo y nombra los roles probados", async () => {
+    conRecibos(recibo());
+    rolesDelProyecto(TODOS_EN_OPUS);
+    productor("plan", "claude-opus-5-5");
+    const cli = vi.fn();
+
     const preparacion = prepararRevision({ paths: PATHS(), ticketId: ID, etapa: "plan" });
     expect(preparacion.ok).toBe(false);
     if (!preparacion.ok)
       expect(preparacion.motivo).toMatch(
-        /mismo modelo que produjo.*elegí otro en el rol reviewer/,
+        /mismo modelo que produjo.*reviewer.*reviewer-alterno.*agent-plan.*agent-analysis/,
       );
 
     const r = await reviewAgentCommand(
@@ -437,15 +490,32 @@ describe("el revisor es otro modelo", () => {
     );
     expect(cli).not.toHaveBeenCalled();
     expect(r.exitCode).toBe(3);
-    expect(r.stdout).toContain("elegí otro en el rol reviewer");
+    expect(r.stdout).toContain("NO PROCEDE");
+    expect(r.stdout).toContain("reviewer-alterno");
   });
 
   it("C4: el mismo modelo con otro prefijo de proveedor sigue siendo el mismo modelo", () => {
     conRecibos(recibo());
     // El rol resuelve `openai/gpt-5.6-luna-pro`; la jornada lo registró sin prefijo.
     productor("plan", "gpt-5.6-luna-pro");
+    // E-001: el reviewer se descarta y procede el reemplazo, que es otro modelo.
     const preparacion = prepararRevision({ paths: PATHS(), ticketId: ID, etapa: "plan" });
-    expect(preparacion.ok).toBe(false);
+    expect(preparacion.ok).toBe(true);
+    if (preparacion.ok) {
+      expect(preparacion.revisor.rol).toBe("agent-plan");
+      expect(normalizarModelo(preparacion.revisor.model)).not.toBe(
+        normalizarModelo("gpt-5.6-luna-pro"),
+      );
+    }
+    // C3: con todos los roles en ese modelo bajo otro prefijo, no hay revisor.
+    rolesDelProyecto({
+      reviewer: "openai/gpt-5.6-luna-pro",
+      "reviewer-alterno": "gpt-5.6-luna-pro",
+      "agent-plan": "azure/gpt-5.6-luna-pro",
+      "agent-analysis": "gpt-5.6-luna-pro",
+    });
+    const sin = prepararRevision({ paths: PATHS(), ticketId: ID, etapa: "plan" });
+    expect(sin.ok).toBe(false);
   });
 
   it("C5: sin ningún registro de fase del ticket, no llama al modelo y dice «productor desconocido»", async () => {
@@ -487,14 +557,22 @@ describe("el revisor es otro modelo", () => {
     // La preparación de la jornada es una sola sesión y la registra como `analysis`.
     productor("analysis", "claude-opus-5-5");
 
+    // E-001: el reviewer es el productor, así que procede el reemplazo (agent-plan).
     const preparacion = prepararRevision({ paths: PATHS(), ticketId: ID, etapa: "plan" });
-    expect(preparacion.ok).toBe(false);
-    if (!preparacion.ok) {
-      expect(preparacion.motivo).toMatch(/mismo modelo que produjo/);
-      expect(preparacion.productores).toEqual([
-        { fase: "analysis", ejecutor: "claude", modelo: "claude-opus-5-5" },
-      ]);
+    expect(preparacion.ok).toBe(true);
+    expect(preparacion.productores).toEqual([
+      { fase: "analysis", ejecutor: "claude", modelo: "claude-opus-5-5" },
+    ]);
+    if (preparacion.ok) {
+      expect(preparacion.revisor.rol).toBe("agent-plan");
+      expect(preparacion.revisor.motivoDeEleccion).toMatch(/reviewer/);
     }
+
+    // R-RVD-002: sin reemplazo posible, sigue en NO PROCEDE.
+    rolesDelProyecto(TODOS_EN_OPUS);
+    const sin = prepararRevision({ paths: PATHS(), ticketId: ID, etapa: "plan" });
+    expect(sin.ok).toBe(false);
+    if (!sin.ok) expect(sin.motivo).toMatch(/mismo modelo que produjo/);
   });
 
   it("control: con un productor conocido y otro revisor, la revisión queda lista", () => {
@@ -1770,15 +1848,142 @@ describe("review-agent --producer", () => {
     expect(con.stdout).toContain("claude-opus-5-5");
   });
 
-  it("un productor declarado igual al revisor no procede", async () => {
+  it("un productor declarado igual al revisor procede con el reemplazo, y sin reemplazo no procede", async () => {
     conRecibos(recibo());
     const { fetchImpl } = red(() => respuestaDeChat(decision("approve", IDS_EN_DUDA)));
+    // E-001: con reemplazo sale con 0 y la salida nombra el rol, el modelo y el motivo (C8).
     const r = await reviewAgentCommand(
       PATHS(),
       { id: ID, stage: "plan", "dry-run": true, producer: REVISOR_POR_DEFECTO },
       { apiKey: "k", fetchImpl },
     );
-    expect(r.exitCode).toBe(3);
-    expect(r.stdout).toContain("mismo modelo");
+    expect(r.exitCode).toBe(0);
+    expect(r.stdout).toContain("Reemplazo:");
+    expect(r.stdout).toContain("agent-plan");
+    expect(r.stdout).toMatch(/mismo modelo que produjo/);
+
+    rolesDelProyecto({
+      reviewer: REVISOR_POR_DEFECTO,
+      "reviewer-alterno": REVISOR_POR_DEFECTO,
+      "agent-plan": REVISOR_POR_DEFECTO,
+      "agent-analysis": REVISOR_POR_DEFECTO,
+    });
+    const sin = await reviewAgentCommand(
+      PATHS(),
+      { id: ID, stage: "plan", "dry-run": true, producer: REVISOR_POR_DEFECTO },
+      { apiKey: "k", fetchImpl },
+    );
+    expect(sin.exitCode).toBe(3);
+    expect(sin.stdout).toContain("mismo modelo");
+  });
+});
+
+// ── El revisor alterno (FEATURE-ADAPTER-REVISOR-ALTERNO-20261215) ─────────────
+
+describe("modeloDelRevisor con reemplazo", () => {
+  const rutas = (roles: Readonly<Record<string, string>>) =>
+    resolveRouting({
+      preset: "balanced",
+      roles: Object.fromEntries(
+        Object.entries(roles).map(([rol, model]) => [
+          rol,
+          { provider: "claude-code", model, effort: "high" as const },
+        ]),
+      ),
+    });
+
+  it("C1: con reviewer igual al productor elige reviewer-alterno si es distinto", () => {
+    const e = modeloDelRevisor(
+      rutas({ reviewer: "claude-opus-5-5", "reviewer-alterno": "claude-sonnet-5-5" }),
+      ["claude-opus-5-5"],
+    );
+    expect(e.ok).toBe(true);
+    if (e.ok) {
+      expect(e.rol).toBe("reviewer-alterno");
+      expect(e.reemplazo).toBe(true);
+      expect(e.route.model).toBe("claude-sonnet-5-5");
+      expect(e.motivoDeEleccion).toMatch(/reviewer-alterno/);
+    }
+    // Sin reemplazo, gana el reviewer.
+    const sinCambio = modeloDelRevisor(rutas({ reviewer: "claude-opus-5-5" }), [
+      "claude-sonnet-5-5",
+    ]);
+    expect(sinCambio.ok && sinCambio.rol).toBe("reviewer");
+  });
+
+  it("C2: sin alterno válido elige agent-plan y luego agent-analysis, en ese orden", () => {
+    const base = { reviewer: "claude-opus-5-5", "reviewer-alterno": "claude-opus-5-5" };
+    const plan = modeloDelRevisor(
+      rutas({ ...base, "agent-plan": "gpt-6-sol", "agent-analysis": "claude-haiku-4-5" }),
+      ["claude-opus-5-5"],
+    );
+    expect(plan.ok && plan.rol).toBe("agent-plan");
+    const analisis = modeloDelRevisor(
+      rutas({ ...base, "agent-plan": "claude-opus-5-5", "agent-analysis": "gpt-6-sol" }),
+      ["claude-opus-5-5"],
+    );
+    expect(analisis.ok && analisis.rol).toBe("agent-analysis");
+  });
+
+  it("C3: nunca devuelve un modelo que coincida con un productor, aun con otro prefijo", () => {
+    const e = modeloDelRevisor(
+      rutas({
+        reviewer: "openai/gpt-6-sol",
+        "reviewer-alterno": "gpt-6-sol",
+        "agent-plan": "azure/gpt-6-sol",
+        "agent-analysis": "gpt-6-sol",
+      }),
+      ["gpt-6-sol"],
+    );
+    expect(e.ok).toBe(false);
+    if (!e.ok)
+      expect(e.motivo).toMatch(/reviewer.*reviewer-alterno.*agent-plan.*agent-analysis/);
+  });
+});
+
+describe("la salida y el recibo con reemplazo", () => {
+  it("C8: la salida y el resultado nombran modelo, rol y motivo; sin reemplazo no hay línea", async () => {
+    conRecibos(recibo());
+    revisorDelProyecto("claude-code", "claude-opus-5-5");
+    productor("plan", "claude-opus-5-5");
+    const { fetchImpl } = red(() => respuestaDeChat(decision("approve", IDS_EN_DUDA)));
+
+    const r = await reviewAgentCommand(
+      PATHS(),
+      { id: ID, stage: "plan", "dry-run": true },
+      { apiKey: "k", fetchImpl },
+    );
+    expect(r.exitCode).toBe(0);
+    expect(r.stdout).toMatch(/Reemplazo:\s+rol agent-plan \(.+\) — .*reviewer/);
+
+    rolesDelProyecto({
+      reviewer: "claude-opus-5-5",
+      "reviewer-alterno": "claude-sonnet-5-5",
+    });
+    const cliRunner = async () => ({
+      status: 0,
+      stdout: JSON.stringify({
+        type: "result",
+        structured_output: decision("approve", IDS_EN_DUDA),
+        usage: { input_tokens: 700, output_tokens: 60 },
+        modelUsage: { "claude-sonnet-5-5": {} },
+      }),
+      stderr: "",
+      timedOut: false,
+      spawnError: null,
+    });
+    const real = await reviewAgentCommand(PATHS(), { id: ID, stage: "plan" }, { cliRunner });
+    expect(real.exitCode).toBe(0);
+    expect(real.stdout).toMatch(/Reemplazo:\s+rol reviewer-alterno \(claude-sonnet-5-5\)/);
+
+    // Un revisor sin los campos nuevos (un recibo viejo) se imprime igual, sin esa línea.
+    revisorDelProyecto("claude-code", "claude-sonnet-5-5");
+    const viejo = await reviewAgentCommand(
+      PATHS(),
+      { id: ID, stage: "plan", "dry-run": true, producer: "claude-opus-5-5" },
+      { apiKey: "k", fetchImpl },
+    );
+    expect(viejo.exitCode).toBe(0);
+    expect(viejo.stdout).not.toContain("Reemplazo:");
   });
 });

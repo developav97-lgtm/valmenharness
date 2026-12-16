@@ -99,6 +99,10 @@ export interface RevisorElegido {
   readonly effort: "auto" | "low" | "medium" | "high";
   /** De dónde salió el modelo del rol: proyecto, perfil, preset o sistema. */
   readonly source: string;
+  /** El rol del enrutado del que salió, solo si hubo reemplazo del `reviewer` (R-RVD-001). */
+  readonly rol?: string;
+  /** Qué rol se eligió y por qué, solo si hubo reemplazo. */
+  readonly motivoDeEleccion?: string;
 }
 
 /** Lo que `prepararRevision` sabe aunque no pueda ejecutar al revisor. */
@@ -147,12 +151,16 @@ function rechazo(
   };
 }
 
-function revisorDe(ruta: ResolvedRoute): RevisorElegido {
+function revisorDe(
+  ruta: ResolvedRoute,
+  reemplazo?: { readonly rol: string; readonly motivoDeEleccion: string },
+): RevisorElegido {
   return {
     provider: ruta.provider,
     model: ruta.model,
     effort: ruta.effort,
     source: ruta.source,
+    ...(reemplazo === undefined ? {} : reemplazo),
   };
 }
 
@@ -290,7 +298,7 @@ export function prepararRevision(input: {
     );
   }
 
-  // 4. El revisor: el del rol `reviewer`, solo si es distinto de todos los productores.
+  // 4. El revisor: el del rol `reviewer` o su reemplazo (R-RVD-001), solo si es distinto de todos los productores.
   const eleccion = modeloDelRevisor(
     rutasDelProyecto(paths.root),
     productores.map((p) => p.modelo),
@@ -302,7 +310,12 @@ export function prepararRevision(input: {
     ...conDatos,
     reciboId: recibo.id,
     artefacto,
-    revisor: revisorDe(eleccion.route),
+    revisor: revisorDe(
+      eleccion.route,
+      eleccion.reemplazo
+        ? { rol: eleccion.rol, motivoDeEleccion: eleccion.motivoDeEleccion }
+        : undefined,
+    ),
   };
 }
 
@@ -326,6 +339,9 @@ export interface ResultadoDeRevision {
   /** El modelo que decidió, con la versión que el proveedor dice haber servido. */
   readonly revisor: ReviewEvaluation["model"] & {
     readonly effort: RevisorElegido["effort"];
+    /** Solo con reemplazo: un recibo sin estos campos se lee igual (C8). */
+    readonly rol?: string;
+    readonly motivoDeEleccion?: string;
   };
   /** Los modelos que produjeron el artefacto, contra los que se comprobó la separación. */
   readonly productores: readonly ProductorRegistrado[];
@@ -364,7 +380,14 @@ export async function ejecutarRevisor(
     decision: evaluacion.decision,
     reason: evaluacion.reason,
     porProposicion: evaluacion.porProposicion,
-    revisor: { ...evaluacion.model, effort: preparacion.revisor.effort },
+    revisor: {
+      ...evaluacion.model,
+      effort: preparacion.revisor.effort,
+      ...(preparacion.revisor.rol === undefined ? {} : { rol: preparacion.revisor.rol }),
+      ...(preparacion.revisor.motivoDeEleccion === undefined
+        ? {}
+        : { motivoDeEleccion: preparacion.revisor.motivoDeEleccion }),
+    },
     productores: preparacion.productores,
     proposiciones: preparacion.proposiciones,
     usage: evaluacion.usage,

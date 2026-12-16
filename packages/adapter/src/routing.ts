@@ -64,6 +64,11 @@ export interface RoleSpec {
    * configurar y creer que se ha configurado.
    */
   readonly consumer: string | null;
+  /**
+   * Un rol opcional puede faltar en un perfil completo: quien lo consume sabe
+   * seguir sin él, y un perfil que no lo declara se resuelve como `sin-asignar`.
+   */
+  readonly optional?: boolean;
 }
 
 /**
@@ -143,6 +148,16 @@ export const ROLES: readonly RoleSpec[] = [
     description:
       "Decide un `review` de análisis o plan con un modelo distinto al que lo produjo",
     consumer: "valmen review-agent, valmen gate code-review",
+  },
+  // El revisor de reemplazo (R-RVD-001): cuando el `reviewer` es el mismo modelo que
+  // produjo el artefacto, `review-agent` prueba este antes de rendirse. Es opcional:
+  // un perfil o proyecto sin él se lee igual y sigue con los roles de fase.
+  {
+    id: "reviewer-alterno",
+    description:
+      "Revisa un `review` cuando el `reviewer` es el mismo modelo que produjo el artefacto",
+    consumer: "valmen review-agent",
+    optional: true,
   },
   {
     // El rol que **escribe y mantiene los specs de interfaz**. Su modelo no sale
@@ -536,6 +551,9 @@ export const PERFILES_INCORPORADOS: readonly PerfilDeModelos[] = [
       }),
       // La revisión final es de Opus 5.5: ya la consumen `gate code-review` y `review-agent`.
       reviewer: OPUS_ALTO,
+      // El revisor de reemplazo (R-RVD-001): Opus 5.5, el mismo que `reviewer`; sirve cuando
+      // el productor es otro, y si el productor es Opus se cae a los roles de fase.
+      "reviewer-alterno": OPUS_ALTO,
     },
     // El análisis de SYNC y SECURITY sigue en Opus: ahí un error cuesta datos o seguridad.
     porTipo: {
@@ -599,7 +617,8 @@ export function comprobarPerfilCompleto(perfil: PerfilDeModelos): string[] {
   for (const spec of ROLES) {
     const ruta = perfil.roles[spec.id];
     if (ruta === undefined) {
-      errores.push(`rol ${spec.id}: falta en el perfil ${perfil.id}.`);
+      if (spec.optional !== true)
+        errores.push(`rol ${spec.id}: falta en el perfil ${perfil.id}.`);
       continue;
     }
     if (ruta.provider.trim() === "")
@@ -1533,27 +1552,52 @@ export function reporteDelEjecutor(
 
 /** La elección del modelo revisor: la ruta, o el motivo por el que no se puede elegir. */
 export type EleccionDelRevisor =
-  | { readonly ok: true; readonly route: ResolvedRoute }
+  | {
+      readonly ok: true;
+      readonly route: ResolvedRoute;
+      /** El rol del enrutado del que salió el modelo. */
+      readonly rol: string;
+      /** `true` si no fue el `reviewer`: hubo reemplazo. */
+      readonly reemplazo: boolean;
+      /** Qué rol se eligió y por qué. */
+      readonly motivoDeEleccion: string;
+    }
   | { readonly ok: false; readonly motivo: string };
 
+/** Los roles que prueba `modeloDelRevisor`, en orden: gana el primero que no sea productor. */
+export const ROLES_DEL_REVISOR: readonly string[] = [
+  "reviewer",
+  "reviewer-alterno",
+  "agent-plan",
+  "agent-analysis",
+];
+
 /**
- * Elige el modelo del rol `reviewer` **solo si** es distinto de todos los que
- * produjeron el artefacto (R-APRO-003).
+ * Elige el modelo del revisor **solo si** es distinto de todos los que produjeron el
+ * artefacto (R-APRO-003, R-RVD-001, R-RVD-002).
  *
- * Es pura y no llama a nada: devuelve la ruta o el motivo. Rechaza en tres casos, y los
- * tres son del lado seguro —no hay revisor antes que un revisor que no se pueda
- * defender—: el rol no tiene modelo; no se sabe quién produjo el artefacto (suponerlo
- * sería inventar), o el revisor coincide con alguno de los productores.
+ * Es pura y no llama a nada: devuelve la ruta o el motivo. Prueba `reviewer`,
+ * `reviewer-alterno`, `agent-plan` y `agent-analysis`, en ese orden, salta los roles sin
+ * modelo y compara con `normalizarModelo` (la misma igualdad de las barreras del motor):
+ * gana el primero que no coincide con ningún productor. Rechaza del lado seguro —no hay
+ * revisor antes que un revisor que no se pueda defender— si ningún rol tiene modelo, si no
+ * se sabe quién produjo el artefacto (suponerlo sería inventar) o si todos coinciden.
  */
 export function modeloDelRevisor(
   rutas: readonly ResolvedRoute[],
   productores: readonly string[],
 ): EleccionDelRevisor {
-  const ruta = routeFor(rutas, "reviewer");
-  if (ruta === null || ruta.model.trim() === "") {
+  const candidatos = ROLES_DEL_REVISOR.map((rol) => ({ rol, ruta: routeFor(rutas, rol) }))
+    .filter(
+      (c): c is { rol: string; ruta: ResolvedRoute } =>
+        c.ruta !== null && c.ruta.model.trim() !== "",
+    );
+  if (candidatos.length === 0) {
     return {
       ok: false,
-      motivo: "el rol reviewer no tiene modelo: asigná uno en el enrutado",
+      motivo:
+        `ningún rol del revisor tiene modelo (${ROLES_DEL_REVISOR.join(", ")}): ` +
+        "asigná uno en el enrutado",
     };
   }
   const conocidos = productores.map(normalizarModelo).filter((modelo) => modelo !== "");
@@ -1565,15 +1609,31 @@ export function modeloDelRevisor(
         "produjo el artefacto, y sin saberlo no se puede garantizar que el revisor sea otro",
     };
   }
-  if (conocidos.includes(normalizarModelo(ruta.model))) {
+  const descartados: string[] = [];
+  for (const { rol, ruta } of candidatos) {
+    if (conocidos.includes(normalizarModelo(ruta.model))) {
+      descartados.push(`${rol} (${ruta.model})`);
+      continue;
+    }
+    const reemplazo = rol !== "reviewer";
     return {
-      ok: false,
-      motivo:
-        `el revisor es el mismo modelo que produjo el artefacto (${ruta.model}): ` +
-        "elegí otro en el rol reviewer",
+      ok: true,
+      route: ruta,
+      rol,
+      reemplazo,
+      motivoDeEleccion: reemplazo
+        ? `el rol reviewer no sirve (${descartados.join(", ")} es el mismo modelo que produjo ` +
+          `el artefacto): se eligió ${rol} (${ruta.model})`
+        : `el rol reviewer (${ruta.model}) es distinto de los productores`,
     };
   }
-  return { ok: true, route: ruta };
+  return {
+    ok: false,
+    motivo:
+      `el revisor es el mismo modelo que produjo el artefacto: se probaron ` +
+      `${descartados.join(", ")} y todos coinciden con un productor; ` +
+      "elegí otro en el rol reviewer o declará reviewer-alterno",
+  };
 }
 
 /** Ruta de `.valmen/routing.yaml`. */

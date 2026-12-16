@@ -372,7 +372,9 @@ Comandos:
                             autorización de modo reviewer. Un approve consume un cupo; un reject
                             no. Sale con 3 si la revisión o el registro no proceden. --producer
                             declara el modelo que escribió el artefacto cuando la sesión no dejó
-                            registro de fase.
+                            registro de fase. Si el reviewer es el productor, prueba
+                            reviewer-alterno, agent-plan y agent-analysis, en ese orden; sin
+                            reviewer-alterno, un proyecto todo en Sonnet sigue en NO PROCEDE.
   qa-eligibility --id <ID> [--base <commit>]
   qa-agent --id <ID> --base <commit> --delivered <commit>
   qa-policy-close --id <ID>
