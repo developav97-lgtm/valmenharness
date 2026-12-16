@@ -159,6 +159,14 @@ Directorio: raíz del worktree. Sin requisitos de ambiente más que `bash` y `fl
     "description": "Suite del sprint S2 de pruebas-por-equipo en verde: `npx vitest run`",
     "reference": "commit:9da8641ad9eb2d770a6a7818fb0b670406c6a05b",
     "point_id": null
+  },
+  {
+    "id": "EVIDENCE-004",
+    "date": "2026-12-15",
+    "kind": "x-test",
+    "description": "Suite del sprint S2 en eb8825df: 1 rojo nuevo, C1 de tests/pruebas-torre-referencia.test.ts (el candado avisaba 'esperó 1s' sin esperar: $SECONDS es entero). Corregido en 8383bb4a; la prueba sola pasa 3 de 3 y la suite repetida en 9da8641a queda verde.",
+    "reference": "commit:8383bb4a228d34788509bfb903a5032f6e8ea79e",
+    "point_id": null
   }
 ]
 ```
@@ -336,6 +344,15 @@ Sin publicar todavía.
     "action": "evidence-added",
     "actor": "cli",
     "details": "Se agregó EVIDENCE-003."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:26:23.653Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-004."
   }
 ]
 ```
