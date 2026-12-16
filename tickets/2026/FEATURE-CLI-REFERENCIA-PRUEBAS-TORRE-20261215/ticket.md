@@ -4,7 +4,7 @@ id: FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215
 title: Script de referencia del candado de la torre y plantilla de pruebas del ERP
 type: FEATURE
 module: CLI
-workflow_status: planned
+workflow_status: approved
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -133,6 +133,11 @@ Pendiente de ejecución.
   - motivo: REVIEW aprobado por la política POLITICA-POR-DEFECTO: proposiciones en la banda de revisión: causa_especifica (0,9), nombra_archivos_reales (0,9); ninguna con veredicto bajo 0,5, sin supuestos pendientes ni REVIEW repetido (todas las proposiciones con veredicto están en 0.5 o más, sin supuestos pendientes ni repetición)
   - en duda: causa_especifica (0,9), nombra_archivos_reales (0,9)
   - autorización: POLITICA-POR-DEFECTO
+- 2026-12-15 · compuerta plan · etapa plan · recibo GR-20261215-FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215-plan-1 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: corresponde_a_la_investigacion (0,8)
+  - autorización: POLITICA-POR-DEFECTO
 
 ## Retests
 
@@ -204,6 +209,33 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:03:41.412Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:dc7fb533fcd785cbdb2e47ea6a2ef3f8ed503f4a515df38345fad007b3d55277\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261215-FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215-plan-1\",\"receiptStateHash\":\"sha256:5fa1dcb5fe7546d7a05a843950cc452e114cdfd32574b77a5edd38c4796e8c6d\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:03:41.412Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: autorización POLITICA-POR-DEFECTO (fuente autorizacion, hash sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f), plan sha256:dc7fb533fcd785cbdb2e47ea6a2ef3f8ed503f4a515df38345fad007b3d55277."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:03:41.412Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
   }
 ]
 ```
