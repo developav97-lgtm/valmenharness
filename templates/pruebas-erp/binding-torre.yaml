@@ -1,0 +1,9 @@
+# Perfil torre: fragmento del proyecto en `~/.valmen/bindings.local.yaml` de quien prueba en la
+# torre. Los cupos los pone la torre en `$BASE/cupos`, no este Mac.
+schema-version: 1
+machine-id: mac-del-po
+managed-execution-capacity: 1
+projects:
+  saiopen-erp:
+    root: /Users/persona/Desktop/SaiopenERP
+    pruebas: { destino: torre, paralelo: 4 }

@@ -4,7 +4,7 @@ id: FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215
 title: Script de referencia del candado de la torre y plantilla de pruebas del ERP
 type: FEATURE
 module: CLI
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -81,23 +81,23 @@ Ninguno.
      criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-TOR-001 (C1): el script de referencia toma un cupo libre con `flock` sobre `$BASE/carril.<n>.lock` y corre el comando
+- [x] R-TOR-001 (C1): el script de referencia toma un cupo libre con `flock` sobre `$BASE/carril.<n>.lock` y corre el comando
       <!-- test: npx vitest run tests/pruebas-torre-referencia.test.ts -->
-- [ ] R-TOR-001 (C2): con todos los cupos ocupados el script espera e informa «esperó» con los segundos
+- [x] R-TOR-001 (C2): con todos los cupos ocupados el script espera e informa «esperó» con los segundos
       <!-- test: npx vitest run tests/pruebas-torre-referencia.test.ts -->
-- [ ] R-TOR-001 (C3): el script usa 2 cupos sin `$BASE/cupos` y los N que declara el archivo cuando existe
+- [x] R-TOR-001 (C3): el script usa 2 cupos sin `$BASE/cupos` y los N que declara el archivo cuando existe
       <!-- test: npx vitest run tests/pruebas-torre-referencia.test.ts -->
-- [ ] R-TOR-001 (C4): el cupo queda libre cuando el proceso del comando muere
+- [x] R-TOR-001 (C4): el cupo queda libre cuando el proceso del comando muere
       <!-- test: npx vitest run tests/pruebas-torre-referencia.test.ts -->
-- [ ] R-TOR-002 (C5): la skill `pruebas-unitarias` documenta que un script con destino remoto lee `VALMEN_PRUEBAS_DESTINO` y que sin ella corre en local
+- [x] R-TOR-002 (C5): la skill `pruebas-unitarias` documenta que un script con destino remoto lee `VALMEN_PRUEBAS_DESTINO` y que sin ella corre en local
       <!-- test: npx vitest run tests/pruebas-torre-contrato.test.ts -->
-- [ ] R-ERP-001 (C6): la plantilla de configuración carga con el lector de configuración y cada prefijo de `full-suite-commands` está en `test-commands`
+- [x] R-ERP-001 (C6): la plantilla de configuración carga con el lector de configuración y cada prefijo de `full-suite-commands` está en `test-commands`
       <!-- test: npx vitest run tests/plantilla-pruebas-erp.test.ts -->
-- [ ] R-ERP-001 (C7): `qa-agent.env-passthrough` de la plantilla no contiene nombres con forma de secreto
+- [x] R-ERP-001 (C7): `qa-agent.env-passthrough` de la plantilla no contiene nombres con forma de secreto
       <!-- test: npx vitest run tests/plantilla-pruebas-erp.test.ts -->
-- [ ] R-ERP-001 (C8): los ejemplos de binding por perfil usan las claves `destino`, `cupos` y `paralelo` del bloque `pruebas`
+- [x] R-ERP-001 (C8): los ejemplos de binding por perfil usan las claves `destino`, `cupos` y `paralelo` del bloque `pruebas`
       <!-- test: npx vitest run tests/plantilla-pruebas-erp.test.ts -->
-- [ ] R-ERP-001 (C9): `docs/08-ADOPCION.md` trae la sección de pruebas por equipo con los perfiles torre y local
+- [x] R-ERP-001 (C9): `docs/08-ADOPCION.md` trae la sección de pruebas por equipo con los perfiles torre y local
       <!-- test: npx vitest run tests/pruebas-torre-contrato.test.ts -->
 
 ## Puntos
@@ -108,11 +108,23 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho según el plan aprobado, con las pruebas en rojo primero (referencia: 5 de 6 en rojo sin el script; el resto se escribió junto con su contenido).
+
+- `templates/pruebas-torre/candado-cupos.sh`: `con_cupo -- <comando>`; N de `$BASE/cupos` (2 por defecto); `flock -n` sobre `$BASE/carril.<n>.lock` con el descriptor 9 (portable a bash 3.2); espera rotando cada segundo e imprime `[pruebas-torre] esperó <s>s por un cupo`; el descriptor lo cierra el kernel al morir el proceso. `templates/pruebas-torre/README.md` con el enchufe en el `case` de `pruebas-torre-remoto.sh`.
+- `skills/pruebas-unitarias/SKILL.md` (fuente del catálogo, versión 1.3.0 a 1.4.0, 5,6 KB bajo el tope de 6500): párrafo «Dónde corren las pruebas»; la copia `.valmen/skills/` se propagó con `sync` (el contrato completo está en `docs/08-ADOPCION.md` sección 8, «Pruebas por equipo»).
+- `templates/pruebas-erp/{config.fragment.yaml,binding-torre.yaml,binding-local.yaml}`.
+- Desvío del plan, menor: la spec cita `test-lane` en la plantilla, pero no es una clave de `config.yaml` (es un comando); la plantilla no la declara.
+- Nota de entorno: esta máquina no trae `flock`; las pruebas usan el sustituto con `perl` que el plan prevé. `valmen sync` desde un worktree usa el catálogo del checkout principal; se corrió con `node packages/cli/dist/main.js sync` desde el worktree para que tomara su `skills/`. `sync` también reescribe `.gitignore`, `.gitattributes` y `tickets/index.md`: se revirtieron, no son del ticket.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree. Sin requisitos de ambiente más que `bash` y `flock` o `perl`.
+
+- `npx vitest run tests/pruebas-torre-referencia.test.ts` (C1 a C4): 6 pruebas verdes.
+- `npx vitest run tests/pruebas-torre-contrato.test.ts` (C5, C9): 2 verdes.
+- `npx vitest run tests/plantilla-pruebas-erp.test.ts` (C6 a C8 y listBlueprints): 5 verdes.
+- `npx vitest run tests/skills-catalogo-tope.test.ts tests/skill-referencias.test.ts`: 164 verdes.
+- Validación manual: ninguna; en la torre real conviene probar `con_cupo` con `flock` de util-linux (el sustituto de las pruebas es de `perl`).
 
 ## QA
 
@@ -236,6 +248,24 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:03:56.220Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-15",
+    "at": "2026-12-16T01:07:03.452Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

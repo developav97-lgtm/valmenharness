@@ -367,3 +367,38 @@ valmen adopt --phase=compat           # activa el adaptador de compatibilidad de
 Entre fase y fase, el proyecto sigue funcionando como antes. Este es el camino recomendado
 para SaiOpenCloud, porque permite validar cada paso en producción antes del siguiente. Ver
 [`09-MIGRACION-SAICLOUD.md`](09-MIGRACION-SAICLOUD.md).
+
+## 8. Pruebas por equipo: dónde corren y con cuántos cupos
+
+Cuando varias personas trabajan el mismo proyecto, cada máquina declara en su
+`~/.valmen/bindings.local.yaml` —fuera del repositorio— dónde corre las pruebas y con cuánto
+paralelismo, con el bloque `pruebas` de su proyecto: `destino` (`local` o `torre`), `cupos` (cuántas
+corridas a la vez toma el carril local) y `paralelo` (cuántos procesos usa cada corrida). Todo es
+opcional; sin bloque, local con un cupo.
+
+**Contrato de `VALMEN_PRUEBAS_DESTINO`.** El motor pasa el destino del binding a los scripts de
+prueba del proyecto en la variable `VALMEN_PRUEBAS_DESTINO`. Un script con destino remoto la lee y
+envía a la torre solo cuando vale `torre`; **sin la variable, o con otro valor, corre en local**.
+Elegir por el sistema operativo es el error que esta variable evita: un Mac de un compañero no
+tiene por qué ir a la torre.
+
+**Perfil torre** (quien prueba en la torre; `templates/pruebas-erp/binding-torre.yaml`):
+
+```yaml
+pruebas: { destino: torre, paralelo: 4 }
+```
+
+El candado lo pone la torre: `templates/pruebas-torre/candado-cupos.sh` toma uno de N cupos con
+`flock` sobre `$BASE/carril.<n>.lock`, con N en `$BASE/cupos` (2 por defecto), y los libera al
+terminar o morir la corrida. Los cupos los comparten todos los proyectos y todas las personas que
+usen esa torre.
+
+**Perfil local** (quien prueba en su equipo; `templates/pruebas-erp/binding-local.yaml`):
+
+```yaml
+pruebas: { destino: local, cupos: 1, paralelo: 2 }
+```
+
+La plantilla de configuración de un monorepo Django + Angular está en
+`templates/pruebas-erp/config.fragment.yaml`: trae `test-commands`, `full-suite-commands` y
+`qa-agent.env-passthrough`, con cada comando de la suite completa dentro de `test-commands`.
