@@ -110,7 +110,26 @@ No cambia ningún otro paso. Los criterios siguen siendo los mismos comandos (`n
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "La suite del sprint S1 quedó en rojo",
+    "status": "open",
+    "severity": "normal",
+    "actual": "La suite completa del sprint S1 falló sobre commit:581f8c9ee06651065b8d80de3714b13f95085b2f",
+    "expected": "La suite completa del sprint S1 en verde",
+    "evidence": [
+      "EVIDENCE-001"
+    ],
+    "affected_files": [],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -137,7 +156,16 @@ No cambia ningún otro paso. Los criterios siguen siendo los mismos comandos (`n
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de mejoras-corrida-pruebas en rojo: `npx vitest run`",
+    "reference": "commit:581f8c9ee06651065b8d80de3714b13f95085b2f",
+    "point_id": "POINT-001"
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -286,6 +314,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":380,\"borradas\":41,\"total\":421,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/adapter/src/routing.ts\",\"packages/cli/src/commands.ts\",\"packages/cli/src/main.ts\",\"packages/engine/src/reviewer.ts\",\"tests/agente-revisor.test.ts\",\"tests/routing.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:23:40.228Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:23:40.360Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

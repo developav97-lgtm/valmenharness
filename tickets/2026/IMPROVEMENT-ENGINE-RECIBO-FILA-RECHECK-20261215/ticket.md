@@ -126,7 +126,16 @@ Validaciones manuales: ninguna.
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de mejoras-corrida-pruebas en rojo: `npx vitest run`",
+    "reference": "commit:581f8c9ee06651065b8d80de3714b13f95085b2f",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -252,6 +261,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":158,\"borradas\":1,\"total\":159,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/engine/src/gate.ts\",\"packages/engine/src/test-lane.ts\",\"packages/gate-command/src/command.ts\",\"packages/gate/src/receipt.ts\",\"tests/recibo-fila-recheck.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:23:40.093Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```

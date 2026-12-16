@@ -151,7 +151,27 @@ Ninguno.
 ## Puntos
 
 ```json
-[]
+[
+  {
+    "id": "POINT-001",
+    "title": "La skill corrida-orquestada pasa del tope de bytes",
+    "status": "open",
+    "severity": "normal",
+    "actual": "Suite S1 en 581f8c9e: tests/solapa-suite-sprint.test.ts C13 (SKILL.md 6405 > 6335 bytes) y tests/skill-corrida-relevo-retomar.test.ts C17 (valmen sync avisa 6572 > skill-budget 6500)",
+    "expected": "La skill queda bajo 6335 bytes y sync no avisa; el procedimiento vive en referencias/decisiones-e-ids.md",
+    "evidence": [],
+    "affected_files": [
+      "skills/corrida-orquestada/SKILL.md",
+      ".valmen/skills/corrida-orquestada/SKILL.md"
+    ],
+    "diagnosis": null,
+    "solution": null,
+    "tests": [],
+    "qa_cycles": [],
+    "terminal_reason": null,
+    "related_ticket": null
+  }
+]
 ```
 
 ## Implementación
@@ -179,7 +199,16 @@ Directorio: la raíz del repositorio. Sin requisitos de ambiente (laboratorios g
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de mejoras-corrida-pruebas en rojo: `npx vitest run`",
+    "reference": "commit:581f8c9ee06651065b8d80de3714b13f95085b2f",
+    "point_id": null
+  }
+]
 ```
 
 ## Retests
@@ -342,6 +371,24 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":409,\"borradas\":9,\"total\":418,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/command-table.ts\",\"packages/cli/src/main.ts\",\"packages/cli/src/worktree.ts\",\"packages/engine/src/integration-rules.ts\",\"packages/engine/src/worktree-integrar.ts\",\"skills/corrida-orquestada/SKILL.md\",\"skills/corrida-orquestada/referencias/decisiones-e-ids.md\",\"tests/skill-corrida-orquestada.test.ts\",\"tests/worktree-integrar-config-aprobada.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:23:40.607Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:23:41.047Z",
+    "action": "point-added",
+    "actor": "cli",
+    "details": "Se agregó POINT-001."
   }
 ]
 ```

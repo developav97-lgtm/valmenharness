@@ -195,7 +195,16 @@ Resultado del implementador: las anteriores, 92 pruebas en 6 archivos en verde y
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-15",
+    "kind": "x-suite",
+    "description": "Suite del sprint S1 de mejoras-corrida-pruebas en rojo: `npx vitest run`",
+    "reference": "commit:581f8c9ee06651065b8d80de3714b13f95085b2f",
+    "point_id": null
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -339,6 +348,15 @@ Sin publicar todavía.
     "action": "delivery-size",
     "actor": "cli",
     "details": "{\"añadidas\":367,\"borradas\":3,\"total\":370,\"tope\":900,\"pasaElTope\":false,\"via\":\"worktree\",\"rutas\":[\"packages/cli/src/commands.ts\",\"packages/engine/src/qa-agent-receipt.ts\",\"packages/engine/src/qa-agent.ts\",\"tests/qa-agent-reuso.test.ts\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:23:40.733Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
   }
 ]
 ```
