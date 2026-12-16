@@ -527,6 +527,27 @@ describe("los altos: lo que decide una persona no se supera", () => {
     expect(t).toContain("no muevas el ticket");
   });
 
+  it("recheck: con un punto abierto en awaiting_user_tests nombra el punto y manda repetir --recheck", () => {
+    const base = renderFixtureTicket({ id: ID, workflowStatus: "awaiting_user_tests" });
+    const punto = {
+      id: "POINT-001",
+      title: "Recheck de qa-mechanical en rojo (árbol abc)",
+      status: "open",
+      severity: "high",
+    };
+    const conPunto = base.replace(
+      /(## Puntos\n\n```json\n)\[\]/,
+      `$1${JSON.stringify([punto])}`,
+    );
+    const paso = computeNextStep(paths(), parseTicket(conPunto), []);
+    const t = texto(paso);
+
+    expect(paso.fase).toBe("corrección tras la entrega");
+    expect(t).toContain("POINT-001");
+    expect(t).toContain(`valmen gate qa-mechanical --id ${ID} --recheck`);
+    expect(paso.alto).not.toBeNull();
+  });
+
   it("qa_approved cierra, pero no publica la release", () => {
     const paso = siguiente({ workflowStatus: "qa_approved" });
     const t = texto(paso);

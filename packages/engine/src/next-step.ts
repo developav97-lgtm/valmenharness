@@ -594,7 +594,24 @@ export function computeNextStep(
       );
     }
 
-    case "awaiting_user_tests":
+    case "awaiting_user_tests": {
+      const abiertos = ticket.blocks.Puntos.filter((punto) =>
+        PUNTOS_ABIERTOS.has(String(punto["status"])),
+      ).map((punto) => String(punto["id"]));
+      if (abiertos.length > 0) {
+        return paso(
+          "corrección tras la entrega",
+          [
+            `Hay puntos abiertos tras la entrega (${abiertos.join(", ")}): lee cada punto (\`ver_ticket\`) y corrige lo que falla dentro del plan vigente.`,
+            `Repite la verificación con \`valmen gate qa-mechanical --id ${ticket.fields.id} --recheck\`: no mueve el ticket de estado.`,
+          ],
+          {
+            alto:
+              "devolver el ticket a `changes_requested` o seguir con la QA es de una persona. " +
+              "Entrégale el resultado del recheck; no muevas el ticket por tu cuenta.",
+          },
+        );
+      }
       return paso(
         "pruebas del responsable",
         [
@@ -607,6 +624,7 @@ export function computeNextStep(
             "ni cambies el código por tu cuenta.",
         },
       );
+    }
 
     case "in_qa":
       return paso("QA", [...pasoE2EPropio()], {

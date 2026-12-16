@@ -4,7 +4,7 @@ id: FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215
 title: Recheck de qa-mechanical sobre un ticket en awaiting_user_tests
 type: FEATURE
 module: GATE
-workflow_status: approved
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -114,11 +114,15 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+Hecho: pasos 1 a 7 del plan (pruebas en rojo primero; `gate.ts`, `recheck-punto.ts`, `next-step.ts`, `command-table.ts`, `main.ts`, README). Desviación: el título del punto es `Recheck de qa-mechanical en rojo (árbol <12 hex>)` y no con `: `, porque `validateTitle` rechaza `: ` (escalar plano YAML). Detenido: la prueba existente `tests/recibo-fila-recheck.test.ts` («marca de recheck») corre `runGate` con `recheckAfterDelivery: true` sobre un ticket en `in_progress`, y C6 del plan manda rechazar la bandera fuera de `awaiting_user_tests`: choque directo, sin edición de la prueba; decide una persona.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del repositorio (worktree). Sin requisitos de ambiente ni validaciones manuales.
+- `npx vitest run tests/gate-recheck.test.ts` (C1-C6) — esperado: 7 pruebas en verde.
+- `npx vitest run tests/next-step.test.ts` (C7, C8) y `npx vitest run tests/cli-tabla-comandos.test.ts` (C9) — esperado: verde.
+- `npx vitest run tests/gate-mecanico.test.ts tests/recibo-fila-recheck.test.ts` — hoy `recibo-fila-recheck` («marca de recheck») queda en rojo por el choque descrito en Implementación.
+- `npx tsc` — los 3 errores de `packages/cli/src/worktree.ts` (`configAprobada`) ya existían en la rama antes del cambio.
 
 ## QA
 
@@ -237,6 +241,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:29:37.651Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
