@@ -25,6 +25,8 @@ export type MachineTestsDestination = "local" | "torre";
 export interface MachineTestsBlock {
   readonly destino?: MachineTestsDestination | undefined;
   readonly cupos?: number | undefined;
+  /** Cupos de la fila liviana del carril; sin declarar, la fila no actúa. */
+  readonly cuposLivianos?: number | undefined;
   readonly paralelo?: number | undefined;
 }
 
@@ -32,6 +34,8 @@ export interface MachineTestsBlock {
 export interface ResolvedMachineTests {
   readonly destino: MachineTestsDestination;
   readonly cupos: number;
+  /** Sin declarar, no hay fila liviana. */
+  readonly cuposLivianos?: number | undefined;
   /** Sin fijar, rige el paralelo del script del proyecto. */
   readonly paralelo: number | undefined;
 }
@@ -154,6 +158,7 @@ export function renderMachineBindings(bindings: MachineBindings): string {
       const entries = [
         pruebas.destino === undefined ? null : `destino: ${pruebas.destino}`,
         pruebas.cupos === undefined ? null : `cupos: ${pruebas.cupos}`,
+        pruebas.cuposLivianos === undefined ? null : `cupos-livianos: ${pruebas.cuposLivianos}`,
         pruebas.paralelo === undefined ? null : `paralelo: ${pruebas.paralelo}`,
       ].filter((entry): entry is string => entry !== null);
       if (entries.length > 0) lines.push(`    pruebas: { ${entries.join(", ")} }`);
@@ -170,6 +175,7 @@ export function resolveMachineTests(
   return {
     destino: pruebas?.destino ?? "local",
     cupos: pruebas?.cupos ?? 1,
+    ...(pruebas?.cuposLivianos === undefined ? {} : { cuposLivianos: pruebas.cuposLivianos }),
     paralelo: pruebas?.paralelo,
   };
 }
@@ -275,17 +281,19 @@ function parseTestsBlock(
   if (value === undefined) return undefined;
   const where = `${context}.pruebas`;
   const map = asMap(value, `${MACHINE_BINDINGS_FILE}: "${where}" debe ser un mapa.`);
-  assertOnlyKeys(map, ["destino", "cupos", "paralelo"], where);
+  assertOnlyKeys(map, ["destino", "cupos", "cupos-livianos", "paralelo"], where);
 
   const destino = optionalString(map, "destino", where);
   if (destino !== undefined && destino !== "local" && destino !== "torre") {
     fail(`${MACHINE_BINDINGS_FILE}: "${where}.destino" debe ser local o torre.`);
   }
   const cupos = optionalPositiveInteger(map.cupos, `${where}.cupos`);
+  const cuposLivianos = optionalPositiveInteger(map["cupos-livianos"], `${where}.cupos-livianos`);
   const paralelo = optionalPositiveInteger(map.paralelo, `${where}.paralelo`);
   return Object.freeze({
     ...(destino === undefined ? {} : { destino }),
     ...(cupos === undefined ? {} : { cupos }),
+    ...(cuposLivianos === undefined ? {} : { cuposLivianos }),
     ...(paralelo === undefined ? {} : { paralelo }),
   });
 }

@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215
 title: Fila de pruebas livianas con prefijos y cupos propios en el carril
 type: FEATURE
 module: ENGINE
-workflow_status: in_progress
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -87,25 +87,25 @@ Exclusiones: R-LIV-004 salvo llenar `laneRow: "light"` (el campo ya existe); `co
 
 ## Criterios de aceptación
 
-- [ ] C1: Un comando liviano con la fila declarada toma el candado `test-lane-light.lock`
+- [x] C1: Un comando liviano con la fila declarada toma el candado `test-lane-light.lock`
       <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
-- [ ] C2: Con `cupos-livianos: 3`, de 4 livianos simultáneos corren 3 a la vez
+- [x] C2: Con `cupos-livianos: 3`, de 4 livianos simultáneos corren 3 a la vez
       <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
-- [ ] C3: El bloque `pruebas` acepta `cupos-livianos` entero >= 1 en la lectura del binding
+- [x] C3: El bloque `pruebas` acepta `cupos-livianos` entero >= 1 en la lectura del binding
       <!-- test: npx vitest run tests/machine-bindings-livianos.test.ts -->
-- [ ] C4: `cupos-livianos` con un valor inválido se rechaza con un mensaje que nombra la clave
+- [x] C4: `cupos-livianos` con un valor inválido se rechaza con un mensaje que nombra la clave
       <!-- test: npx vitest run tests/machine-bindings-livianos.test.ts -->
-- [ ] C5: Un binding sin `cupos-livianos` se resuelve sin cupo liviano, igual que antes
+- [x] C5: Un binding sin `cupos-livianos` se resuelve sin cupo liviano, igual que antes
       <!-- test: npx vitest run tests/machine-bindings.test.ts tests/machine-bindings-livianos.test.ts -->
-- [ ] C6: Sin la fila liviana declarada completa, un comando liviano corre sin crear candado
+- [x] C6: Sin la fila liviana declarada completa, un comando liviano corre sin crear candado
       <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
-- [ ] C7: Un prefijo presente en ambas listas toma el candado de la fila pesada
+- [x] C7: Un prefijo presente en ambas listas toma el candado de la fila pesada
       <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
-- [ ] C8: El resultado de un comando liviano guarda `laneRow: "light"`
+- [x] C8: El resultado de un comando liviano guarda `laneRow: "light"`
       <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
-- [ ] C9: En destino torre un comando liviano no toma candado local
+- [x] C9: En destino torre un comando liviano no toma candado local
       <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
-- [ ] C10: El carril de pesados conserva su comportamiento anterior
+- [x] C10: El carril de pesados conserva su comportamiento anterior
       <!-- test: npx vitest run tests/carril-pruebas.test.ts tests/carril-cupos-destino.test.ts -->
 - [ ] C11: `docs/08-ADOPCION.md` §8 documenta las claves nuevas
       <!-- verify: manual -->
@@ -118,11 +118,22 @@ Exclusiones: R-LIV-004 salvo llenar `laneRow: "light"` (el campo ya existe); `co
 
 ## Implementación
 
-Pendiente.
+- `packages/adapter/src/machine-bindings.ts`: `cuposLivianos` opcional (sin defecto) en `MachineTestsBlock` y `ResolvedMachineTests`; la clave `cupos-livianos` se lee con `optionalPositiveInteger`, se resuelve y se serializa.
+- `packages/engine/src/test-lane.ts`: `testLanePath(home, cupo, fila)` con `test-lane-light[.<n>].lock`; `TestLaneRequest.fila`; `envolverConCarril` lee `test-lane` y `test-lane-light`, clasifica (pesada primero; liviana solo con `cuposLivianos` declarado), usa los cupos de la fila y guarda `laneRow` `light` o `heavy` (éxito, espera agotada y torre).
+- `docs/08-ADOPCION.md` §8: documenta `cupos-livianos` y `test-lane-light` (C11, verificación manual: pendiente de ojo del responsable, queda sin marcar).
+- Pruebas nuevas: `tests/carril-fila-liviana.test.ts` (10) y `tests/machine-bindings-livianos.test.ts` (6); vistas en rojo antes de implementar.
+- `npx tsc` da 6 errores en `packages/cli/src/commands.ts` y `worktree.ts` que ya existen sin mis cambios (verificado con stash); no se tocan.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree. Sin requisitos de ambiente. Resultado esperado: todo en verde.
+
+- `npx vitest run tests/carril-fila-liviana.test.ts` (C1, C2, C6-C9): 10 pasan.
+- `npx vitest run tests/machine-bindings-livianos.test.ts` (C3-C5): 6 pasan.
+- `npx vitest run tests/machine-bindings.test.ts tests/machine-bindings-livianos.test.ts` (C5).
+- `npx vitest run tests/carril-pruebas.test.ts tests/carril-cupos-destino.test.ts` (C10): sin editar, en verde.
+- Además en verde: `tests/recibo-fila-recheck.test.ts`, `tests/recibo-destino-cupo.test.ts`, `tests/puesta-en-marcha.test.ts`.
+- Manual (C11): leer `docs/08-ADOPCION.md` §8, párrafo «Segunda fila».
 
 ## QA
 
@@ -286,6 +297,15 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:31:31.697Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```

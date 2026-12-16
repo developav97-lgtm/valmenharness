@@ -376,6 +376,18 @@ paralelismo, con el bloque `pruebas` de su proyecto: `destino` (`local` o `torre
 corridas a la vez toma el carril local) y `paralelo` (cuántos procesos usa cada corrida). Todo es
 opcional; sin bloque, local con un cupo.
 
+**Segunda fila: pruebas livianas.** Además del carril de pesados (`test-lane`), el proyecto puede
+declarar en `config.yaml` la lista `test-lane-light` con los prefijos de sus comandos livianos, y la
+máquina, en el bloque `pruebas`, `cupos-livianos` (entero >= 1): cuántos livianos corren a la vez,
+con candados propios `<home>/.valmen/test-lane-light[.<n>].lock`. La fila actúa solo con las dos
+claves declaradas; sin una de ellas, un liviano corre sin candado, como hasta ahora. Un prefijo
+presente en ambas listas va a la fila pesada. Con destino `torre` tampoco se toma candado local. El
+resultado de cada comando guarda `laneRow` (`light` o `heavy`).
+
+```yaml
+pruebas: { cupos: 1, cupos-livianos: 3 }
+```
+
 **Contrato de `VALMEN_PRUEBAS_DESTINO`.** El motor pasa el destino del binding a los scripts de
 prueba del proyecto en la variable `VALMEN_PRUEBAS_DESTINO`. Un script con destino remoto la lee y
 envía a la torre solo cuando vale `torre`; **sin la variable, o con otro valor, corre en local**.
