@@ -40,7 +40,7 @@ Con los planes de la ola listos, antes de pedir nada al PO:
 
 Solo el orquestador, **de a uno**, en el orden de entrega:
 
-1. `valmen journey worktree integrate --id <ID>` integra la rama y, si integró, retira por defecto el worktree, la rama y el cupo (`--conservar` si sigue con otra fase). Si falla, `valmen journey worktree remove --id <ID>`. Config o routing: `--aprueba-config` (`referencias/decisiones-e-ids.md`).
+1. `valmen journey worktree integrate --id <ID>` integra la rama y, si integró, retira por defecto el worktree, la rama y el cupo (`--conservar` si sigue con otra fase). Si falla, `valmen journey worktree remove --id <ID>`.
 2. Commitear e integrar son parte de la corrida: ningún turno termina en «¿hago el commit?» ni en «¿integro la rama?».
 3. Conflicto: lo resuelves tú si es mecánico, o lo devuelves al subagente con el diff.
 
