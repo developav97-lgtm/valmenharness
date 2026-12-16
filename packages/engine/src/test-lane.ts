@@ -36,9 +36,16 @@ import { configList, testTimeout } from "./discovery.js";
 /** Cada cuánto se vuelve a mirar el carril ocupado. */
 const INTERVALO_MS = 200;
 
-/** El archivo del candado del cupo, en la máquina y no en el worktree. El cupo 1 conserva el nombre de siempre. */
-export function testLanePath(home: string, cupo = 1): string {
-  return join(home, ".valmen", cupo === 1 ? "test-lane.lock" : `test-lane.${cupo}.lock`);
+/** Las dos filas del carril: la pesada de siempre y la liviana, con prefijos y cupos propios. */
+export type TestLaneRow = "heavy" | "light";
+
+/**
+ * El archivo del candado del cupo, en la máquina y no en el worktree. El cupo 1 de la fila pesada
+ * conserva el nombre de siempre; la liviana usa `test-lane-light`.
+ */
+export function testLanePath(home: string, cupo = 1, fila: TestLaneRow = "heavy"): string {
+  const base = fila === "light" ? "test-lane-light" : "test-lane";
+  return join(home, ".valmen", cupo === 1 ? `${base}.lock` : `${base}.${cupo}.lock`);
 }
 
 /**
@@ -86,6 +93,8 @@ export interface TestLaneRequest {
   readonly maxWaitMs: number;
   /** Cuántos comandos del carril pueden correr a la vez; por defecto, uno. */
   readonly cupos?: number;
+  /** La fila del carril cuyo candado se toma; por defecto, la pesada. */
+  readonly fila?: TestLaneRow;
 }
 
 export type TestLaneOutcome<T> =
@@ -149,7 +158,7 @@ export function withTestLane<T>(
 
   while (ruta === null) {
     for (let cupo = 1; cupo <= cupos && ruta === null; cupo += 1) {
-      const candidata = testLanePath(request.home, cupo);
+      const candidata = testLanePath(request.home, cupo, request.fila);
       try {
         fd = openSync(candidata, "wx");
         writeSync(
@@ -225,17 +234,26 @@ export function withTestLane<T>(
  */
 export function envolverConCarril(root: string, home: string): EnvolverCheck | undefined {
   const prefijos = configList(root, "test-lane");
-  if (prefijos.length === 0) return undefined;
+  const prefijosLivianos = configList(root, "test-lane-light");
+  if (prefijos.length === 0 && prefijosLivianos.length === 0) return undefined;
   const maxWaitMs = testTimeout(root);
   return (check, correr) => {
     const invocation = [check.command, ...(check.args ?? [])].join(" ");
-    if (!isLaneCommand(prefijos, invocation)) return correr();
+    const pesada = isLaneCommand(prefijos, invocation);
+    // Un prefijo en ambas listas va a la pesada; la liviana actúa solo con sus cupos declarados.
     const pruebas = pruebasDeLaMaquina(root, home);
+    const fila: TestLaneRow | null = pesada
+      ? "heavy"
+      : isLaneCommand(prefijosLivianos, invocation) && pruebas.cuposLivianos !== undefined
+        ? "light"
+        : null;
+    if (fila === null) return correr();
+    const cupos = fila === "light" ? (pruebas.cuposLivianos as number) : pruebas.cupos;
     const entorno = variablesDePruebas(pruebas);
     // En la torre el cupo lo gobierna la torre: no se toma el candado local.
-    if (pruebas.destino === "torre") return { ...correr(entorno), laneWaitMs: 0, laneDestination: "torre", laneRow: "heavy" };
+    if (pruebas.destino === "torre") return { ...correr(entorno), laneWaitMs: 0, laneDestination: "torre", laneRow: fila };
     const salida = withTestLane(
-      { home, root, invocation, maxWaitMs, cupos: pruebas.cupos },
+      { home, root, invocation, maxWaitMs, cupos, fila },
       () => correr(entorno),
     );
     if (salida.timedOut) {
@@ -255,14 +273,14 @@ export function envolverConCarril(root: string, home: string): EnvolverCheck | u
         durationMs: 0,
         laneWaitMs: salida.laneWaitMs,
         laneDestination: "local",
-        laneRow: "heavy",
+        laneRow: fila,
       };
     }
     return {
       ...salida.value,
       laneWaitMs: salida.laneWaitMs,
       laneDestination: "local",
-      laneRow: "heavy",
+      laneRow: fila,
       laneSlot: salida.slot,
       ...(salida.orphanPid === undefined ? {} : { laneOrphanPid: salida.orphanPid }),
     };
