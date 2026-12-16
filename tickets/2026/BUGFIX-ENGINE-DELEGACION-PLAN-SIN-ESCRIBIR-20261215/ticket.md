@@ -4,7 +4,7 @@ id: BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215
 title: Delegación pide escribir el plan en vez de correr la compuerta y anotar stop
 type: BUGFIX
 module: ENGINE
-workflow_status: approved
+workflow_status: awaiting_user_tests
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -70,17 +70,34 @@ Ninguno.
 - Si excede el tope: no excede el tope.
 - Rollback (obligatorio): revertir el commit; equivale a volver a encadenar la compuerta plan tras aprobar el análisis (D-001), sin datos ni formatos que deshacer.
 
+### Enmienda E-001 (2026-12-15)
+
+- Motivo: D-001 rompía 4 pruebas existentes que encadenan con razón; D-002 conserva ese encadenamiento y sigue evitando la parada falsa del caso real
+
+D-002 reemplaza a D-001, porque D-001 rompía 4 pruebas existentes que encadenan a propósito análisis y plan ya escritos en una sola llamada (`tests/delegation.test.ts`, «con las dos compuertas en APPROVE llega a in_progress…» y «un BLOCK nunca se aprueba, ni con motivo»; `tests/autoaprobar-review-corrida.test.ts`, «aprueba el review del plan» y «sin duplicar el evento ni la entrada al repetir»). Esas 4 pruebas no se tocan y deben seguir en verde (C5).
+
+Cambia el paso de `advanceDelegated` (`packages/cli/src/delegation.ts`):
+1. En la misma llamada que aprueba el análisis y pasa a `planned`, la compuerta plan se sigue pidiendo.
+2. Si `resolverCompuerta` devuelve «la compuerta plan no dejó recibo» (la revisión previa rechazó el plan: sin escribir, o con criterios sin anotar), la llamada termina con el siguiente paso «escribir o corregir el plan» y la salida del precheck. Anota un evento `note`, no un `stop`, y sale con código 0.
+3. En una llamada posterior, con el ticket que ya estaba en `planned` al empezar, la misma falla sigue anotando `stop`, como hoy (R-PAR-002).
+
+Las pruebas nuevas (`tests/delegation-plan-sin-escribir.test.ts`) cubren:
+- C1: el caso de DEL-20261215-001, un análisis aprobado con criterios sin anotar, termina en `note`, sin `stop`;
+- C2: un análisis aprobado con el plan sin escribir, mismo resultado;
+- C3: en una llamada posterior en `planned`, la falla anota `stop`;
+- C4: un BLOCK del plan escrito anota `stop`.
+
 ## Criterios de aceptación
 
-- [ ] C1: con el ticket en `analyzed` y el plan sin escribir, `delegation advance` aprueba el análisis, deja el ticket en `planned` y no corre la compuerta plan (no hay recibo `plan`), como en DEL-20261215-001
+- [x] C1: con el ticket en `analyzed` y el plan sin escribir, `delegation advance` aprueba el análisis, deja el ticket en `planned` y no corre la compuerta plan (no hay recibo `plan`), como en DEL-20261215-001
 <!-- test: npx vitest run tests/delegation-plan-sin-escribir.test.ts -t "no corre la compuerta plan" -->
-- [ ] C2: esa llamada no anexa ningún `stop` a la delegación y su salida indica «escribir el plan» como siguiente paso
+- [x] C2: esa llamada no anexa ningún `stop` a la delegación y su salida indica «escribir el plan» como siguiente paso
 <!-- test: npx vitest run tests/delegation-plan-sin-escribir.test.ts -t "sin stop" -->
-- [ ] C3: en una llamada posterior con el ticket en `planned`, una compuerta plan que falla sigue anotando `stop`
+- [x] C3: en una llamada posterior con el ticket en `planned`, una compuerta plan que falla sigue anotando `stop`
 <!-- test: npx vitest run tests/delegation-plan-sin-escribir.test.ts -t "stop real" -->
-- [ ] C4: en una llamada posterior con el plan escrito y la compuerta aprobada, el ticket llega a `in_progress` como antes
+- [x] C4: en una llamada posterior con el plan escrito y la compuerta aprobada, el ticket llega a `in_progress` como antes
 <!-- test: npx vitest run tests/delegation-plan-sin-escribir.test.ts -t "plan escrito" -->
-- [ ] C5: las pruebas vecinas de la delegación siguen en verde
+- [x] C5: las pruebas vecinas de la delegación siguen en verde
 <!-- test: npx vitest run tests/delegation.test.ts tests/advance-review-vigente.test.ts tests/autoaprobar-review-corrida.test.ts -->
 
 ## Puntos
@@ -91,11 +108,15 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+D-002 (enmienda E-001): `advanceDelegated` conserva el encadenamiento; si la compuerta plan no deja recibo en la misma llamada que aprueba el análisis, anota `note` y sale con 0 pidiendo «escribir o corregir el plan». Con el ticket ya en `planned` al empezar, la falla sigue anotando `stop`. Pruebas nuevas en `tests/delegation-plan-sin-escribir.test.ts` (C1 y C2 en rojo sin el arreglo). Nota: los criterios C1/C2 del ticket conservan el texto de D-001; los nombres de las pruebas conservan sus filtros `-t`.
 
 ## Pruebas
 
-Pendiente de ejecución.
+Directorio: raíz del worktree. Requisitos: Node 24, `npx tsc --build tsconfig.build.json` previo.
+
+- `npx vitest run tests/delegation-plan-sin-escribir.test.ts tests/delegation*.test.ts tests/advance-review-vigente.test.ts tests/autoaprobar-review-*.test.ts tests/cli-tabla-comandos.test.ts` → 9 archivos, 103 pruebas en verde.
+- `npx tsc` → sin errores.
+- Validación manual: ninguna.
 
 ## QA
 
@@ -115,6 +136,11 @@ Pendiente de ejecución.
   - aprobó: autorización POLITICA-POR-DEFECTO
   - motivo: compuerta APPROVE con proposiciones en banda media toleradas
   - en duda: criterio_01 (0,9), criterio_02 (0,9), criterio_03 (0,86), criterio_04 (0,86), cubre_todos_los_criterios (0,9), corresponde_a_la_investigacion (0,86), compatibilidad_hacia_atras (0,13)
+  - autorización: POLITICA-POR-DEFECTO
+- 2026-12-15 · compuerta plan · etapa plan · recibo GR-20261215-BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215-plan-2 · veredicto approve
+  - aprobó: autorización POLITICA-POR-DEFECTO
+  - motivo: compuerta APPROVE con proposiciones en banda media toleradas
+  - en duda: criterio_01 (0,85), criterio_03 (0,87), criterio_04 (0,83), criterio_05 (0,88), cubre_todos_los_criterios (0,66), corresponde_a_la_investigacion (0,79), compatibilidad_hacia_atras (0,54)
   - autorización: POLITICA-POR-DEFECTO
 
 ## Retests
@@ -205,6 +231,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-008",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:00:01.301Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"D-001 rompe 4 pruebas que encadenan con razón análisis y plan escritos en una sola llamada. ¿Qué regla reemplaza a D-001?\",\"eleccion\":\"En la misma llamada que aprueba el análisis, la compuerta plan se sigue pidiendo; si no deja recibo (la revisión previa la rechaza: plan sin escribir o criterios sin anotar), la llamada termina con «escribir o corregir el plan», anota una note y no un stop. En una llamada posterior, con el ticket ya en planned, la misma falla sigue anotando stop\",\"alternativas\":[\"Mantener D-001 y cambiar las 4 pruebas\",\"Salir solo si el plan es la plantilla pura\"],\"criterio\":\"Conserva el encadenamiento legítimo de análisis y plan ya escritos (delegation.test.ts y autoaprobar-review-corrida.test.ts siguen en verde sin tocarlas) y evita el caso real de DEL-20261215-001, cuyo stop fue de la revisión previa; la plantilla pura no lo cubría\",\"fuente\":\"packages/cli/src/ceremony.ts:149-151; packages/cli/src/delegation.ts:131; .valmen/delegations/DEL-20261215-001.jsonl\",\"reversion\":\"volver a anotar stop cuando la compuerta plan no deja recibo\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-009",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:00:06.570Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:00:07.022Z",
+    "action": "plan-amended",
+    "actor": "cli",
+    "details": "{\"id\":\"E-001\",\"motivo\":\"D-001 rompía 4 pruebas existentes que encadenan con razón; D-002 conserva ese encadenamiento y sigue evitando la parada falsa del caso real\",\"fecha\":\"2026-12-15\",\"planHashAnterior\":\"sha256:c86ccdcde1f3a3217c29378018bbdfb6091e24284459099e39c0a1957071e392\",\"planHash\":\"sha256:ec989ede006c59d3e84beb16ce8b5b9c24e0185b9487f69b7c0f041863a6ca0f\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:00:08.378Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:ec989ede006c59d3e84beb16ce8b5b9c24e0185b9487f69b7c0f041863a6ca0f\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261215-BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215-plan-2\",\"receiptStateHash\":\"sha256:be76167f478d310691437d4087bcbb840cb0b6e00e07ac5502ec6daaffb84925\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:01:45.508Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
   }
 ]
 ```
