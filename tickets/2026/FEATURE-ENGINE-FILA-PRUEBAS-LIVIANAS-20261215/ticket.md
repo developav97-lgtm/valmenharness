@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215
 title: Fila de pruebas livianas con prefijos y cupos propios en el carril
 type: FEATURE
 module: ENGINE
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -68,39 +68,47 @@ Ninguno.
 
 ## Plan
 
-- Gate de plan y aprobación:
-- Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+Alcance: segunda fila de pruebas livianas en el carril (`packages/engine/src/test-lane.ts`) y `cupos-livianos` en el bloque `pruebas` del binding (`packages/adapter/src/machine-bindings.ts`), más la clave `test-lane-light` de `config.yaml` (se lee con `configList`, sin cambio de código) y la nota en `docs/08-ADOPCION.md` §8. Decisiones del agente D-001 a D-004: la fila actúa solo con `test-lane-light` y `cupos-livianos` declarados; un prefijo en ambas listas va a la pesada; no se agrega `VALMEN_PRUEBAS_CUPOS_LIVIANOS`; no se agrega opción de fila a `test-lane run`.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
+Exclusiones: R-LIV-004 salvo llenar `laneRow: "light"` (el campo ya existe); `commands.ts` no se toca (`withTestLane` conserva su firma con fila opcional); `variablesDePruebas` no cambia. Las pruebas existentes `tests/carril-pruebas.test.ts`, `tests/carril-cupos-destino.test.ts` y `tests/machine-bindings.test.ts` no se editan y ninguna cambia a propósito su comportamiento; las nuevas van en archivos nuevos.
+
+- Gate de plan y aprobación: pendiente de la compuerta `plan`.
+- Pasos ordenados:
+  1. Pruebas primero, en rojo: crear `tests/carril-fila-liviana.test.ts` (candados con `home` temporal: 4 livianos y 2 pesados con cupos 1 y 3; sin `cupos-livianos` o sin `test-lane-light` todo igual que hoy; prefijo en ambas listas va a pesada; destino torre sin candado y con `laneRow: "light"`) y `tests/machine-bindings-livianos.test.ts` (parseo, validación entero >= 1, resolución y serialización de `cupos-livianos`). (C1 a C9; C8 también cubre el pesado con `laneRow: "heavy"`, C2 los 2 pesados con cupo 1)
+  2. `packages/adapter/src/machine-bindings.ts`: agregar `cuposLivianos` a `MachineTestsBlock` y `ResolvedMachineTests` (opcional, sin defecto), `"cupos-livianos"` en `assertOnlyKeys` de `parseTestsBlock` con `optionalPositiveInteger`, y propagarlo en `resolveMachineTests` y en la serialización. (C3, C4, C5)
+  3. `packages/engine/src/test-lane.ts`: `testLanePath(home, cupo = 1, fila = "heavy")` con `test-lane-light.lock` / `test-lane-light.<n>.lock` para la liviana; `TestLaneRequest.fila?` y `withTestLane` la pasa a `testLanePath`, defecto pesada. (C1, C2, C6)
+  4. `packages/engine/src/test-lane.ts`, `envolverConCarril`: leer `test-lane` y `test-lane-light`; devolver `undefined` si ambas están vacías; clasificar (pesada primero; liviana solo si `pruebas.cuposLivianos` está declarado); la liviana toma `cupos: cuposLivianos` con `fila: "light"` y escribe `laneRow: "light"` en éxito, tiempo agotado y torre; lo demás queda igual. (C1, C2, C6, C7, C8, C9)
+  5. `docs/08-ADOPCION.md` §8: documentar `cupos-livianos` y `test-lane-light`. (C11)
+  6. Correr los archivos de prueba del ticket y `npx tsc`; `valmen secrets`; WIP en la rama del worktree.
+- Impactos declarados: sincronización, migración y contenedores: ninguno; un binding o config sin las claves nuevas se comporta como hoy.
+- Tamaño previsto: unas 330 líneas (80 de producción, 250 de pruebas), 11 criterios.
+- Si excede el tope: no excede el tope (delivery-budget 900).
+- Rollback (obligatorio): revertir el commit del ticket; las claves nuevas quedan ignoradas por no estar leídas, y los candados `test-lane-light*.lock` de `<home>/.valmen/` se borran a mano si quedó alguno.
+
 ## Criterios de aceptación
 
-- [ ] R-LIV-001: El proyecto DEBE poder declarar los prefijos de sus pruebas livianas aparte de los pesados
-- [ ] R-LIV-002: El binding DEBE poder declarar cuántas pruebas livianas caben a la vez
-- [ ] R-LIV-003: Sin la fila de livianas declarada, el carril NO DEBE cambiar de comportamiento
-- [ ] R-LIV-004: El recibo DEBE decir en qué fila corrió cada comando (solo la parte de «Fila de pruebas livianas con prefijos y cupos propios en el carril»; el resto lo cubre IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215)
+- [ ] C1: Un comando liviano con la fila declarada toma el candado `test-lane-light.lock`
+      <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
+- [ ] C2: Con `cupos-livianos: 3`, de 4 livianos simultáneos corren 3 a la vez
+      <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
+- [ ] C3: El bloque `pruebas` acepta `cupos-livianos` entero >= 1 en la lectura del binding
+      <!-- test: npx vitest run tests/machine-bindings-livianos.test.ts -->
+- [ ] C4: `cupos-livianos` con un valor inválido se rechaza con un mensaje que nombra la clave
+      <!-- test: npx vitest run tests/machine-bindings-livianos.test.ts -->
+- [ ] C5: Un binding sin `cupos-livianos` se resuelve sin cupo liviano, igual que antes
+      <!-- test: npx vitest run tests/machine-bindings.test.ts tests/machine-bindings-livianos.test.ts -->
+- [ ] C6: Sin la fila liviana declarada completa, un comando liviano corre sin crear candado
+      <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
+- [ ] C7: Un prefijo presente en ambas listas toma el candado de la fila pesada
+      <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
+- [ ] C8: El resultado de un comando liviano guarda `laneRow: "light"`
+      <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
+- [ ] C9: En destino torre un comando liviano no toma candado local
+      <!-- test: npx vitest run tests/carril-fila-liviana.test.ts -->
+- [ ] C10: El carril de pesados conserva su comportamiento anterior
+      <!-- test: npx vitest run tests/carril-pruebas.test.ts tests/carril-cupos-destino.test.ts -->
+- [ ] C11: `docs/08-ADOPCION.md` §8 documenta las claves nuevas
+      <!-- verify: manual -->
 
 ## Puntos
 
@@ -171,6 +179,51 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:06:46.094Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-001\",\"pregunta\":\"¿Cuándo actúa la fila de livianas?\",\"eleccion\":\"Solo si están declarados test-lane-light y cupos-livianos; si falta cualquiera, todo queda como hoy\",\"alternativas\":[\"Basta test-lane-light con cupos-livianos=1 por defecto\",\"Basta cupos-livianos\"],\"criterio\":\"R-LIV-003: sin la fila declarada el carril no cambia; es la opción conservadora\",\"fuente\":\".valmen/features/mejoras-corrida-pruebas/spec/m1-fila-livianas:R-LIV-003; packages/engine/src/test-lane.ts:238\",\"reversion\":\"Quitar la rama de livianas en envolverConCarril; las claves nuevas se ignoran\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:06:46.475Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-002\",\"pregunta\":\"¿A qué fila va un prefijo presente en ambas listas?\",\"eleccion\":\"A la pesada\",\"alternativas\":[\"A la liviana\",\"Error de configuración\"],\"criterio\":\"No relaja un tope existente\",\"fuente\":\"packages/engine/src/test-lane.ts:243\",\"reversion\":\"Invertir el orden de clasificación en envolverConCarril\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:06:46.803Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-003\",\"pregunta\":\"¿Se agrega VALMEN_PRUEBAS_CUPOS_LIVIANOS a variablesDePruebas?\",\"eleccion\":\"No\",\"alternativas\":[\"Sí, exportarla a los scripts\"],\"criterio\":\"Ninguna R-LIV lo pide; conservador\",\"fuente\":\"packages/engine/src/test-lane.ts:56-64\",\"reversion\":\"Agregarla después en variablesDePruebas sin afectar lo existente\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:06:47.136Z",
+    "action": "agent-decision",
+    "actor": "cli",
+    "details": "{\"id\":\"D-004\",\"pregunta\":\"¿Se agrega una opción de fila a valmen test-lane run?\",\"eleccion\":\"No; sigue tomando la fila pesada\",\"alternativas\":[\"Agregar --row heavy\",\"light\"],\"criterio\":\"Ningún R-LIV lo pide; evita ampliar la superficie del CLI\",\"fuente\":\"packages/cli/src/commands.ts:4937-4960\",\"reversion\":\"Agregar la opción más adelante con defecto pesada\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-15",
+    "at": "2026-12-16T04:07:14.957Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
