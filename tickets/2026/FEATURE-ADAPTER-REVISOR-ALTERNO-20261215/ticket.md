@@ -4,7 +4,7 @@ id: FEATURE-ADAPTER-REVISOR-ALTERNO-20261215
 title: Revisor alterno cuando el modelo reviewer es el productor del artefacto
 type: FEATURE
 module: ADAPTER
-workflow_status: analyzed
+workflow_status: planned
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -59,36 +59,39 @@ Ninguno.
 ## Plan
 
 - Gate de plan y aprobación:
+- Alcance: elección del revisor de `review-agent` (R-RVD-001, R-RVD-002) según D-001. Exclusiones: no cambia qué decide el revisor, ni `registrarDecisionDelRevisor` y sus barreras (`packages/engine/src/reviewer.ts:416-515`), ni la autorización, ni presets distintos de `claude-code-completo`. Sin parámetros nuevos: los roles `plan` y `analysis` de la spec son `agent-plan` y `agent-analysis`.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Pruebas primero, en rojo (C1-C7): `tests/agente-revisor.test.ts` (casos de elección con reemplazo, sin reemplazo, recibo y salida) y `tests/routing.test.ts` (rol opcional).
+  2. `packages/adapter/src/routing.ts`, `ROLES`: declarar `reviewer-alterno` (consumidor «valmen review-agent») como rol opcional, con un campo `optional` en `RoleSpec`; `comprobarPerfilCompleto` (`:595-606`) deja de exigirlo y `readRouting` (`:1027-1038`) lo acepta (C6, C7).
+  3. `routing.ts`, perfil `claude-code-completo` (`:520-540`): declarar `"reviewer-alterno"` con `claude-opus-5-5` y el esfuerzo de `OPUS_ALTO` (C5). Los demás perfiles no lo declaran: `resolveRouting` lo deja `sin-asignar` (`:1114-1120`).
+  4. `routing.ts`, `modeloDelRevisor` (`:1548-1580`): recorrer `reviewer`, `reviewer-alterno`, `agent-plan`, `agent-analysis`; saltar los roles sin modelo; comparar con `normalizarModelo` (la misma igualdad de las barreras); gana el primero que no sea productor. El resultado `ok` suma `motivoDeEleccion` (qué rol y por qué); sin ninguno válido, `ok:false` con el motivo que nombra los roles probados (C1-C4).
+  5. `packages/engine/src/reviewer.ts`: `prepararRevision` (`:294-307`) y `revisorDe` (`:150`) llevan el motivo y el rol al `RevisorElegido`; el recibo lo guarda como campo opcional que un recibo viejo no tiene y se lee igual (C8).
+  6. `packages/cli/src/commands.ts`, `lineasDeRevision` (`:3933`): imprimir modelo, rol y motivo cuando hubo reemplazo (C8). Documentar en la ayuda de `review-agent` que, sin `reviewer-alterno`, un proyecto todo en Sonnet sigue en NO PROCEDE.
+  7. Pruebas existentes que cambian a propósito, una por una (regla «una prueba existente en rojo no se edita»; el cambio sale de este plan aprobado): (a) `tests/agente-revisor.test.ts:420`, motivo: el preset `balanced` tiene `agent-plan` en `gpt-6-sol`, ya otro modelo, y ahora es el reemplazo, así que no hay NO PROCEDE; pasa a esperar el reemplazo y mantiene el caso de NO PROCEDE con un routing donde ningún rol sirve. (b) `:443`, mismo motivo, para el mismo modelo con otro prefijo de proveedor. (c) `tests/routing.test.ts:131`, motivo: la lista exacta de `ROLES` gana `reviewer-alterno`. (d) `tests/routing.test.ts:853`, motivo: «cada perfil completo» recorre `ROLES` y el rol opcional no está en todos los perfiles; el bucle exige solo los no opcionales. Ninguna otra prueba existente se toca.
+  8. Verde con `npx vitest run tests/agente-revisor.test.ts tests/routing.test.ts` y `npx tsc` (C1-C8); `valmen secrets` antes del commit.
+- Impactos declarados: sincronización: ninguno, sin datos sincronizados ni clientes por actualizar. Migración: ninguna; un routing.yaml sin `reviewer-alterno` se lee igual que antes. Contenedores: ninguno, sin imagen ni publicación.
+- Tamaño previsto: unas 330 líneas (90 de producción, 240 de pruebas), 8 criterios. Nota de riesgo: `claude-code-completo` ya fija `reviewer` en Opus, por lo que si el productor es Opus el alterno (Opus) tampoco sirve y sigue NO PROCEDE; es lo que exige R-RVD-002.
+- Si excede el tope: no excede el tope (`delivery-budget` 900).
+- Rollback (obligatorio): revertir el commit del ticket; para un proyecto, quitar `reviewer-alterno` de su routing.yaml o del perfil (D-001). El recibo viejo sigue leyéndose.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-RVD-001: Si el modelo del rol reviewer es el mismo que produjo el artefacto, el revisor DEBE tomar otro modelo declarado
-- [ ] R-RVD-002: El revisor NO DEBE ser nunca el modelo productor
+- [ ] C1: con `reviewer` igual al productor, `modeloDelRevisor` elige `reviewer-alterno` si existe y es distinto (R-RVD-001)
+      <!-- test: npx vitest run tests/agente-revisor.test.ts -->
+- [ ] C2: sin `reviewer-alterno` válido, elige `agent-plan` y luego `agent-analysis`, en ese orden, el primero distinto del productor
+      <!-- test: npx vitest run tests/agente-revisor.test.ts -->
+- [ ] C3: nunca devuelve un modelo que coincida con un productor, aun con otro prefijo de proveedor (R-RVD-002)
+      <!-- test: npx vitest run tests/agente-revisor.test.ts -->
+- [ ] C4: si ningún rol sirve, `review-agent` imprime NO PROCEDE con los roles probados y no llama a ningún modelo
+      <!-- test: npx vitest run tests/agente-revisor.test.ts -->
+- [ ] C5: el perfil `claude-code-completo` declara `reviewer-alterno` con `claude-opus-5-5`
+      <!-- test: npx vitest run tests/routing.test.ts -->
+- [ ] C6: un perfil que no declara `reviewer-alterno` sigue siendo completo y su routing resuelve el rol como `sin-asignar`
+      <!-- test: npx vitest run tests/routing.test.ts -->
+- [ ] C7: `readRouting` acepta la clave `reviewer-alterno` y sigue rechazando una clave desconocida
+      <!-- test: npx vitest run tests/routing.test.ts -->
+- [ ] C8: con reemplazo, la salida de `review-agent` y el recibo nombran el modelo, el rol y el motivo; un recibo sin ese campo se lee igual
+      <!-- test: npx vitest run tests/agente-revisor.test.ts -->
 
 ## Puntos
 
@@ -168,6 +171,15 @@ Sin publicar todavía.
     "action": "agent-decision",
     "actor": "cli",
     "details": "{\"id\":\"D-001\",\"pregunta\":\"¿De dónde sale el revisor alterno si los roles agent-plan y agent-analysis también son el modelo productor?\",\"eleccion\":\"Rol opcional reviewer-alterno en ROLES; el perfil claude-code-completo lo declara con claude-opus-5-5 (el modelo al que ya escala la cascada). Orden: reviewer, reviewer-alterno, agent-plan, agent-analysis; gana el primero distinto del productor\",\"alternativas\":[\"reviewer-alterno sin valor por defecto en ningún perfil\",\"Elegir un modelo fijo en código\"],\"criterio\":\"Sin valor por defecto, con el perfil actual (todo Sonnet) la mejora no cambiaría nada; Opus ya es el modelo de escalamiento de las compuertas, así que no agrega un proveedor ni un costo nuevo\",\"fuente\":\"packages/adapter/src/routing.ts:1548-1580; .valmen/features/mejoras-corrida-pruebas/design.md D2\",\"reversion\":\"quitar reviewer-alterno del perfil\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:56:43.878Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
   }
 ]
 ```
