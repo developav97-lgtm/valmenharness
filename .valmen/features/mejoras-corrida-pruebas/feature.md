@@ -2,9 +2,9 @@
 schema_version: 2
 id: mejoras-corrida-pruebas
 title: Mejoras de la corrida y las pruebas: segunda fila, revisor distinto, paradas falsas, config aprobada, correcciones tras entregar y reúso en la QA por agente
-state: decomposed
+state: complete
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 owner: develop.av97
 ---
 
