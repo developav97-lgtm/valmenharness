@@ -15,6 +15,9 @@ máquina (la torre). El motor no toca la red: el candado vive en el script que c
 - El descriptor vive en el proceso que corre el comando: al terminar o morir (SSH caído,
   `kill -9`) el kernel lo cierra y el cupo queda libre sin intervención.
 - Requiere `flock` (util-linux) en la torre.
+- `con_cupo --liviana -- <comando>` es para una prueba liviana (un archivo o un módulo, no la
+  suite): con `$BASE/cupos-livianos` toma uno de esos cupos sobre `carril-liviano.<n>.lock` y no
+  espera a las pesadas. Sin ese archivo, toma un cupo de la fila pesada, como antes.
 
 ## Cómo se enchufa
 

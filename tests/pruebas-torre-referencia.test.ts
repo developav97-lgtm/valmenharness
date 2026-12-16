@@ -49,9 +49,9 @@ function correr(comando: string) {
   });
 }
 
-/** Ocupa el cupo `n` desde otro proceso hasta que la prueba termine. */
-async function ocupar(n: number): Promise<void> {
-  const p = spawn("perl", ["-e", HOLDER, join(base, `carril.${n}.lock`)], {
+/** Ocupa el cupo `n` (de la fila pesada, o de la liviana) desde otro proceso hasta que la prueba termine. */
+async function ocupar(n: number, archivo = "carril"): Promise<void> {
+  const p = spawn("perl", ["-e", HOLDER, join(base, `${archivo}.${n}.lock`)], {
     stdio: ["ignore", "pipe", "ignore"],
   });
   retenedores.push(p);
@@ -132,6 +132,62 @@ describe.skipIf(!TIENE_FLOCK && !TIENE_PERL)(
       expect(r.stdout).toContain("libre");
       expect(r.stderr).not.toContain("esperó");
       expect(readFileSync(join(base, "cupos"), "utf8")).toBe("1\n");
+    });
+
+    /** Lanza `con_cupo` y devuelve si entró en `ms` milisegundos, con lo que escribió en stderr. */
+    async function entraEn(comando: string, ms: number): Promise<{ entro: boolean; err: string }> {
+      const r = spawn("bash", ["-c", `. "${SCRIPT}"; ${comando}`], { env: entorno() });
+      retenedores.push(r);
+      let out = "";
+      let err = "";
+      r.stdout.on("data", (d) => (out += String(d)));
+      r.stderr.on("data", (d) => (err += String(d)));
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      return { entro: out.includes("adentro"), err };
+    }
+
+    it("C5: con cupos-livianos, una liviana no espera a la fila pesada ocupada", async () => {
+      writeFileSync(join(base, "cupos"), "1\n");
+      writeFileSync(join(base, "cupos-livianos"), "2\n");
+      await ocupar(1);
+      const { entro, err } = await entraEn("con_cupo --liviana -- echo adentro", 1200);
+      expect(entro).toBe(true);
+      expect(err).not.toContain("esperó");
+      expect(existsSync(join(base, "carril-liviano.1.lock"))).toBe(true);
+    });
+
+    it("C6: sin cupos-livianos, una liviana va a la fila pesada como antes", async () => {
+      writeFileSync(join(base, "cupos"), "1\n");
+      await ocupar(1);
+      const { entro } = await entraEn("con_cupo --liviana -- echo adentro", 1200);
+      expect(entro).toBe(false);
+      expect(existsSync(join(base, "carril-liviano.1.lock"))).toBe(false);
+    });
+
+    it("C7: con la fila liviana llena, la liviana espera e informa el cupo liviano", async () => {
+      writeFileSync(join(base, "cupos-livianos"), "1\n");
+      await ocupar(1, "carril-liviano");
+      const r = spawn("bash", ["-c", `. "${SCRIPT}"; con_cupo --liviana -- echo adentro`], {
+        env: entorno(),
+      });
+      let out = "";
+      let err = "";
+      r.stdout.on("data", (d) => (out += String(d)));
+      r.stderr.on("data", (d) => (err += String(d)));
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      expect(out).toBe("");
+      retenedores[0]?.kill("SIGKILL");
+      await new Promise((resolve) => r.once("close", resolve));
+      expect(out).toContain("adentro");
+      expect(err).toMatch(/\[pruebas-torre\] esperó \d+s por un cupo liviano/);
+    });
+
+    it("C8: una pesada no usa la fila liviana aunque esté libre", async () => {
+      writeFileSync(join(base, "cupos"), "1\n");
+      writeFileSync(join(base, "cupos-livianos"), "3\n");
+      await ocupar(1);
+      const { entro } = await entraEn("con_cupo -- echo adentro", 1200);
+      expect(entro).toBe(false);
     });
   },
 );
