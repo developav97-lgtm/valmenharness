@@ -4,7 +4,7 @@ id: FEATURE-CORE-BINDING-BLOQUE-PRUEBAS-20261215
 title: Bloque pruebas en el binding con destino, cupos y paralelo validados
 type: FEATURE
 module: CORE
-workflow_status: intake
+workflow_status: analyzed
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -43,19 +43,19 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el esquema cerrado de `~/.valmen/bindings.local.yaml` admite, por proyecto, un bloque opcional `pruebas` con `destino` (`local` o `torre`), `cupos` (entero >= 1) y `paralelo` (entero >= 1), y una función pura que resuelve el bloque con sus valores por defecto. Solo adaptador (`@valmen/adapter`); quien consume el bloque (candado, carril, torre) es de los sprints e2 a e4.
+- Usuario o rol afectado: quien administra el archivo local de su máquina (el PO y cada compañero); el motor, que lee el archivo, no cambia de comportamiento.
+- Comportamiento actual: `parseMachineBindings` rechaza cualquier clave de proyecto distinta de `root` y `hermes-profile` con «no admite la clave "pruebas"» (`packages/adapter/src/machine-bindings.ts:183`); no hay forma de declarar destino, cupos ni paralelo.
+- Comportamiento esperado: (R-EQP-001) con `pruebas: { destino: torre, paralelo: 6 }` el binding lo expone tal cual y la resolución da destino `torre`, paralelo 6; (R-EQP-002) sin bloque, o sin archivo, la resolución da destino `local`, 1 cupo y paralelo sin fijar (el del script del proyecto); (R-EQP-003) un destino fuera de `local`/`torre`, o cupos o paralelo que no sean enteros positivos, fallan con «bindings.local.yaml: "projects.<id>.pruebas.<clave>" ...» que nombra clave y archivo, y una clave desconocida dentro del bloque también falla.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): no es un defecto sino una capacidad que falta. El esquema es cerrado: `assertOnlyKeys(binding, ["root", "hermes-profile"], ...)` en `packages/adapter/src/machine-bindings.ts:183`; el tipo `MachineProjectBinding` (`:22-25`) no tiene campo de pruebas y `renderMachineBindings` (`:121-135`) solo escribe `root` y `hermes-profile`. El patrón a imitar ya existe: `positiveInteger` (`:216-227`) valida enteros >= 1 con mensaje que nombra la clave y el archivo, y `optionalString` (`:247`) para opcionales. Las claves `pruebas`, `destino`, `cupos` y `paralelo` cumplen el patrón de clave `^[a-z][a-z0-9-]*$` (`:141`).
+- Hipótesis pendientes: (1) el parser admite el mapa en línea `{ destino: torre, paralelo: 6 }` que usa la spec (`packages/core/src/yaml.ts:181`, «Analiza una colección en línea»), y también el bloque indentado; se comprueba con prueba al implementar. (2) `positiveInteger` hoy aplica un fallback y se usa para `managed-execution-capacity`; para `cupos` y `paralelo` hay que distinguir «sin declarar» (undefined) de «declarado inválido»; se resuelve con una variante que devuelva undefined sin fallback, sin cambiar la existente. (3) Mensaje de R-EQP-003: la spec cita «"pruebas.destino" debe ser local o torre» sin el prefijo `projects.<id>`; se mantiene el estilo vigente del archivo (`"projects.<id>.pruebas.destino"`), que contiene la subcadena `"pruebas.destino" debe ser local o torre` si la prueba busca esa parte; decisión de implementación, reversible.
+- Consumidores afectados: `parseMachineBindings` lo llaman `packages/engine/src/project-resolution.ts:101,147` y `packages/engine/src/machine-capacity.ts:268`; `prepareMachineProjectBinding` (`machine-bindings.ts:63`, usado por `packages/cli/src/commands.ts:1490`) hace parse y render. Ninguno lee el bloque nuevo en este ticket. Un binding existente sin `pruebas` sigue parseando igual; un binding con `pruebas` que un valmen viejo lee falla por clave no admitida (esquema cerrado), lo cual es el comportamiento seguro buscado. Riesgo en `prepareMachineProjectBinding`: al agregar un proyecto a un archivo que ya tiene `pruebas` en otros, `renderMachineBindings` debe reescribirlo (hoy lo perdería), por eso el render debe emitir el bloque; hay que probarlo.
+- Archivos y flujo investigados: `packages/adapter/src/machine-bindings.ts` (parse, render, preparación), `packages/engine/src/project-resolution.ts:55-75` (arma `AuthorizedProject` desde el binding; no se amplía aquí), `packages/engine/src/machine-capacity.ts:261-280` (lee solo `managedExecutionCapacity`), `packages/core/src/yaml.ts` (subconjunto estricto), pruebas vigentes en `tests/machine-bindings.test.ts`; memoria: `buscar_memoria` devolvió FEATURE-CONFIG-BINDINGS-MAQUINA-20261001 y FEATURE-ENGINE-CAPACIDAD-MAQUINA-20261001 (esquema cerrado y capacidad), sin una causa raíz previa para este pedido.
+- Riesgos y compatibilidad: bajo. Aditivo y opcional; el archivo sigue sin versionarse y sin secretos (los valores son enums y enteros). Riesgo de perder el bloque al re-renderizar (arriba) y de aceptar enteros con formato raro (`1.5`, `0x2`, `-1`): `Number()` de `"0x2"` da 2, por lo que el plan exige validar con expresión `^[1-9][0-9]*$` para los dos enteros nuevos. Un cupo mayor que `managed-execution-capacity` no se rechaza aquí: la relación entre ambos la define el carril (e2).
+- Impactos de sync, migración, Docker o despliegue: ninguno; no hay datos sincronizados, migraciones, contenedores ni despliegue, y el cambio es de código del adaptador con pruebas.
 
 ## Plan
 
@@ -152,6 +152,15 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-15",
+    "at": "2026-12-16T00:53:23.177Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
   }
 ]
 ```
