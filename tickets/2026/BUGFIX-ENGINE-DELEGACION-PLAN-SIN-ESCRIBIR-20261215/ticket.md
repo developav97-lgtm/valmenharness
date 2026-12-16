@@ -4,7 +4,7 @@ id: BUGFIX-ENGINE-DELEGACION-PLAN-SIN-ESCRIBIR-20261215
 title: Delegación pide escribir el plan en vez de correr la compuerta y anotar stop
 type: BUGFIX
 module: ENGINE
-workflow_status: intake
+workflow_status: analyzed
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -42,19 +42,19 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: `valmen delegation advance` (`advanceDelegated`, `packages/cli/src/delegation.ts:189`) cuando el análisis se aprueba y el ticket pasa a `planned` con la sección `## Plan` o los criterios todavía en plantilla.
+- Usuario o rol afectado: el orquestador y el PO de una corrida delegada; cada parada falsa queda como `stop` en `.valmen/delegations/DEL-*.jsonl` y vence autorizaciones ligadas a la delegación.
+- Comportamiento actual: tras aprobar el análisis (REVIEW decidido por la regla) la cadena sigue sola a `planned` y pide la compuerta `plan` sobre un plan sin escribir; la revisión previa la rechaza («No se llamó al evaluador»), no deja recibo y `resolverCompuerta` lo convierte en un `stop` («la compuerta plan no dejó recibo…»). Caso real: `.valmen/delegations/DEL-20261215-001.jsonl:3`, FEATURE-CLI-REFERENCIA-PRUEBAS-TORRE-20261215.
+- Comportamiento esperado: si el plan o los criterios son la plantilla, `delegation advance` termina en `planned` con el siguiente paso «escribir el plan», sin llamar a la compuerta y sin anexar `stop` (R-PAR-001). Un BLOCK, un gate humano o una compuerta que falla con el plan escrito siguen anotando `stop` (R-PAR-002).
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): `advanceDelegated` encadena sin mirar el contenido del plan: tras `mover("planned")` (`packages/cli/src/delegation.ts:225`) entra en la rama `planned` (`:228`) y llama a `resolverPorDelegacion(... "plan" ...)`. `resolverCompuerta` corre la compuerta (`packages/cli/src/ceremony.ts:137-139`); `runGate` termina con la revisión previa de `packages/engine/src/gate.ts:850-862` (marcadores vacíos, pasos vacíos, criterio sin anotación) sin escribir recibo, y `ceremony.ts:149-151` devuelve «no dejó recibo». `advanceDelegated` lo pasa a `parada` (`delegation.ts:131`), que anexa el `stop`. No hay ninguna comprobación previa de que el plan esté escrito; el docstring (`delegation.ts:183-188`) la da por supuesta («se llama con el análisis y el plan ya escritos»).
+- Hipótesis pendientes: el caso real de DEL-20261215-001 mostró un hallazgo `criterio_sin_anotacion` (plan con criterios sin anotación) y no solo plantilla pura: se decide en el plan si «plan sin escribir» cubre también un plan a medias o solo la plantilla (pasos vacíos, Rollback vacío, sin criterios). Lo conservador y acorde con R-PAR-002: solo la plantilla pura; un plan escrito con hallazgos sigue siendo parada real.
+- Consumidores afectados: `valmen delegation advance` (CLI), la corrida orquestada que lo invoca y el MCP (`packages/mcp/src/tools.ts` usa `advanceDelegated`); `delegationCierre` no cambia y sigue venciendo la autorización de QA con cualquier `stop` real (D3 de `.valmen/features/mejoras-corrida-pruebas/design.md`). Pruebas vecinas: `tests/delegation.test.ts`, `tests/advance-review-vigente.test.ts`, `tests/autoaprobar-review-corrida.test.ts`.
+- Archivos y flujo investigados: `packages/cli/src/delegation.ts:131,189-262`; `packages/cli/src/ceremony.ts:129-152`; `packages/engine/src/gate.ts:830-862`; `packages/engine/src/revision-previa.ts` (`reviewBeforeGate`, `marcadoresVacios`, `pasosDelPlan`); `.valmen/delegations/DEL-20261215-001.jsonl:3`; spec `.valmen/features/mejoras-corrida-pruebas/spec/m3-paradas/spec.md`. Memoria: BUGFIX-CLI-ADVANCE-REVIEW-REPETIDO-20261210 corrigió otra parada falsa en la misma cadena (REVIEW vigente), con la misma lección: decidir antes de correr la compuerta.
+- Riesgos y compatibilidad: una detección demasiado amplia ocultaría un stop real (R-PAR-002), por eso solo la plantilla pura; el resultado «falta el plan» no debe salir con código 0 engañoso ni avanzar a `approved`. Sin cambio de formato de eventos ni de recibos. Compatible con delegaciones existentes.
+- Impactos de sync, migración, Docker o despliegue: ninguno
 
 ## Plan
 
@@ -150,6 +150,15 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:54:17.619Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
   }
 ]
 ```
