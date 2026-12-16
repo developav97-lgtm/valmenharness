@@ -4,7 +4,7 @@ id: IMPROVEMENT-ENGINE-RECIBO-FILA-RECHECK-20261215
 title: Recibo con la fila de cada comando y la marca de recheck tras la entrega
 type: IMPROVEMENT
 module: ENGINE
-workflow_status: intake
+workflow_status: analyzed
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -48,19 +48,19 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: solo el **recibo** de la compuerta. Dos campos aditivos: la fila (`heavy` o `light`) en el resultado de cada comando del carril (R-LIV-004, parte del recibo) y la marca de verificación posterior a la entrega en el recibo (R-CTE-002, parte del recibo). La fila de livianas con su clave y sus cupos (`test-lane-light`, `cupos-livianos`) es de FEATURE-ENGINE-FILA-PRUEBAS-LIVIANAS-20261215; el `--recheck` del gate, la guarda de estado y el `POINT` del recheck en rojo son de FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215. Ambos dependen de este.
+- Usuario o rol afectado: quien mide esperas por fila a partir de los recibos y quien audita un recibo emitido tras la entrega; el orquestador y el PO, indirectamente.
+- Comportamiento actual: el resultado de un comando del carril guarda `laneDestination`, `laneSlot` y `laneWaitMs`, pero no la fila; con una sola fila hoy no hace falta, con dos no se podrían separar las esperas. El recibo no distingue una compuerta corrida antes de entregar de una corrida después (tampoco existe `--recheck`).
+- Comportamiento esperado: cada resultado de un comando que pasó por el carril lleva `laneRow` (`"heavy"` hoy, porque `test-lane` solo declara pesados; `"light"` lo escribirá el ticket de la fila de livianas). Un recibo emitido con la marca de recheck guarda `recheck: { afterDelivery: true }`; sin la marca, el recibo no cambia ni un byte. Los recibos anteriores siguen válidos (campos opcionales, `receiptVersion` no sube).
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): el carril marca cada resultado en `envolverConCarril` (`packages/engine/src/test-lane.ts:236` torre, `:256-257` espera agotada, `:262-264` ejecución local) con `laneWaitMs`, `laneDestination` y `laneSlot`, y ningún sitio pone la fila. Los tipos que lo llevan no tienen el campo: `CommandCheckResult` (`packages/gate-command/src/command.ts:127-134`) y `CommandResultRecord` (`packages/gate/src/receipt.ts:132-139`). El motor pasa `evaluation.commandResults` tal cual al recibo (`packages/engine/src/gate.ts:1266-1268`), así que un campo nuevo en el resultado llega al recibo sin más cambios. Para la marca de recheck, `GateReceipt` (`packages/gate/src/receipt.ts:~235-300`), `ReceiptInput` (`:~480-530`) y `buildReceipt` (`:~553-585`) no tienen un campo de verificación posterior a la entrega, y `GateRunOptions` (`packages/engine/src/gate.ts:202`) no tiene la opción que lo pida; el `buildReceipt` del motor está en `gate.ts:1238-1290`.
+- Hipótesis pendientes: (1) si el ticket de la fila de livianas necesita que `laneRow` salga también del tipo de salida de `gate.ts:1423-1432` (la línea de texto de cada comando); se deja fuera salvo que el plan lo pida, porque no es un criterio. (2) Nombre exacto del campo de la marca: se decide en el plan; el diseño (D5) solo exige que quede «la marca de verificación posterior a la entrega».
+- Consumidores afectados: `envolverConCarril` (`test-lane.ts`) como productor; `evaluators.ts:295` y `test-setup.ts:62`, que lo usan sin leer los campos de carril; `packages/engine/src/gate.ts` y `packages/gate/src/receipt.ts` como escritores del recibo; lectores de recibos (`packages/engine/src/arbol-probado.ts:252-264`, `precision.ts:58`) que ignoran campos desconocidos. Pruebas existentes que tocan el carril o el recibo: `tests/carril-pruebas.test.ts`, `tests/carril-cupos-destino.test.ts`, `tests/recibo-destino-cupo.test.ts`, `tests/receipts-compat.test.ts`, `tests/receipt-identity.test.ts`.
+- Archivos y flujo investigados: `packages/engine/src/test-lane.ts` (envoltorio y candados), `packages/gate-command/src/command.ts` (tipo del resultado y agrupación de comandos, `:520-540`), `packages/gate/src/receipt.ts` (tipos y `buildReceipt`), `packages/engine/src/gate.ts` (construcción del recibo y salida de texto), spec `.valmen/features/mejoras-corrida-pruebas/spec/m1-fila-livianas` y `m5-correccion`, y `design.md` (D1 y D5). Memoria: `buscar_memoria` no devolvió un caso de este síntoma; los precedentes que añadieron campos aditivos al recibo (FEATURE-GATE-ARBOL-QA-RECIBO-20261010, IMPROVEMENT-GATE-RECIBO-COLA-SALIDA-LIMPIA-20261210) mantienen `receiptVersion` y usan campos opcionales: se sigue su patrón.
+- Riesgos y compatibilidad: bajo. Los campos son opcionales y solo se escriben cuando hay valor, así que un recibo sin carril o sin recheck queda idéntico (hay que comprobarlo con una prueba de regresión del recibo existente). `gateHash` y `stateHash` no cambian porque `laneRow` y la marca no entran en la política ni en el estado. El valor `light` queda declarado en el tipo pero no se produce hasta el ticket de la fila de livianas. Si ese ticket cambia el nombre del campo, se coordina con el orquestador: el nombre de este ticket es el que usa el grafo (S2 depende de este).
+- Impactos de sync, migración, Docker o despliegue: ninguno; no hay datos sincronizados, migración, imagen ni despliegue, y los recibos viejos siguen leyéndose.
 
 ## Plan
 
@@ -156,6 +156,15 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-15",
+    "at": "2026-12-16T03:54:26.141Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
   }
 ]
 ```
