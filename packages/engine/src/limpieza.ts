@@ -23,7 +23,6 @@ import {
   EXIT_INVARIANT,
   type YamlMap,
   type YamlValue,
-  atomicWrite,
   createExecutionIdentity,
   fail,
   parseTicket,
@@ -33,6 +32,7 @@ import {
 import { type RegistryPaths, findAllTickets } from "./discovery.js";
 import { type EjecutorDeGit } from "./integration-rules.js";
 import { ejecutarGitDeLimpieza } from "./limpieza-git.js";
+import { escribirReciboDeLimpieza, rutaDeReciboNuevo } from "./recibo-limpieza.js";
 import { tamanoAparente } from "./tamano-aparente.js";
 import { readMachineCapacity, releaseMachineCapacity } from "./machine-capacity.js";
 import { ramaBaseDelProyecto } from "./rama-base.js";
@@ -48,7 +48,6 @@ const RETENCION_DE_RESPALDOS_POR_DEFECTO = 30;
 
 const CARPETA_DE_WORKTREES = ".claude/worktrees";
 const CARPETA_DE_RESPALDOS = ".valmen/backups/sync";
-const CARPETA_DE_RECIBOS = ".valmen/backups/cleanup";
 const MARCA_DE_RESPALDO = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z(?:-\d+)?$/;
 const DIA_EN_MS = 86_400_000;
 
@@ -361,12 +360,6 @@ export function vistaDePoda(request: LimpiezaRequest): {
   });
 }
 
-function marcaDeTiempo(fecha: Date): string {
-  return fecha
-    .toISOString()
-    .replace(/\.\d+Z$/, "Z")
-    .replace(/[-:]/g, "");
-}
 
 function manifiestoDe(carpeta: string): unknown {
   try {
@@ -449,38 +442,20 @@ function aplicarVista(request: LimpiezaRequest, vista: VistaDeLimpieza): Limpiez
 
   let recibo: string | null = null;
   if (quitablesW.length + quitablesR.length > 0) {
-    let marca = marcaDeTiempo(ahora);
-    let n = 1;
-    const existe = (m: string): boolean => {
-      try {
-        lstatSync(join(root, CARPETA_DE_RECIBOS, `${m}.json`));
-        return true;
-      } catch {
-        return false;
-      }
-    };
-    const base = marca;
-    while (existe(marca)) marca = `${base}-${++n}`;
-    recibo = `${CARPETA_DE_RECIBOS}/${marca}.json`;
-    atomicWrite(
-      join(root, recibo),
-      `${JSON.stringify(
-        {
-          creado: ahora.toISOString(),
-          worktrees: quitablesW.map((w) => ({
-            carpeta: w.ruta,
-            rama: w.rama,
-            commit: w.commit,
-          })),
-          respaldos: quitablesR.map((r) => ({
-            carpeta: r.ruta,
-            manifiesto: manifiestoDe(join(root, r.ruta)),
-          })),
-        },
-        null,
-        2,
-      )}\n`,
-    );
+    recibo = rutaDeReciboNuevo(root, ahora);
+    escribirReciboDeLimpieza(root, recibo, {
+      creado: ahora.toISOString(),
+      worktrees: quitablesW.map((w) => ({
+        carpeta: w.ruta,
+        rama: w.rama,
+        commit: w.commit,
+      })),
+      respaldos: quitablesR.map((r) => ({
+        carpeta: r.ruta,
+        manifiesto: manifiestoDe(join(root, r.ruta)),
+      })),
+      docker: null,
+    });
   }
 
   let fallos = 0;

@@ -3,3 +3,5 @@
 {"kind":"note","ticketId":"FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223","detail":"avanzó a in_progress (approved → in_progress)","at":"2026-12-23T08:00:51.790Z"}
 {"kind":"note","ticketId":"FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223","detail":"avanzó a in_progress","at":"2026-12-23T08:05:53.055Z"}
 {"kind":"note","ticketId":"FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223","detail":"avanzó a in_progress","at":"2026-12-23T08:09:14.756Z"}
+{"kind":"note","ticketId":"FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223","detail":"FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223 queda en qa_approved, pendiente de ratificar (7): una persona ratifica lo que aprobó o decidió el agente antes de `closed`.","at":"2026-12-23T08:32:48.629Z"}
+{"kind":"note","ticketId":"FEATURE-ENGINE-RECIBO-LIMPIEZA-DOCKER-20261223","detail":"avanzó a in_progress (approved → in_progress)","at":"2026-12-23T08:33:42.393Z"}

@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-RECIBO-LIMPIEZA-DOCKER-20261223
 title: El recibo de limpieza registra recursos de Docker y sigue leyendo los viejos
 type: FEATURE
 module: ENGINE
-workflow_status: intake
+workflow_status: in_progress
 qa_status: pending
 release_status: unreleased
 user_visible: false
@@ -46,52 +46,49 @@ Ninguno.
 
 ## Descripción funcional
 
-- Alcance:
-- Usuario o rol afectado:
-- Comportamiento actual:
-- Comportamiento esperado:
+- Alcance: el recibo de recuperación de `.valmen/backups/cleanup/<marca>.json` y un lector tipado de ese recibo. El barrido de Docker (FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223) es quien lo usa: este ticket solo deja el formato, el escritor y el lector.
+- Usuario o rol afectado: el PO o el agente que quiere saber qué se borró al integrar.
+- Comportamiento actual: `aplicarVista` (`packages/engine/src/limpieza.ts:443-480`) escribe `{ creado, worktrees[], respaldos[] }` solo si quitó algo. No hay lugar para Docker ni ningún lector en el código: el recibo se lee a mano.
+- Comportamiento esperado: el recibo acepta una sección opcional `docker` (contenedores e imágenes quitados, caché liberada, volúmenes solo reportados y bytes liberados). Un lector devuelve el recibo tipado y lee igual los recibos viejos, que no la tienen.
 
 ## Diagnóstico
 
-- Causa comprobada (con `ruta:línea`):
-- Hipótesis pendientes:
-- Consumidores afectados:
-- Archivos y flujo investigados:
-- Riesgos y compatibilidad:
-- Impactos de sync, migración, Docker o despliegue:
+- Causa comprobada (con `ruta:línea`): el formato vive en línea dentro de `aplicarVista` (`packages/engine/src/limpieza.ts:465-480`), sin tipo ni lector. `CARPETA_DE_RECIBOS` es privada (`limpieza.ts:51`), y el nombre `<marca>[-n].json` se calcula también en línea (`limpieza.ts:450-464`).
+- Hipótesis pendientes: ninguna.
+- Consumidores afectados: `aplicarLimpieza`, `aplicarPoda`, `podarAgentesInactivos` y `retirarWorktreesDeLaJornada`, que siguen escribiendo el mismo JSON. Las pruebas que leen el recibo (`tests/worktree-prune.test.ts` C10 y `tests/poda-al-integrar.test.ts` C12).
+- Archivos y flujo investigados: `packages/engine/src/limpieza.ts` (`aplicarVista`, `marcaDeTiempo`, `CARPETA_DE_RECIBOS`) y `.valmen/backups/.gitignore` (los recibos no se versionan).
+- Riesgos y compatibilidad: un recibo viejo sin `docker` debe seguir leyéndose. Reescribir un recibo existente para agregar `docker` se hace con `atomicWrite`: el recibo no es un bloque append-only del registro y queda ignorado por git.
+- Impactos de sync, migración, Docker o despliegue: ninguno. El ticket define el formato del recibo; no corre comandos de Docker.
 
 ## Plan
 
-- Gate de plan y aprobación:
+- Gate de plan y aprobación: **aprobado explícitamente por el PO** (gate de plan), por delegación DEL-20261223-001 del 2026-12-23 («podriamos ejecutar todos los tickets uno a uno aqui directamente en la sesion para no usar mas recursos, he irlos aprobando, probando y cerrando con la delegacion completa y que al final actualice el harness en la mac y en la torre para que ya le quede aplicado a ambos»); compuerta `plan` decidida y registrada en su recibo.
 - Pasos ordenados:
-  <!-- Cada paso nombra archivo, símbolo o comando, y los criterios que cubre, por ejemplo
-       «(C1, C2)». Un paso que no dice dónde ni con qué se toca no se puede ejecutar ni
-       revisar, y la compuerta lo lee así. -->
-  1.
-  2.
-- Impactos declarados:
-  <!-- Una línea por cada impacto que el ticket declara, con las palabras de su proposición:
-       sincronización (datos ya sincronizados y clientes que todavía no se actualizaron),
-       migración (orden de aplicación y reversión) o contenedores (imagen y publicación). -->
-- Tamaño previsto:
-  <!-- «N líneas» de producción y pruebas, más el número de criterios, por ejemplo
-       «unas 360 líneas (90 de producción, 270 de pruebas), 19 criterios». Se estima contra
-       `delivery-budget` de `.valmen/config.yaml`. -->
-- Si excede el tope:
-  <!-- Con más líneas que `delivery-budget`: «se parte en <tickets dependientes>» o
-       «sigue: <motivo>». Sin exceder, «no excede el tope». Lo decide quien planifica, sin
-       esperar a una persona. Se parte solo en tickets que lleven cada uno su código y sus
-       pruebas; si no hay un corte así, sigue. -->
-- Rollback (obligatorio):
+  1. Prueba primero: `tests/recibo-limpieza-docker.test.ts`, un caso por criterio C1–C5, en rojo antes de implementar. (C1, C2, C3, C4, C5)
+  2. `packages/engine/src/recibo-limpieza.ts` (nuevo): tipos `ReciboDeLimpieza` y `DockerDelRecibo`, `CARPETA_DE_RECIBOS`, `rutaDeReciboNuevo(root, ahora)` (la marca y el sufijo `-n` de hoy), `escribirReciboDeLimpieza`, `leerReciboDeLimpieza(root, ruta)` (sin `docker` da `docker: null`; un JSON inválido falla con `EXIT_SCHEMA` y nombra la ruta) y `registrarDockerEnRecibo(root, recibo | null, docker, ahora)`, que agrega la sección a un recibo existente o crea uno nuevo con `worktrees` y `respaldos` vacíos. (C1, C2, C3, C4, C5)
+  3. `packages/engine/src/limpieza.ts`: `aplicarVista` usa `rutaDeReciboNuevo` y `escribirReciboDeLimpieza` en vez del JSON en línea, sin cambiar el contenido escrito. `packages/engine/src/index.ts` exporta el módulo nuevo. (C6)
+  4. Regresión y tipos: `tests/worktree-prune.test.ts`, `tests/poda-al-integrar.test.ts` y `npx tsc --build tsconfig.build.json`. (C6, C7)
+- Impactos declarados: ninguno (sin sincronización, migración ni contenedores).
+- Tamaño previsto: unas 230 líneas (90 de producción, 140 de pruebas), 7 criterios.
+- Si excede el tope: no excede el tope.
+- Rollback (obligatorio): revertir el commit del ticket. Los recibos escritos siguen siendo JSON válidos para el formato anterior, porque `docker` es una clave adicional.
 
-<!-- Los criterios de la sección siguiente se numeran C1…Cn, con una afirmación verificable por criterio
-     —una frase con «y» son dos criterios—, y cada uno lleva debajo su anotación de
-     verificación: un comentario HTML que dice «test:» y el comando, o «verify: manual». La
-     sección no lleva comentarios dentro: un comentario con anotación se leería como la de un
-     criterio. Ejemplo en la skill planificacion. -->
 ## Criterios de aceptación
 
-- [ ] R-DOC-005: Lo que borra el barrido DEBE quedar en el recibo de la limpieza (solo la parte de «El recibo de limpieza registra recursos de Docker y sigue leyendo los viejos»; el resto lo cubre FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223)
+- [x] C1: leer un recibo viejo sin `docker` devuelve sus worktrees y respaldos con `docker: null`.
+      <!-- test: npx vitest run tests/recibo-limpieza-docker.test.ts -t C1 -->
+- [x] C2: leer un recibo con `docker` devuelve sus contenedores, imágenes, volúmenes reportados y bytes.
+      <!-- test: npx vitest run tests/recibo-limpieza-docker.test.ts -t C2 -->
+- [x] C3: registrar Docker en un recibo existente conserva sus worktrees y respaldos.
+      <!-- test: npx vitest run tests/recibo-limpieza-docker.test.ts -t C3 -->
+- [x] C4: registrar Docker sin recibo previo crea uno nuevo en `.valmen/backups/cleanup/`.
+      <!-- test: npx vitest run tests/recibo-limpieza-docker.test.ts -t C4 -->
+- [x] C5: leer un recibo con JSON inválido falla con un mensaje que nombra su ruta.
+      <!-- test: npx vitest run tests/recibo-limpieza-docker.test.ts -t C5 -->
+- [x] C6: la poda sigue escribiendo el recibo con el mismo contenido de antes.
+      <!-- test: npx vitest run tests/worktree-prune.test.ts tests/poda-al-integrar.test.ts -->
+- [x] C7: el proyecto compila sin errores de tipos.
+      <!-- test: npx tsc --build tsconfig.build.json -->
 
 ## Puntos
 
@@ -101,11 +98,16 @@ Ninguno.
 
 ## Implementación
 
-Pendiente.
+- `packages/engine/src/recibo-limpieza.ts` (nuevo): `CARPETA_DE_RECIBOS`, los tipos `ReciboDeLimpieza` y `DockerDelRecibo`, `rutaDeReciboNuevo`, `escribirReciboDeLimpieza`, `leerReciboDeLimpieza` (un recibo viejo da `docker: null`; un JSON inválido falla con `EXIT_SCHEMA` nombrando la ruta) y `registrarDockerEnRecibo`.
+- `packages/engine/src/limpieza.ts`: `aplicarVista` escribe con el módulo nuevo y el contenido no cambia. Se quitaron `CARPETA_DE_RECIBOS`, `marcaDeTiempo` y el import de `atomicWrite`, que quedaron sin uso.
+- `packages/engine/src/index.ts`: exporta `recibo-limpieza.js`.
 
 ## Pruebas
 
-Pendiente de ejecución.
+- En rojo antes de implementar: `npx vitest run tests/recibo-limpieza-docker.test.ts`, 5/5 fallidas (el módulo no existía).
+- En verde: el mismo archivo, 5/5.
+- Regresión: `tests/worktree-prune.test.ts`, `tests/poda-al-integrar.test.ts` y `tests/jornada-retiro-worktrees.test.ts`, en verde (29/29 junto con el archivo nuevo).
+- Tipos y lint: `npx tsc --build tsconfig.build.json` y `npx eslint packages/engine/src`, sin errores.
 
 ## QA
 
@@ -153,6 +155,60 @@ Sin publicar todavía.
     "action": "created",
     "actor": "cli",
     "details": "Ticket creado sin sobrescribir historial."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-002",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:32:56.090Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: intake -> analyzed."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-003",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:32:56.434Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: analyzed -> planned."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-004",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:33:41.828Z",
+    "action": "plan-approved",
+    "actor": "cli",
+    "details": "{\"actor\":\"develop.av97\",\"source\":\"delegacion\",\"quote\":\"podriamos ejecutar todos los tickets uno a uno aqui directamente en la sesion para no usar mas recursos, he irlos aprobando, probando y cerrando con la delegacion completa y que al final actualice el harness en la mac y en la torre para que ya le quede aplicado a ambos\",\"planHash\":\"sha256:bfd112510157e755769c9b1a7c0d300233580867230c91753e90dc5af71d7512\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-005",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:33:42.092Z",
+    "action": "plan-approval-verified",
+    "actor": "cli",
+    "details": "Aprobación del plan vigente: develop.av97 (fuente delegacion), plan sha256:bfd112510157e755769c9b1a7c0d300233580867230c91753e90dc5af71d7512."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-006",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:33:42.092Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: planned -> approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-007",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:33:42.230Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: approved -> in_progress."
   }
 ]
 ```
