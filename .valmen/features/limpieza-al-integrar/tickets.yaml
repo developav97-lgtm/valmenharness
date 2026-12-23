@@ -1,0 +1,76 @@
+feature: limpieza-al-integrar
+generated_by:
+  provider: claude-code
+  model: claude-opus-5-5
+sprints:
+  - id: S1
+    goal: "Integrar un worktree lo poda cuando quedó integrado y limpio y reporta el espacio liberado. El paso de limpieza corre después del commit, aislado y sin cambiar el código de salida. El recibo de limpieza acepta entradas de Docker y sigue leyendo los recibos viejos."
+    tickets:
+      - id: FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
+        title: Integrar un worktree lo poda si quedó limpio y reporta el espacio liberado
+        depends_on: []
+        estimated_lines: 480
+        estimated_criteria: 10
+      - id: FEATURE-ENGINE-RECIBO-LIMPIEZA-DOCKER-20261223
+        title: El recibo de limpieza registra recursos de Docker y sigue leyendo los viejos
+        depends_on: []
+        estimated_lines: 220
+        estimated_criteria: 6
+  - id: S2
+    goal: "Después de la poda, el harness barre los restos de Docker del proyecto con una lista cerrada de comandos, sin tocar volúmenes, y cierra los codegraph de la sesión integrada y los huérfanos. Ningún fallo hace fallar la integración."
+    tickets:
+      - id: FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223
+        title: Barrer restos de Docker del worktree integrado sin tocar volúmenes
+        depends_on:
+          - FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
+          - FEATURE-ENGINE-RECIBO-LIMPIEZA-DOCKER-20261223
+        estimated_lines: 560
+        estimated_criteria: 12
+      - id: FEATURE-ENGINE-CODEGRAPH-CIERRE-AL-INTEGRAR-20261223
+        title: Cerrar el codegraph de la sesión integrada y los huérfanos al integrar
+        depends_on:
+          - FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
+        estimated_lines: 540
+        estimated_criteria: 11
+coverage:
+  - requirement: R-POD-001
+    covered_by:
+      - FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
+  - requirement: R-POD-002
+    covered_by:
+      - FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
+  - requirement: R-POD-003
+    covered_by:
+      - FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
+  - requirement: R-POD-004
+    covered_by:
+      - FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
+  - requirement: R-DOC-001
+    covered_by:
+      - FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223
+  - requirement: R-DOC-002
+    covered_by:
+      - FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223
+  - requirement: R-DOC-003
+    covered_by:
+      - FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223
+  - requirement: R-DOC-004
+    covered_by:
+      - FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223
+  - requirement: R-DOC-005
+    covered_by:
+      - FEATURE-ENGINE-RECIBO-LIMPIEZA-DOCKER-20261223
+      - FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223
+  - requirement: R-CGR-001
+    covered_by:
+      - FEATURE-ENGINE-CODEGRAPH-CIERRE-AL-INTEGRAR-20261223
+  - requirement: R-CGR-002
+    covered_by:
+      - FEATURE-ENGINE-CODEGRAPH-CIERRE-AL-INTEGRAR-20261223
+  - requirement: R-CGR-003
+    covered_by:
+      - FEATURE-ENGINE-CODEGRAPH-CIERRE-AL-INTEGRAR-20261223
+  - requirement: R-CGR-004
+    covered_by:
+      - FEATURE-ENGINE-CODEGRAPH-CIERRE-AL-INTEGRAR-20261223
+gaps: []
