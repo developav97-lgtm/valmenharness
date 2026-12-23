@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
 title: Integrar un worktree lo poda si quedó limpio y reporta el espacio liberado
 type: FEATURE
 module: ENGINE
-workflow_status: in_progress
-qa_status: pending
+workflow_status: qa_approved
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -146,16 +146,57 @@ Ninguno.
 - Tipos: `npx tsc --build tsconfig.build.json`, sin errores.
 - Suite completa (`npx vitest run`): 428 archivos en verde y 1 en rojo, `tests/cascada-guionada.test.ts`, que no toca nada de este ticket. Sola pasa 63/63 (`npx vitest run tests/cascada-guionada.test.ts`): falla por la carga de la suite completa.
 
+- Resultado del PO: «podriamos ejecutar todos los tickets uno a uno aqui directamente en la sesion para no usar mas recursos, he irlos aprobando, probando y cerrando con la delegacion completa y que al final actualice el harness en la mac y en la torre para que ya le quede aplicado a ambos» — delegación DEL-20261223-001 del PO develop.av97. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/poda-al-integrar.test.ts 11/11; regresión de worktrees 70/70; npx tsc --build sin errores; suite completa 428/430 archivos, la falla de cascada-guionada pasa sola 63/63; qa-mechanical approve
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-23",
+    "build_reference": "commit:6749317b8a3c70a2853a89b6dae258dc85de6f3c",
+    "environment": "Mac del PO, Node 24, repositorio ValmenHarness en main",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-23",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "«podriamos ejecutar todos los tickets uno a uno aqui directamente en la sesion para no usar mas recursos, he irlos aprobando, probando y cerrando con la delegacion completa y que al final actualice el harness en la mac y en la torre para que ya le quede aplicado a ambos» — delegación DEL-20261223-001 del PO develop.av97"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-23",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/poda-al-integrar.test.ts 11/11; regresión de worktrees 70/70; npx tsc --build sin errores; suite completa 428/430 archivos, la falla de cascada-guionada pasa sola 63/63; qa-mechanical approve",
+    "reference": "worktree:sha256:d8ba41f5e99b1d69d2138ddc46ced10f1d17af9795363192c4ffcea4cd13b62f",
+    "point_id": null,
+    "affected_files": [
+      "packages/cli/src/worktree.ts",
+      "packages/engine/src/limpieza.ts",
+      "packages/engine/src/worktree.ts",
+      "packages/engine/src/tamano-aparente.ts",
+      "tests/poda-al-integrar.test.ts",
+      "tests/worktree-retiro-por-defecto.test.ts",
+      "tests/worktree-integrar-retirar.test.ts"
+    ]
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -180,13 +221,41 @@ Ninguno.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-23",
+    "technical_summary": "integrate mide los bytes del retiro, llama a podarAgentesInactivos (poda acotada a agent-* con 24 h sin actividad git, con recibo) y atrapa los fallos del retiro y de la poda como avisos con salida 0",
+    "functional_summary": "Al integrar un ticket se libera el disco de su worktree y de los worktrees viejos de subagentes, y la salida dice cuánto se liberó",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno hasta actualizar el harness en el Mac y en la torre"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-23",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Sesión que atendió varios tickets de la delegación; sin números por ticket para no repartir a ojo un costo que no se midió por ticket. Sin transcripción utilizable en el registro de fases.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:sesión de Claude Code por delegación DEL-20261223-001",
+    "confidence": "medium",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -331,6 +400,78 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:e25e899e3f3b277d2c4e6804f376761a2ce16ee2c2b853291990fc4e391126be\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261223-FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223-plan-3\",\"receiptStateHash\":\"sha256:26a53c76e027f9d48d2eac6636ef035610f9a83c0d8c5132460002f000b49edb\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:32:46.618Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:32:46.751Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-018",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:32:47.013Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-019",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:32:47.549Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-020",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:32:47.741Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-021",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:32:47.932Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-022",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:32:48.143Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-023",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:32:48.353Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
   }
 ]
 ```
