@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223
 title: Barrer restos de Docker del worktree integrado sin tocar volúmenes
 type: FEATURE
 module: ENGINE
-workflow_status: in_progress
-qa_status: pending
+workflow_status: qa_approved
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -137,16 +137,55 @@ Ninguno.
 - Tipos y lint: `npx tsc --build tsconfig.build.json` y `npx eslint` sobre los archivos tocados, sin errores.
 - Evidencia de la torre (solo lectura, 2026-12-23): `docker system df` y `docker volume ls -f dangling=true` por ssh a TORRE-LAB, `labadmin` dentro de WSL Ubuntu. No se borró nada allá.
 
+- Resultado del PO: «podriamos ejecutar todos los tickets uno a uno aqui directamente en la sesion para no usar mas recursos, he irlos aprobando, probando y cerrando con la delegacion completa y que al final actualice el harness en la mac y en la torre para que ya le quede aplicado a ambos» — delegación DEL-20261223-001 del PO develop.av97. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/barrido-docker.test.ts 12/12; regresión de integrate 45/45; tsc y eslint sin errores; qa-mechanical approve
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-23",
+    "build_reference": "commit:96004a065e428495e1cc4023e47708986b8066a0",
+    "environment": "Mac del PO, Node 24, ValmenHarness en main; Docker falso en las pruebas; torre consultada solo en lectura",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-23",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "«podriamos ejecutar todos los tickets uno a uno aqui directamente en la sesion para no usar mas recursos, he irlos aprobando, probando y cerrando con la delegacion completa y que al final actualice el harness en la mac y en la torre para que ya le quede aplicado a ambos» — delegación DEL-20261223-001 del PO develop.av97"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-23",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/barrido-docker.test.ts 12/12; regresión de integrate 45/45; tsc y eslint sin errores; qa-mechanical approve",
+    "reference": "worktree:sha256:89f6163ef9002cfa4e9366270ec49801d3bee705ef13f048f121bc230de7e023",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/barrido-docker.ts",
+      "packages/engine/src/index.ts",
+      "packages/cli/src/worktree.ts",
+      "tests/barrido-docker.test.ts",
+      "vitest.config.ts"
+    ]
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -166,13 +205,41 @@ Ninguno.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-23",
+    "technical_summary": "barrerDocker con lista cerrada: container rm de los detenidos por etiqueta compose de cada worktree quitado, image rm de los colgantes, builder prune until=24h y volume ls dangling solo reportado; escribe la sección docker del recibo; VALMEN_BARRIDO_DOCKER=0 lo apaga",
+    "functional_summary": "Al integrar en la torre se borran los restos de Docker que dejó el worktree, sin tocar volúmenes, y la salida dice cuánto se liberó",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno hasta actualizar el harness en el Mac y en la torre"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-23",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Sesión que atendió varios tickets de la delegación; sin números por ticket para no repartir a ojo un costo que no se midió por ticket. Sin transcripción utilizable en el registro de fases.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:sesión de Claude Code por delegación DEL-20261223-001",
+    "confidence": "medium",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -263,6 +330,78 @@ Sin publicar todavía.
     "action": "plan-approved",
     "actor": "cli",
     "details": "{\"actor\":\"autorización POLITICA-POR-DEFECTO\",\"source\":\"autorizacion\",\"quote\":\"muchas veces un review en el plan o en el analisis no es porque este mal si no porque alguno de los criterios no dio el valor para pasar pero por cosas muy minimas que incluso en la pregunta me dices que me recomiendas aprobar entonces yo doy la aprobacion\",\"planHash\":\"sha256:93a9eeb858a3ce6addf31e79855197afca34d8c496c329321382035dcfaf3659\",\"authorizationId\":\"POLITICA-POR-DEFECTO\",\"authorizationHash\":\"sha256:e02bad87d6d4d7b72d383ce68de7d844ec6de32fef0a18e9ca0b141a0e14b91f\",\"stage\":\"plan\",\"receiptId\":\"GR-20261223-FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223-plan-2\",\"receiptStateHash\":\"sha256:073526105bfa25d9d165a10b703daac6d7384d52449a94fab377796d91ef6aa1\"}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:00:57.341Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:00:57.486Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:00:57.707Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:00:58.071Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:00:58.212Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:00:58.348Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:00:58.524Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:00:58.698Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
   }
 ]
 ```
