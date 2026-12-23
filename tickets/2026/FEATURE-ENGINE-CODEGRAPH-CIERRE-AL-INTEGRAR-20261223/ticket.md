@@ -4,8 +4,8 @@ id: FEATURE-ENGINE-CODEGRAPH-CIERRE-AL-INTEGRAR-20261223
 title: Cerrar el codegraph de la sesión integrada y los huérfanos al integrar
 type: FEATURE
 module: ENGINE
-workflow_status: in_progress
-qa_status: pending
+workflow_status: qa_approved
+qa_status: approved
 release_status: unreleased
 user_visible: false
 sync_impact: false
@@ -117,16 +117,55 @@ Ninguno.
 - Tipos y lint: `npx tsc --build tsconfig.build.json` y `npx eslint` sobre los archivos tocados, sin errores.
 - Comprobación real en el Mac, sin cerrar nada: `inspectorDelSistema` listó los 8 `codegraph serve --mcp` con el padre vivo y su directorio leído por `lsof`.
 
+- Resultado del PO: «podriamos ejecutar todos los tickets uno a uno aqui directamente en la sesion para no usar mas recursos, he irlos aprobando, probando y cerrando con la delegacion completa y que al final actualice el harness en la mac y en la torre para que ya le quede aplicado a ambos» — delegación DEL-20261223-001 del PO develop.av97. Las pruebas del ticket las ejecutó el agente y dieron el resultado esperado: npx vitest run tests/codegraph-cierre.test.ts 9/9; regresión de integrate 54/54; tsc y eslint sin errores; inspector real comprobado en solo lectura; qa-mechanical approve
+
 ## QA
 
 ```json
-[]
+[
+  {
+    "id": "QA-001",
+    "date": "2026-12-23",
+    "build_reference": "commit:5fa331fe3be56d3813d18d40fc783613fd6ee322",
+    "environment": "Mac del PO, Node 24, ValmenHarness en main; procesos falsos en las pruebas",
+    "result": "pending",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": null
+  },
+  {
+    "id": "QA-002",
+    "date": "2026-12-23",
+    "build_reference": null,
+    "environment": null,
+    "result": "approved",
+    "findings": [],
+    "correction": null,
+    "po_confirmation": "«podriamos ejecutar todos los tickets uno a uno aqui directamente en la sesion para no usar mas recursos, he irlos aprobando, probando y cerrando con la delegacion completa y que al final actualice el harness en la mac y en la torre para que ya le quede aplicado a ambos» — delegación DEL-20261223-001 del PO develop.av97"
+  }
+]
 ```
 
 ## Evidencia
 
 ```json
-[]
+[
+  {
+    "id": "EVIDENCE-001",
+    "date": "2026-12-23",
+    "kind": "automated-test",
+    "description": "npx vitest run tests/codegraph-cierre.test.ts 9/9; regresión de integrate 54/54; tsc y eslint sin errores; inspector real comprobado en solo lectura; qa-mechanical approve",
+    "reference": "worktree:sha256:a901b4a2478b2fd91d11a6bb9c7c81fe8d0ffc2368b82ab29edff43243719c58",
+    "point_id": null,
+    "affected_files": [
+      "packages/engine/src/codegraph-cierre.ts",
+      "packages/engine/src/index.ts",
+      "packages/cli/src/worktree.ts",
+      "tests/codegraph-cierre.test.ts",
+      "vitest.config.ts"
+    ]
+  }
+]
 ```
 
 ### Aprobaciones del agente
@@ -146,13 +185,41 @@ Ninguno.
 ## Cierre
 
 ```json
-[]
+[
+  {
+    "kind": "ticket-close",
+    "id": "CLOSE-001",
+    "date": "2026-12-23",
+    "technical_summary": "cerrarCodegraph: SIGTERM y SIGKILL a codegraph serve --mcp huérfanos o con la sesión dentro de un worktree quitado, con la línea reconfirmada; los demás en uso con su antigüedad; VALMEN_CIERRE_CODEGRAPH=0 lo apaga",
+    "functional_summary": "Al integrar se cierra el codegraph que dejó la sesión del ticket y los huérfanos, y se listan los que siguen abiertos",
+    "qa_status": "approved",
+    "qa_waiver_reason": null,
+    "po_confirmation": null,
+    "release_impact": "Ninguno hasta actualizar el harness en el Mac y en la torre"
+  }
+]
 ```
 
 ## Consumo de IA
 
 ```json
-[]
+[
+  {
+    "kind": "ai-usage",
+    "date": "2026-12-23",
+    "session_reference": null,
+    "model": null,
+    "reasoning_effort": null,
+    "notes": "Sesión que atendió varios tickets de la delegación; sin números por ticket para no repartir a ojo un costo que no se midió por ticket. Sin transcripción utilizable en el registro de fases.",
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "source": "manual:sesión de Claude Code por delegación DEL-20261223-001",
+    "confidence": "medium",
+    "id": "CONSUMO-001"
+  }
+]
 ```
 
 ## Release
@@ -243,6 +310,78 @@ Sin publicar todavía.
     "action": "ticket-transition",
     "actor": "cli",
     "details": "Workflow: approved -> in_progress."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-010",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:07:39.990Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_progress -> awaiting_user_tests."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-011",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:07:40.122Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: awaiting_user_tests -> in_qa."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-012",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:07:40.342Z",
+    "action": "evidence-added",
+    "actor": "cli",
+    "details": "Se agregó EVIDENCE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-013",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:07:40.748Z",
+    "action": "qa-started",
+    "actor": "cli",
+    "details": "Se inició QA-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-014",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:07:40.919Z",
+    "action": "qa-closed",
+    "actor": "cli",
+    "details": "Se registró QA-002 con resultado approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-015",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:07:41.098Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: in_qa -> qa_approved."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:07:41.280Z",
+    "action": "ai-usage-added",
+    "actor": "cli",
+    "details": "Se agregó CONSUMO-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:07:41.474Z",
+    "action": "close-attempted",
+    "actor": "cli",
+    "details": "Se agregó CLOSE-001."
   }
 ]
 ```
