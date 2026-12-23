@@ -8,13 +8,18 @@ import {
   type EjecutorDeDocker,
   type EjecutorDeGit,
   type EjecutorDeProceso,
+  type InspectorDeProcesos,
   barrerDocker,
+  cerrarCodegraph,
   type RegistryPaths,
   crearWorktree,
   integrarWorktree,
   podarAgentesInactivos,
   quitarWorktree,
 } from "@valmen/engine";
+import { realpathSync } from "node:fs";
+import { join } from "node:path";
+
 import { EXIT_OK, EXIT_SCHEMA, toFailure } from "@valmen/core";
 
 import { type CommandResult } from "./commands.js";
@@ -31,6 +36,10 @@ export interface OpcionesDeWorktree {
   readonly procesoVivo?: (pid: number) => boolean;
   /** El Docker del barrido tras integrar; por defecto el del sistema. Se inyecta en las pruebas. */
   readonly docker?: EjecutorDeDocker;
+  /** Los procesos que mira el cierre de codegraph tras integrar; por defecto los del sistema. */
+  readonly procesos?: InspectorDeProcesos;
+  /** La espera entre SIGTERM y SIGKILL del cierre de codegraph; 5 s por defecto. */
+  readonly esperaCodegraphMs?: number;
 }
 
 type Subcomando = (
@@ -136,6 +145,51 @@ function barridoDocker(
   }
 }
 
+function realpathOrSame(ruta: string): string {
+  try {
+    return realpathSync(ruta);
+  } catch {
+    return ruta;
+  }
+}
+
+/** El cierre de codegraph tras integrar (R-CGR-001…R-CGR-004); nunca cambia la salida 0. */
+function cierreDeCodegraph(
+  carpetasQuitadas: readonly string[],
+  opciones: OpcionesDeWorktree,
+): { readonly stdout: string; readonly stderr: string } {
+  if (opciones.procesos === undefined && process.env["VALMEN_CIERRE_CODEGRAPH"] === "0")
+    return { stdout: "Cierre de codegraph apagado (VALMEN_CIERRE_CODEGRAPH=0).\n", stderr: "" };
+  try {
+    const c = cerrarCodegraph({
+      carpetasQuitadas,
+      ...(opciones.procesos === undefined ? {} : { inspector: opciones.procesos }),
+      ...(opciones.esperaCodegraphMs === undefined ? {} : { esperaMs: opciones.esperaCodegraphMs }),
+    });
+    const total = c.cerrados.length + c.enUso.length + c.sinLeer.length;
+    const lineas =
+      total === 0
+        ? []
+        : [
+            `Codegraph: ${c.cerrados.length} cerrado(s), ${c.enUso.length} en uso.`,
+            ...c.cerrados.map((x) => `- codegraph ${x.pid}: cerrado (${x.motivo})`),
+            ...c.enUso.map((x) => `- codegraph ${x.pid}: en uso desde hace ${x.antiguedad} (${x.directorio})`),
+            ...c.sinLeer.map(
+              (x) => `- codegraph ${x.pid}: no se pudo leer el directorio de su sesión, no se toca`,
+            ),
+          ];
+    return {
+      stdout: lineas.length === 0 ? "" : `${lineas.join("\n")}\n`,
+      stderr: c.errores.map((e) => `Cierre de codegraph (la integración ya está hecha): ${e}\n`).join(""),
+    };
+  } catch (caught) {
+    return {
+      stdout: "",
+      stderr: `Cierre de codegraph fallido (la integración ya está hecha): ${toFailure(caught).message}\n`,
+    };
+  }
+}
+
 const motor = (paths: RegistryPaths, ticketId: string, opciones: OpcionesDeWorktree) => ({
   paths,
   ticketId,
@@ -195,10 +249,16 @@ export const SUBCOMANDOS_DE_WORKTREE: Readonly<Record<string, Subcomando>> = Obj
       fallo = `Retiro fallido (la integración ya está hecha): ${toFailure(caught).message}\nResuélvelo con: valmen journey worktree remove --id ${ticketId}\n`;
     }
     const poda = podaDeAgentes(paths, opciones);
-    const barrido = barridoDocker(paths, [...quitadas, ...poda.quitadas], poda.recibo, opciones);
+    const carpetas = [...quitadas, ...poda.quitadas];
+    const barrido = barridoDocker(paths, carpetas, poda.recibo, opciones);
+    const raices = [...new Set([paths.root, realpathOrSame(paths.root)])];
+    const cierre = cierreDeCodegraph(
+      raices.flatMap((r) => carpetas.map((c) => join(r, ".claude", "worktrees", c))),
+      opciones,
+    );
     return {
-      stdout: `${integracion}\n${retiro}${poda.stdout}${barrido.stdout}`,
-      stderr: `${fallo}${poda.stderr}${barrido.stderr}`,
+      stdout: `${integracion}\n${retiro}${poda.stdout}${barrido.stdout}${cierre.stdout}`,
+      stderr: `${fallo}${poda.stderr}${barrido.stderr}${cierre.stderr}`,
       exitCode: EXIT_OK,
     };
   },

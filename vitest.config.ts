@@ -89,7 +89,9 @@ export default defineConfig({
     // El barrido de Docker tras `journey worktree integrate` (FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223)
     // usa el Docker del sistema si la prueba no inyecta uno: apagado, la suite nunca borra
     // imágenes ni caché de la máquina donde corre (por ejemplo, la torre).
-    env: { VALMEN_BARRIDO_DOCKER: "0" },
+    // Igual con el cierre de codegraph (FEATURE-ENGINE-CODEGRAPH-CIERRE-AL-INTEGRAR-20261223): la suite
+    // nunca manda señales a los procesos reales de la máquina.
+    env: { VALMEN_BARRIDO_DOCKER: "0", VALMEN_CIERRE_CODEGRAPH: "0" },
     // `scripts/verificar-interfaz.mjs` escribe la interfaz entera en una carpeta
     // `valmen-interfaz-<pid>-*/vista.js` por vista y la importa. Por vite, el proceso
     // principal transformaba y retenía cada copia (~2,5 MB más su mapa): unas 280 por
