@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-RECIBO-LIMPIEZA-DOCKER-20261223
 title: El recibo de limpieza registra recursos de Docker y sigue leyendo los viejos
 type: FEATURE
 module: ENGINE
-workflow_status: qa_approved
+workflow_status: closed
 qa_status: approved
 release_status: unreleased
 user_visible: false
@@ -347,6 +347,24 @@ Sin publicar todavía.
     "action": "close-attempted",
     "actor": "cli",
     "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-016",
+    "date": "2026-12-23",
+    "at": "2026-12-23T14:08:41.048Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"develop.av97\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"EVENT-004\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-017",
+    "date": "2026-12-23",
+    "at": "2026-12-23T14:12:50.497Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```

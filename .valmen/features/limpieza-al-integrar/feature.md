@@ -2,7 +2,7 @@
 schema_version: 2
 id: limpieza-al-integrar
 title: Limpieza al integrar: worktrees, Docker y codegraph
-state: decomposed
+state: complete
 created: 2026-12-23
 updated: 2026-12-23
 owner: develop.av97

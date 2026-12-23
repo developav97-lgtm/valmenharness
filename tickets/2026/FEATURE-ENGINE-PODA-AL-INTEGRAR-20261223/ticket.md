@@ -4,7 +4,7 @@ id: FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
 title: Integrar un worktree lo poda si quedó limpio y reporta el espacio liberado
 type: FEATURE
 module: ENGINE
-workflow_status: qa_approved
+workflow_status: closed
 qa_status: approved
 release_status: unreleased
 user_visible: false
@@ -472,6 +472,24 @@ Sin publicar todavía.
     "action": "close-attempted",
     "actor": "cli",
     "details": "Se agregó CLOSE-001."
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-024",
+    "date": "2026-12-23",
+    "at": "2026-12-23T14:08:39.237Z",
+    "action": "agent-decisions-ratified",
+    "actor": "cli",
+    "details": "{\"actor\":\"develop.av97\",\"quote\":\"Ratifico todo (Recomendado)\",\"source\":\"cli\",\"ratifica\":[\"D-001\",\"D-002\",\"D-003\",\"EVENT-007\",\"EVENT-008\",\"EVENT-009\",\"EVENT-015\"]}"
+  },
+  {
+    "kind": "ticket-event",
+    "id": "EVENT-025",
+    "date": "2026-12-23",
+    "at": "2026-12-23T14:11:47.678Z",
+    "action": "ticket-transition",
+    "actor": "cli",
+    "details": "Workflow: qa_approved -> closed."
   }
 ]
 ```
