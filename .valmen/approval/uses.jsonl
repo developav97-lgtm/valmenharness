@@ -124,3 +124,4 @@
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"IMPROVEMENT-GATE-QA-AGENT-REUSO-ARBOL-20261215","stage":"plan","usedAt":"2026-12-16T04:07:19.570Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215","stage":"plan","usedAt":"2026-12-16T04:17:52.465Z"}
 {"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-GATE-RECHECK-TRAS-ENTREGA-20261215","stage":"plan","usedAt":"2026-12-16T04:32:58.433Z"}
+{"kind":"approval-quota-use","authorizationId":"POLITICA-POR-DEFECTO","ticketId":"FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223","stage":"plan","usedAt":"2026-12-23T08:15:38.186Z"}

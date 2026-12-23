@@ -45,6 +45,9 @@ coverage:
   - requirement: R-POD-004
     covered_by:
       - FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
+  - requirement: R-POD-005
+    covered_by:
+      - FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223
   - requirement: R-DOC-001
     covered_by:
       - FEATURE-ENGINE-BARRIDO-DOCKER-AL-INTEGRAR-20261223

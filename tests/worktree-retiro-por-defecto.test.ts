@@ -116,7 +116,8 @@ describe("integrate retira por defecto", () => {
       { id: TICKET_A },
       { ...base, procesoVivo: (pid) => pid === PID_AJENO },
     );
-    expect(r.exitCode).toBe(3);
+    // FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223 (R-POD-003, D-002): el retiro no cambia la salida.
+    expect(r.exitCode).toBe(0);
     expect(r.stdout).toContain("integrada en main");
     expect(r.stderr).toContain("sesión viva");
     expect(existsSync(wt)).toBe(true);
@@ -133,7 +134,8 @@ describe("integrate retira por defecto", () => {
       return { status: r.status ?? 1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
     };
     const r = journeyWorktreeCommand(paths, ["integrate"], { id: TICKET_A }, { ...base, git });
-    expect(r.exitCode).toBe(3);
+    // FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223 (R-POD-003, D-002): el retiro no cambia la salida.
+    expect(r.exitCode).toBe(0);
     expect(r.stderr).toContain("Retiro fallido");
     expect(r.stderr).toContain(`valmen journey worktree remove --id ${TICKET_A}`);
     expect(existsSync(wt)).toBe(true);

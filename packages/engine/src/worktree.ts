@@ -40,6 +40,7 @@ import {
 } from "./machine-capacity.js";
 import { resolveAuthorizedProject, type AuthorizedProject } from "./project-resolution.js";
 import { ramaBaseDelProyecto, ramaBaseDelTicket } from "./rama-base.js";
+import { tamanoAparente } from "./tamano-aparente.js";
 import {
   type EjecutorDeProceso,
   ejecutarGitDeWorktree,
@@ -79,6 +80,8 @@ export interface WorktreeQuitado {
   /** La rama base contra la que se comprobó la integración. */
   readonly ramaBase: string;
   readonly reserva: "liberada" | "sin-reserva" | "no-declarada";
+  /** El tamaño aparente de la carpeta quitada; 0 si ya no existía (R-POD-004). */
+  readonly bytes: number;
   readonly avisos: readonly string[];
 }
 
@@ -511,6 +514,7 @@ export function quitarWorktree(request: WorktreeRequest): WorktreeQuitado {
   }
 
   const hayCarpeta = existsSync(absoluta);
+  let bytes = 0;
   if (hayCarpeta) {
     const real = quitarLaBarraFinal(realpathOrSame(absoluta));
     if (!worktreesRegistrados(root, git).includes(real)) {
@@ -553,6 +557,7 @@ export function quitarWorktree(request: WorktreeRequest): WorktreeQuitado {
       if (descartado.status !== 0)
         fail(`git restore del índice falló: ${descartado.stderr.trim()}`, EXIT_INVARIANT);
     }
+    bytes = tamanoAparente(absoluta);
     const quitado = ejecutarGitDeWorktree(root, ["worktree", "remove", carpeta], git);
     if (quitado.status !== 0)
       fail(`git worktree remove falló: ${quitado.stderr.trim()}`, EXIT_INVARIANT);
@@ -588,5 +593,5 @@ export function quitarWorktree(request: WorktreeRequest): WorktreeQuitado {
       reserva = "liberada";
     }
   }
-  return Object.freeze({ carpeta, rama, ramaBase, reserva, avisos: Object.freeze(avisos) });
+  return Object.freeze({ carpeta, rama, ramaBase, reserva, bytes, avisos: Object.freeze(avisos) });
 }

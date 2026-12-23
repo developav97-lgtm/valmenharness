@@ -35,3 +35,17 @@ La integración ya hecha queda hecha. El fallo de la poda se reporta en la salid
 - **GIVEN** un worktree de 800 MB que se poda
 - **WHEN** termina la integración
 - **THEN** la salida (texto y `--json`) incluye el worktree quitado y los bytes liberados
+
+### Requirement: R-POD-005 — Integrar DEBE podar los worktrees `agent-*` integrados, limpios y sin actividad git en 24 horas
+
+Los worktrees `agent-*` los crea `isolation: worktree` en la corrida orquestada y `integrate` no los conoce como suyos. Se quitan con la poda existente (sin `--force` y con recibo) cuando su árbol está limpio, su commit está en la rama base y ni el `index` ni el `logs/HEAD` de su carpeta de git cambiaron en 24 horas. Agregado en el análisis de FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223: el 2026-12-23, 19 de los 28 worktrees de SaiOpenCloud eran `agent-*`.
+
+#### Scenario: Worktree de un subagente de hace tres días
+- **GIVEN** `.claude/worktrees/agent-abc` limpio, integrado y sin actividad git en 72 horas
+- **WHEN** termina `valmen journey worktree integrate` de cualquier ticket
+- **THEN** `agent-abc` ya no existe y aparece en el recibo de la poda
+
+#### Scenario: Subagente que acaba de arrancar
+- **GIVEN** `.claude/worktrees/agent-def` limpio, en la rama base y creado hace 10 minutos
+- **WHEN** termina la integración
+- **THEN** `agent-def` se conserva con el motivo «actividad reciente»

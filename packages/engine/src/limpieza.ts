@@ -33,6 +33,7 @@ import {
 import { type RegistryPaths, findAllTickets } from "./discovery.js";
 import { type EjecutorDeGit } from "./integration-rules.js";
 import { ejecutarGitDeLimpieza } from "./limpieza-git.js";
+import { tamanoAparente } from "./tamano-aparente.js";
 import { readMachineCapacity, releaseMachineCapacity } from "./machine-capacity.js";
 import { ramaBaseDelProyecto } from "./rama-base.js";
 import {
@@ -90,7 +91,14 @@ export interface LimpiezaRequest {
   readonly ahora?: Date | undefined;
   /** ¿Existe un proceso con este PID? Por defecto una señal 0; se inyecta en las pruebas. */
   readonly procesoVivo?: ((pid: number) => boolean) | undefined;
+  /**
+   * Qué worktrees se miran, antes de medirlos o de correr git en ellos: «omitir» no los lista,
+   * `{ conservar }` los lista conservados con ese motivo. Sin ella se miran todos.
+   */
+  readonly seleccion?: ((absoluta: string) => SeleccionDeWorktree) | undefined;
 }
+
+export type SeleccionDeWorktree = "revisar" | "omitir" | { readonly conservar: string };
 
 /** `cleanup` conserva el worktree de un ticket sin cerrar; `prune` no mira el estado del ticket (D-002). */
 type ModoDeLimpieza = "cleanup" | "prune";
@@ -123,17 +131,6 @@ function realpathOrSame(ruta: string): string {
 }
 
 /** Suma de tamaños de una carpeta sin seguir enlaces; 0 si no se puede leer. */
-function tamanoAparente(ruta: string): number {
-  try {
-    const info = lstatSync(ruta);
-    if (!info.isDirectory()) return info.size;
-    let total = info.size;
-    for (const nombre of readdirSync(ruta)) total += tamanoAparente(join(ruta, nombre));
-    return total;
-  } catch {
-    return 0;
-  }
-}
 
 interface WorktreeDeGit {
   readonly absoluta: string;
@@ -323,9 +320,25 @@ function worktreesClasificados(
   exigirRamaBase(paths.root, git, ramaBase);
   const sinCerrar = slugsDeTicketsSinCerrar(paths);
   const sesion = { home: request.home ?? homedir(), procesoVivo: request.procesoVivo };
-  return worktreesDeLaCarpeta(paths.root, git).map((w) =>
-    clasificarWorktree(paths, w, sinCerrar, git, ramaBase, sesion, modo),
-  );
+  const raiz = realpathOrSame(paths.root);
+  const elementos: ElementoDeLimpieza[] = [];
+  for (const w of worktreesDeLaCarpeta(paths.root, git)) {
+    const elegido = request.seleccion?.(w.absoluta) ?? "revisar";
+    if (elegido === "omitir") continue;
+    if (elegido !== "revisar") {
+      elementos.push({
+        ruta: relative(raiz, w.absoluta).split(sep).join("/"),
+        rama: w.rama,
+        commit: w.commit === "" ? null : w.commit,
+        bytes: 0,
+        accion: "conservar",
+        motivo: elegido.conservar,
+      });
+      continue;
+    }
+    elementos.push(clasificarWorktree(paths, w, sinCerrar, git, ramaBase, sesion, modo));
+  }
+  return elementos;
 }
 
 /** Lo que la limpieza quitaría y lo que conserva, sin escribir ni quitar nada. */
@@ -655,5 +668,54 @@ export function inventarioDelCierre(request: {
     worktrees: Object.freeze(worktrees),
     reservas: Object.freeze(reservas),
     motivo: motivos.length === 0 ? null : motivos.join("; "),
+  });
+}
+
+/** Prefijo de las carpetas que crea `isolation: worktree` para un subagente (R-POD-005). */
+export const PREFIJO_DE_AGENTE = "agent-";
+/** Sin actividad git en este tiempo, el worktree de un subagente se da por abandonado. */
+export const INACTIVIDAD_DE_AGENTE_MS = 24 * 60 * 60 * 1000;
+
+/** La última actividad git del worktree: el `index` o el `logs/HEAD` de su gitdir, el más nuevo. */
+function ultimaActividadGit(absoluta: string): number | null {
+  let gitdir: string;
+  try {
+    const texto = readFileSync(join(absoluta, ".git"), "utf8").trim();
+    if (!texto.startsWith("gitdir:")) return null;
+    gitdir = texto.slice("gitdir:".length).trim();
+  } catch {
+    return null;
+  }
+  let ultima: number | null = null;
+  for (const archivo of ["index", join("logs", "HEAD")]) {
+    try {
+      const t = lstatSync(join(gitdir, archivo)).mtimeMs;
+      if (ultima === null || t > ultima) ultima = t;
+    } catch {
+      // Un archivo que falta no cuenta.
+    }
+  }
+  return ultima;
+}
+
+/**
+ * La poda de los worktrees `agent-*` tras integrar (R-POD-005): solo mira las carpetas de
+ * subagentes, conserva las que tuvieron actividad git dentro de la ventana y quita las demás con
+ * `aplicarPoda` si están limpias e integradas, dejando el recibo de recuperación.
+ */
+export function podarAgentesInactivos(
+  request: LimpiezaRequest,
+  opciones: { readonly inactividadMs?: number } = {},
+): LimpiezaAplicada {
+  const ahora = (request.ahora ?? new Date()).getTime();
+  const ventana = opciones.inactividadMs ?? INACTIVIDAD_DE_AGENTE_MS;
+  return aplicarPoda({
+    ...request,
+    seleccion: (absoluta) => {
+      if (!basename(absoluta).startsWith(PREFIJO_DE_AGENTE)) return "omitir";
+      const ultima = ultimaActividadGit(absoluta);
+      if (ultima === null) return { conservar: "sin gitdir legible" };
+      return ahora - ultima < ventana ? { conservar: "actividad reciente" } : "revisar";
+    },
   });
 }

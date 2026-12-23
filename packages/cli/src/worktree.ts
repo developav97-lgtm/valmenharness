@@ -10,6 +10,7 @@ import {
   type RegistryPaths,
   crearWorktree,
   integrarWorktree,
+  podarAgentesInactivos,
   quitarWorktree,
 } from "@valmen/engine";
 import { EXIT_OK, EXIT_SCHEMA, toFailure } from "@valmen/core";
@@ -36,10 +37,54 @@ type Subcomando = (
 
 function textoDeRetiro(r: ReturnType<typeof quitarWorktree>): string {
   return [
-    `Worktree quitado: ${r.carpeta} y rama ${r.rama} borrada (ya estaba integrada en ${r.ramaBase}).`,
+    `Worktree quitado: ${r.carpeta} y rama ${r.rama} borrada (ya estaba integrada en ${r.ramaBase}); ${r.bytes} bytes liberados.`,
     `Cupo de la máquina: ${r.reserva === "liberada" ? "liberado" : "nada que liberar"}.`,
     ...r.avisos.map((a) => `Aviso: ${a}`),
   ].join("\n");
+}
+
+/**
+ * La poda de los `agent-*` inactivos tras integrar (R-POD-005). Nunca lanza: un fallo es un aviso
+ * en stderr y la integración ya hecha conserva su salida 0 (R-POD-003).
+ */
+function podaDeAgentes(
+  paths: RegistryPaths,
+  opciones: OpcionesDeWorktree,
+): { readonly stdout: string; readonly stderr: string } {
+  try {
+    const r = podarAgentesInactivos({
+      paths,
+      ...(opciones.home === undefined ? {} : { home: opciones.home }),
+      ...(opciones.git === undefined ? {} : { git: opciones.git }),
+      ...(opciones.procesoVivo === undefined ? {} : { procesoVivo: opciones.procesoVivo }),
+    });
+    if (r.worktrees.length === 0) return { stdout: "", stderr: "" };
+    const quitados = r.worktrees.filter((w) => w.resultado === "quitado");
+    const bytes = quitados.reduce((suma, w) => suma + w.bytes, 0);
+    const lineas = [
+      `Worktrees de subagentes podados: ${quitados.length} (${bytes} bytes liberados).`,
+      ...r.worktrees
+        .filter((w) => w.resultado !== "error")
+        .map((w) =>
+          w.resultado === "quitado"
+            ? `- ${w.ruta}: quitado (${w.bytes} bytes)`
+            : `- ${w.ruta}: se conserva (${w.motivo})`,
+        ),
+      ...(r.recibo === null ? [] : [`Recibo de recuperación: ${r.recibo}`]),
+    ];
+    const errores = r.worktrees
+      .filter((w) => w.resultado === "error")
+      .map((w) => `Poda fallida de ${w.ruta} (la integración ya está hecha): ${w.error ?? "error desconocido"}`);
+    return {
+      stdout: `${lineas.join("\n")}\n`,
+      stderr: errores.length === 0 ? "" : `${errores.join("\n")}\n`,
+    };
+  } catch (caught) {
+    return {
+      stdout: "",
+      stderr: `Poda de worktrees de subagentes fallida (la integración ya está hecha): ${toFailure(caught).message}\n`,
+    };
+  }
 }
 
 const motor = (paths: RegistryPaths, ticketId: string, opciones: OpcionesDeWorktree) => ({
@@ -90,16 +135,19 @@ export const SUBCOMANDOS_DE_WORKTREE: Readonly<Record<string, Subcomando>> = Obj
             ...r.avisos.map((a) => `Aviso: ${a}`),
           ].join("\n");
     if (opciones.conservar === true) return integracion;
+    let retiro = "";
+    let fallo = "";
     try {
-      return `${integracion}\n${textoDeRetiro(quitarWorktree(motor(paths, ticketId, opciones)))}`;
+      retiro = `${textoDeRetiro(quitarWorktree(motor(paths, ticketId, opciones)))}\n`;
     } catch (caught) {
-      const failure = toFailure(caught);
-      return {
-        stdout: `${integracion}\n`,
-        stderr: `Retiro fallido (la integración ya está hecha): ${failure.message}\nResuélvelo con: valmen journey worktree remove --id ${ticketId}\n`,
-        exitCode: failure.exitCode,
-      };
+      fallo = `Retiro fallido (la integración ya está hecha): ${toFailure(caught).message}\nResuélvelo con: valmen journey worktree remove --id ${ticketId}\n`;
     }
+    const poda = podaDeAgentes(paths, opciones);
+    return {
+      stdout: `${integracion}\n${retiro}${poda.stdout}`,
+      stderr: `${fallo}${poda.stderr}`,
+      exitCode: EXIT_OK,
+    };
   },
   remove: (paths, ticketId, opciones) =>
     textoDeRetiro(quitarWorktree(motor(paths, ticketId, opciones))),

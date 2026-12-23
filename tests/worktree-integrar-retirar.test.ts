@@ -90,7 +90,8 @@ describe("integrate --retirar", () => {
       { id: TICKET_A, retirar: true },
       { ...base, git },
     );
-    expect(r.exitCode).toBe(3);
+    // FEATURE-ENGINE-PODA-AL-INTEGRAR-20261223 (R-POD-003, D-002, enmienda E-001): el retiro no cambia la salida.
+    expect(r.exitCode).toBe(0);
     expect(r.stdout).toContain("integrada en main");
     expect(r.stderr).toContain("Retiro fallido");
     expect(r.stderr).toContain(`valmen journey worktree remove --id ${TICKET_A}`);
